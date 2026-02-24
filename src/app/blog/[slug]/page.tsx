@@ -2,6 +2,8 @@ import fs from 'fs';
 import path from 'path';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 // 解析 frontmatter
 function parseFrontmatter(content: string) {
@@ -28,22 +30,9 @@ function parseFrontmatter(content: string) {
   return result;
 }
 
-// 简单的 markdown 转 HTML
-function markdownToHtml(content: string) {
-  return content
-    .replace(/^---\n[\s\S]*?\n---/, '') // 移除 frontmatter
-    .replace(/^# (.+)$/gm, '<h1>$1</h1>')
-    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
-    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/`(.+?)`/g, '<code>$1</code>')
-    .replace(/^- (.+)$/gm, '<li>$1</li>')
-    .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>')
-    .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2">$1</a>')
-    .replace(/!\[(.+?)\]\((.+?)\)/g, '<img src="$2" alt="$1" style="max-width:100%;border-radius:8px;margin:16px 0" />')
-    .replace(/\n\n/g, '<br/><br/>')
-    .replace(/<h1>.*<\/h1>/, ''); // 标题已在页面显示
+// 移除 frontmatter 获取正文
+function getMarkdownBody(content: string): string {
+  return content.replace(/^---\n[\s\S]*?\n---/, '');
 }
 
 interface PageProps {
@@ -55,12 +44,12 @@ export default async function BlogPostPage({ params }: PageProps) {
   const contentDir = path.join(process.cwd(), 'content', 'blog');
   const filePath = path.join(contentDir, `${slug}.md`);
   
-  // 如果文件不存在，尝试从示例数据
+  // 如果文件不存在
   if (!fs.existsSync(filePath)) {
     return (
       <div className="pt-20 min-h-screen bg-gray-50 dark:bg-gray-900">
         <div className="max-w-4xl mx-auto px-4 py-20">
-          <Link href="/blog" className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-8">
+          <Link href="/blog" className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white mb-8">
             <ArrowLeft size={20} />
             Back to Blog
           </Link>
@@ -73,7 +62,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   
   const content = fs.readFileSync(filePath, 'utf-8');
   const frontmatter = parseFrontmatter(content);
-  const html = markdownToHtml(content);
+  const markdown = getMarkdownBody(content);
   
   if (!frontmatter) {
     return (
@@ -142,10 +131,91 @@ export default async function BlogPostPage({ params }: PageProps) {
       {/* Content */}
       <section className="py-12">
         <div className="max-w-4xl mx-auto px-4">
-          <div 
-            className="blog-content prose prose-lg dark:prose-invert max-w-none"
-            dangerouslySetInnerHTML={{ __html: html }}
-          />
+          <div className="blog-content">
+            <ReactMarkdown 
+              remarkPlugins={[remarkGfm]}
+              components={{
+                // Headers
+                h1: ({children}) => <h1 className="text-3xl font-bold mt-8 mb-4">{children}</h1>,
+                h2: ({children}) => <h2 className="text-2xl font-bold mt-8 mb-3">{children}</h2>,
+                h3: ({children}) => <h3 className="text-xl font-semibold mt-6 mb-2">{children}</h3>,
+                h4: ({children}) => <h4 className="text-lg font-semibold mt-4 mb-2">{children}</h4>,
+                
+                // Paragraphs
+                p: ({children}) => <p className="mb-4 leading-relaxed">{children}</p>,
+                
+                // Emphasis
+                strong: ({children}) => <strong className="font-semibold text-gray-800 dark:text-gray-200">{children}</strong>,
+                em: ({children}) => <em className="italic">{children}</em>,
+                
+                // Lists
+                ul: ({children}) => <ul className="list-disc list-inside mb-4 ml-4">{children}</ul>,
+                ol: ({children}) => <ol className="list-decimal list-inside mb-4 ml-4">{children}</ol>,
+                li: ({children}) => <li className="mb-1">{children}</li>,
+                
+                // Blockquote with card style
+                blockquote: ({children}) => (
+                  <blockquote className="blog-quote">
+                    {children}
+                  </blockquote>
+                ),
+                
+                // Links
+                a: ({href, children}) => (
+                  <a href={href} className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline">
+                    {children}
+                  </a>
+                ),
+                
+                // Images
+                img: ({src, alt}) => (
+                  <img src={src} alt={alt || ''} className="blog-inline-image" />
+                ),
+                
+                // Code blocks
+                code: ({className, children}) => {
+                  const isInline = !className || !className.includes('language-');
+                  if (isInline) {
+                    return <code className="bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded text-sm text-red-600 dark:text-red-400 font-mono">{children}</code>;
+                  }
+                  return (
+                    <code className={`${className} block bg-gray-900 text-gray-100 p-4 rounded-lg overflow-x-auto font-mono text-sm my-4`}>
+                      {children}
+                    </code>
+                  );
+                },
+                
+                // Pre blocks (code blocks)
+                pre: ({children}) => (
+                  <pre className="bg-gray-900 text-gray-100 p-4 rounded-lg overflow-x-auto my-4">
+                    {children}
+                  </pre>
+                ),
+                
+                // Tables
+                table: ({children}) => (
+                  <div className="overflow-x-auto my-6">
+                    <table className="blog-table">
+                      {children}
+                    </table>
+                  </div>
+                ),
+                thead: ({children}) => <thead className="bg-gray-100 dark:bg-gray-800">{children}</thead>,
+                tbody: ({children}) => <tbody>{children}</tbody>,
+                tr: ({children}) => <tr className="border-b border-gray-200 dark:border-gray-700">{children}</tr>,
+                th: ({children}) => <th className="px-4 py-3 text-left font-semibold">{children}</th>,
+                td: ({children}) => <td className="px-4 py-3">{children}</td>,
+                
+                // Horizontal rule
+                hr: () => <hr className="my-8 border-gray-300 dark:border-gray-700" />,
+                
+                // Line breaks
+                br: () => <br />,
+              }}
+            >
+              {markdown}
+            </ReactMarkdown>
+          </div>
         </div>
       </section>
       
@@ -161,7 +231,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   );
 }
 
-// 生成静态参数（可选，用于 SSG）
+// 生成静态参数
 export async function generateStaticParams() {
   const contentDir = path.join(process.cwd(), 'content', 'blog');
   

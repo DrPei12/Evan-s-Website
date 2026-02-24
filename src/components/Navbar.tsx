@@ -43,11 +43,17 @@ export default function Navbar() {
   }
 
   const getThemeIcon = () => {
+    // Always render the same icon on server and initial client render
+    // This prevents hydration mismatch
     if (!mounted) {
-      return <Sun size={20} suppressHydrationWarning />
+      return <Sun size={20} className="theme-icon" />
     }
-    if (theme === 'system') return <Monitor size={20} suppressHydrationWarning />
-    return resolvedTheme === 'dark' ? <Moon size={20} suppressHydrationWarning /> : <Sun size={20} suppressHydrationWarning />
+    const icon = theme === 'system' 
+      ? <Monitor size={20} className="theme-icon" />
+      : resolvedTheme === 'dark' 
+        ? <Moon size={20} className="theme-icon" /> 
+        : <Sun size={20} className="theme-icon" />
+    return icon
   }
 
   return (
@@ -61,7 +67,7 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link href="/" className="text-xl font-bold">
+          <Link href="/" className="text-xl font-bold" suppressHydrationWarning>
             Evan<span className="text-accent-500">.</span>
           </Link>
 

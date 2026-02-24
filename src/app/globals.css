@@ -363,6 +363,104 @@ body {
   color: #d1d5db;
 }
 
+/* Code blocks with proper formatting for ASCII art */
+pre {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  border-radius: 12px;
+  padding: 1.5em;
+  margin: 1.5em 0;
+  overflow-x: auto;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.dark pre {
+  background: linear-gradient(135deg, #0f172a 0%, #020617 100%);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+code {
+  font-family: 'SF Mono', 'Fira Code', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+  font-size: 0.9em;
+  line-height: 1.6;
+  color: #e2e8f0;
+}
+
+.dark code {
+  color: #e2e8f0;
+}
+
+/* Inline code styling */
+:not(pre) > code {
+  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+  padding: 0.2em 0.5em;
+  border-radius: 6px;
+  color: #dc2626;
+  font-size: 0.875em;
+}
+
+.dark :not(pre) > code {
+  background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
+  color: #fca5a5;
+}
+
+/* Blog content specific styles for ASCII diagrams */
+.blog-content pre {
+  white-space: pre;
+  font-family: 'SF Mono', 'Fira Code', 'Monaco', 'Inconsolata', 'Roboto Mono', 'Consolas', monospace;
+  font-size: 0.85em;
+  line-height: 1.5;
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  border-radius: 12px;
+  padding: 1.5em;
+  margin: 1.5em 0;
+  overflow-x: auto;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+}
+
+.blog-content pre code {
+  color: #e2e8f0;
+  background: transparent;
+  padding: 0;
+}
+
+.dark .blog-content pre {
+  background: linear-gradient(135deg, #0f172a 0%, #020617 100%);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* Ensure proper spacing for nested lists */
+.blog-content ul ul,
+.blog-content ol ol,
+.blog-content ul ol,
+.blog-content ol ul {
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+
+/* Hydration fix for theme icons - hide until mounted */
+.theme-icon {
+  opacity: 1;
+}
+
+/* Task list styling */
+.blog-content ul li:has(input[type="checkbox"]) {
+  list-style: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+}
+
+.blog-content ul li input[type="checkbox"] {
+  margin-top: 0.3em;
+  flex-shrink: 0;
+}
+
+/* Strikethrough for completed items */
+.blog-content ul li input[type="checkbox"]:checked + span {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
 /* Article page title enhancement */
 .article-title {
   background: linear-gradient(135deg, #1f2937 0%, #4b5563 100%);

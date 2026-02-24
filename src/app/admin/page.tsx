@@ -277,7 +277,7 @@ ${formData.content}`;
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '64px', marginBottom: '40px' }}>
           <h1 style={{ fontSize: '28px', fontWeight: 'bold' }}>📝 内容管理后台</h1>
           <div style={{ display: 'flex', gap: '8px' }}>
-            <button onClick={() => handleGit('commit', prompt('Commit 消息:'))} style={{ padding: '8px 16px', backgroundColor: '#374151', color: 'white', borderRadius: '8px', border: 'none', cursor: 'pointer' }}>Commit</button>
+            <button onClick={() => handleGit('commit', prompt('Commit 消息:') ?? undefined)} style={{ padding: '8px 16px', backgroundColor: '#374151', color: 'white', borderRadius: '8px', border: 'none', cursor: 'pointer' }}>Commit</button>
             <button onClick={() => handleGit('push')} style={{ padding: '8px 16px', backgroundColor: '#16a34a', color: 'white', borderRadius: '8px', border: 'none', cursor: 'pointer' }}>Push</button>
           </div>
         </div>
