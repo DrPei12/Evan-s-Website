@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import Image from 'next/image'
-import { ArrowRight, Github, Twitter } from 'lucide-react'
+import { ArrowRight, Github, Linkedin, Twitter } from 'lucide-react'
 
 export default function Hero() {
   return (
@@ -80,6 +80,15 @@ export default function Hero() {
                 aria-label="GitHub"
               >
                 <Github size={24} />
+              </a>
+              <a
+                href="https://www.linkedin.com/in/evan-payne-558a30362/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                aria-label="LinkedIn"
+              >
+                <Linkedin size={24} />
               </a>
               <a
                 href="https://twitter.com"
