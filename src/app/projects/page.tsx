@@ -164,7 +164,7 @@ export default function ProjectsPage() {
             open source work.
           </p>
           <a
-            href="https://github.com"
+            href="https://github.com/DrPei12"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-8 py-4 bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold rounded-lg hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors"

@@ -7,9 +7,9 @@ export default function Footer() {
   const currentYear = new Date().getFullYear()
 
   const socialLinks = [
-    { name: 'GitHub', href: 'https://github.com', icon: Github },
+    { name: 'GitHub', href: 'https://github.com/DrPei12', icon: Github },
     { name: 'Twitter', href: 'https://twitter.com', icon: Twitter },
-    { name: 'LinkedIn', href: 'https://linkedin.com', icon: Linkedin },
+    { name: 'LinkedIn', href: 'https://www.linkedin.com/in/evan-payne-558a30362/', icon: Linkedin },
     { name: 'Email', href: 'mailto:hello@evan.dev', icon: Mail },
   ]
 

@@ -49,9 +49,9 @@ export default function ContactPage() {
   ]
 
   const socialLinks = [
-    { name: 'GitHub', icon: Github, href: 'https://github.com' },
+    { name: 'GitHub', icon: Github, href: 'https://github.com/DrPei12' },
     { name: 'Twitter', icon: Twitter, href: 'https://twitter.com' },
-    { name: 'LinkedIn', icon: Linkedin, href: 'https://linkedin.com' },
+    { name: 'LinkedIn', icon: Linkedin, href: 'https://www.linkedin.com/in/evan-payne-558a30362/' },
   ]
 
   return (

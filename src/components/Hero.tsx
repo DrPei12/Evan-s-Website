@@ -73,7 +73,7 @@ export default function Hero() {
               transition={{ delay: 0.6 }}
             >
               <a
-                href="https://github.com"
+                href="https://github.com/DrPei12"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
