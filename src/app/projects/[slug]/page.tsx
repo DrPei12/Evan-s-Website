@@ -44,7 +44,18 @@ function parseGitHubRepository(url?: string): GitHubRepository | null {
 }
 
 function stripLeadingTitle(markdown: string) {
-  return markdown.replace(/^\s*#\s+.+?\r?\n+/, '').trim();
+  const lines = markdown.split(/\r?\n/);
+  const titleIndex = lines.findIndex((line, index) => index < 40 && line.trim().startsWith('# '));
+
+  if (titleIndex !== -1) {
+    lines.splice(titleIndex, 1);
+
+    while (lines[titleIndex] !== undefined && lines[titleIndex].trim() === '') {
+      lines.splice(titleIndex, 1);
+    }
+  }
+
+  return lines.join('\n').trim();
 }
 
 async function fetchGitHubReadme(repository: GitHubRepository): Promise<GitHubReadme | null> {
