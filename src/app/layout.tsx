@@ -20,6 +20,9 @@ export const metadata: Metadata = {
   authors: [{ name: 'Evan Payne' }],
   alternates: {
     canonical: '/',
+    types: {
+      'application/rss+xml': `${siteUrl}/rss.xml`,
+    },
   },
   openGraph: {
     title: 'Evan Payne - AI Engineer & Developer',

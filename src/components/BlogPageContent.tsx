@@ -1,19 +1,23 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, Calendar, Rss, Tag } from 'lucide-react'
 
 import { useLanguage } from '@/components/LanguageProvider'
 import type { BlogPostSummary } from '@/lib/blog'
 import { getDateLocale, messages } from '@/lib/i18n'
+import { siteUrl } from '@/lib/site'
 
 export default function BlogPageContent({
   posts,
 }: {
   posts: BlogPostSummary[]
 }) {
+  const [rssStatus, setRssStatus] = useState<'idle' | 'copied' | 'error'>('idle')
   const { language } = useLanguage()
   const t = messages[language].blog
+  const rssUrl = `${siteUrl}/rss.xml`
 
   const heroDescription =
     language === 'zh'
@@ -25,10 +29,34 @@ export default function BlogPageContent({
       ? '通过 RSS 跟进新文章，或者直接联系我聊一个想法。'
       : 'Follow the RSS feed for new posts, or reach out if you want to talk through an idea.'
 
-  const rssLabel =
-    language === 'zh' ? '通过 RSS 订阅' : 'Subscribe via RSS'
+  const rssLabel = language === 'zh' ? '复制 RSS 链接' : 'Copy RSS Link'
+  const rssHint =
+    language === 'zh'
+      ? 'RSS 需要在 Feedly、Inoreader 等阅读器中使用。点击下方按钮后，把链接粘贴到你的阅读器里。'
+      : 'RSS works in readers like Feedly or Inoreader. Copy the feed URL below and paste it into your reader.'
+  const rssStatusText =
+    language === 'zh'
+      ? {
+          copied: 'RSS 链接已复制到剪贴板。',
+          error: '当前无法自动复制，请使用下方原始链接。',
+          raw: '查看原始 RSS XML',
+        }
+      : {
+          copied: 'RSS link copied to your clipboard.',
+          error: 'Could not copy automatically. Use the raw feed link below.',
+          raw: 'View Raw RSS XML',
+        }
 
   const contactLabel = language === 'zh' ? '联系我' : 'Get In Touch'
+
+  const handleCopyRss = async () => {
+    try {
+      await navigator.clipboard.writeText(rssUrl)
+      setRssStatus('copied')
+    } catch {
+      setRssStatus('error')
+    }
+  }
 
   return (
     <div className="pt-20">
@@ -119,20 +147,33 @@ export default function BlogPageContent({
             {t.stayUpdated}
           </h2>
           <p className="text-xl opacity-90 mb-8">{updatesDescription}</p>
+          <p className="text-sm sm:text-base text-white/85 mb-6">{rssHint}</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a
-              href="/rss.xml"
+            <button
+              type="button"
+              onClick={handleCopyRss}
               className="inline-flex items-center justify-center gap-2 px-8 py-3 bg-white text-accent-500 font-bold rounded-lg hover:bg-gray-100 transition-colors"
             >
               <Rss size={18} />
               {rssLabel}
-            </a>
+            </button>
             <Link
               href="/contact"
               className="inline-flex items-center justify-center gap-2 px-8 py-3 border border-white/40 text-white font-bold rounded-lg hover:bg-white/10 transition-colors"
             >
               {contactLabel}
             </Link>
+          </div>
+          <div className="mt-4 flex flex-col items-center gap-2 text-sm">
+            {rssStatus !== 'idle' && <p className="text-white/90">{rssStatusText[rssStatus]}</p>}
+            <a
+              href="/rss.xml"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white/80 underline underline-offset-4 hover:text-white"
+            >
+              {rssStatusText.raw}
+            </a>
           </div>
         </div>
       </section>
