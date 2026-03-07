@@ -1,0 +1,127 @@
+import path from 'path';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+
+interface GitHubContext {
+  owner: string;
+  repo: string;
+  branch: string;
+  readmePath: string;
+}
+
+interface MarkdownContentProps {
+  markdown: string;
+  githubContext?: GitHubContext;
+}
+
+function isAbsoluteUrl(url: string) {
+  return /^(https?:|mailto:|tel:)/i.test(url);
+}
+
+function resolveGitHubUrl(url: string, githubContext: GitHubContext, useRaw: boolean) {
+  if (!url || isAbsoluteUrl(url) || url.startsWith('#')) {
+    return url;
+  }
+
+  const readmeDirectory = githubContext.readmePath.includes('/')
+    ? path.posix.dirname(githubContext.readmePath)
+    : '';
+  const relativePath = url.startsWith('/')
+    ? url.slice(1)
+    : path.posix.normalize(path.posix.join(readmeDirectory, url));
+
+  if (useRaw) {
+    return `https://raw.githubusercontent.com/${githubContext.owner}/${githubContext.repo}/${githubContext.branch}/${relativePath}`;
+  }
+
+  return `https://github.com/${githubContext.owner}/${githubContext.repo}/blob/${githubContext.branch}/${relativePath}`;
+}
+
+export default function MarkdownContent({ markdown, githubContext }: MarkdownContentProps) {
+  return (
+    <div className="markdown-content text-gray-700 dark:text-gray-300">
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          h1: ({ children }) => <h1 className="text-3xl font-bold mt-10 mb-4 text-gray-900 dark:text-white">{children}</h1>,
+          h2: ({ children }) => <h2 className="text-2xl font-bold mt-10 mb-4 text-gray-900 dark:text-white">{children}</h2>,
+          h3: ({ children }) => <h3 className="text-xl font-semibold mt-8 mb-3 text-gray-900 dark:text-white">{children}</h3>,
+          h4: ({ children }) => <h4 className="text-lg font-semibold mt-6 mb-2 text-gray-900 dark:text-white">{children}</h4>,
+          p: ({ children }) => <p className="mb-5 leading-8">{children}</p>,
+          strong: ({ children }) => <strong className="font-semibold text-gray-900 dark:text-white">{children}</strong>,
+          em: ({ children }) => <em className="italic">{children}</em>,
+          ul: ({ children }) => <ul className="mb-6 ml-6 list-disc space-y-2">{children}</ul>,
+          ol: ({ children }) => <ol className="mb-6 ml-6 list-decimal space-y-2">{children}</ol>,
+          li: ({ children }) => <li className="leading-8">{children}</li>,
+          blockquote: ({ children }) => (
+            <blockquote className="my-6 rounded-2xl border border-gray-200 bg-gray-50 px-6 py-4 italic text-gray-700 dark:border-gray-700 dark:bg-gray-800/80 dark:text-gray-200">
+              {children}
+            </blockquote>
+          ),
+          a: ({ href = '', children }) => {
+            const resolvedHref = typeof href === 'string' ? href : String(href);
+
+            return (
+            <a
+              href={githubContext ? resolveGitHubUrl(resolvedHref, githubContext, false) : resolvedHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-accent-600 underline decoration-accent-200 underline-offset-4 transition-colors hover:text-accent-700 dark:text-accent-400 dark:decoration-accent-700 dark:hover:text-accent-300"
+            >
+              {children}
+            </a>
+            );
+          },
+          img: ({ src = '', alt = '' }) => {
+            const resolvedSrc = typeof src === 'string' ? src : String(src);
+
+            return (
+            <img
+              src={githubContext ? resolveGitHubUrl(resolvedSrc, githubContext, true) : resolvedSrc}
+              alt={alt}
+              className="my-8 w-full rounded-2xl border border-gray-200 shadow-sm dark:border-gray-700"
+            />
+            );
+          },
+          code: ({ className, children }) => {
+            const isInline = !className || !className.includes('language-');
+
+            if (isInline) {
+              return (
+                <code className="rounded-md bg-gray-100 px-1.5 py-0.5 font-mono text-sm text-pink-700 dark:bg-gray-800 dark:text-pink-300">
+                  {children}
+                </code>
+              );
+            }
+
+            return (
+              <code className={`${className} block overflow-x-auto rounded-2xl bg-gray-950 p-4 font-mono text-sm text-gray-100`}>
+                {children}
+              </code>
+            );
+          },
+          pre: ({ children }) => (
+            <pre className="my-6 overflow-x-auto rounded-2xl bg-gray-950 p-4 text-sm text-gray-100 shadow-sm">
+              {children}
+            </pre>
+          ),
+          table: ({ children }) => (
+            <div className="my-8 overflow-x-auto rounded-2xl border border-gray-200 dark:border-gray-700">
+              <table className="min-w-full divide-y divide-gray-200 text-left text-sm dark:divide-gray-700">
+                {children}
+              </table>
+            </div>
+          ),
+          thead: ({ children }) => <thead className="bg-gray-50 dark:bg-gray-800">{children}</thead>,
+          tbody: ({ children }) => <tbody className="divide-y divide-gray-200 dark:divide-gray-700">{children}</tbody>,
+          tr: ({ children }) => <tr>{children}</tr>,
+          th: ({ children }) => <th className="px-4 py-3 font-semibold text-gray-900 dark:text-white">{children}</th>,
+          td: ({ children }) => <td className="px-4 py-3 align-top">{children}</td>,
+          hr: () => <hr className="my-10 border-gray-200 dark:border-gray-700" />,
+        }}
+      >
+        {markdown}
+      </ReactMarkdown>
+    </div>
+  );
+}
