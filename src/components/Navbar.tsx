@@ -4,16 +4,10 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, Sun, Moon, Monitor } from 'lucide-react'
+import { Menu, X, Sun, Moon, Monitor, Globe } from 'lucide-react'
 import { useTheme } from 'next-themes'
-
-const navItems = [
-  { name: 'Home', href: '/' },
-  { name: 'About', href: '/about' },
-  { name: 'Projects', href: '/projects' },
-  { name: 'Blog', href: '/blog' },
-  { name: 'Contact', href: '/contact' },
-]
+import { useLanguage } from '@/components/LanguageProvider'
+import { messages } from '@/lib/i18n'
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
@@ -21,6 +15,15 @@ export default function Navbar() {
   const [mounted, setMounted] = useState(false)
   const pathname = usePathname()
   const { theme, setTheme, resolvedTheme } = useTheme()
+  const { language, toggleLanguage } = useLanguage()
+  const t = messages[language]
+  const navItems = [
+    { name: t.navbar.home, href: '/' },
+    { name: t.navbar.about, href: '/about' },
+    { name: t.navbar.projects, href: '/projects' },
+    { name: t.navbar.blog, href: '/blog' },
+    { name: t.navbar.contact, href: '/contact' },
+  ]
 
   useEffect(() => {
     setMounted(true)
@@ -43,18 +46,23 @@ export default function Navbar() {
   }
 
   const getThemeIcon = () => {
-    // Always render the same icon on server and initial client render
-    // This prevents hydration mismatch
     if (!mounted) {
       return <Sun size={20} className="theme-icon" />
     }
-    const icon = theme === 'system' 
-      ? <Monitor size={20} className="theme-icon" />
-      : resolvedTheme === 'dark' 
-        ? <Moon size={20} className="theme-icon" /> 
-        : <Sun size={20} className="theme-icon" />
-    return icon
+
+    return theme === 'system' ? (
+      <Monitor size={20} className="theme-icon" />
+    ) : resolvedTheme === 'dark' ? (
+      <Moon size={20} className="theme-icon" />
+    ) : (
+      <Sun size={20} className="theme-icon" />
+    )
   }
+
+  const languageButtonClass =
+    language === 'zh'
+      ? 'bg-accent-50 text-accent-500 dark:bg-accent-900/20 dark:text-accent-400'
+      : 'hover:bg-gray-100 dark:hover:bg-gray-800'
 
   return (
     <nav
@@ -66,12 +74,10 @@ export default function Navbar() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          {/* Logo */}
           <Link href="/" className="text-xl font-bold" suppressHydrationWarning>
             Evan<span className="text-accent-500">.</span>
           </Link>
 
-          {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-8">
             {navItems.map((item) => (
               <Link
@@ -95,24 +101,40 @@ export default function Navbar() {
               </Link>
             ))}
 
-            {/* Theme Toggle */}
             <button
               onClick={cycleTheme}
               className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-              aria-label="Toggle theme"
+              aria-label={t.navbar.theme}
+              title={t.navbar.theme}
             >
               {getThemeIcon()}
             </button>
+            <button
+              onClick={toggleLanguage}
+              className={`p-2 rounded-lg transition-colors ${languageButtonClass}`}
+              aria-label={t.navbar.language}
+              title={t.navbar.language}
+            >
+              <Globe size={20} />
+            </button>
           </div>
 
-          {/* Mobile Menu Button */}
           <div className="md:hidden flex items-center space-x-4">
             <button
               onClick={cycleTheme}
               className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-              aria-label="Toggle theme"
+              aria-label={t.navbar.theme}
+              title={t.navbar.theme}
             >
               {getThemeIcon()}
+            </button>
+            <button
+              onClick={toggleLanguage}
+              className={`p-2 rounded-lg transition-colors ${languageButtonClass}`}
+              aria-label={t.navbar.language}
+              title={t.navbar.language}
+            >
+              <Globe size={20} />
             </button>
             <button
               onClick={() => setIsOpen(!isOpen)}
@@ -125,7 +147,6 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Menu */}
       <AnimatePresence>
         {isOpen && (
           <motion.div

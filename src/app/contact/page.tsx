@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Mail, Github, Twitter, Linkedin, MapPin, Send } from 'lucide-react'
+import { messages } from '@/lib/i18n'
+import { useLanguage } from '@/components/LanguageProvider'
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -14,11 +16,12 @@ export default function ContactPage() {
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>(
     'idle'
   )
+  const { language } = useLanguage()
+  const t = messages[language].contact
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setStatus('sending')
-    // Simulate form submission
     await new Promise((resolve) => setTimeout(resolve, 1500))
     setStatus('success')
     setFormData({ name: '', email: '', subject: '', message: '' })
@@ -36,14 +39,14 @@ export default function ContactPage() {
   const contactInfo = [
     {
       icon: Mail,
-      label: 'Email',
+      label: t.email,
       value: 'hello@evan.dev',
       href: 'mailto:hello@evan.dev',
     },
     {
       icon: MapPin,
-      label: 'Location',
-      value: 'Shanghai, China',
+      label: t.location,
+      value: t.locationValue,
       href: null,
     },
   ]
@@ -51,12 +54,15 @@ export default function ContactPage() {
   const socialLinks = [
     { name: 'GitHub', icon: Github, href: 'https://github.com/DrPei12' },
     { name: 'Twitter', icon: Twitter, href: 'https://twitter.com' },
-    { name: 'LinkedIn', icon: Linkedin, href: 'https://www.linkedin.com/in/evan-payne-558a30362/' },
+    {
+      name: 'LinkedIn',
+      icon: Linkedin,
+      href: 'https://www.linkedin.com/in/evan-payne-558a30362/',
+    },
   ]
 
   return (
     <div className="pt-20">
-      {/* Hero */}
       <section className="py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
@@ -65,26 +71,23 @@ export default function ContactPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <h1 className="text-4xl sm:text-5xl font-bold mb-6">Contact</h1>
+            <h1 className="text-4xl sm:text-5xl font-bold mb-6">{t.title}</h1>
             <p className="text-xl text-gray-600 dark:text-gray-300">
-              Have a project in mind or just want to say hello? I'd love to hear
-              from you.
+              {t.description}
             </p>
           </motion.div>
         </div>
       </section>
 
-      {/* Contact Content */}
       <section className="pb-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-            {/* Contact Form */}
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.2 }}
             >
-              <h2 className="text-2xl font-bold mb-6">Send a Message</h2>
+              <h2 className="text-2xl font-bold mb-6">{t.sendMessageTitle}</h2>
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
@@ -92,7 +95,7 @@ export default function ContactPage() {
                       htmlFor="name"
                       className="block text-sm font-medium mb-2"
                     >
-                      Name
+                      {t.name}
                     </label>
                     <input
                       type="text"
@@ -102,7 +105,7 @@ export default function ContactPage() {
                       onChange={handleChange}
                       required
                       className="w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-accent-500 transition-colors"
-                      placeholder="Your name"
+                      placeholder={t.namePlaceholder}
                     />
                   </div>
                   <div>
@@ -110,7 +113,7 @@ export default function ContactPage() {
                       htmlFor="email"
                       className="block text-sm font-medium mb-2"
                     >
-                      Email
+                      {t.email}
                     </label>
                     <input
                       type="email"
@@ -120,7 +123,7 @@ export default function ContactPage() {
                       onChange={handleChange}
                       required
                       className="w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-accent-500 transition-colors"
-                      placeholder="your@email.com"
+                      placeholder={t.emailPlaceholder}
                     />
                   </div>
                 </div>
@@ -130,7 +133,7 @@ export default function ContactPage() {
                     htmlFor="subject"
                     className="block text-sm font-medium mb-2"
                   >
-                    Subject
+                    {t.subject}
                   </label>
                   <input
                     type="text"
@@ -140,7 +143,7 @@ export default function ContactPage() {
                     onChange={handleChange}
                     required
                     className="w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-accent-500 transition-colors"
-                    placeholder="What's this about?"
+                    placeholder={t.subjectPlaceholder}
                   />
                 </div>
 
@@ -149,7 +152,7 @@ export default function ContactPage() {
                     htmlFor="message"
                     className="block text-sm font-medium mb-2"
                   >
-                    Message
+                    {t.message}
                   </label>
                   <textarea
                     id="message"
@@ -159,7 +162,7 @@ export default function ContactPage() {
                     required
                     rows={6}
                     className="w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-accent-500 transition-colors resize-none"
-                    placeholder="Your message..."
+                    placeholder={t.messagePlaceholder}
                   />
                 </div>
 
@@ -190,11 +193,11 @@ export default function ContactPage() {
                           d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                         />
                       </svg>
-                      Sending...
+                      {t.sending}
                     </>
                   ) : (
                     <>
-                      Send Message
+                      {t.send}
                       <Send className="ml-2" size={20} />
                     </>
                   )}
@@ -206,21 +209,19 @@ export default function ContactPage() {
                     animate={{ opacity: 1, y: 0 }}
                     className="text-green-500 text-center"
                   >
-                    Message sent successfully! I'll get back to you soon.
+                    {t.success}
                   </motion.p>
                 )}
               </form>
             </motion.div>
 
-            {/* Contact Info */}
             <motion.div
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.3 }}
             >
-              <h2 className="text-2xl font-bold mb-6">Get In Touch</h2>
+              <h2 className="text-2xl font-bold mb-6">{t.getInTouchTitle}</h2>
 
-              {/* Contact Information */}
               <div className="space-y-4 mb-8">
                 {contactInfo.map((item) => (
                   <div
@@ -228,10 +229,7 @@ export default function ContactPage() {
                     className="flex items-center gap-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg"
                   >
                     <div className="p-3 bg-accent-100 dark:bg-accent-900/30 rounded-full">
-                      <item.icon
-                        size={24}
-                        className="text-accent-500"
-                      />
+                      <item.icon size={24} className="text-accent-500" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -252,8 +250,7 @@ export default function ContactPage() {
                 ))}
               </div>
 
-              {/* Social Links */}
-              <h3 className="text-lg font-bold mb-4">Follow Me</h3>
+              <h3 className="text-lg font-bold mb-4">{t.followMe}</h3>
               <div className="flex gap-4">
                 {socialLinks.map((social) => (
                   <a
@@ -272,13 +269,10 @@ export default function ContactPage() {
                 ))}
               </div>
 
-              {/* Availability */}
               <div className="mt-8 p-6 bg-accent-50 dark:bg-accent-900/20 rounded-xl">
-                <h3 className="font-bold mb-2">Availability</h3>
+                <h3 className="font-bold mb-2">{t.availabilityTitle}</h3>
                 <p className="text-gray-600 dark:text-gray-300 text-sm">
-                  I'm currently open to new projects and collaborations. Feel
-                  free to reach out if you have an interesting idea or need help
-                  with an AI/ML project.
+                  {t.availabilityDescription}
                 </p>
               </div>
             </motion.div>
