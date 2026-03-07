@@ -103,7 +103,7 @@ export default function Navbar() {
 
             <button
               onClick={cycleTheme}
-              className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 transition-colors"
               aria-label={t.navbar.theme}
               title={t.navbar.theme}
             >
@@ -111,7 +111,7 @@ export default function Navbar() {
             </button>
             <button
               onClick={toggleLanguage}
-              className={`p-2 rounded-lg transition-colors ${languageButtonClass}`}
+              className={`p-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 transition-colors ${languageButtonClass}`}
               aria-label={t.navbar.language}
               aria-pressed={language === 'zh'}
               title={t.navbar.language}
@@ -123,7 +123,7 @@ export default function Navbar() {
           <div className="md:hidden flex items-center space-x-4">
             <button
               onClick={cycleTheme}
-              className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 transition-colors"
               aria-label={t.navbar.theme}
               title={t.navbar.theme}
             >
@@ -131,7 +131,7 @@ export default function Navbar() {
             </button>
             <button
               onClick={toggleLanguage}
-              className={`p-2 rounded-lg transition-colors ${languageButtonClass}`}
+              className={`p-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 transition-colors ${languageButtonClass}`}
               aria-label={t.navbar.language}
               aria-pressed={language === 'zh'}
               title={t.navbar.language}
