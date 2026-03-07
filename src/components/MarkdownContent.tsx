@@ -1,5 +1,6 @@
 import path from 'path';
 import ReactMarkdown from 'react-markdown';
+import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
 
 interface GitHubContext {
@@ -41,6 +42,7 @@ export default function MarkdownContent({ markdown, githubContext }: MarkdownCon
   return (
     <div className="markdown-content text-gray-700 dark:text-gray-300">
       <ReactMarkdown
+        rehypePlugins={[rehypeRaw]}
         remarkPlugins={[remarkGfm]}
         components={{
           h1: ({ children }) => <h1 className="text-3xl font-bold mt-10 mb-4 text-gray-900 dark:text-white">{children}</h1>,
@@ -48,6 +50,20 @@ export default function MarkdownContent({ markdown, githubContext }: MarkdownCon
           h3: ({ children }) => <h3 className="text-xl font-semibold mt-8 mb-3 text-gray-900 dark:text-white">{children}</h3>,
           h4: ({ children }) => <h4 className="text-lg font-semibold mt-6 mb-2 text-gray-900 dark:text-white">{children}</h4>,
           p: ({ children }) => <p className="mb-5 leading-8">{children}</p>,
+          div: ({ children, ...props }: any) => {
+            const align = typeof props.align === 'string' ? props.align : '';
+
+            return (
+              <div
+                {...props}
+                className={['my-6', props.className, align === 'center' ? 'text-center' : '']
+                  .filter(Boolean)
+                  .join(' ')}
+              >
+                {children}
+              </div>
+            );
+          },
           strong: ({ children }) => <strong className="font-semibold text-gray-900 dark:text-white">{children}</strong>,
           em: ({ children }) => <em className="italic">{children}</em>,
           ul: ({ children }) => <ul className="mb-6 ml-6 list-disc space-y-2">{children}</ul>,
@@ -79,7 +95,7 @@ export default function MarkdownContent({ markdown, githubContext }: MarkdownCon
             <img
               src={githubContext ? resolveGitHubUrl(resolvedSrc, githubContext, true) : resolvedSrc}
               alt={alt}
-              className="my-8 w-full rounded-2xl border border-gray-200 shadow-sm dark:border-gray-700"
+              className="my-8 block h-auto max-h-[28rem] max-w-full rounded-2xl border border-gray-200 shadow-sm dark:border-gray-700"
             />
             );
           },
