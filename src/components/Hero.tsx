@@ -3,9 +3,11 @@
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import Image from 'next/image'
-import { ArrowRight, Github, Linkedin, Twitter } from 'lucide-react'
+import { ArrowRight, Github, Linkedin } from 'lucide-react'
 import { useLanguage } from '@/components/LanguageProvider'
+import XIcon from '@/components/icons/XIcon'
 import { messages } from '@/lib/i18n'
+import { profileLinks } from '@/lib/profile'
 
 export default function Hero() {
   const { language } = useLanguage()
@@ -74,7 +76,7 @@ export default function Hero() {
               transition={{ delay: 0.6 }}
             >
               <a
-                href="https://github.com/DrPei12"
+                href={profileLinks.github}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
@@ -83,7 +85,7 @@ export default function Hero() {
                 <Github size={24} />
               </a>
               <a
-                href="https://www.linkedin.com/in/evan-payne-558a30362/"
+                href={profileLinks.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
@@ -92,13 +94,13 @@ export default function Hero() {
                 <Linkedin size={24} />
               </a>
               <a
-                href="https://twitter.com"
+                href={profileLinks.x}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                aria-label="Twitter"
+                aria-label="X"
               >
-                <Twitter size={24} />
+                <XIcon width={24} height={24} />
               </a>
             </motion.div>
           </motion.div>

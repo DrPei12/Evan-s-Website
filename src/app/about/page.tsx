@@ -7,12 +7,13 @@ import {
   Zap,
   Users,
   Github,
-  Twitter,
   Linkedin,
   Mail,
 } from 'lucide-react'
 import { messages } from '@/lib/i18n'
 import { useLanguage } from '@/components/LanguageProvider'
+import XIcon from '@/components/icons/XIcon'
+import { profileLinks } from '@/lib/profile'
 
 export default function AboutPage() {
   const { language } = useLanguage()
@@ -164,15 +165,15 @@ export default function AboutPage() {
               {
                 name: 'GitHub',
                 icon: Github,
-                href: 'https://github.com/DrPei12',
+                href: profileLinks.github,
               },
-              { name: 'Twitter', icon: Twitter, href: 'https://twitter.com' },
+              { name: 'X', icon: XIcon, href: profileLinks.x },
               {
                 name: 'LinkedIn',
                 icon: Linkedin,
-                href: 'https://www.linkedin.com/in/evan-payne-558a30362/',
+                href: profileLinks.linkedin,
               },
-              { name: 'Email', icon: Mail, href: 'mailto:hello@evan.dev' },
+              { name: 'Email', icon: Mail, href: profileLinks.email },
             ].map((social) => (
               <a
                 key={social.name}

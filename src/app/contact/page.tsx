@@ -2,9 +2,11 @@
 
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Mail, Github, Twitter, Linkedin, MapPin, Send } from 'lucide-react'
+import { Mail, Github, Linkedin, MapPin, Send } from 'lucide-react'
+import XIcon from '@/components/icons/XIcon'
 import { messages } from '@/lib/i18n'
 import { useLanguage } from '@/components/LanguageProvider'
+import { contactEmail, profileLinks } from '@/lib/profile'
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -12,24 +14,76 @@ export default function ContactPage() {
     email: '',
     subject: '',
     message: '',
+    website: '',
   })
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>(
     'idle'
   )
+  const [feedback, setFeedback] = useState('')
   const { language } = useLanguage()
   const t = messages[language].contact
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setStatus('sending')
-    await new Promise((resolve) => setTimeout(resolve, 1500))
-    setStatus('success')
-    setFormData({ name: '', email: '', subject: '', message: '' })
+    setFeedback('')
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      })
+
+      const result = (await response.json().catch(() => null)) as
+        | { message?: string }
+        | null
+
+      if (!response.ok) {
+        throw new Error(
+          result?.message ??
+            (language === 'zh'
+              ? '消息发送失败，请稍后重试。'
+              : 'Unable to send your message right now. Please try again later.')
+        )
+      }
+
+      setStatus('success')
+      setFeedback(
+        result?.message ??
+          (language === 'zh'
+            ? '消息发送成功，我会尽快回复你。'
+            : "Message sent successfully! I'll get back to you soon.")
+      )
+      setFormData({
+        name: '',
+        email: '',
+        subject: '',
+        message: '',
+        website: '',
+      })
+    } catch (error) {
+      setStatus('error')
+      setFeedback(
+        error instanceof Error
+          ? error.message
+          : language === 'zh'
+            ? '消息发送失败，请稍后重试。'
+            : 'Unable to send your message right now. Please try again later.'
+      )
+    }
   }
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
+    if (status !== 'idle') {
+      setStatus('idle')
+      setFeedback('')
+    }
+
     setFormData((prev) => ({
       ...prev,
       [e.target.name]: e.target.value,
@@ -40,8 +94,8 @@ export default function ContactPage() {
     {
       icon: Mail,
       label: t.email,
-      value: 'hello@evan.dev',
-      href: 'mailto:hello@evan.dev',
+      value: contactEmail,
+      href: profileLinks.email,
     },
     {
       icon: MapPin,
@@ -52,12 +106,12 @@ export default function ContactPage() {
   ]
 
   const socialLinks = [
-    { name: 'GitHub', icon: Github, href: 'https://github.com/DrPei12' },
-    { name: 'Twitter', icon: Twitter, href: 'https://twitter.com' },
+    { name: 'GitHub', icon: Github, href: profileLinks.github },
+    { name: 'X', icon: XIcon, href: profileLinks.x },
     {
       name: 'LinkedIn',
       icon: Linkedin,
-      href: 'https://www.linkedin.com/in/evan-payne-558a30362/',
+      href: profileLinks.linkedin,
     },
   ]
 
@@ -89,6 +143,16 @@ export default function ContactPage() {
             >
               <h2 className="text-2xl font-bold mb-6">{t.sendMessageTitle}</h2>
               <form onSubmit={handleSubmit} className="space-y-6">
+                <input
+                  type="text"
+                  name="website"
+                  value={formData.website}
+                  onChange={handleChange}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  className="hidden"
+                  aria-hidden="true"
+                />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
                     <label
@@ -209,7 +273,17 @@ export default function ContactPage() {
                     animate={{ opacity: 1, y: 0 }}
                     className="text-green-500 text-center"
                   >
-                    {t.success}
+                    {feedback || t.success}
+                  </motion.p>
+                )}
+
+                {status === 'error' && (
+                  <motion.p
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="text-red-500 text-center"
+                  >
+                    {feedback}
                   </motion.p>
                 )}
               </form>

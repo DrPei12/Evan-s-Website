@@ -1,9 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import { Github, Twitter, Linkedin, Mail } from 'lucide-react'
+import { Github, Linkedin, Mail } from 'lucide-react'
+import XIcon from '@/components/icons/XIcon'
 import { messages } from '@/lib/i18n'
 import { useLanguage } from '@/components/LanguageProvider'
+import { profileLinks } from '@/lib/profile'
 
 export default function Footer() {
   const currentYear = new Date().getFullYear()
@@ -11,14 +13,14 @@ export default function Footer() {
   const t = messages[language].footer
 
   const socialLinks = [
-    { name: 'GitHub', href: 'https://github.com/DrPei12', icon: Github },
-    { name: 'Twitter', href: 'https://twitter.com', icon: Twitter },
+    { name: 'GitHub', href: profileLinks.github, icon: Github },
+    { name: 'X', href: profileLinks.x, icon: XIcon },
     {
       name: 'LinkedIn',
-      href: 'https://www.linkedin.com/in/evan-payne-558a30362/',
+      href: profileLinks.linkedin,
       icon: Linkedin,
     },
-    { name: 'Email', href: 'mailto:hello@evan.dev', icon: Mail },
+    { name: 'Email', href: profileLinks.email, icon: Mail },
   ]
 
   return (
