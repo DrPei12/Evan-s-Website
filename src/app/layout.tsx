@@ -5,18 +5,32 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import ThemeProvider from '@/components/ThemeProvider'
 import LanguageProvider from '@/components/LanguageProvider'
+import { siteUrl } from '@/lib/site'
 
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Evan Payne - AI Engineer & Developer',
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: 'Evan Payne - AI Engineer & Developer',
+    template: '%s | Evan Payne',
+  },
   description: 'Personal portfolio website showcasing projects and thoughts on AI, development, and technology.',
   keywords: ['AI Engineer', 'Developer', 'Portfolio', 'Next.js', 'TypeScript'],
   authors: [{ name: 'Evan Payne' }],
+  alternates: {
+    canonical: '/',
+  },
   openGraph: {
     title: 'Evan Payne - AI Engineer & Developer',
     description: 'Personal portfolio website showcasing projects and thoughts.',
     type: 'website',
+    url: '/',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'Evan Payne - AI Engineer & Developer',
+    description: 'Personal portfolio website showcasing projects and thoughts.',
   },
 }
 

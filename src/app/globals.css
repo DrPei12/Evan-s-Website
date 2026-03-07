@@ -75,7 +75,7 @@ body {
   margin: 0 auto;
 }
 
-.blog-content.dark {
+.dark .blog-content {
   color: #d1d5db;
 }
 
@@ -92,12 +92,12 @@ body {
   line-height: 1.3;
 }
 
-.blog-content.dark h1,
-.blog-content.dark h2,
-.blog-content.dark h3,
-.blog-content.dark h4,
-.blog-content.dark h5,
-.blog-content.dark h6 {
+.dark .blog-content h1,
+.dark .blog-content h2,
+.dark .blog-content h3,
+.dark .blog-content h4,
+.dark .blog-content h5,
+.dark .blog-content h6 {
   color: #f3f4f6;
 }
 
@@ -109,10 +109,9 @@ body {
 .blog-content p {
   margin-bottom: 1.5em;
   color: #4b5563;
-  leading-relaxed: true;
 }
 
-.blog-content.dark p {
+.dark .blog-content p {
   color: #9ca3af;
 }
 
@@ -121,7 +120,7 @@ body {
   font-weight: 600;
 }
 
-.blog-content.dark strong {
+.dark .blog-content strong {
   color: #e5e7eb;
 }
 
@@ -130,7 +129,7 @@ body {
   font-style: italic;
 }
 
-.blog-content.dark em {
+.dark .blog-content em {
   color: #9ca3af;
 }
 
@@ -141,8 +140,8 @@ body {
   color: #4b5563;
 }
 
-.blog-content.dark ul,
-.blog-content.dark ol {
+.dark .blog-content ul,
+.dark .blog-content ol {
   color: #9ca3af;
 }
 
@@ -160,11 +159,11 @@ body {
   color: #1d4ed8;
 }
 
-.blog-content.dark a {
+.dark .blog-content a {
   color: #60a5fa;
 }
 
-.blog-content.dark a:hover {
+.dark .blog-content a:hover {
   color: #93c5fd;
 }
 
@@ -176,7 +175,7 @@ body {
   color: #dc2626;
 }
 
-.blog-content.dark code {
+.dark .blog-content code {
   background: #374151;
   color: #fca5a5;
 }
@@ -195,7 +194,7 @@ body {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
-.blog-content.dark blockquote {
+.dark .blog-content blockquote {
   background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
   border-color: #818cf8;
   color: #cbd5e1;
@@ -213,7 +212,7 @@ body {
   font-family: Georgia, serif;
 }
 
-.blog-content.dark blockquote::before {
+.dark .blog-content blockquote::before {
   color: #818cf8;
   opacity: 0.4;
 }
@@ -233,7 +232,7 @@ body {
   background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
 }
 
-.blog-content.dark thead {
+.dark .blog-content thead {
   background: linear-gradient(135deg, #334155 0%, #475569 100%);
 }
 
@@ -245,7 +244,7 @@ body {
   border-bottom: 2px solid #e2e8f0;
 }
 
-.blog-content.dark th {
+.dark .blog-content th {
   color: #f1f5f9;
   border-color: #475569;
 }
@@ -259,11 +258,11 @@ body {
   background-color: #fafafa;
 }
 
-.blog-content.dark tbody tr:nth-child(even) {
+.dark .blog-content tbody tr:nth-child(even) {
   background-color: #1e293b;
 }
 
-.blog-content.dark tbody tr {
+.dark .blog-content tbody tr {
   border-color: #334155;
 }
 
@@ -271,7 +270,7 @@ body {
   background-color: #f8fafc;
 }
 
-.blog-content.dark tbody tr:hover {
+.dark .blog-content tbody tr:hover {
   background-color: #334155;
 }
 
@@ -280,7 +279,7 @@ body {
   color: #475569;
 }
 
-.blog-content.dark td {
+.dark .blog-content td {
   color: #cbd5e1;
 }
 
@@ -292,7 +291,7 @@ body {
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
-.blog-content.dark img {
+.dark .blog-content img {
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
 }
 
@@ -304,7 +303,7 @@ body {
   height: 1px;
 }
 
-.blog-content.dark hr {
+.dark .blog-content hr {
   border-color: #475569;
   background: linear-gradient(90deg, transparent 0%, #818cf8 50%, transparent 100%);
 }
