@@ -113,6 +113,7 @@ export default function Navbar() {
               onClick={toggleLanguage}
               className={`p-2 rounded-lg transition-colors ${languageButtonClass}`}
               aria-label={t.navbar.language}
+              aria-pressed={language === 'zh'}
               title={t.navbar.language}
             >
               <Globe size={20} />
@@ -132,6 +133,7 @@ export default function Navbar() {
               onClick={toggleLanguage}
               className={`p-2 rounded-lg transition-colors ${languageButtonClass}`}
               aria-label={t.navbar.language}
+              aria-pressed={language === 'zh'}
               title={t.navbar.language}
             >
               <Globe size={20} />
