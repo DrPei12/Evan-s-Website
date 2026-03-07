@@ -2,14 +2,22 @@
 
 import Link from 'next/link'
 import { Github, Twitter, Linkedin, Mail } from 'lucide-react'
+import { messages } from '@/lib/i18n'
+import { useLanguage } from '@/components/LanguageProvider'
 
 export default function Footer() {
   const currentYear = new Date().getFullYear()
+  const { language } = useLanguage()
+  const t = messages[language].footer
 
   const socialLinks = [
     { name: 'GitHub', href: 'https://github.com/DrPei12', icon: Github },
     { name: 'Twitter', href: 'https://twitter.com', icon: Twitter },
-    { name: 'LinkedIn', href: 'https://www.linkedin.com/in/evan-payne-558a30362/', icon: Linkedin },
+    {
+      name: 'LinkedIn',
+      href: 'https://www.linkedin.com/in/evan-payne-558a30362/',
+      icon: Linkedin,
+    },
     { name: 'Email', href: 'mailto:hello@evan.dev', icon: Mail },
   ]
 
@@ -17,17 +25,15 @@ export default function Footer() {
     <footer className="bg-gray-50 dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="flex flex-col md:flex-row justify-between items-center">
-          {/* Logo and Description */}
           <div className="mb-6 md:mb-0 text-center md:text-left">
             <Link href="/" className="text-xl font-bold">
               Evan<span className="text-accent-500">.</span>
             </Link>
             <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-              AI Engineer & Developer
+              {t.role}
             </p>
           </div>
 
-          {/* Social Links */}
           <div className="flex items-center space-x-6">
             {socialLinks.map((link) => (
               <a
@@ -44,10 +50,9 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Copyright */}
         <div className="mt-8 pt-8 border-t border-gray-200 dark:border-gray-800">
           <p className="text-center text-sm text-gray-500 dark:text-gray-400">
-            © {currentYear} Evan Payne. All rights reserved.
+            &copy; {currentYear} Evan Payne. {t.rights}
           </p>
         </div>
       </div>
