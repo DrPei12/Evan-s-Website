@@ -25,6 +25,13 @@ Eon Systems PBC，这家位于澳大利亚的生物技术公司，用这段视�
 
 我看完视频后的第一反应是：这感觉既令人兴奋，又有点不安。
 
+<video controls preload="metadata" playsinline>
+  <source src="/videos/fruit-fly-brain-emulation.mp4" type="video/mp4" />
+  你的浏览器暂不支持视频播放。
+</video>
+
+*上面这段视频展示的，就是数字果蝇在仿真引擎中的运行画面。它不只是一个静态模型，而是一个能接收感觉输入、产生行为输出的具身化系统。*
+
 ---
 
 ## 第一章：技术突破——从连接组到行为

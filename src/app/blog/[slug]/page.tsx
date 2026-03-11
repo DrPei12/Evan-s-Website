@@ -3,6 +3,7 @@ import path from 'path';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
 
 // 解析 frontmatter
@@ -133,6 +134,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         <div className="max-w-4xl mx-auto px-4">
           <div className="blog-content">
             <ReactMarkdown 
+              rehypePlugins={[rehypeRaw]}
               remarkPlugins={[remarkGfm]}
               components={{
                 // Headers
@@ -141,6 +143,8 @@ export default async function BlogPostPage({ params }: PageProps) {
                 h3: ({children}) => <h3 className="text-xl font-semibold mt-6 mb-2">{children}</h3>,
                 h4: ({children}) => <h4 className="text-lg font-semibold mt-4 mb-2">{children}</h4>,
                 
+                div: ({children}) => <div className="my-6">{children}</div>,
+
                 // Paragraphs
                 p: ({children}) => <p className="mb-4 leading-relaxed">{children}</p>,
                 
@@ -171,6 +175,20 @@ export default async function BlogPostPage({ params }: PageProps) {
                 img: ({src, alt}) => (
                   <img src={src} alt={alt || ''} className="blog-inline-image" />
                 ),
+
+                video: ({children, ...props}: any) => (
+                  <video
+                    {...props}
+                    controls={props.controls ?? true}
+                    preload={props.preload ?? 'metadata'}
+                    playsInline={props.playsInline ?? true}
+                    className="my-8 w-full rounded-2xl border border-gray-200 shadow-sm dark:border-gray-700"
+                  >
+                    {children}
+                  </video>
+                ),
+
+                source: ({...props}: any) => <source {...props} />,
                 
                 // Code blocks
                 code: ({className, children}) => {
