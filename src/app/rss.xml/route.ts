@@ -1,5 +1,5 @@
-import { getBlogPosts } from '@/lib/blog';
-import { siteUrl } from '@/lib/site';
+import { getBlogPosts } from '@/lib/blog'
+import { siteUrl } from '@/lib/site'
 
 function escapeXml(value: string) {
   return value
@@ -7,14 +7,14 @@ function escapeXml(value: string) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
+    .replace(/'/g, '&apos;')
 }
 
 export function GET() {
-  const posts = getBlogPosts();
+  const posts = getBlogPosts()
   const lastBuildDate = posts[0]?.date
     ? new Date(posts[0].date).toUTCString()
-    : new Date().toUTCString();
+    : new Date().toUTCString()
 
   const items = posts
     .map(
@@ -28,7 +28,7 @@ export function GET() {
           <category>${escapeXml(post.category)}</category>
         </item>`
     )
-    .join('');
+    .join('')
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
@@ -39,12 +39,12 @@ export function GET() {
     <language>en-us</language>
     <lastBuildDate>${lastBuildDate}</lastBuildDate>${items}
   </channel>
-</rss>`;
+</rss>`
 
   return new Response(xml, {
     headers: {
       'Content-Type': 'application/rss+xml; charset=utf-8',
       'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
     },
-  });
+  })
 }

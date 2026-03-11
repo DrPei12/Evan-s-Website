@@ -1,34 +1,35 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { ArrowLeft } from 'lucide-react'
+import ReactMarkdown from 'react-markdown'
+import rehypeRaw from 'rehype-raw'
+import remarkGfm from 'remark-gfm'
 
-import { getBlogPost, getBlogSlugs } from '@/lib/blog';
-import { siteUrl } from '@/lib/site';
+import { getBlogPost, getBlogSlugs } from '@/lib/blog'
+import { siteUrl } from '@/lib/site'
 
 interface PageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string }>
 }
 
 function toAbsoluteUrl(url?: string) {
   if (!url) {
-    return undefined;
+    return undefined
   }
 
   if (url.startsWith('http://') || url.startsWith('https://')) {
-    return url;
+    return url
   }
 
-  return `${siteUrl}${url.startsWith('/') ? url : `/${url}`}`;
+  return `${siteUrl}${url.startsWith('/') ? url : `/${url}`}`
 }
 
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const post = getBlogPost(slug);
+  const { slug } = await params
+  const post = getBlogPost(slug)
 
   if (!post) {
     return {
@@ -37,10 +38,10 @@ export async function generateMetadata({
         index: false,
         follow: false,
       },
-    };
+    }
   }
 
-  const coverImage = toAbsoluteUrl(post.coverImage);
+  const coverImage = toAbsoluteUrl(post.coverImage)
 
   return {
     title: post.title,
@@ -63,15 +64,15 @@ export async function generateMetadata({
       description: post.excerpt,
       images: coverImage ? [coverImage] : undefined,
     },
-  };
+  }
 }
 
 export default async function BlogPostPage({ params }: PageProps) {
-  const { slug } = await params;
-  const post = getBlogPost(slug);
+  const { slug } = await params
+  const post = getBlogPost(slug)
 
   if (!post) {
-    notFound();
+    notFound()
   }
 
   return (
@@ -131,6 +132,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         <div className="max-w-4xl mx-auto px-4">
           <div className="blog-content">
             <ReactMarkdown
+              rehypePlugins={[rehypeRaw]}
               remarkPlugins={[remarkGfm]}
               components={{
                 h1: ({ children }) => (
@@ -147,6 +149,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                 h4: ({ children }) => (
                   <h4 className="text-lg font-semibold mt-4 mb-2">{children}</h4>
                 ),
+                div: ({ children }) => <div className="my-6">{children}</div>,
                 p: ({ children }) => (
                   <p className="mb-4 leading-relaxed">{children}</p>
                 ),
@@ -183,16 +186,27 @@ export default async function BlogPostPage({ params }: PageProps) {
                     className="blog-inline-image"
                   />
                 ),
+                video: ({ children, ...props }: any) => (
+                  <video
+                    {...props}
+                    controls={props.controls ?? true}
+                    preload={props.preload ?? 'metadata'}
+                    playsInline={props.playsInline ?? true}
+                    className="my-8 w-full rounded-2xl border border-gray-200 shadow-sm dark:border-gray-700"
+                  >
+                    {children}
+                  </video>
+                ),
+                source: ({ ...props }: any) => <source {...props} />,
                 code: ({ className, children }) => {
                   const isInline =
-                    !className || !className.includes('language-');
-
+                    !className || !className.includes('language-')
                   if (isInline) {
                     return (
                       <code className="bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded text-sm text-red-600 dark:text-red-400 font-mono">
                         {children}
                       </code>
-                    );
+                    )
                   }
 
                   return (
@@ -201,7 +215,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                     >
                       {children}
                     </code>
-                  );
+                  )
                 },
                 pre: ({ children }) => (
                   <pre className="bg-gray-900 text-gray-100 p-4 rounded-lg overflow-x-auto my-4">
@@ -230,7 +244,9 @@ export default async function BlogPostPage({ params }: PageProps) {
                   </th>
                 ),
                 td: ({ children }) => <td className="px-4 py-3">{children}</td>,
-                hr: () => <hr className="my-8 border-gray-300 dark:border-gray-700" />,
+                hr: () => (
+                  <hr className="my-8 border-gray-300 dark:border-gray-700" />
+                ),
                 br: () => <br />,
               }}
             >
@@ -248,11 +264,11 @@ export default async function BlogPostPage({ params }: PageProps) {
         </div>
       </section>
     </article>
-  );
+  )
 }
 
 export async function generateStaticParams() {
   return getBlogSlugs().map((slug) => ({
     slug,
-  }));
+  }))
 }
