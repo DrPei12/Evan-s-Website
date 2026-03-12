@@ -4,6 +4,7 @@ date: "2026-03-12"
 tags: ["Jeff Dean", "Agent", "Google", "Gemini", "AI工程", "开发者"]
 category: "AI观察"
 excerpt: "从 Jeff Dean 最近的访谈里，能看到 AI 编程、统一模型、低延迟系统和个性化 agent 正在汇成一条清晰主线：未来开发者管理的，可能不是代码库，而是一整个智能体团队。"
+cover_image: "/images/blog/jeff-dean-50-agents/jeff-dean-purdue-2024.jpg"
 ---
 
 # Jeff Dean 最新访谈：未来开发者人均 50 个智能体
@@ -20,6 +21,10 @@ excerpt: "从 Jeff Dean 最近的访谈里，能看到 AI 编程、统一模型�
 如果只把这些话当成标题党，当然很容易一笑而过。但 Jeff Dean 不是一个靠制造情绪来吸引注意力的人。他讲这些话时，背后站着的是 Google 搜索、TPU、Gemini 和整整一代大规模系统工程的经验。
 
 也正因为如此，这场访谈最值得看的地方，不在于某一句“震撼判断”，而在于它透露出一个信号：到了 2026 年，AI 工程的重心正在发生非常真实的迁移。
+
+![Jeff Dean 在 Purdue Engineering 的公开活动照片](/images/blog/jeff-dean-50-agents/jeff-dean-purdue-2024.jpg)
+
+*Jeff Dean。图片来源：Wikimedia Commons，Purdue Engineering，CC BY 3.0。*
 
 ---
 
@@ -116,6 +121,10 @@ Gemini 之所以重要，并不只是因为它是一个“新模型”，而是�
 
 Jeff Dean 这段关于 Gemini 的回顾，我觉得对企业最大的启发就是：**资源整合往往比多点开花更重要。**
 
+![Google Gemini 标志](/images/blog/jeff-dean-50-agents/google-gemini-logo.svg)
+
+*Gemini 这个名字本身就带着“统一”和“合流”的意味。图片来源：Wikimedia Commons。*
+
 ---
 
 ## 四、为什么他一直强调延迟、batching 和能量效率
@@ -143,6 +152,10 @@ Jeff Dean 这段关于 Gemini 的回顾，我觉得对企业最大的启发就�
 
 **未来真正有壁垒的 AI 产品，往往不会只赢在模型选型上，还会赢在系统层的吞吐、延迟和能量效率上。**
 
+![Google Tensor Processing Unit 电路板照片](/images/blog/jeff-dean-50-agents/google-tpu-board.jpg)
+
+*TPU 并不是这场访谈的背景板，而是很多判断成立的基础设施前提。图片来源：Wikimedia Commons，CC BY-SA 4.0。*
+
 ---
 
 ## 五、通用模型、个性化模型与“你的 AI”
@@ -168,7 +181,52 @@ Jeff Dean 这里说的个性化模型，我觉得某种程度上就是在为这�
 
 ---
 
-## 六、从开发者和企业角度看，这意味着什么
+## 六、搜索、检索和 agent，其实是一条连续的线
+
+这场访谈里还有一个容易被忽略、但我觉得非常重要的点，是 Jeff Dean 回顾 Google 搜索系统演进时的那种视角。
+
+他提到，早在 2001 年，Google 就已经在思考如何把更大的索引装进内存、如何给查询扩展更多相关词、如何让系统不再只做“字面匹配”，而更多地做“语义层面的相关性判断”。后来 BERT、再后来更大规模的语言模型，某种意义上都只是把这条路继续往前推。
+
+这个历史回看很重要，因为它提醒我们：今天大家热议的 agent，并不是凭空冒出来的新品类，而是在搜索、检索、排序、摘要、工具调用这些能力基础上逐渐长出来的。
+
+如果把这条线拉直，会发现逻辑非常顺：
+
+- 搜索解决的是“找到相关内容”
+- 检索增强生成解决的是“把找到的内容组织进推理过程”
+- agent 进一步解决的是“在找到、理解、判断之后，继续采取行动”
+
+所以很多人会觉得现在的 AI 产品非常像“一个会说话的搜索引擎”，这种感觉其实并没有错。只是到了 2026 年，这个“搜索引擎”开始拥有长期记忆、工具调用、任务状态和执行闭环，于是它从一个检索界面逐步变成了一个工作系统。
+
+这也是为什么我越来越觉得，未来最强的 agent 产品，不一定是“最像人”的产品，而更可能是**最能把搜索、检索、记忆、推理和执行连接起来的产品**。
+
+---
+
+## 七、垂直模型不会消失，但会越来越像模块
+
+Jeff Dean 在访谈里还谈到一个很值得企业关注的判断：垂直模型不是没有意义，只是它们不应该一开始就和基础模型割裂。
+
+这其实很符合今天很多团队真实会走的路线。
+
+一个强基础模型负责通用语言理解、代码能力、多语言处理和跨领域推理；而在某些高价值场景里，比如机器人、医疗、金融、企业内部知识流程，系统再叠加更强的领域模块、工具和数据。
+
+这意味着未来很多公司做 AI，并不一定要在“通用模型”和“行业模型”之间二选一，更可能是这样的架构：
+
+- 底层是一个统一、稳定、持续升级的基础模型
+- 上层是多个面向业务的模块、知识包、工作流和工具集
+- 中间再通过检索、权限、上下文编排把两者连接起来
+
+这样做的好处很现实：
+
+- 通用能力不会被过度牺牲
+- 行业能力可以按需增强
+- 产品形态更容易模块化升级
+- 技术组织也更容易围绕统一底座形成复用
+
+从这个角度看，未来企业不是“有没有自己的大模型”这么简单，而更像是在回答另一个问题：**你有没有能力把统一模型、垂直知识、工具和工作流真正拼成一个可持续演化的系统。**
+
+---
+
+## 八、从开发者和企业角度看，这意味着什么
 
 ### 1. 对开发者来说，重点不是和 AI 抢写代码
 
@@ -213,7 +271,7 @@ Jeff Dean 这里说的个性化模型，我觉得某种程度上就是在为这�
 
 ---
 
-## 结语：真正值得重视的，不是“50 个”，而是角色变化
+## 九、结语：真正值得重视的，不是“50 个”，而是角色变化
 
 “未来开发者人均 50 个智能体”这句话会火，完全可以理解。它足够具体，也足够有画面感。
 
@@ -239,3 +297,6 @@ Jeff Dean 真正讲的，其实是一整套新的 AI 工程观：
 
 - 量子位整理稿：[Jeff Dean 访谈原文](https://www.qbitai.com/2026/03/385569.html)
 - 访谈视频：[YouTube 访谈链接](https://www.youtube.com/watch?v=F_1oDPWxpFQ)
+- Jeff Dean 照片来源：[Wikimedia Commons - Jeff Dean at Purdue Engineering](https://commons.wikimedia.org/wiki/File:Jeff_Dean_at_Purdue_Engineering_(May_2024)_-_img_01.jpg)
+- TPU 图片来源：[Wikimedia Commons - Tensor Processing Unit 3.0](https://commons.wikimedia.org/wiki/File:Tensor_Processing_Unit_3.0.jpg)
+- Gemini 标志来源：[Wikimedia Commons - Google Gemini logo](https://commons.wikimedia.org/wiki/File:Google_Gemini_logo.svg)
