@@ -4,7 +4,6 @@ date: "2026-03-12"
 tags: ["Jeff Dean", "Agent", "Google", "Gemini", "AI工程", "开发者"]
 category: "AI观察"
 excerpt: "从 Jeff Dean 最近的访谈里，能看到 AI 编程、统一模型、低延迟系统和个性化 agent 正在汇成一条清晰主线：未来开发者管理的，可能不是代码库，而是一整个智能体团队。"
-cover_image: "/images/blog/jeff-dean-50-agents/jeff-dean-purdue-2024.jpg"
 ---
 
 # Jeff Dean 最新访谈：未来开发者人均 50 个智能体
