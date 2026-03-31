@@ -1,7 +1,9 @@
 import path from 'path';
+import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
+import MermaidDiagram from './MermaidDiagram';
 
 interface GitHubContext {
   owner: string;
@@ -101,6 +103,15 @@ export default function MarkdownContent({ markdown, githubContext }: MarkdownCon
           },
           code: ({ className, children }) => {
             const isInline = !className || !className.includes('language-');
+            const code = String(children).replace(/\n$/, '');
+
+            if (className?.includes('language-mermaid')) {
+              return (
+                <div data-mermaid-diagram>
+                  <MermaidDiagram chart={code} />
+                </div>
+              );
+            }
 
             if (isInline) {
               return (
@@ -116,11 +127,20 @@ export default function MarkdownContent({ markdown, githubContext }: MarkdownCon
               </code>
             );
           },
-          pre: ({ children }) => (
-            <pre className="my-6 overflow-x-auto rounded-2xl bg-gray-950 p-4 text-sm text-gray-100 shadow-sm">
-              {children}
-            </pre>
-          ),
+          pre: ({ children }) => {
+            if (
+              React.isValidElement<{ 'data-mermaid-diagram'?: boolean }>(children) &&
+              children.props['data-mermaid-diagram']
+            ) {
+              return children;
+            }
+
+            return (
+              <pre className="my-6 overflow-x-auto rounded-2xl bg-gray-950 p-4 text-sm text-gray-100 shadow-sm">
+                {children}
+              </pre>
+            );
+          },
           table: ({ children }) => (
             <div className="my-8 overflow-x-auto rounded-2xl border border-gray-200 dark:border-gray-700">
               <table className="min-w-full divide-y divide-gray-200 text-left text-sm dark:divide-gray-700">
