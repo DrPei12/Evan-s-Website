@@ -113,13 +113,26 @@ export default function MarkdownContent({ markdown, githubContext }: MarkdownCon
           },
           img: ({ src = '', alt = '' }) => {
             const resolvedSrc = typeof src === 'string' ? src : String(src);
+            const isHarnessArchitectureDiagram = resolvedSrc.includes('/images/blog/harness-engineering/harness-architecture-diagram.png');
+
+            if (isHarnessArchitectureDiagram) {
+              return (
+                <div className="relative left-1/2 my-10 w-[min(1100px,calc(100vw-1.5rem))] -translate-x-1/2 overflow-hidden rounded-3xl border border-gray-200 bg-white p-3 shadow-lg dark:border-gray-700 dark:bg-gray-900">
+                  <img
+                    src={githubContext ? resolveGitHubUrl(resolvedSrc, githubContext, true) : resolvedSrc}
+                    alt={alt}
+                    className="block h-auto w-full rounded-2xl"
+                  />
+                </div>
+              );
+            }
 
             return (
-            <img
-              src={githubContext ? resolveGitHubUrl(resolvedSrc, githubContext, true) : resolvedSrc}
-              alt={alt}
-              className="my-8 mx-auto block h-auto max-h-[28rem] max-w-full rounded-2xl border border-gray-200 shadow-sm dark:border-gray-700"
-            />
+              <img
+                src={githubContext ? resolveGitHubUrl(resolvedSrc, githubContext, true) : resolvedSrc}
+                alt={alt}
+                className="my-8 mx-auto block h-auto max-h-[28rem] max-w-full rounded-2xl border border-gray-200 shadow-sm dark:border-gray-700"
+              />
             );
           },
           video: ({ children, ...props }: any) => (
