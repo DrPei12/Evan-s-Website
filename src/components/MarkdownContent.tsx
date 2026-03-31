@@ -122,6 +122,18 @@ export default function MarkdownContent({ markdown, githubContext }: MarkdownCon
             />
             );
           },
+          video: ({ children, ...props }: any) => (
+            <video
+              {...props}
+              controls={props.controls ?? true}
+              preload={props.preload ?? 'metadata'}
+              playsInline={props.playsInline ?? true}
+              className="my-8 w-full rounded-2xl border border-gray-200 shadow-sm dark:border-gray-700"
+            >
+              {children}
+            </video>
+          ),
+          source: ({ ...props }: any) => <source {...props} />,
           code: ({ className, children }) => {
             const isInline = !className || !className.includes('language-');
 
