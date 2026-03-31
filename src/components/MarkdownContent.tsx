@@ -118,7 +118,7 @@ export default function MarkdownContent({ markdown, githubContext }: MarkdownCon
             <img
               src={githubContext ? resolveGitHubUrl(resolvedSrc, githubContext, true) : resolvedSrc}
               alt={alt}
-              className="my-8 block h-auto max-h-[28rem] max-w-full rounded-2xl border border-gray-200 shadow-sm dark:border-gray-700"
+              className="my-8 mx-auto block h-auto max-h-[28rem] max-w-full rounded-2xl border border-gray-200 shadow-sm dark:border-gray-700"
             />
             );
           },

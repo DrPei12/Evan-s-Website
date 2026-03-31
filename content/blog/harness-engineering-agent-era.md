@@ -32,31 +32,7 @@ excerpt: "当大家还在讨论 prompt 和 context 时，真正把 Agent 推向�
 
 为了更直观地理解它到底在管什么，可以先看一张架构图。你会发现，**Prompt 和 Context 只是其中两块，真正把 Agent 变成可运营系统的，是外层那套 runtime、状态、工具、护栏、评估和反馈闭环。**
 
-```mermaid
-flowchart TD
-    Human["人类工程师 / 产品负责人"] --> Goal["目标、约束、成功标准"]
-    Goal --> Harness["Harness / Agent Runtime"]
-
-    Harness --> Prompt["Prompt / Role Policy<br/>角色、规则、工具说明"]
-    Harness --> Context["Context Manager<br/>检索、裁剪、压缩、记忆"]
-    Harness --> Planner["Planner & Subagents<br/>任务拆解、调度、并行"]
-    Harness --> Guardrails["Guardrails<br/>权限、Lint、策略、边界"]
-    Harness --> Eval["Validators & Evals<br/>测试、Grader、自验证"]
-    Harness --> Observe["Observability<br/>Trace、Logs、Metrics"]
-
-    Context --> State["State Layer<br/>会话、文件、长期记忆、Checkpoint"]
-    Planner --> Tools["Tools Layer<br/>CLI、Browser、API、DB、MCP"]
-    Guardrails --> Tools
-    State --> Environment["Execution Environment<br/>Repo、Worktree、Sandbox、External Systems"]
-    Tools --> Environment
-
-    Environment --> Outputs["Outputs<br/>代码、PR、报告、工单、动作"]
-    Outputs --> Observe
-    Eval --> Feedback["Feedback Loop<br/>重试、回滚、纠错、持续优化"]
-    Observe --> Feedback
-    Feedback --> Harness
-    Human --> Feedback
-```
+![Harness Engineering 架构图](/images/blog/harness-engineering/harness-architecture-diagram.png)
 
 --- 
 
