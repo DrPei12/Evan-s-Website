@@ -41,6 +41,27 @@ function resolveGitHubUrl(url: string, githubContext: GitHubContext, useRaw: boo
 }
 
 export default function MarkdownContent({ markdown, githubContext }: MarkdownContentProps) {
+  const getMermaidChartFromPreNode = (node: any) => {
+    const codeNode = node?.children?.[0];
+    const classNames = codeNode?.properties?.className;
+    const normalizedClassNames = Array.isArray(classNames)
+      ? classNames
+      : typeof classNames === 'string'
+        ? [classNames]
+        : [];
+
+    if (!normalizedClassNames.some((name) => typeof name === 'string' && name.includes('language-mermaid'))) {
+      return null;
+    }
+
+    const value = codeNode?.children
+      ?.map((child: any) => child?.value ?? '')
+      .join('')
+      .replace(/\n$/, '');
+
+    return value || null;
+  };
+
   return (
     <div className="markdown-content text-gray-700 dark:text-gray-300">
       <ReactMarkdown
@@ -103,15 +124,6 @@ export default function MarkdownContent({ markdown, githubContext }: MarkdownCon
           },
           code: ({ className, children }) => {
             const isInline = !className || !className.includes('language-');
-            const code = String(children).replace(/\n$/, '');
-
-            if (className?.includes('language-mermaid')) {
-              return (
-                <div data-mermaid-diagram>
-                  <MermaidDiagram chart={code} />
-                </div>
-              );
-            }
 
             if (isInline) {
               return (
@@ -127,12 +139,11 @@ export default function MarkdownContent({ markdown, githubContext }: MarkdownCon
               </code>
             );
           },
-          pre: ({ children }) => {
-            if (
-              React.isValidElement<{ 'data-mermaid-diagram'?: boolean }>(children) &&
-              children.props['data-mermaid-diagram']
-            ) {
-              return children;
+          pre: ({ children, node }) => {
+            const mermaidChart = getMermaidChartFromPreNode(node);
+
+            if (mermaidChart) {
+              return <MermaidDiagram chart={mermaidChart} />;
             }
 
             return (
