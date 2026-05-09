@@ -22,6 +22,16 @@ function applyLanguage(language: Language) {
   localStorage.setItem(LANGUAGE_STORAGE_KEY, language)
 }
 
+function getPreferredLanguage(): Language {
+  const storedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY)
+
+  if (storedLanguage === 'zh' || storedLanguage === 'en') {
+    return storedLanguage
+  }
+
+  return navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en'
+}
+
 export default function LanguageProvider({
   children,
 }: {
@@ -30,8 +40,7 @@ export default function LanguageProvider({
   const [language, setLanguageState] = useState<Language>('en')
 
   useEffect(() => {
-    const storedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY)
-    const nextLanguage = storedLanguage === 'zh' ? 'zh' : 'en'
+    const nextLanguage = getPreferredLanguage()
     setLanguageState(nextLanguage)
     document.documentElement.lang = nextLanguage === 'zh' ? 'zh-CN' : 'en'
   }, [])

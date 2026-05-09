@@ -16,15 +16,24 @@ export const messages = {
     hero: {
       greeting: "Hello, I'm",
       tagline:
-        'AI Engineer & Developer building intelligent systems and beautiful digital experiences.',
+        'AI agent builder turning messy workflows into useful software.',
+      subtitle:
+        'I work on developer tools, RAG systems, and automation products where the hard part is making AI reliable enough for real users.',
+      focusAreas: ['Agent workflows', 'RAG products', 'Developer tools'],
       viewProjects: 'View Projects',
       contactMe: 'Contact Me',
       photoAlt: "Evan's photo",
     },
     home: {
+      featuredEyebrow: 'Selected work',
+      featuredTitle: 'Projects with a real job to do',
+      featuredDescription:
+        'A few shipped systems that show how I think: start with the workflow, make the AI useful, and keep the interface simple enough to survive daily use.',
+      featuredCta: 'See all projects',
+      caseStudyCta: 'Read the case study',
       techTitle: 'Technologies I Work With',
       techDescription:
-        'Building modern applications requires a diverse toolkit. Here are some of the technologies I use regularly.',
+        'The stack changes by problem, but the center of gravity is AI product engineering: typed web apps, API backends, local-first tools, and model-powered workflows.',
       ctaTitle: "Let's Work Together",
       ctaDescription:
         "Have a project in mind? I'd love to hear about it and explore how we can collaborate.",
@@ -188,15 +197,24 @@ export const messages = {
     },
     hero: {
       greeting: '你好，我是',
-      tagline: '构建智能系统与优雅数字体验的 AI 工程师与开发者。',
+      tagline: '把复杂工作流变成可用软件的 AI Agent 构建者。',
+      subtitle:
+        '我关注开发者工具、RAG 系统和自动化产品，重点不是炫技，而是让 AI 可靠到足以服务真实用户。',
+      focusAreas: ['Agent 工作流', 'RAG 产品', '开发者工具'],
       viewProjects: '查看项目',
       contactMe: '联系我',
       photoAlt: 'Evan 的照片',
     },
     home: {
+      featuredEyebrow: '精选作品',
+      featuredTitle: '真正解决问题的项目',
+      featuredDescription:
+        '这些项目展示了我的构建方式：从工作流出发，让 AI 变得有用，并把界面做得足够简单，能被长期使用。',
+      featuredCta: '查看全部项目',
+      caseStudyCta: '查看案例',
       techTitle: '我常用的技术',
       techDescription:
-        '构建现代应用需要多元工具栈。以下是我经常使用的一些技术。',
+        '技术栈会随问题变化，但核心方向是 AI 产品工程：类型安全的 Web 应用、API 后端、本地优先工具和模型驱动工作流。',
       ctaTitle: '一起合作吧',
       ctaDescription:
         '如果你有想推进的项目，欢迎联系我，我们可以一起看看如何合作。',

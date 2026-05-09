@@ -47,6 +47,30 @@ export default function Hero() {
             >
               {t.tagline}
             </motion.p>
+            <motion.p
+              className="text-base leading-7 text-gray-500 dark:text-gray-400 mb-8 max-w-xl mx-auto lg:mx-0"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.45 }}
+            >
+              {t.subtitle}
+            </motion.p>
+
+            <motion.div
+              className="mb-8 flex flex-wrap justify-center gap-2 lg:justify-start"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.48 }}
+            >
+              {t.focusAreas.map((area) => (
+                <span
+                  key={area}
+                  className="rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                >
+                  {area}
+                </span>
+              ))}
+            </motion.div>
 
             <motion.div
               className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start"

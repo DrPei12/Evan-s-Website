@@ -6,11 +6,29 @@ category: "AI/ML"
 githubUrl: "https://github.com/DrPei12/errorpare"
 demoUrl: "https://www.npmjs.com/package/errorpare"
 description: "AI-powered error message compression tool that reduces token usage by 60-90% for LLM development tools like Claude Code and Gemini CLI."
+featured: true
 ---
 
 # ErrorPare
 
 **LLM 报错信息压缩工具 | 减少 Token 消耗 | 提升调试效率**
+
+## Problem
+
+AI coding agents often drown in duplicated compiler output, stack traces, and framework logs. The user pays for tokens, the model loses the signal, and debugging gets slower exactly when the context should get sharper.
+
+## Impact
+
+- Compresses repeated error output by 60-90% in common LLM debugging workflows
+- Preserves the parts that matter for root-cause analysis
+- Gives Claude Code, Gemini CLI, and similar tools a cleaner error payload to reason over
+
+## What I Built
+
+- TypeScript CLI for compressing and analyzing error logs
+- Local rules for deduplication, grouping, and root-cause hints
+- JSON output format for agent/tool integration
+- Packaging flow for npm-based installation and reuse
 
 ## ✨ 特性
 

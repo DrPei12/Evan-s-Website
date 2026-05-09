@@ -9,11 +9,20 @@ import { siteUrl } from '@/lib/site'
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'Evan Payne - AI Engineer & Developer',
+    default: 'Evan Payne - AI Agent and Developer Tool Builder',
     template: '%s | Evan Payne',
   },
-  description: 'Personal portfolio website showcasing projects and thoughts on AI, development, and technology.',
-  keywords: ['AI Engineer', 'Developer', 'Portfolio', 'Next.js', 'TypeScript'],
+  description:
+    'Portfolio and writing from Evan Payne, focused on AI agents, RAG systems, developer tools, and practical automation products.',
+  keywords: [
+    'AI Engineer',
+    'AI Agents',
+    'Developer Tools',
+    'RAG',
+    'Automation',
+    'Next.js',
+    'TypeScript',
+  ],
   authors: [{ name: 'Evan Payne' }],
   alternates: {
     canonical: '/',
@@ -22,15 +31,17 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: 'Evan Payne - AI Engineer & Developer',
-    description: 'Personal portfolio website showcasing projects and thoughts.',
+    title: 'Evan Payne - AI Agent and Developer Tool Builder',
+    description:
+      'Projects and writing on AI agents, RAG systems, developer tools, and practical automation.',
     type: 'website',
     url: '/',
   },
   twitter: {
     card: 'summary',
-    title: 'Evan Payne - AI Engineer & Developer',
-    description: 'Personal portfolio website showcasing projects and thoughts.',
+    title: 'Evan Payne - AI Agent and Developer Tool Builder',
+    description:
+      'Projects and writing on AI agents, RAG systems, developer tools, and practical automation.',
   },
 }
 

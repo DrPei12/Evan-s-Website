@@ -1,128 +1,86 @@
-import fs from 'fs';
-import matter from 'gray-matter';
-import path from 'path';
-import Link from 'next/link';
-import { ArrowLeft, Calendar, ExternalLink, Github } from 'lucide-react';
-import MarkdownContent from '@/components/MarkdownContent';
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { ArrowLeft, Calendar, ExternalLink, Github } from 'lucide-react'
+
+import MarkdownContent from '@/components/MarkdownContent'
+import { getProject, getProjectSlugs } from '@/lib/projects'
 
 interface PageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string }>
 }
 
-interface ProjectFrontmatter {
-  title?: string;
-  date?: string;
-  tags?: string[];
-  category?: string;
-  githubUrl?: string;
-  demoUrl?: string;
-  description?: string;
-}
+function stripLeadingTitle(markdown: string, title: string) {
+  const normalizedTitle = title.trim()
+  const lines = markdown.split(/\r?\n/)
+  const firstMeaningfulLine = lines.findIndex((line) => line.trim().length > 0)
 
-interface GitHubRepository {
-  owner: string;
-  repo: string;
-}
-
-interface GitHubReadme {
-  markdown: string;
-  branch: string;
-  path: string;
-}
-
-function parseGitHubRepository(url?: string): GitHubRepository | null {
-  if (!url) {
-    return null;
+  if (firstMeaningfulLine === -1) {
+    return markdown
   }
 
-  const match = url.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+?)(?:\.git|\/)?$/i);
-  if (!match) {
-    return null;
+  const headingMatch = lines[firstMeaningfulLine].match(/^#\s+(.+)$/)
+
+  if (!headingMatch || headingMatch[1].trim() !== normalizedTitle) {
+    return markdown
   }
 
-  return { owner: match[1], repo: match[2] };
+  const remainingLines = lines.slice(firstMeaningfulLine + 1)
+
+  while (remainingLines[0]?.trim() === '') {
+    remainingLines.shift()
+  }
+
+  return remainingLines.join('\n').trim()
 }
 
-function stripLeadingTitle(markdown: string) {
-  const lines = markdown.split(/\r?\n/);
-  const titleIndex = lines.findIndex((line, index) => index < 40 && line.trim().startsWith('# '));
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { slug } = await params
+  const project = getProject(slug)
 
-  if (titleIndex !== -1) {
-    lines.splice(titleIndex, 1);
-
-    while (lines[titleIndex] !== undefined && lines[titleIndex].trim() === '') {
-      lines.splice(titleIndex, 1);
-    }
-  }
-
-  return lines.join('\n').trim();
-}
-
-async function fetchGitHubReadme(repository: GitHubRepository): Promise<GitHubReadme | null> {
-  const headers: HeadersInit = {
-    Accept: 'application/vnd.github+json',
-  };
-
-  if (process.env.GITHUB_TOKEN) {
-    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-  }
-
-  try {
-    const response = await fetch(`https://api.github.com/repos/${repository.owner}/${repository.repo}/readme`, {
-      headers,
-      next: { revalidate: 3600 },
-    });
-
-    if (!response.ok) {
-      return null;
-    }
-
-    const readme = await response.json();
-    const markdown = Buffer.from(readme.content, 'base64').toString('utf-8');
-    const downloadUrl = typeof readme.download_url === 'string' ? readme.download_url : '';
-    const branchMatch = downloadUrl.match(
-      new RegExp(`raw\\.githubusercontent\\.com/${repository.owner}/${repository.repo}/([^/]+)/`)
-    );
-
+  if (!project) {
     return {
-      markdown,
-      branch: branchMatch?.[1] || 'main',
-      path: typeof readme.path === 'string' ? readme.path : 'README.md',
-    };
-  } catch {
-    return null;
+      title: 'Project Not Found',
+      robots: {
+        index: false,
+        follow: false,
+      },
+    }
+  }
+
+  return {
+    title: project.title,
+    description: project.description,
+    alternates: {
+      canonical: project.url,
+    },
+    openGraph: {
+      title: project.title,
+      description: project.description,
+      type: 'article',
+      url: project.url,
+      publishedTime: project.date,
+      tags: project.tags,
+    },
+    twitter: {
+      card: 'summary',
+      title: project.title,
+      description: project.description,
+    },
   }
 }
 
 export default async function ProjectPage({ params }: PageProps) {
-  const { slug } = await params;
-  const contentDir = path.join(process.cwd(), 'content', 'projects');
-  const filePath = path.join(contentDir, `${slug}.md`);
+  const { slug } = await params
+  const project = getProject(slug)
 
-  if (!fs.existsSync(filePath)) {
-    return (
-      <div className="min-h-screen bg-gray-50 pt-20 dark:bg-gray-900">
-        <div className="mx-auto max-w-4xl px-4 py-20">
-          <Link
-            href="/projects"
-            className="mb-8 inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-          >
-            <ArrowLeft size={20} />
-            Back to Projects
-          </Link>
-          <h1 className="mb-4 text-4xl font-bold">404 - Project Not Found</h1>
-          <p className="text-gray-600 dark:text-gray-300">The project &quot;{slug}&quot; was not found.</p>
-        </div>
-      </div>
-    );
+  if (!project) {
+    notFound()
   }
 
-  const file = fs.readFileSync(filePath, 'utf-8');
-  const { data, content } = matter(file);
-  const frontmatter = data as ProjectFrontmatter;
-  const repository = parseGitHubRepository(frontmatter.githubUrl);
-  const readme = repository ? await fetchGitHubReadme(repository) : null;
-  const markdown = stripLeadingTitle(readme?.markdown || content);
+  const markdown = stripLeadingTitle(project.content, project.title)
 
   return (
     <article className="min-h-screen bg-gray-50 pt-20 dark:bg-gray-900">
@@ -137,38 +95,34 @@ export default async function ProjectPage({ params }: PageProps) {
           </Link>
 
           <div className="mb-6 flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
-            {frontmatter.date && (
-              <span className="inline-flex items-center gap-2">
-                <Calendar size={16} />
-                {frontmatter.date}
-              </span>
-            )}
-            {frontmatter.category && (
-              <span className="rounded-full bg-accent-50 px-3 py-1 text-accent-600 dark:bg-accent-900/20 dark:text-accent-400">
-                {frontmatter.category}
-              </span>
-            )}
-            {readme && (
-              <span className="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300">
-                README Rendered
+            <span className="inline-flex items-center gap-2">
+              <Calendar size={16} />
+              {project.date}
+            </span>
+            <span className="rounded-full bg-accent-50 px-3 py-1 text-accent-600 dark:bg-accent-900/20 dark:text-accent-400">
+              {project.category}
+            </span>
+            {project.featured && (
+              <span className="rounded-full bg-gray-100 px-3 py-1 font-medium text-gray-700 dark:bg-gray-700 dark:text-gray-200">
+                Featured case study
               </span>
             )}
           </div>
 
           <h1 className="mb-4 text-4xl font-bold tracking-tight text-gray-950 dark:text-white sm:text-5xl">
-            {frontmatter.title || slug}
+            {project.title}
           </h1>
 
-          {frontmatter.description && (
+          {project.description && (
             <p className="mb-8 max-w-3xl text-lg leading-8 text-gray-600 dark:text-gray-300">
-              {frontmatter.description}
+              {project.description}
             </p>
           )}
 
           <div className="mb-8 flex flex-wrap gap-3">
-            {frontmatter.githubUrl && (
+            {project.githubUrl && (
               <a
-                href={frontmatter.githubUrl}
+                href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-xl bg-gray-950 px-4 py-3 font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-950 dark:hover:bg-gray-100"
@@ -177,9 +131,9 @@ export default async function ProjectPage({ params }: PageProps) {
                 GitHub
               </a>
             )}
-            {frontmatter.demoUrl && (
+            {project.demoUrl && (
               <a
-                href={frontmatter.demoUrl}
+                href={project.demoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-xl bg-accent-500 px-4 py-3 font-medium text-white transition-colors hover:bg-accent-600"
@@ -190,9 +144,9 @@ export default async function ProjectPage({ params }: PageProps) {
             )}
           </div>
 
-          {frontmatter.tags && frontmatter.tags.length > 0 && (
+          {project.tags.length > 0 && (
             <div className="flex flex-wrap gap-2">
-              {frontmatter.tags.map((tag) => (
+              {project.tags.map((tag) => (
                 <span
                   key={tag}
                   className="rounded-full border border-gray-200 bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
@@ -208,37 +162,16 @@ export default async function ProjectPage({ params }: PageProps) {
       <section className="py-14">
         <div className="mx-auto max-w-5xl px-4">
           <div className="rounded-[28px] border border-gray-200 bg-white p-8 shadow-sm dark:border-gray-800 dark:bg-gray-900/80 sm:p-10">
-            <MarkdownContent
-              markdown={markdown}
-              githubContext={
-                repository && readme
-                  ? {
-                      owner: repository.owner,
-                      repo: repository.repo,
-                      branch: readme.branch,
-                      readmePath: readme.path,
-                    }
-                  : undefined
-              }
-            />
+            <MarkdownContent markdown={markdown} />
           </div>
         </div>
       </section>
     </article>
-  );
+  )
 }
 
 export async function generateStaticParams() {
-  const contentDir = path.join(process.cwd(), 'content', 'projects');
-
-  if (!fs.existsSync(contentDir)) {
-    return [];
-  }
-
-  return fs
-    .readdirSync(contentDir)
-    .filter((file) => file.endsWith('.md'))
-    .map((file) => ({
-      slug: file.replace('.md', ''),
-    }));
+  return getProjectSlugs().map((slug) => ({
+    slug,
+  }))
 }
