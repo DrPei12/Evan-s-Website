@@ -126,9 +126,14 @@ export default async function BlogPostPage({ params }: PageProps) {
         </div>
       )}
 
-      <section className="py-12">
-        <div className="max-w-4xl mx-auto px-4">
-          <div className="blog-content">
+      <section className="py-14">
+        <div className="mx-auto max-w-5xl px-4">
+          <div className="mb-6">
+            <p className="text-sm font-semibold uppercase tracking-wide text-accent-600 dark:text-accent-400">
+              文章正文
+            </p>
+          </div>
+          <div className="rounded-[28px] border border-gray-200 bg-white p-8 shadow-sm dark:border-gray-800 dark:bg-gray-900/80 sm:p-10">
             <MarkdownContent markdown={post.content} />
           </div>
         </div>
