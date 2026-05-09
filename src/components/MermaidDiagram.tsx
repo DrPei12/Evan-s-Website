@@ -7,6 +7,29 @@ interface MermaidDiagramProps {
   chart: string;
 }
 
+function sanitizeSvg(svgMarkup: string) {
+  const document = new DOMParser().parseFromString(svgMarkup, 'image/svg+xml');
+
+  document
+    .querySelectorAll('script, foreignObject, iframe, object, embed')
+    .forEach((element) => element.remove());
+
+  document.querySelectorAll('*').forEach((element) => {
+    for (const attribute of Array.from(element.attributes)) {
+      const value = attribute.value.trim().toLowerCase();
+
+      if (
+        attribute.name.toLowerCase().startsWith('on') ||
+        value.startsWith('javascript:')
+      ) {
+        element.removeAttribute(attribute.name);
+      }
+    }
+  });
+
+  return new XMLSerializer().serializeToString(document.documentElement);
+}
+
 export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
   const { resolvedTheme } = useTheme();
   const [svg, setSvg] = useState('');
@@ -22,14 +45,14 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
 
         mermaid.initialize({
           startOnLoad: false,
-          securityLevel: 'loose',
+          securityLevel: 'strict',
           theme: resolvedTheme === 'dark' ? 'dark' : 'default',
         });
 
         const { svg: renderedSvg } = await mermaid.render(diagramId, chart);
 
         if (isActive) {
-          setSvg(renderedSvg);
+          setSvg(sanitizeSvg(renderedSvg));
           setError('');
         }
       } catch (renderError) {

@@ -68,7 +68,6 @@ export async function sendContactMessage(payload: ContactPayload) {
     message,
     _subject: `[evanpayne.space] ${subject}`,
     _template: 'table',
-    _captcha: 'false',
   })
 
   try {

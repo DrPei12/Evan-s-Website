@@ -1,136 +1,206 @@
-import { NextRequest, NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
+import { NextRequest, NextResponse } from 'next/server'
 
-const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
-const GITHUB_API = 'https://api.github.com';
+import { getAdminAuthStatus } from '@/lib/adminAuth'
+import {
+  encodeGithubPath,
+  getAllowedGithubOwner,
+  getAllowedGithubRepos,
+  isAllowedGithubTarget,
+  isSafeGithubName,
+} from '@/lib/githubSecurity'
+
+const GITHUB_TOKEN = process.env.GITHUB_TOKEN
+const GITHUB_API = 'https://api.github.com'
 
 async function githubFetch(endpoint: string, options: RequestInit = {}) {
   const res = await fetch(`${GITHUB_API}${endpoint}`, {
     ...options,
     headers: {
-      'Authorization': `token ${GITHUB_TOKEN}`,
-      'Accept': 'application/vnd.github.v3+json',
+      Authorization: `Bearer ${GITHUB_TOKEN}`,
+      Accept: 'application/vnd.github+json',
       'Content-Type': 'application/json',
       ...options.headers,
     },
-  });
-  
+  })
+
   if (!res.ok) {
-    const error = await res.json();
-    throw new Error(error.message || 'GitHub API error');
+    const error = await res.json().catch(() => null)
+    throw new Error(error?.message || 'GitHub API error')
   }
-  
-  return res.json();
+
+  return res.json()
+}
+
+function deniedResponse(request: NextRequest) {
+  const auth = getAdminAuthStatus(request)
+
+  if (auth.ok) {
+    return null
+  }
+
+  return NextResponse.json({ error: auth.message }, { status: auth.status })
+}
+
+function assertGithubToken() {
+  if (!GITHUB_TOKEN) {
+    throw new Error('GITHUB_TOKEN not configured')
+  }
+}
+
+function parseTarget(input: {
+  owner: unknown
+  repo: unknown
+  path: unknown
+}) {
+  const owner = typeof input.owner === 'string' ? input.owner : ''
+  const repo = typeof input.repo === 'string' ? input.repo : ''
+  const path = typeof input.path === 'string' ? input.path : ''
+
+  if (!isSafeGithubName(owner) || !isSafeGithubName(repo)) {
+    return null
+  }
+
+  const target = { owner, repo, path }
+  return isAllowedGithubTarget(target) ? target : null
 }
 
 export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const action = searchParams.get('action');
-  
-  if (!GITHUB_TOKEN) {
-    return NextResponse.json({ error: 'GITHUB_TOKEN not configured' }, { status: 500 });
+  const denied = deniedResponse(request)
+  if (denied) return denied
+
+  const { searchParams } = new URL(request.url)
+  const action = searchParams.get('action')
+
+  if (action === 'repos') {
+    const owner = getAllowedGithubOwner()
+    const repos = getAllowedGithubRepos().map((repo) => ({
+      name: repo,
+      full_name: `${owner}/${repo}`,
+      private: false,
+      description: 'Allowed content repository',
+      html_url: `https://github.com/${owner}/${repo}`,
+    }))
+
+    return NextResponse.json({ repos })
   }
-  
+
   try {
-    // 获取用户信息
+    assertGithubToken()
+
     if (action === 'user') {
-      const user = await githubFetch('/user');
-      return NextResponse.json({ user });
+      const user = await githubFetch('/user')
+      return NextResponse.json({
+        user: {
+          login: user.login,
+          avatar_url: user.avatar_url,
+          html_url: user.html_url,
+        },
+      })
     }
-    
-    // 获取仓库列表
-    if (action === 'repos') {
-      const repos = await githubFetch('/user/repos?per_page=100&sort=updated');
-      return NextResponse.json({ repos: repos.map((r: any) => ({
-        name: r.name,
-        full_name: r.full_name,
-        private: r.private,
-        description: r.description,
-        html_url: r.html_url,
-      })) });
-    }
-    
-    // 获取仓库内容
-    if (action === 'contents') {
-      const owner = searchParams.get('owner');
-      const repo = searchParams.get('repo');
-      const path_ = searchParams.get('path') || '';
-      
-      if (!owner || !repo) {
-        return NextResponse.json({ error: 'owner and repo required' }, { status: 400 });
+
+    if (action === 'contents' || action === 'file') {
+      const target = parseTarget({
+        owner: searchParams.get('owner'),
+        repo: searchParams.get('repo'),
+        path: searchParams.get('path') || '',
+      })
+
+      if (!target) {
+        return NextResponse.json({ error: 'Target not allowed' }, { status: 403 })
       }
-      
-      const contents = await githubFetch(`/repos/${owner}/${repo}/contents/${path_}`);
-      return NextResponse.json({ contents });
-    }
-    
-    // 获取文件内容
-    if (action === 'file') {
-      const owner = searchParams.get('owner');
-      const repo = searchParams.get('repo');
-      const path_ = searchParams.get('path');
-      
-      if (!owner || !repo || !path_) {
-        return NextResponse.json({ error: 'owner, repo, and path required' }, { status: 400 });
+
+      const encodedPath = encodeGithubPath(target.path)
+      const file = await githubFetch(
+        `/repos/${target.owner}/${target.repo}/contents/${encodedPath}`
+      )
+
+      if (action === 'file') {
+        const content = Buffer.from(file.content, 'base64').toString('utf-8')
+        return NextResponse.json({ file, content })
       }
-      
-      const file = await githubFetch(`/repos/${owner}/${repo}/contents/${path_}`);
-      const content = Buffer.from(file.content, 'base64').toString('utf-8');
-      return NextResponse.json({ file, content });
+
+      return NextResponse.json({ contents: file })
     }
-    
-    return NextResponse.json({ error: 'Unknown action' }, { status: 400 });
-    
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+
+    return NextResponse.json({ error: 'Unknown action' }, { status: 400 })
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : 'GitHub API error'
+    return NextResponse.json({ error: message }, { status: 500 })
   }
 }
 
 export async function POST(request: NextRequest) {
-  if (!GITHUB_TOKEN) {
-    return NextResponse.json({ error: 'GITHUB_TOKEN not configured' }, { status: 500 });
-  }
-  
+  const denied = deniedResponse(request)
+  if (denied) return denied
+
   try {
-    const { action, owner, repo, path: path_, content, message, branch } = await request.json();
-    
+    assertGithubToken()
+
+    const payload = await request.json().catch(() => null)
+
+    if (!payload || typeof payload !== 'object') {
+      return NextResponse.json({ error: 'Invalid request body' }, { status: 400 })
+    }
+
+    const { action, owner, repo, path, content, message, branch } =
+      payload as Record<string, unknown>
+    const target = parseTarget({ owner, repo, path })
+
+    if (!target) {
+      return NextResponse.json({ error: 'Target not allowed' }, { status: 403 })
+    }
+
+    const encodedPath = encodeGithubPath(target.path)
+
     if (action === 'create') {
-      // 创建/更新文件
-      const encoded = Buffer.from(content).toString('base64');
-      const body: any = {
-        message: message || 'Update via CMS',
+      const encoded = Buffer.from(String(content ?? '')).toString('base64')
+      const body: Record<string, string> = {
+        message:
+          typeof message === 'string' && message.trim()
+            ? message.trim().slice(0, 200)
+            : 'Update via CMS',
         content: encoded,
-      };
-      
-      if (branch) body.branch = branch;
-      
-      const result = await githubFetch(`/repos/${owner}/${repo}/contents/${path_}`, {
-        method: 'PUT',
-        body: JSON.stringify(body),
-      });
-      
-      return NextResponse.json({ success: true, commit: result.commit });
+      }
+
+      if (typeof branch === 'string' && isSafeGithubName(branch)) {
+        body.branch = branch
+      }
+
+      const result = await githubFetch(
+        `/repos/${target.owner}/${target.repo}/contents/${encodedPath}`,
+        {
+          method: 'PUT',
+          body: JSON.stringify(body),
+        }
+      )
+
+      return NextResponse.json({ success: true, commit: result.commit })
     }
-    
+
     if (action === 'delete') {
-      // 删除文件
-      const file = await githubFetch(`/repos/${owner}/${repo}/contents/${path_}`);
-      
-      const result = await githubFetch(`/repos/${owner}/${repo}/contents/${path_}`, {
-        method: 'DELETE',
-        body: JSON.stringify({
-          message: 'Delete via CMS',
-          sha: file.sha,
-        }),
-      });
-      
-      return NextResponse.json({ success: true });
+      const file = await githubFetch(
+        `/repos/${target.owner}/${target.repo}/contents/${encodedPath}`
+      )
+
+      await githubFetch(
+        `/repos/${target.owner}/${target.repo}/contents/${encodedPath}`,
+        {
+          method: 'DELETE',
+          body: JSON.stringify({
+            message: 'Delete via CMS',
+            sha: file.sha,
+          }),
+        }
+      )
+
+      return NextResponse.json({ success: true })
     }
-    
-    return NextResponse.json({ error: 'Unknown action' }, { status: 400 });
-    
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+
+    return NextResponse.json({ error: 'Unknown action' }, { status: 400 })
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : 'GitHub API error'
+    return NextResponse.json({ error: message }, { status: 500 })
   }
 }

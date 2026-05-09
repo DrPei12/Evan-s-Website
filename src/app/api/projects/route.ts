@@ -2,12 +2,23 @@ import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 
-function parseFrontmatter(content: string) {
+type ProjectFrontmatter = {
+  title?: string;
+  date?: string;
+  tags?: string[];
+  category?: string;
+  description?: string;
+  githubUrl?: string;
+  demoUrl?: string;
+  [key: string]: string | string[] | undefined;
+};
+
+function parseFrontmatter(content: string): ProjectFrontmatter | null {
   const match = content.match(/^---\n([\s\S]*?)\n---/);
   if (!match) return null;
   
   const frontmatter = match[1];
-  const result: Record<string, any> = {};
+  const result: ProjectFrontmatter = {};
   
   frontmatter.split('\n').forEach(line => {
     const colonIndex = line.indexOf(':');

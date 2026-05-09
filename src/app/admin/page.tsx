@@ -17,6 +17,11 @@ type Repo = {
   description: string;
 };
 
+type GitHubUser = {
+  login: string;
+  avatar_url: string;
+};
+
 export default function AdminPage() {
   const [mounted, setMounted] = useState(false);
   const [activeTab, setActiveTab] = useState<'blog' | 'projects'>('blog');
@@ -32,19 +37,32 @@ export default function AdminPage() {
   });
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
+  const [authChecked, setAuthChecked] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [adminToken, setAdminToken] = useState('');
+  const [authError, setAuthError] = useState('');
   
   // GitHub 状态
   const [repos, setRepos] = useState<Repo[]>([]);
   const [selectedRepo, setSelectedRepo] = useState('');
   const [showRepoSelect, setShowRepoSelect] = useState(false);
-  const [githubUser, setGithubUser] = useState<any>(null);
+  const [githubUser, setGithubUser] = useState<GitHubUser | null>(null);
   const [syncStatus, setSyncStatus] = useState('');
 
   useEffect(() => { setMounted(true); }, []);
 
-  // 加载 GitHub 信息
   useEffect(() => {
     if (!mounted) return;
+
+    fetch('/api/admin/session')
+      .then(res => setAuthenticated(res.ok))
+      .catch(() => setAuthenticated(false))
+      .finally(() => setAuthChecked(true));
+  }, [mounted]);
+
+  // 加载 GitHub 信息
+  useEffect(() => {
+    if (!mounted || !authenticated) return;
     fetch('/api/github?action=user')
       .then(res => res.json())
       .then(data => {
@@ -58,17 +76,17 @@ export default function AdminPage() {
         if (data.repos) setRepos(data.repos);
       })
       .catch(() => {});
-  }, [mounted]);
+  }, [authenticated, mounted]);
 
   useEffect(() => {
-    if (!mounted) return;
+    if (!mounted || !authenticated) return;
     fetch(`/api/admin/content?type=${activeTab}`)
       .then(res => res.json())
       .then(data => setItems(data.items || []));
-  }, [activeTab, mounted]);
+  }, [activeTab, authenticated, mounted]);
 
   useEffect(() => {
-    if (!mounted || !editing) return;
+    if (!mounted || !authenticated || !editing) return;
     fetch(`/api/admin/content?type=${editing.type}&slug=${editing.slug}`)
       .then(res => res.json())
       .then(data => {
@@ -85,7 +103,28 @@ export default function AdminPage() {
           });
         }
       });
-  }, [editing, mounted]);
+  }, [authenticated, editing, mounted]);
+
+  const handleAdminLogin = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setAuthError('');
+
+    const res = await fetch('/api/admin/session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: adminToken }),
+    });
+
+    if (!res.ok) {
+      const result = await res.json().catch(() => null);
+      setAuthError(result?.error || 'Admin authentication failed.');
+      setAuthenticated(false);
+      return;
+    }
+
+    setAuthenticated(true);
+    setAdminToken('');
+  };
 
   // 本地保存
   const handleSave = async () => {
@@ -171,8 +210,11 @@ ${formData.content}`;
         const err = await res.json();
         setSyncStatus('❌ 同步失败: ' + err.error);
       }
-    } catch (error: any) {
-      setSyncStatus('❌ 同步失败: ' + error.message);
+    } catch (error: unknown) {
+      setSyncStatus(
+        '❌ 同步失败: ' +
+          (error instanceof Error ? error.message : 'Unknown error')
+      );
     }
   };
 
@@ -201,8 +243,11 @@ ${formData.content}`;
       } else {
         setSyncStatus('❌ 拉取失败或仓库为空');
       }
-    } catch (error: any) {
-      setSyncStatus('❌ 拉取失败: ' + error.message);
+    } catch (error: unknown) {
+      setSyncStatus(
+        '❌ 拉取失败: ' +
+          (error instanceof Error ? error.message : 'Unknown error')
+      );
     }
   };
 
@@ -225,8 +270,32 @@ ${formData.content}`;
     setMessage(action === 'commit' ? 'Commit 成功！' : '操作完成');
   };
 
-  if (!mounted) {
+  if (!mounted || !authChecked) {
     return <div style={{ padding: '40px', textAlign: 'center' }}>加载中...</div>;
+  }
+
+  if (!authenticated) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', backgroundColor: '#f3f4f6', padding: '32px' }}>
+        <form onSubmit={handleAdminLogin} style={{ width: '100%', maxWidth: '420px', background: 'white', borderRadius: '12px', padding: '24px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+          <h1 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '8px' }}>Admin Login</h1>
+          <p style={{ color: '#6b7280', marginBottom: '20px' }}>Enter the private admin token to manage content.</p>
+          <label htmlFor="admin-token" style={{ display: 'block', fontWeight: '500', marginBottom: '8px' }}>Admin token</label>
+          <input
+            id="admin-token"
+            type="password"
+            value={adminToken}
+            onChange={event => setAdminToken(event.target.value)}
+            autoComplete="current-password"
+            style={{ width: '100%', padding: '12px', border: '1px solid #d1d5db', borderRadius: '8px', marginBottom: '16px' }}
+          />
+          <button type="submit" style={{ width: '100%', padding: '12px', background: '#2563eb', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: '600' }}>
+            Sign in
+          </button>
+          {authError && <p role="alert" style={{ color: '#dc2626', marginTop: '12px' }}>{authError}</p>}
+        </form>
+      </div>
+    );
   }
 
   return (
@@ -357,7 +426,7 @@ ${formData.content}`;
                   </div>
                 </div>
               ))}
-              {items.length === 0 && <div style={{ padding: '32px', textAlign: 'center', color: '#6b7280' }}>暂无内容，点击"新建"添加</div>}
+              {items.length === 0 && <div style={{ padding: '32px', textAlign: 'center', color: '#6b7280' }}>暂无内容，点击新建添加</div>}
             </div>
           </div>
         )}

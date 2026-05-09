@@ -4,21 +4,23 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3001",
-    "build": "next build --webpack",
+    "build": "next build",
     "start": "next start -p 3001",
-    "lint": "next lint"
+    "lint": "eslint . --max-warnings=0",
+    "test": "node --test tests/*.test.ts"
   },
   "dependencies": {
     "framer-motion": "^11.0.8",
     "gray-matter": "^4.0.3",
     "lucide-react": "^0.563.0",
     "mermaid": "^11.13.0",
-    "next": "latest",
+    "next": "16.2.6",
     "next-themes": "^0.4.6",
-    "react": "^19",
-    "react-dom": "^19",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
     "react-markdown": "^10.1.0",
     "rehype-raw": "^7.0.0",
+    "rehype-sanitize": "6.0.0",
     "remark-gfm": "^4.0.1",
     "run-parallel": "^1.2.0"
   },
@@ -28,11 +30,14 @@
     "@types/react-dom": "^19",
     "autoprefixer": "^10.4.24",
     "eslint": "^9",
-    "eslint-config-next": "latest",
+    "eslint-config-next": "16.2.6",
     "pdf-parse": "^2.4.5",
     "pdf2json": "^4.0.2",
-    "postcss": "^8",
+    "postcss": "8.5.14",
     "tailwindcss": "^3.4.1",
     "typescript": "^5"
+  },
+  "overrides": {
+    "postcss": "8.5.14"
   }
 }

@@ -2,6 +2,7 @@ import path from 'path';
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import remarkGfm from 'remark-gfm';
 import MermaidDiagram from './MermaidDiagram';
 
@@ -16,6 +17,54 @@ interface MarkdownContentProps {
   markdown: string;
   githubContext?: GitHubContext;
 }
+
+type MarkdownTreeNode = {
+  children?: unknown[];
+  properties?: {
+    className?: string | string[];
+  };
+  value?: unknown;
+};
+
+type MarkdownDivProps = React.HTMLAttributes<HTMLDivElement> & {
+  align?: string;
+};
+
+type MarkdownVideoProps = React.VideoHTMLAttributes<HTMLVideoElement> & {
+  children?: React.ReactNode;
+};
+
+const sanitizeSchema = {
+  ...defaultSchema,
+  tagNames: [...(defaultSchema.tagNames ?? []), 'video', 'source'],
+  attributes: {
+    ...defaultSchema.attributes,
+    a: [
+      ...(defaultSchema.attributes?.a ?? []),
+      'target',
+      'rel',
+    ],
+    code: [
+      ...(defaultSchema.attributes?.code ?? []),
+      ['className', /^language-[\w-]+$/],
+    ],
+    div: [...(defaultSchema.attributes?.div ?? []), 'align'],
+    img: [
+      ...(defaultSchema.attributes?.img ?? []),
+      'src',
+      'alt',
+      'title',
+      'width',
+      'height',
+    ],
+    video: ['controls', 'preload', 'playsInline', 'src', 'title', 'width', 'height'],
+    source: ['src', 'type'],
+  },
+  protocols: {
+    ...defaultSchema.protocols,
+    src: ['http', 'https'],
+  },
+};
 
 function isAbsoluteUrl(url: string) {
   return /^(https?:|mailto:|tel:)/i.test(url);
@@ -40,9 +89,18 @@ function resolveGitHubUrl(url: string, githubContext: GitHubContext, useRaw: boo
   return `https://github.com/${githubContext.owner}/${githubContext.repo}/blob/${githubContext.branch}/${relativePath}`;
 }
 
+function toMarkdownTreeNode(node: unknown): MarkdownTreeNode | null {
+  if (!node || typeof node !== 'object') {
+    return null;
+  }
+
+  return node as MarkdownTreeNode;
+}
+
 export default function MarkdownContent({ markdown, githubContext }: MarkdownContentProps) {
-  const getMermaidChartFromPreNode = (node: any) => {
-    const codeNode = node?.children?.[0];
+  const getMermaidChartFromPreNode = (node: unknown) => {
+    const preNode = toMarkdownTreeNode(node);
+    const codeNode = toMarkdownTreeNode(preNode?.children?.[0]);
     const classNames = codeNode?.properties?.className;
     const normalizedClassNames = Array.isArray(classNames)
       ? classNames
@@ -55,7 +113,10 @@ export default function MarkdownContent({ markdown, githubContext }: MarkdownCon
     }
 
     const value = codeNode?.children
-      ?.map((child: any) => child?.value ?? '')
+      ?.map((child) => {
+        const childNode = toMarkdownTreeNode(child);
+        return typeof childNode?.value === 'string' ? childNode.value : '';
+      })
       .join('')
       .replace(/\n$/, '');
 
@@ -65,7 +126,7 @@ export default function MarkdownContent({ markdown, githubContext }: MarkdownCon
   return (
     <div className="markdown-content text-gray-700 dark:text-gray-300">
       <ReactMarkdown
-        rehypePlugins={[rehypeRaw]}
+        rehypePlugins={[rehypeRaw, [rehypeSanitize, sanitizeSchema]]}
         remarkPlugins={[remarkGfm]}
         components={{
           h1: ({ children }) => <h1 className="text-3xl font-bold mt-10 mb-4 text-gray-900 dark:text-white">{children}</h1>,
@@ -73,13 +134,13 @@ export default function MarkdownContent({ markdown, githubContext }: MarkdownCon
           h3: ({ children }) => <h3 className="text-xl font-semibold mt-8 mb-3 text-gray-900 dark:text-white">{children}</h3>,
           h4: ({ children }) => <h4 className="text-lg font-semibold mt-6 mb-2 text-gray-900 dark:text-white">{children}</h4>,
           p: ({ children }) => <p className="mb-5 leading-8">{children}</p>,
-          div: ({ children, ...props }: any) => {
-            const align = typeof props.align === 'string' ? props.align : '';
+          div: ({ children, align, className, ...props }: MarkdownDivProps) => {
+            const normalizedAlign = typeof align === 'string' ? align : '';
 
             return (
               <div
                 {...props}
-                className={['my-6', props.className, align === 'center' ? 'text-center' : '']
+                className={['my-6', className, normalizedAlign === 'center' ? 'text-center' : '']
                   .filter(Boolean)
                   .join(' ')}
               >
@@ -135,18 +196,18 @@ export default function MarkdownContent({ markdown, githubContext }: MarkdownCon
               />
             );
           },
-          video: ({ children, ...props }: any) => (
+          video: ({ children, controls, preload, playsInline, ...props }: MarkdownVideoProps) => (
             <video
               {...props}
-              controls={props.controls ?? true}
-              preload={props.preload ?? 'metadata'}
-              playsInline={props.playsInline ?? true}
+              controls={controls ?? true}
+              preload={preload ?? 'metadata'}
+              playsInline={playsInline ?? true}
               className="my-8 w-full rounded-2xl border border-gray-200 shadow-sm dark:border-gray-700"
             >
               {children}
             </video>
           ),
-          source: ({ ...props }: any) => <source {...props} />,
+          source: (props: React.SourceHTMLAttributes<HTMLSourceElement>) => <source {...props} />,
           code: ({ className, children }) => {
             const isInline = !className || !className.includes('language-');
 
