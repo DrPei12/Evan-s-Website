@@ -6,6 +6,11 @@ import { ArrowRight, ExternalLink, Github } from 'lucide-react'
 import Hero from '@/components/Hero'
 import { useLanguage } from '@/components/LanguageProvider'
 import { messages } from '@/lib/i18n'
+import {
+  getLocalizedProjectCategory,
+  getLocalizedProjectDescription,
+  getLocalizedProjectTitle,
+} from '@/lib/projectLocalization'
 import type { ProjectSummary } from '@/lib/projects'
 
 export default function HomePageContent({
@@ -51,7 +56,7 @@ export default function HomePageContent({
               >
                 <div className="mb-4 flex items-center justify-between gap-3">
                   <span className="rounded-full bg-accent-50 px-3 py-1 text-xs font-semibold text-accent-600 dark:bg-accent-900/20 dark:text-accent-400">
-                    {project.category}
+                    {getLocalizedProjectCategory(project, language)}
                   </span>
                   <div className="flex items-center gap-3 text-gray-500 dark:text-gray-400">
                     {project.githubUrl && (
@@ -79,9 +84,11 @@ export default function HomePageContent({
                   </div>
                 </div>
 
-                <h3 className="text-xl font-bold mb-3">{project.title}</h3>
+                <h3 className="text-xl font-bold mb-3">
+                  {getLocalizedProjectTitle(project, language)}
+                </h3>
                 <p className="text-sm leading-6 text-gray-600 dark:text-gray-300 mb-5">
-                  {project.description}
+                  {getLocalizedProjectDescription(project, language)}
                 </p>
 
                 <div className="mt-auto">

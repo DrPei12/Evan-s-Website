@@ -3,6 +3,11 @@ import path from 'path';
 import matter from 'gray-matter';
 
 const projectsDirectory = path.join(process.cwd(), 'content', 'projects');
+const projectTranslationsDirectory = path.join(
+  process.cwd(),
+  'content',
+  'projects-cn'
+);
 
 type ProjectFrontmatter = {
   title?: string;
@@ -15,13 +20,29 @@ type ProjectFrontmatter = {
   featured?: boolean | string;
 };
 
+type ProjectTranslationFrontmatter = {
+  title?: string;
+  category?: string;
+  description?: string;
+};
+
+type ProjectTranslation = {
+  title?: string;
+  category?: string;
+  description?: string;
+  content?: string;
+};
+
 export type ProjectSummary = {
   slug: string;
   title: string;
+  titleZh?: string;
   date: string;
   tags: string[];
   category: string;
+  categoryZh?: string;
   description: string;
+  descriptionZh?: string;
   githubUrl?: string;
   demoUrl?: string;
   featured: boolean;
@@ -30,6 +51,7 @@ export type ProjectSummary = {
 
 export type Project = ProjectSummary & {
   content: string;
+  contentZh?: string;
 };
 
 function normalizeTags(tags: ProjectFrontmatter['tags']): string[] {
@@ -57,15 +79,19 @@ function normalizeFeatured(featured: ProjectFrontmatter['featured']) {
 
 function buildProjectSummaryFromParsed(
   slug: string,
-  frontmatter: ProjectFrontmatter
+  frontmatter: ProjectFrontmatter,
+  translation?: ProjectTranslation | null
 ): ProjectSummary {
   return {
     slug,
     title: frontmatter.title || slug,
+    titleZh: translation?.title,
     date: frontmatter.date || new Date().toISOString().split('T')[0],
     tags: normalizeTags(frontmatter.tags),
     category: frontmatter.category || 'Projects',
+    categoryZh: translation?.category,
     description: frontmatter.description || '',
+    descriptionZh: translation?.description,
     githubUrl: frontmatter.githubUrl,
     demoUrl: frontmatter.demoUrl,
     featured: normalizeFeatured(frontmatter.featured),
@@ -88,6 +114,24 @@ function readProjectFile(slug: string) {
   };
 }
 
+function readProjectTranslationFile(slug: string): ProjectTranslation | null {
+  const filePath = path.join(projectTranslationsDirectory, `${slug}.md`);
+
+  if (!fs.existsSync(filePath)) {
+    return null;
+  }
+
+  const parsed = matter(fs.readFileSync(filePath, 'utf8'));
+  const frontmatter = parsed.data as ProjectTranslationFrontmatter;
+
+  return {
+    title: frontmatter.title,
+    category: frontmatter.category,
+    description: frontmatter.description,
+    content: parsed.content.trim(),
+  };
+}
+
 function buildProjectSummary(fileName: string): ProjectSummary {
   const slug = fileName.replace(/\.md$/, '');
   const project = readProjectFile(slug);
@@ -96,7 +140,11 @@ function buildProjectSummary(fileName: string): ProjectSummary {
     throw new Error(`Project file not found: ${fileName}`);
   }
 
-  return buildProjectSummaryFromParsed(slug, project.frontmatter);
+  return buildProjectSummaryFromParsed(
+    slug,
+    project.frontmatter,
+    readProjectTranslationFile(slug)
+  );
 }
 
 export function getProjectSlugs(): string[] {
@@ -139,8 +187,11 @@ export function getProject(slug: string): Project | null {
     return null;
   }
 
+  const translation = readProjectTranslationFile(slug);
+
   return {
-    ...buildProjectSummaryFromParsed(slug, project.frontmatter),
+    ...buildProjectSummaryFromParsed(slug, project.frontmatter, translation),
     content: project.content,
+    contentZh: translation?.content,
   };
 }

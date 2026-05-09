@@ -7,6 +7,11 @@ import { ExternalLink, Github } from 'lucide-react'
 
 import { useLanguage } from '@/components/LanguageProvider'
 import { messages } from '@/lib/i18n'
+import {
+  getLocalizedProjectCategory,
+  getLocalizedProjectDescription,
+  getLocalizedProjectTitle,
+} from '@/lib/projectLocalization'
 import type { ProjectSummary } from '@/lib/projects'
 
 const ALL_FILTER = 'all'
@@ -34,6 +39,8 @@ export default function ProjectsPageContent({
       : projects.filter((project) => project.category === selectedCategory)
 
   const allLabel = language === 'zh' ? '全部' : 'All'
+  const featuredLabel = language === 'zh' ? '精选' : 'Featured'
+  const caseStudyLabel = language === 'zh' ? '查看案例' : 'View case study'
 
   return (
     <div className="pt-20">
@@ -71,7 +78,9 @@ export default function ProjectsPageContent({
                   }`}
                   aria-pressed={isActive}
                 >
-                  {category === ALL_FILTER ? allLabel : category}
+                  {category === ALL_FILTER
+                    ? allLabel
+                    : getLocalizedProjectCategory(category, language)}
                 </button>
               )
             })}
@@ -102,18 +111,18 @@ export default function ProjectsPageContent({
                   <div className="flex items-start justify-between gap-4 mb-4">
                     <Link href={project.url} className="group">
                       <h2 className="text-xl font-bold transition-colors group-hover:text-accent-500">
-                        {project.title}
+                        {getLocalizedProjectTitle(project, language)}
                       </h2>
                     </Link>
                     {project.featured && (
                       <span className="shrink-0 rounded-full bg-accent-50 px-3 py-1 text-xs font-semibold text-accent-600 dark:bg-accent-900/20 dark:text-accent-400">
-                        Featured
+                        {featuredLabel}
                       </span>
                     )}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500 dark:text-gray-400 mb-4">
-                    <span>{project.category}</span>
+                    <span>{getLocalizedProjectCategory(project, language)}</span>
                     {project.githubUrl && (
                       <a
                         href={project.githubUrl}
@@ -139,7 +148,8 @@ export default function ProjectsPageContent({
                   </div>
 
                   <p className="text-gray-600 dark:text-gray-300 text-sm mb-4 line-clamp-3">
-                    {project.description || t.fallbackDescription}
+                    {getLocalizedProjectDescription(project, language) ||
+                      t.fallbackDescription}
                   </p>
 
                   {project.tags.length > 0 && (
@@ -159,7 +169,7 @@ export default function ProjectsPageContent({
                     href={project.url}
                     className="inline-flex text-sm font-semibold text-accent-500 hover:text-accent-600"
                   >
-                    {language === 'zh' ? '查看案例' : 'View case study'} &rarr;
+                    {caseStudyLabel} &rarr;
                   </Link>
                 </motion.article>
               ))}
