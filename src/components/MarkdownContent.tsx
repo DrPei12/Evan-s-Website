@@ -1,4 +1,3 @@
-import path from 'path';
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
@@ -70,17 +69,41 @@ function isAbsoluteUrl(url: string) {
   return /^(https?:|mailto:|tel:)/i.test(url);
 }
 
+function getPosixDirectory(value: string) {
+  const normalized = value.replace(/\\/g, '/');
+  const lastSlashIndex = normalized.lastIndexOf('/');
+
+  return lastSlashIndex === -1 ? '' : normalized.slice(0, lastSlashIndex);
+}
+
+function normalizePosixPath(value: string) {
+  const parts: string[] = [];
+
+  value.replace(/\\/g, '/').split('/').forEach((part) => {
+    if (!part || part === '.') {
+      return;
+    }
+
+    if (part === '..') {
+      parts.pop();
+      return;
+    }
+
+    parts.push(part);
+  });
+
+  return parts.join('/');
+}
+
 function resolveGitHubUrl(url: string, githubContext: GitHubContext, useRaw: boolean) {
   if (!url || isAbsoluteUrl(url) || url.startsWith('#')) {
     return url;
   }
 
-  const readmeDirectory = githubContext.readmePath.includes('/')
-    ? path.posix.dirname(githubContext.readmePath)
-    : '';
+  const readmeDirectory = getPosixDirectory(githubContext.readmePath);
   const relativePath = url.startsWith('/')
-    ? url.slice(1)
-    : path.posix.normalize(path.posix.join(readmeDirectory, url));
+    ? normalizePosixPath(url.slice(1))
+    : normalizePosixPath(`${readmeDirectory}/${url}`);
 
   if (useRaw) {
     return `https://raw.githubusercontent.com/${githubContext.owner}/${githubContext.repo}/${githubContext.branch}/${relativePath}`;

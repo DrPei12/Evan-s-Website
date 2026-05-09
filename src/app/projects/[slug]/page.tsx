@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { ArrowLeft, Calendar, ExternalLink, Github } from 'lucide-react'
 
 import MarkdownContent from '@/components/MarkdownContent'
+import ProjectReadme from '@/components/ProjectReadme'
 import { getProject, getProjectSlugs } from '@/lib/projects'
 
 interface PageProps {
@@ -166,6 +167,8 @@ export default async function ProjectPage({ params }: PageProps) {
           </div>
         </div>
       </section>
+
+      <ProjectReadme slug={project.slug} githubUrl={project.githubUrl} />
     </article>
   )
 }
