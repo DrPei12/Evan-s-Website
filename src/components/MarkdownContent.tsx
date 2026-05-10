@@ -201,11 +201,11 @@ export default function MarkdownContent({ markdown, githubContext }: MarkdownCon
 
             if (isHarnessArchitectureDiagram) {
               return (
-                <div className="relative left-1/2 my-10 w-[min(1100px,calc(100vw-1.5rem))] -translate-x-1/2 overflow-hidden rounded-3xl border border-gray-200 bg-white p-3 shadow-lg dark:border-gray-700 dark:bg-gray-900">
+                <div className="my-10 overflow-hidden rounded-2xl border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900">
                   <img
                     src={githubContext ? resolveGitHubUrl(resolvedSrc, githubContext, true) : resolvedSrc}
                     alt={alt}
-                    className="block h-auto w-full rounded-2xl"
+                    className="block h-auto w-full rounded-xl"
                   />
                 </div>
               );
