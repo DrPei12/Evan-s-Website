@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 
-import BlogCategoryLabel from '@/components/BlogCategoryLabel'
+import BlogCategoryLabel, { BlogTagLabel } from '@/components/BlogCategoryLabel'
 import MarkdownContent from '@/components/MarkdownContent'
 import { getBlogPost, getBlogSlugs } from '@/lib/blog'
 import { siteUrl } from '@/lib/site'
@@ -106,12 +106,11 @@ export default async function BlogPostPage({ params }: PageProps) {
           {post.tags.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-8">
               {post.tags.map((tag) => (
-                <span
+                <BlogTagLabel
                   key={tag}
+                  tag={tag}
                   className="px-3 py-1 text-xs font-medium bg-gray-100 dark:bg-gray-700 rounded-full"
-                >
-                  {tag}
-                </span>
+                />
               ))}
             </div>
           )}

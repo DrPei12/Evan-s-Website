@@ -15,10 +15,15 @@ import {
   compareBlogCategoryKeys,
   getBlogCategoryKey,
   getLocalizedBlogCategory,
+  getLocalizedBlogTag,
   IDEAS_BLOG_CATEGORY_KEY,
 } from '../src/lib/blogCategories.ts'
 import { normalizeCommitMessage } from '../src/lib/gitSecurity.ts'
 import { isAllowedGithubTarget } from '../src/lib/githubSecurity.ts'
+import {
+  getLanguageForCountryCode,
+  isSupportedLanguage,
+} from '../src/lib/languagePreference.ts'
 import { checkRateLimit, resetRateLimits } from '../src/lib/rateLimit.ts'
 
 const env = {
@@ -108,15 +113,31 @@ test('frontmatter builder escapes metadata and rejects missing titles', () => {
   )
 })
 
-test('blog ideas category accepts English and Chinese aliases', () => {
+test('blog taxonomy localizes categories and Chinese tag labels', () => {
   assert.equal(getBlogCategoryKey('Ideas'), IDEAS_BLOG_CATEGORY_KEY)
   assert.equal(getBlogCategoryKey('想法'), IDEAS_BLOG_CATEGORY_KEY)
+  assert.equal(getBlogCategoryKey('AI观察'), 'ai-observations')
   assert.equal(getLocalizedBlogCategory('Ideas', 'en'), 'Ideas')
   assert.equal(getLocalizedBlogCategory('想法', 'zh'), '想法')
+  assert.equal(getLocalizedBlogCategory('AI观察', 'en'), 'AI Observations')
+  assert.equal(getLocalizedBlogCategory('技术实践', 'en'), 'Technical Practice')
+  assert.equal(getLocalizedBlogTag('AI治理', 'en'), 'AI Governance')
+  assert.equal(getLocalizedBlogTag('OpenAI', 'en'), 'OpenAI')
   assert.equal(
     ['AI观察', IDEAS_BLOG_CATEGORY_KEY].sort(compareBlogCategoryKeys)[0],
     IDEAS_BLOG_CATEGORY_KEY
   )
+})
+
+test('language preference maps Vercel country codes to initial language', () => {
+  assert.equal(isSupportedLanguage('zh'), true)
+  assert.equal(isSupportedLanguage('fr'), false)
+  assert.equal(getLanguageForCountryCode('CN'), 'zh')
+  assert.equal(getLanguageForCountryCode('HK'), 'zh')
+  assert.equal(getLanguageForCountryCode('MO'), 'zh')
+  assert.equal(getLanguageForCountryCode('TW'), 'zh')
+  assert.equal(getLanguageForCountryCode('US'), 'en')
+  assert.equal(getLanguageForCountryCode(null), 'en')
 })
 
 test('commit messages are argument-safe inputs, not shell command strings', () => {

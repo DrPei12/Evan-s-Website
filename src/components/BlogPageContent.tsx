@@ -11,6 +11,7 @@ import {
   compareBlogCategoryKeys,
   getBlogCategoryKey,
   getLocalizedBlogCategory,
+  getLocalizedBlogTag,
 } from '@/lib/blogCategories'
 import { getDateLocale, messages } from '@/lib/i18n'
 import { siteUrl } from '@/lib/site'
@@ -191,7 +192,7 @@ export default function BlogPageContent({
                           className="inline-flex items-center gap-1 px-3 py-1 text-xs font-medium bg-accent-50 dark:bg-accent-900/20 text-accent-600 dark:text-accent-400 rounded-full"
                         >
                           <Tag size={12} />
-                          {tag}
+                          {getLocalizedBlogTag(tag, language)}
                         </span>
                       ))}
                     </div>

@@ -7,7 +7,12 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { LANGUAGE_STORAGE_KEY, type Language } from '@/lib/i18n'
+import {
+  isSupportedLanguage,
+  LANGUAGE_COOKIE_MAX_AGE_SECONDS,
+  LANGUAGE_STORAGE_KEY,
+  type Language,
+} from '@/lib/languagePreference'
 
 type LanguageContextValue = {
   language: Language
@@ -19,15 +24,54 @@ const LanguageContext = createContext<LanguageContextValue | undefined>(undefine
 
 function applyLanguage(language: Language) {
   document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en'
-  localStorage.setItem(LANGUAGE_STORAGE_KEY, language)
+
+  try {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, language)
+  } catch {
+    // Browsers can block storage in strict privacy modes. The cookie keeps the
+    // preference available for the next page load when storage is unavailable.
+  }
+
+  document.cookie = `${LANGUAGE_STORAGE_KEY}=${language}; Path=/; Max-Age=${LANGUAGE_COOKIE_MAX_AGE_SECONDS}; SameSite=Lax`
+}
+
+function getStoredLanguage(): Language | null {
+  try {
+    const storedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY)
+
+    return isSupportedLanguage(storedLanguage) ? storedLanguage : null
+  } catch {
+    return null
+  }
+}
+
+function getCookieLanguage(): Language | null {
+  const languageCookie = document.cookie
+    .split(';')
+    .map((cookie) => cookie.trim())
+    .find((cookie) => cookie.startsWith(`${LANGUAGE_STORAGE_KEY}=`))
+
+  if (!languageCookie) {
+    return null
+  }
+
+  try {
+    const cookieValue = decodeURIComponent(
+      languageCookie.slice(LANGUAGE_STORAGE_KEY.length + 1)
+    )
+
+    return isSupportedLanguage(cookieValue) ? cookieValue : null
+  } catch {
+    return null
+  }
 }
 
 function getPreferredLanguage(): Language {
-  const storedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY)
+  const storedLanguage = getStoredLanguage()
+  const cookieLanguage = getCookieLanguage()
 
-  if (storedLanguage === 'zh' || storedLanguage === 'en') {
-    return storedLanguage
-  }
+  if (storedLanguage) return storedLanguage
+  if (cookieLanguage) return cookieLanguage
 
   return navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en'
 }

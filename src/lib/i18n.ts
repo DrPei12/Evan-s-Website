@@ -1,6 +1,6 @@
-export type Language = 'en' | 'zh'
+import type { Language } from '@/lib/languagePreference'
 
-export const LANGUAGE_STORAGE_KEY = 'evan-site-language'
+export { LANGUAGE_STORAGE_KEY, type Language } from '@/lib/languagePreference'
 
 export const messages = {
   en: {
