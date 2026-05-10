@@ -82,6 +82,7 @@ const TAG_LABELS: Record<string, Partial<Record<Language, string>>> = {
   会话管理: { en: 'Session Management' },
   元认知: { en: 'Metacognition' },
   全脑仿真: { en: 'Whole-Brain Emulation' },
+  世界模型: { en: 'World Models' },
   创作者: { en: 'Creator' },
   多线程AI: { en: 'Multi-Agent AI' },
   太瓦级算力: { en: 'Terawatt Compute' },
@@ -96,15 +97,18 @@ const TAG_LABELS: Record<string, Partial<Record<Language, string>>> = {
   效率工具: { en: 'Productivity Tools' },
   教程: { en: 'Tutorial' },
   数字意识: { en: 'Digital Consciousness' },
+  点云: { en: 'Point Clouds' },
   机器人: { en: 'Robotics' },
   欢迎: { en: 'Welcome' },
   神经科学: { en: 'Neuroscience' },
   第二大脑: { en: 'Second Brain' },
   系统性思维: { en: 'Systems Thinking' },
   系统设计: { en: 'System Design' },
+  自动驾驶: { en: 'Autonomous Driving' },
   脑科学: { en: 'Brain Science' },
   认知升级: { en: 'Cognitive Upgrade' },
   读书笔记: { en: 'Reading Notes' },
+  因果推理: { en: 'Causal Inference' },
 }
 
 export function getBlogCategoryKey(category: string) {
