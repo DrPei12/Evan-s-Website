@@ -11,6 +11,12 @@ import {
   isValidSlug,
   resolveContentFilePath,
 } from '../src/lib/contentSecurity.ts'
+import {
+  compareBlogCategoryKeys,
+  getBlogCategoryKey,
+  getLocalizedBlogCategory,
+  IDEAS_BLOG_CATEGORY_KEY,
+} from '../src/lib/blogCategories.ts'
 import { normalizeCommitMessage } from '../src/lib/gitSecurity.ts'
 import { isAllowedGithubTarget } from '../src/lib/githubSecurity.ts'
 import { checkRateLimit, resetRateLimits } from '../src/lib/rateLimit.ts'
@@ -99,6 +105,17 @@ test('frontmatter builder escapes metadata and rejects missing titles', () => {
       category: '',
       content: '',
     })
+  )
+})
+
+test('blog ideas category accepts English and Chinese aliases', () => {
+  assert.equal(getBlogCategoryKey('Ideas'), IDEAS_BLOG_CATEGORY_KEY)
+  assert.equal(getBlogCategoryKey('想法'), IDEAS_BLOG_CATEGORY_KEY)
+  assert.equal(getLocalizedBlogCategory('Ideas', 'en'), 'Ideas')
+  assert.equal(getLocalizedBlogCategory('想法', 'zh'), '想法')
+  assert.equal(
+    ['AI观察', IDEAS_BLOG_CATEGORY_KEY].sort(compareBlogCategoryKeys)[0],
+    IDEAS_BLOG_CATEGORY_KEY
   )
 })
 

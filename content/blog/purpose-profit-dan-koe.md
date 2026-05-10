@@ -2,7 +2,7 @@
 title: "读完DanKoe的《Purpose-Profit》这本书，我的想法是……"
 date: "2026-02-07"
 tags: ["读书笔记", "Purpose", "Profit", "DanKoe", "创作者", "个人成长", "AI工程师"]
-category: "读书笔记"
+category: "Ideas"
 excerpt: "作为一个每天都在给计算机编程的工程师，读到\"我们从出生就被编程为他人工作\"时，我感到一种讽刺的寒意——我擅长给机器写代码，却没发现自己的大脑早就被社会系统写入了死循环脚本。"
 cover_image: "/images/purpose-profit-cover.png"
 ---

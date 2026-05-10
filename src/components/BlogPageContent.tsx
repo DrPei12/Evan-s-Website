@@ -1,11 +1,17 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, Calendar, Rss, Tag } from 'lucide-react'
 
 import { useLanguage } from '@/components/LanguageProvider'
 import type { BlogPostSummary } from '@/lib/blog'
+import {
+  ALL_BLOG_CATEGORY_FILTER,
+  compareBlogCategoryKeys,
+  getBlogCategoryKey,
+  getLocalizedBlogCategory,
+} from '@/lib/blogCategories'
 import { getDateLocale, messages } from '@/lib/i18n'
 import { siteUrl } from '@/lib/site'
 
@@ -15,9 +21,35 @@ export default function BlogPageContent({
   posts: BlogPostSummary[]
 }) {
   const [rssStatus, setRssStatus] = useState<'idle' | 'copied' | 'error'>('idle')
+  const [selectedCategory, setSelectedCategory] = useState(
+    ALL_BLOG_CATEGORY_FILTER
+  )
   const { language } = useLanguage()
   const t = messages[language].blog
   const rssUrl = `${siteUrl}/rss.xml`
+
+  const categories = useMemo(
+    () => [
+      ALL_BLOG_CATEGORY_FILTER,
+      ...Array.from(
+        new Set(posts.map((post) => getBlogCategoryKey(post.category)))
+      ).sort(compareBlogCategoryKeys),
+    ],
+    [posts]
+  )
+
+  const visiblePosts =
+    selectedCategory === ALL_BLOG_CATEGORY_FILTER
+      ? posts
+      : posts.filter(
+          (post) => getBlogCategoryKey(post.category) === selectedCategory
+        )
+
+  const allLabel = language === 'zh' ? '全部' : 'All'
+  const categoryEmptyLabel =
+    language === 'zh'
+      ? '这个分类下还没有文章。'
+      : 'No posts in this category yet.'
 
   const heroDescription =
     language === 'zh'
@@ -71,6 +103,38 @@ export default function BlogPageContent({
         </div>
       </section>
 
+      {posts.length > 0 && (
+        <section className="pb-10">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap justify-center gap-3">
+              {categories.map((category) => {
+                const isActive = selectedCategory === category
+                const label =
+                  category === ALL_BLOG_CATEGORY_FILTER
+                    ? allLabel
+                    : getLocalizedBlogCategory(category, language)
+
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => setSelectedCategory(category)}
+                    className={`rounded-full px-5 py-2 text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-accent-500 text-white'
+                        : 'bg-gray-100 hover:bg-accent-500 hover:text-white dark:bg-gray-800'
+                    }`}
+                    aria-pressed={isActive}
+                  >
+                    {label}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="pb-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           {posts.length === 0 ? (
@@ -80,9 +144,13 @@ export default function BlogPageContent({
                 {t.emptyCta}
               </Link>
             </div>
+          ) : visiblePosts.length === 0 ? (
+            <div className="text-center py-20">
+              <p className="text-gray-500">{categoryEmptyLabel}</p>
+            </div>
           ) : (
             <div className="space-y-8">
-              {posts.map((post) => (
+              {visiblePosts.map((post) => (
                 <article
                   key={post.slug}
                   className="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-lg transition-all hover:-translate-y-1 hover:shadow-xl"
@@ -100,7 +168,9 @@ export default function BlogPageContent({
                       )}
                     </span>
                     <span>&bull;</span>
-                    <span>{post.category}</span>
+                    <span>
+                      {getLocalizedBlogCategory(post.category, language)}
+                    </span>
                   </div>
 
                   <Link href={`/blog/${post.slug}`} className="group block">

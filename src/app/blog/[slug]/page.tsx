@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 
+import BlogCategoryLabel from '@/components/BlogCategoryLabel'
 import MarkdownContent from '@/components/MarkdownContent'
 import { getBlogPost, getBlogSlugs } from '@/lib/blog'
 import { siteUrl } from '@/lib/site'
@@ -88,9 +89,10 @@ export default async function BlogPostPage({ params }: PageProps) {
           <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mb-6">
             <span>{post.date}</span>
             <span>&bull;</span>
-            <span className="px-3 py-1 bg-accent-50 dark:bg-accent-900/20 text-accent-600 dark:text-accent-400 rounded-full">
-              {post.category}
-            </span>
+            <BlogCategoryLabel
+              category={post.category}
+              className="px-3 py-1 bg-accent-50 dark:bg-accent-900/20 text-accent-600 dark:text-accent-400 rounded-full"
+            />
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-bold mb-6 article-title">
