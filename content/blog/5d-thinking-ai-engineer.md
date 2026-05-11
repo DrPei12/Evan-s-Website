@@ -1,9 +1,11 @@
 ---
 title: "从5D思维框架看我作为AI工程师的认知局限"
+title_en: "What the 5D Thinking Framework Taught Me About My Limits as an AI Engineer"
 date: "2026-02-14"
 tags: ["思维模型", "5D思维", "认知升级", "AI工程师", "个人成长", "元认知", "系统性思维"]
 category: "Ideas"
 excerpt: "作为一个每天训练AI模型的工程师，我却发现自己的思维方式存在严重的'维度缺陷'。Dan Koe的5D思维框架让我意识到：真正限制我的不是技术能力，而是思维的广度、深度和高度。"
+excerpt_en: "Even as an engineer who trains AI models every day, I found a serious dimensional flaw in how I think. Dan Koe's 5D thinking framework helped me see that my real limit is not technical skill, but breadth, depth, and perspective."
 ---
 
 # 从5D思维框架看我作为AI工程师的认知局限

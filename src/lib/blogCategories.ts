@@ -2,6 +2,16 @@ import type { Language } from '@/lib/i18n'
 
 export const ALL_BLOG_CATEGORY_FILTER = 'all'
 export const IDEAS_BLOG_CATEGORY_KEY = 'ideas'
+export const BLOG_CATEGORY_KEYS = [
+  'ai-observations',
+  IDEAS_BLOG_CATEGORY_KEY,
+  'notes',
+  'productivity-tools',
+  'reading-notes',
+  'tech-insights',
+  'technical-practice',
+  'thinking-methods',
+] as const
 
 const CATEGORY_ALIASES: Record<string, string> = {
   'ai observations': 'ai-observations',
@@ -115,6 +125,12 @@ export function getBlogCategoryKey(category: string) {
   const normalizedCategory = category.trim().toLowerCase()
 
   return CATEGORY_ALIASES[normalizedCategory] ?? category.trim()
+}
+
+export function isKnownBlogCategory(category: string) {
+  return BLOG_CATEGORY_KEYS.includes(
+    getBlogCategoryKey(category) as (typeof BLOG_CATEGORY_KEYS)[number]
+  )
 }
 
 export function getLocalizedBlogCategory(

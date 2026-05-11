@@ -1,9 +1,11 @@
 ---
 title: "我让3个AI同时给我打工，结果一个人干三天的事，半天就搞定了"
+title_en: "I Put Three AI Agents to Work at Once, and a Three-Day Task Took Half a Day"
 date: "2026-02-19"
 tags: ["Claude", "AI助手", "Agent Teams", "效率工具", "教程", "多线程AI"]
 category: "效率工具"
 excerpt: "一个人干不过来的活，能不能同时叫3个AI一起干？这篇文章聊聊Claude最新出的Agent Teams功能，让我3个AI助手同时给我写代码、查bug、做测试，效率直接起飞。"
+excerpt_en: "Could three AI assistants handle work that is too much for one person? This post walks through Claude's Agent Teams feature and how it helped me run coding, debugging, and testing work in parallel."
 ---
 
 # 我让3个AI同时给我打工，结果一个人干三天的事，半天就搞定了

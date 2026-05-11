@@ -5,7 +5,9 @@ import {
   getLanguageForCountryCode,
   isSupportedLanguage,
   LANGUAGE_COOKIE_MAX_AGE_SECONDS,
+  LANGUAGE_SOURCE_COOKIE_KEY,
   LANGUAGE_STORAGE_KEY,
+  MANUAL_LANGUAGE_SOURCE,
 } from '@/lib/languagePreference'
 
 const ADMIN_MATCHERS = [
@@ -22,12 +24,18 @@ function requiresAdminAuth(pathname: string) {
 
 function applyLanguagePreference(request: NextRequest, response: NextResponse) {
   const existingLanguage = request.cookies.get(LANGUAGE_STORAGE_KEY)?.value
+  const languageSource = request.cookies.get(LANGUAGE_SOURCE_COOKIE_KEY)?.value
 
-  if (isSupportedLanguage(existingLanguage)) {
+  if (
+    languageSource === MANUAL_LANGUAGE_SOURCE &&
+    isSupportedLanguage(existingLanguage)
+  ) {
     return
   }
 
-  const countryCode = request.headers.get('x-vercel-ip-country')
+  const countryCode =
+    request.headers.get('x-vercel-ip-country') ||
+    request.headers.get('cf-ipcountry')
 
   if (!countryCode) {
     return

@@ -1,8 +1,11 @@
 ---
 title: "欢迎来到我的博客"
+title_en: "Welcome to My Blog"
 date: "2026-02-03"
 tags: ["欢迎", "介绍"]
 category: "随笔"
+excerpt: "这里会记录我关于 AI、软件工程、产品和个人成长的文章，也会保留一些正在成形的想法。"
+excerpt_en: "A short introduction to the themes I write about here: AI, software engineering, products, personal growth, and ideas still taking shape."
 ---
 
 # 👋 你好！

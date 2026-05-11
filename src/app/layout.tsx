@@ -4,57 +4,70 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import ThemeProvider from '@/components/ThemeProvider'
 import LanguageProvider from '@/components/LanguageProvider'
+import { getHtmlLang, getRequestLanguage } from '@/lib/serverLanguage'
 import { siteUrl } from '@/lib/site'
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: 'Evan Payne - AI Agent and Developer Tool Builder',
-    template: '%s | Evan Payne',
-  },
-  description:
-    'Portfolio and writing from Evan Payne, focused on AI agents, RAG systems, developer tools, and practical automation products.',
-  keywords: [
-    'AI Engineer',
-    'AI Agents',
-    'Developer Tools',
-    'RAG',
-    'Automation',
-    'Next.js',
-    'TypeScript',
-  ],
-  authors: [{ name: 'Evan Payne' }],
-  alternates: {
-    canonical: '/',
-    types: {
-      'application/rss+xml': `${siteUrl}/rss.xml`,
+export async function generateMetadata(): Promise<Metadata> {
+  const language = await getRequestLanguage()
+  const title =
+    language === 'zh'
+      ? 'Evan Payne - AI Agent 与开发者工具构建者'
+      : 'Evan Payne - AI Agent and Developer Tool Builder'
+  const description =
+    language === 'zh'
+      ? 'Evan Payne 的作品集与文章，聚焦 AI Agent、RAG 系统、开发者工具和实用自动化产品。'
+      : 'Portfolio and writing from Evan Payne, focused on AI agents, RAG systems, developer tools, and practical automation products.'
+
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: title,
+      template: '%s | Evan Payne',
     },
-  },
-  openGraph: {
-    title: 'Evan Payne - AI Agent and Developer Tool Builder',
-    description:
-      'Projects and writing on AI agents, RAG systems, developer tools, and practical automation.',
-    type: 'website',
-    url: '/',
-  },
-  twitter: {
-    card: 'summary',
-    title: 'Evan Payne - AI Agent and Developer Tool Builder',
-    description:
-      'Projects and writing on AI agents, RAG systems, developer tools, and practical automation.',
-  },
+    description,
+    keywords: [
+      'AI Engineer',
+      'AI Agents',
+      'Developer Tools',
+      'RAG',
+      'Automation',
+      'Next.js',
+      'TypeScript',
+    ],
+    authors: [{ name: 'Evan Payne' }],
+    alternates: {
+      canonical: '/',
+      types: {
+        'application/rss+xml': `${siteUrl}/rss.xml?lang=${language}`,
+      },
+    },
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      url: '/',
+      locale: language === 'zh' ? 'zh_CN' : 'en_US',
+    },
+    twitter: {
+      card: 'summary',
+      title,
+      description,
+    },
+  }
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const initialLanguage = await getRequestLanguage()
+
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={getHtmlLang(initialLanguage)} suppressHydrationWarning>
       <body className="antialiased">
         <ThemeProvider>
-          <LanguageProvider>
+          <LanguageProvider initialLanguage={initialLanguage}>
             <div className="min-h-screen flex flex-col">
               <Navbar />
               <main className="flex-grow">{children}</main>

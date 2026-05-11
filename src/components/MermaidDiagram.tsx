@@ -46,7 +46,28 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: 'strict',
-          theme: resolvedTheme === 'dark' ? 'dark' : 'default',
+          theme: 'base',
+          htmlLabels: false,
+          flowchart: {
+            curve: 'basis',
+            nodeSpacing: 54,
+            padding: 18,
+            rankSpacing: 68,
+          },
+          themeVariables: {
+            background: resolvedTheme === 'dark' ? '#111827' : '#ffffff',
+            clusterBkg: resolvedTheme === 'dark' ? '#111827' : '#f8fafc',
+            clusterBorder: resolvedTheme === 'dark' ? '#334155' : '#cbd5e1',
+            edgeLabelBackground: resolvedTheme === 'dark' ? '#111827' : '#ffffff',
+            fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif',
+            fontSize: '16px',
+            lineColor: resolvedTheme === 'dark' ? '#94a3b8' : '#475569',
+            mainBkg: resolvedTheme === 'dark' ? '#1f2937' : '#ffffff',
+            primaryBorderColor: resolvedTheme === 'dark' ? '#60a5fa' : '#2563eb',
+            primaryColor: resolvedTheme === 'dark' ? '#1e3a8a' : '#dbeafe',
+            primaryTextColor: resolvedTheme === 'dark' ? '#eff6ff' : '#172554',
+            textColor: resolvedTheme === 'dark' ? '#e5e7eb' : '#0f172a',
+          },
         });
 
         const { svg: renderedSvg } = await mermaid.render(diagramId, chart);
@@ -87,11 +108,14 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
   }
 
   return (
-    <div className="my-8 overflow-x-auto rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900">
+    <figure
+      aria-label="Rendered Mermaid architecture diagram"
+      className="my-10 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-950"
+    >
       <div
-        className="min-w-[42rem] [&>svg]:h-auto [&>svg]:max-w-none [&>svg]:min-w-full"
+        className="min-w-[56rem] [&>svg]:h-auto [&>svg]:max-w-none [&>svg]:min-w-full"
         dangerouslySetInnerHTML={{ __html: svg }}
       />
-    </div>
+    </figure>
   );
 }

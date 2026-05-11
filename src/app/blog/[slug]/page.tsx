@@ -1,11 +1,30 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Calendar, Clock } from 'lucide-react'
 
+import {
+  BlogDateText,
+  BlogPublishedOn,
+  BlogReadingTimeText,
+  LocalizedBlogExcerpt,
+  LocalizedBlogTitle,
+  LocalizedText,
+} from '@/components/BlogLocalizedText'
 import BlogCategoryLabel, { BlogTagLabel } from '@/components/BlogCategoryLabel'
+import BlogRelatedPosts from '@/components/BlogRelatedPosts'
 import MarkdownContent from '@/components/MarkdownContent'
-import { getBlogPost, getBlogSlugs } from '@/lib/blog'
+import {
+  getBlogPost,
+  getBlogSlugs,
+  getRelatedBlogPosts,
+} from '@/lib/blog'
+import {
+  getLocalizedBlogExcerpt,
+  getLocalizedBlogTitle,
+} from '@/lib/blogLocalization'
+import { getBlogCategoryKey, getLocalizedBlogCategory } from '@/lib/blogCategories'
+import { getRequestLanguage } from '@/lib/serverLanguage'
 import { siteUrl } from '@/lib/site'
 
 interface PageProps {
@@ -40,29 +59,36 @@ export async function generateMetadata({
     }
   }
 
+  const language = await getRequestLanguage()
   const coverImage = toAbsoluteUrl(post.coverImage)
+  const title = getLocalizedBlogTitle(post, language)
+  const description = getLocalizedBlogExcerpt(post, language)
+  const ogImage = `/blog/${post.slug}/opengraph-image?lang=${language}`
 
   return {
-    title: post.title,
-    description: post.excerpt,
+    title,
+    description,
     alternates: {
       canonical: `/blog/${post.slug}`,
     },
     openGraph: {
-      title: post.title,
-      description: post.excerpt,
+      title,
+      description,
       type: 'article',
       url: `/blog/${post.slug}`,
       publishedTime: post.date,
+      modifiedTime: post.lastModified,
+      locale: language === 'zh' ? 'zh_CN' : 'en_US',
       tags: post.tags,
-      images: coverImage ? [{ url: coverImage, alt: post.title }] : undefined,
+      images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
     },
     twitter: {
-      card: coverImage ? 'summary_large_image' : 'summary',
-      title: post.title,
-      description: post.excerpt,
-      images: coverImage ? [coverImage] : undefined,
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [ogImage],
     },
+    other: coverImage ? { 'article:image': coverImage } : undefined,
   }
 }
 
@@ -74,8 +100,43 @@ export default async function BlogPostPage({ params }: PageProps) {
     notFound()
   }
 
+  const language = await getRequestLanguage()
+  const relatedPosts = getRelatedBlogPosts(post)
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: getLocalizedBlogTitle(post, language),
+    description: getLocalizedBlogExcerpt(post, language),
+    datePublished: post.date,
+    dateModified: post.lastModified,
+    image: toAbsoluteUrl(post.coverImage),
+    mainEntityOfPage: `${siteUrl}/blog/${post.slug}`,
+    author: {
+      '@type': 'Person',
+      name: 'Evan Payne',
+      url: siteUrl,
+    },
+    publisher: {
+      '@type': 'Person',
+      name: 'Evan Payne',
+      url: siteUrl,
+    },
+    articleSection: getLocalizedBlogCategory(
+      getBlogCategoryKey(post.category),
+      language
+    ),
+    keywords: post.tags.join(', '),
+    inLanguage: language === 'zh' ? 'zh-CN' : 'en-US',
+  }
+
   return (
     <article className="pt-20 min-h-screen bg-gray-50 dark:bg-gray-900">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
+        }}
+      />
       <section className="py-12 bg-white dark:bg-gray-800">
         <div className="max-w-4xl mx-auto px-4">
           <Link
@@ -83,11 +144,19 @@ export default async function BlogPostPage({ params }: PageProps) {
             className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white mb-8"
           >
             <ArrowLeft size={20} />
-            Back to Blog
+            <LocalizedText en="Back to Blog" zh="返回博客" />
           </Link>
 
           <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mb-6">
-            <span>{post.date}</span>
+            <span className="flex items-center gap-1">
+              <Calendar size={16} />
+              <BlogDateText date={post.date} />
+            </span>
+            <span>&bull;</span>
+            <span className="flex items-center gap-1">
+              <Clock size={16} />
+              <BlogReadingTimeText minutes={post.readingTimeMinutes} />
+            </span>
             <span>&bull;</span>
             <BlogCategoryLabel
               category={post.category}
@@ -95,13 +164,16 @@ export default async function BlogPostPage({ params }: PageProps) {
             />
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-bold mb-6 article-title">
-            {post.title}
-          </h1>
+          <LocalizedBlogTitle
+            as="h1"
+            post={post}
+            className="text-3xl sm:text-4xl font-bold mb-6 article-title"
+          />
 
-          <p className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed mb-6 italic">
-            {post.excerpt}
-          </p>
+          <LocalizedBlogExcerpt
+            post={post}
+            className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed mb-6 italic"
+          />
 
           {post.tags.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-8">
@@ -131,7 +203,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         <div className="mx-auto max-w-5xl px-4">
           <div className="mb-6">
             <p className="text-sm font-semibold uppercase tracking-wide text-accent-600 dark:text-accent-400">
-              文章正文
+              <LocalizedText en="Article" zh="文章正文" />
             </p>
           </div>
           <div className="rounded-[28px] border border-gray-200 bg-white p-8 shadow-sm dark:border-gray-800 dark:bg-gray-900/80 sm:p-10">
@@ -142,11 +214,14 @@ export default async function BlogPostPage({ params }: PageProps) {
 
       <section className="py-12 border-t border-gray-200 dark:border-gray-800">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <p className="text-gray-500 dark:text-gray-400 italic">
-            Published on {post.date}
-          </p>
+          <BlogPublishedOn
+            date={post.date}
+            className="text-gray-500 dark:text-gray-400 italic"
+          />
         </div>
       </section>
+
+      <BlogRelatedPosts posts={relatedPosts} />
     </article>
   )
 }

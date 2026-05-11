@@ -1,9 +1,11 @@
 ---
 title: "工具时代的终结：深度解读黄仁勋在 Cisco AI Summit 2026 的《午夜宣言》"
+title_en: "The End of the Tool Era: Reading Jensen Huang's Midnight Manifesto at Cisco AI Summit 2026"
 date: "2026-02-16"
 tags: ["AI", "NVIDIA", "JensenHuang", "Cisco", "AI-Factory", "EnterpriseAI", "AGI"]
 category: "科技洞察"
 excerpt: "从显式编程到隐式编程，从工具到劳动力，从云计算到主权AI——黄仁勋在 Cisco AI Summit 2026 的核心观点提炼，加上批判性解读。"
+excerpt_en: "From explicit programming to implicit programming, from tools to labor, from cloud computing to sovereign AI: a critical read of Jensen Huang's core ideas at Cisco AI Summit 2026."
 cover_image: "/images/cisco-ai-summit-cover.png"
 ---
 

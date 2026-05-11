@@ -2,27 +2,35 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 
+import { getBlogCategoryKey } from '@/lib/blogCategories';
 import { siteUrl } from '@/lib/site';
 
 const blogDirectory = path.join(process.cwd(), 'content', 'blog');
+export const DEFAULT_BLOG_COVER_IMAGE = '/images/blog/default-cover.svg';
 
 interface BlogFrontmatter {
   title?: string;
+  title_en?: string;
   date?: string;
   tags?: string[] | string;
   category?: string;
   excerpt?: string;
+  excerpt_en?: string;
   cover_image?: string;
 }
 
 export interface BlogPostSummary {
   slug: string;
   title: string;
+  titleEn?: string;
   date: string;
+  lastModified: string;
   tags: string[];
   category: string;
   excerpt: string;
-  coverImage?: string;
+  excerptEn?: string;
+  coverImage: string;
+  readingTimeMinutes: number;
   url: string;
 }
 
@@ -74,6 +82,16 @@ function createExcerpt(markdown: string, fallback = 'Click to read more...') {
   return `${plainText.slice(0, 177).trim()}...`;
 }
 
+function estimateReadingTimeMinutes(markdown: string) {
+  const plainText = stripMarkdown(markdown);
+  const cjkCharacterCount = plainText.match(/[\u3400-\u9fff]/g)?.length ?? 0;
+  const latinWordCount =
+    plainText.match(/[A-Za-z0-9]+(?:[-'][A-Za-z0-9]+)*/g)?.length ?? 0;
+  const estimatedWordCount = latinWordCount + Math.ceil(cjkCharacterCount / 2);
+
+  return Math.max(1, Math.ceil(estimatedWordCount / 225));
+}
+
 function parseMarkdownFile(filePath: string) {
   const raw = fs.readFileSync(filePath, 'utf8');
 
@@ -116,15 +134,20 @@ function buildPostSummary(slug: string, filePath: string): BlogPostSummary {
   const frontmatter = parsed.data as BlogFrontmatter;
   const title = frontmatter.title || slug;
   const content = parsed.content.trim();
+  const modifiedAt = fs.statSync(filePath).mtime.toISOString();
 
   return {
     slug,
     title,
+    titleEn: frontmatter.title_en,
     date: frontmatter.date || new Date().toISOString().split('T')[0],
+    lastModified: modifiedAt,
     tags: normalizeTags(frontmatter.tags),
     category: frontmatter.category || 'Uncategorized',
     excerpt: frontmatter.excerpt || createExcerpt(content),
-    coverImage: frontmatter.cover_image,
+    excerptEn: frontmatter.excerpt_en,
+    coverImage: frontmatter.cover_image || DEFAULT_BLOG_COVER_IMAGE,
+    readingTimeMinutes: estimateReadingTimeMinutes(content),
     url: `${siteUrl}/blog/${slug}`,
   };
 }
@@ -168,6 +191,45 @@ export function getBlogPost(slug: string): BlogPost | null {
     ...buildPostSummary(slug, filePath),
     content,
   };
+}
+
+export function getAllBlogTags(posts = getBlogPosts()) {
+  return Array.from(new Set(posts.flatMap((post) => post.tags))).sort((left, right) =>
+    left.localeCompare(right, 'en')
+  );
+}
+
+export function getBlogPostFilePath(slug: string) {
+  return path.join(blogDirectory, `${slug}.md`);
+}
+
+export function getRelatedBlogPosts(post: BlogPostSummary, limit = 3) {
+  return getBlogPosts()
+    .filter((candidate) => candidate.slug !== post.slug)
+    .map((candidate) => {
+      const sharedTags = candidate.tags.filter((tag) => post.tags.includes(tag));
+      const categoryScore =
+        getBlogCategoryKey(candidate.category) === getBlogCategoryKey(post.category)
+          ? 3
+          : 0;
+
+      return {
+        post: candidate,
+        score: categoryScore + sharedTags.length * 2,
+      };
+    })
+    .filter((candidate) => candidate.score > 0)
+    .sort((left, right) => {
+      if (left.score !== right.score) {
+        return right.score - left.score;
+      }
+
+      return (
+        new Date(right.post.date).getTime() - new Date(left.post.date).getTime()
+      );
+    })
+    .slice(0, limit)
+    .map((candidate) => candidate.post);
 }
 
 export function stripLeadingMarkdownTitle(markdown: string, title: string) {

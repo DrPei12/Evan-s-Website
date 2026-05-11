@@ -1,9 +1,11 @@
 ---
 title: "果蝇大脑被完整上传：奇点纪元的第一道曙光"
+title_en: "A Fruit Fly Brain Was Fully Uploaded: The First Dawn of the Singularity Era"
 date: "2026-03-11"
 tags: ["脑科学", "全脑仿真", "奇点", "数字意识", "Eon Systems", "神经科学"]
 category: "AI观察"
 excerpt: "从果蝇连接组、具身化模拟到全脑仿真，这篇文章拆解 Eon Systems 的技术突破，并从个人与企业视角重新理解这场可能改变未来的进展。"
+excerpt_en: "From fruit fly connectomes to embodied simulation and whole-brain emulation, this essay breaks down Eon Systems' breakthrough and what it could mean for individuals and companies."
 ---
 
 # 果蝇大脑被完整上传：奇点纪元的第一道曙光

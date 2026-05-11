@@ -2,10 +2,15 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Calendar, Rss, Tag } from 'lucide-react'
+import { ArrowRight, Calendar, Clock, Rss, Search, Tag } from 'lucide-react'
 
 import { useLanguage } from '@/components/LanguageProvider'
 import type { BlogPostSummary } from '@/lib/blog'
+import {
+  getLocalizedBlogExcerpt,
+  getLocalizedBlogTitle,
+  getLocalizedReadingTime,
+} from '@/lib/blogLocalization'
 import {
   ALL_BLOG_CATEGORY_FILTER,
   compareBlogCategoryKeys,
@@ -17,17 +22,21 @@ import { getDateLocale, messages } from '@/lib/i18n'
 import { siteUrl } from '@/lib/site'
 
 export default function BlogPageContent({
+  initialTag,
   posts,
 }: {
+  initialTag?: string
   posts: BlogPostSummary[]
 }) {
   const [rssStatus, setRssStatus] = useState<'idle' | 'copied' | 'error'>('idle')
+  const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState(
     ALL_BLOG_CATEGORY_FILTER
   )
+  const [selectedTag, setSelectedTag] = useState(initialTag ?? '')
   const { language } = useLanguage()
   const t = messages[language].blog
-  const rssUrl = `${siteUrl}/rss.xml`
+  const rssUrl = `${siteUrl}/rss.xml?lang=${language}`
 
   const categories = useMemo(
     () => [
@@ -39,18 +48,70 @@ export default function BlogPageContent({
     [posts]
   )
 
-  const visiblePosts =
-    selectedCategory === ALL_BLOG_CATEGORY_FILTER
-      ? posts
-      : posts.filter(
-          (post) => getBlogCategoryKey(post.category) === selectedCategory
+  const tags = useMemo(() => {
+    const tagCounts = new Map<
+      string,
+      { count: number; label: string; tag: string }
+    >()
+
+    for (const tag of posts.flatMap((post) => post.tags)) {
+      const label = getLocalizedBlogTag(tag, language)
+      const existingTag = tagCounts.get(label)
+
+      tagCounts.set(label, {
+        count: (existingTag?.count ?? 0) + 1,
+        label,
+        tag: existingTag?.tag ?? tag,
+      })
+    }
+
+    return Array.from(tagCounts.values())
+      .sort((left, right) => {
+        if (left.count !== right.count) {
+          return right.count - left.count
+        }
+
+        return left.label.localeCompare(right.label)
+      })
+      .slice(0, 18)
+  }, [language, posts])
+
+  const visiblePosts = useMemo(() => {
+    const normalizedQuery = searchQuery.trim().toLowerCase()
+
+    return posts.filter((post) => {
+      const matchesCategory =
+        selectedCategory === ALL_BLOG_CATEGORY_FILTER ||
+        getBlogCategoryKey(post.category) === selectedCategory
+      const selectedTagLabel = selectedTag
+        ? getLocalizedBlogTag(selectedTag, language)
+        : ''
+      const matchesTag =
+        !selectedTag ||
+        post.tags.some(
+          (tag) =>
+            tag === selectedTag || getLocalizedBlogTag(tag, language) === selectedTagLabel
         )
+      const searchableText = [
+        getLocalizedBlogTitle(post, language),
+        getLocalizedBlogExcerpt(post, language),
+        getLocalizedBlogCategory(post.category, language),
+        ...post.tags.map((tag) => getLocalizedBlogTag(tag, language)),
+      ]
+        .join(' ')
+        .toLowerCase()
+      const matchesSearch =
+        !normalizedQuery || searchableText.includes(normalizedQuery)
+
+      return matchesCategory && matchesTag && matchesSearch
+    })
+  }, [language, posts, searchQuery, selectedCategory, selectedTag])
 
   const allLabel = language === 'zh' ? '全部' : 'All'
   const categoryEmptyLabel =
     language === 'zh'
       ? '这个分类下还没有文章。'
-      : 'No posts in this category yet.'
+      : 'No posts match these filters yet.'
 
   const heroDescription =
     language === 'zh'
@@ -81,6 +142,13 @@ export default function BlogPageContent({
         }
 
   const contactLabel = language === 'zh' ? '联系我' : 'Get In Touch'
+  const searchLabel = language === 'zh' ? '搜索文章' : 'Search posts'
+  const searchPlaceholder =
+    language === 'zh'
+      ? '搜索标题、摘要、分类或标签'
+      : 'Search titles, summaries, categories, or tags'
+  const tagsLabel = language === 'zh' ? '按标签筛选' : 'Filter by tag'
+  const clearTagLabel = language === 'zh' ? '全部标签' : 'All tags'
 
   const handleCopyRss = async () => {
     try {
@@ -107,6 +175,24 @@ export default function BlogPageContent({
       {posts.length > 0 && (
         <section className="pb-10">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <label className="sr-only" htmlFor="blog-search">
+              {searchLabel}
+            </label>
+            <div className="relative mb-6">
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                size={18}
+              />
+              <input
+                id="blog-search"
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder={searchPlaceholder}
+                className="w-full rounded-2xl border border-gray-200 bg-white py-3 pl-12 pr-4 text-base shadow-sm outline-none transition focus:border-accent-500 focus:ring-4 focus:ring-accent-100 dark:border-gray-800 dark:bg-gray-900 dark:focus:ring-accent-900/30"
+              />
+            </div>
             <div className="flex flex-wrap justify-center gap-3">
               {categories.map((category) => {
                 const isActive = selectedCategory === category
@@ -132,6 +218,57 @@ export default function BlogPageContent({
                 )
               })}
             </div>
+            {tags.length > 0 && (
+              <div className="mt-6">
+                <p className="mb-3 text-center text-sm font-medium text-gray-500 dark:text-gray-400">
+                  {tagsLabel}
+                </p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTag('')}
+                    className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
+                      !selectedTag
+                        ? 'bg-accent-500 text-white'
+                        : 'bg-gray-100 hover:bg-accent-500 hover:text-white dark:bg-gray-800'
+                    }`}
+                    aria-pressed={!selectedTag}
+                  >
+                    {clearTagLabel}
+                  </button>
+                  {tags.map(({ label, tag }) => {
+                    const isActive =
+                      selectedTag === tag ||
+                      (!!selectedTag &&
+                        getLocalizedBlogTag(selectedTag, language) === label)
+
+                    return (
+                      <button
+                        key={tag}
+                        type="button"
+                        onClick={() => setSelectedTag(tag)}
+                        className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
+                          isActive
+                            ? 'bg-accent-500 text-white'
+                            : 'bg-gray-100 hover:bg-accent-500 hover:text-white dark:bg-gray-800'
+                        }`}
+                        aria-pressed={isActive}
+                      >
+                        {label}
+                      </button>
+                    )
+                  })}
+                </div>
+                <div className="mt-4 text-center">
+                  <Link
+                    href="/blog/tags"
+                    className="text-sm font-medium text-accent-600 underline decoration-accent-200 underline-offset-4 hover:text-accent-700 dark:text-accent-400"
+                  >
+                    {language === 'zh' ? '查看全部标签页' : 'View all tags'}
+                  </Link>
+                </div>
+              </div>
+            )}
           </div>
         </section>
       )}
@@ -156,6 +293,16 @@ export default function BlogPageContent({
                   key={post.slug}
                   className="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-lg transition-all hover:-translate-y-1 hover:shadow-xl"
                 >
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="group mb-6 block overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-900"
+                  >
+                    <img
+                      src={post.coverImage}
+                      alt={getLocalizedBlogTitle(post, language)}
+                      className="aspect-[16/9] h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                    />
+                  </Link>
                   <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mb-4">
                     <span className="flex items-center gap-1">
                       <Calendar size={16} />
@@ -172,16 +319,21 @@ export default function BlogPageContent({
                     <span>
                       {getLocalizedBlogCategory(post.category, language)}
                     </span>
+                    <span>&bull;</span>
+                    <span className="flex items-center gap-1">
+                      <Clock size={16} />
+                      {getLocalizedReadingTime(post.readingTimeMinutes, language)}
+                    </span>
                   </div>
 
                   <Link href={`/blog/${post.slug}`} className="group block">
                     <h2 className="text-2xl font-bold mb-3 transition-colors group-hover:text-accent-500">
-                      {post.title}
+                      {getLocalizedBlogTitle(post, language)}
                     </h2>
                   </Link>
 
                   <p className="text-gray-600 dark:text-gray-300 mb-4">
-                    {post.excerpt}
+                    {getLocalizedBlogExcerpt(post, language)}
                   </p>
 
                   {post.tags.length > 0 && (
@@ -192,7 +344,9 @@ export default function BlogPageContent({
                           className="inline-flex items-center gap-1 px-3 py-1 text-xs font-medium bg-accent-50 dark:bg-accent-900/20 text-accent-600 dark:text-accent-400 rounded-full"
                         >
                           <Tag size={12} />
-                          {getLocalizedBlogTag(tag, language)}
+                          <Link href={`/blog/tags/${encodeURIComponent(tag)}`}>
+                            {getLocalizedBlogTag(tag, language)}
+                          </Link>
                         </span>
                       ))}
                     </div>

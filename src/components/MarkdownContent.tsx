@@ -197,16 +197,21 @@ export default function MarkdownContent({ markdown, githubContext }: MarkdownCon
           },
           img: ({ src = '', alt = '' }) => {
             const resolvedSrc = typeof src === 'string' ? src : String(src);
-            const isHarnessArchitectureDiagram = resolvedSrc.includes('/images/blog/harness-engineering/harness-architecture-diagram.png');
+            const isWideArchitectureDiagram = [
+              '/images/blog/harness-engineering/harness-architecture-diagram.png',
+              '/images/blog/lidar-causal-world-model/causal-lidar-world-model-architecture.svg',
+            ].some((imagePath) => resolvedSrc.includes(imagePath));
 
-            if (isHarnessArchitectureDiagram) {
+            if (isWideArchitectureDiagram) {
               return (
                 <div className="my-10 overflow-hidden rounded-2xl border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900">
-                  <img
-                    src={githubContext ? resolveGitHubUrl(resolvedSrc, githubContext, true) : resolvedSrc}
-                    alt={alt}
-                    className="block h-auto w-full rounded-xl"
-                  />
+                  <div className="overflow-x-auto">
+                    <img
+                      src={githubContext ? resolveGitHubUrl(resolvedSrc, githubContext, true) : resolvedSrc}
+                      alt={alt}
+                      className="block h-auto min-w-[48rem] rounded-xl sm:min-w-0 sm:w-full"
+                    />
+                  </div>
                 </div>
               );
             }

@@ -1,9 +1,11 @@
 ---
 title: "OpenClaw WebUI 无回复之谜：一次深度技术排查手记"
+title_en: "The OpenClaw WebUI No-Response Mystery: A Deep Troubleshooting Note"
 date: "2026-02-19"
 tags: ["OpenClaw", "Minimax", "工具调用", "会话管理", "故障排查", "AI助手", "技术排错"]
 category: "技术实践"
 excerpt: "当所有表面迹象都显示系统正常运行，但就是没有任何输出时，你会怎么办？本文记录了我在排查 OpenClaw 2026.2.3 版本中遇到的一个诡异问题的完整过程，以及从中获得的技术洞察。"
+excerpt_en: "What do you do when every surface signal says the system is healthy, but there is still no output? This post records a full debugging pass through a strange OpenClaw 2026.2.3 issue and the lessons it left behind."
 ---
 
 # OpenClaw WebUI 无回复之谜：一次深度技术排查手记

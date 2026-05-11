@@ -1,9 +1,11 @@
 ---
 title: "关于可无限自我进化的agent？--ouroboros拆解"
+title_en: "An Infinitely Self-Evolving Agent? Breaking Down Ouroboros"
 date: "2026-03-08"
 tags: ["Agent", "Ouroboros", "OpenClaw", "AI", "系统设计", "第二大脑"]
 category: "Ideas"
 excerpt: "拆解 Ouroboros 的运行时、外部记忆、自修改与后台意识机制，并与 OpenClaw 对照，聊聊 2026 年 agent 正在往什么方向演化。"
+excerpt_en: "A breakdown of Ouroboros's runtime, external memory, self-modification, and background consciousness mechanisms, compared with OpenClaw and the direction agents are taking in 2026."
 ---
 
 # 关于可无限自我进化的agent？--ouroboros拆解

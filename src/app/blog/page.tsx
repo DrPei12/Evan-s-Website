@@ -2,27 +2,38 @@ import type { Metadata } from 'next'
 
 import BlogPageContent from '@/components/BlogPageContent'
 import { getBlogPosts } from '@/lib/blog'
+import { getRequestLanguage } from '@/lib/serverLanguage'
 
-export const metadata: Metadata = {
-  title: 'Blog',
-  description:
-    'Thoughts, tutorials, and essays on AI development, software engineering, and the tools shaping how we build.',
-  alternates: {
-    canonical: '/blog',
-  },
-  openGraph: {
-    title: 'Blog',
-    description:
-      'Thoughts, tutorials, and essays on AI development, software engineering, and the tools shaping how we build.',
-    type: 'website',
-    url: '/blog',
-  },
-  twitter: {
-    card: 'summary',
-    title: 'Blog',
-    description:
-      'Thoughts, tutorials, and essays on AI development, software engineering, and the tools shaping how we build.',
-  },
+export async function generateMetadata(): Promise<Metadata> {
+  const language = await getRequestLanguage()
+  const title = language === 'zh' ? '博客' : 'Blog'
+  const description =
+    language === 'zh'
+      ? '分享我对 AI 开发、软件工程以及构建方式变化的思考、教程和观察。'
+      : 'Thoughts, tutorials, and essays on AI development, software engineering, and the tools shaping how we build.'
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: '/blog',
+      types: {
+        'application/rss+xml': `/rss.xml?lang=${language}`,
+      },
+    },
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      url: '/blog',
+      locale: language === 'zh' ? 'zh_CN' : 'en_US',
+    },
+    twitter: {
+      card: 'summary',
+      title,
+      description,
+    },
+  }
 }
 
 export default function BlogPage() {

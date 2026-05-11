@@ -1,9 +1,11 @@
 ---
 title: "AI的下一次跳跃：从Scaling Laws到数据中心的 genius 国家——深度解读Anthropic CEO Dario Amodei的AGI路线图"
+title_en: "AI's Next Leap: From Scaling Laws to Data-Center Genius Nations"
 date: "2026-02-15"
 tags: ["AI", "Anthropic", "Dario Amodei", "AGI", "Scaling Laws", "LLM", "强化学习", "AGI时间线", "AI治理", "机器人"]
 category: "科技洞察"
 excerpt: "Anthropic CEO Dario Amodei在Dwarkesh Podcast中分享了对AI未来的深刻见解。从扩展定律的黄昏到AGI的倒计时，从数据中心的genius国家到经济扩散的边界，从AI治理到中美竞争——这是一份来自AI前沿的内部视角报告。"
+excerpt_en: "A close read of Anthropic CEO Dario Amodei's AGI roadmap: scaling laws, the countdown to AGI, data-center genius nations, economic diffusion, governance, and US-China competition."
 cover_image: "/images/Anthropic-CEO-Dario-Amodeis-Interview-@Dwarkesh-Podcast-Feb-13-2026.jpg"
 ---
 

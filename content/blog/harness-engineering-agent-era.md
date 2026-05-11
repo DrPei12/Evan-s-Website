@@ -1,9 +1,11 @@
 ---
 title: "Harness Engineering：为什么 2026 年决定 Agent 上限的，不再是 Prompt，而是运行环境"
+title_en: "Harness Engineering: Why Agent Limits in 2026 Are Set by Runtime, Not Prompting"
 date: "2026-03-31"
 tags: ["Harness Engineering", "Agent", "AI Engineering", "LangChain", "Anthropic", "OpenAI"]
 category: "AI观察"
 excerpt: "当大家还在讨论 prompt 和 context 时，真正把 Agent 推向生产的关键已经转向另一层：状态、工具、护栏、评估、可观测性与长期运行机制。Harness Engineering 正在成为 2026 年最重要的 AI 工程主题之一。"
+excerpt_en: "As everyone keeps debating prompt and context, the real key to production agents has moved to another layer: state, tools, guardrails, evaluation, observability, and long-running mechanisms."
 ---
 
 # Harness Engineering：为什么 2026 年决定 Agent 上限的，不再是 Prompt，而是运行环境
