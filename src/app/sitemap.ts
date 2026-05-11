@@ -1,43 +1,23 @@
 import type { MetadataRoute } from 'next';
-import fs from 'fs';
 import path from 'path';
 
 import { getBlogPosts } from '@/lib/blog';
+import { getNewestLastModified } from '@/lib/fileModified';
+import { getProjectSummaries } from '@/lib/projects';
 import { siteUrl } from '@/lib/site';
 
 const fallbackLastModified = new Date('2026-02-03T00:00:00.000Z');
 
-function getNewestFileModified(filePaths: string[]) {
-  const timestamps = filePaths
-    .map((filePath) => {
-      try {
-        return fs
-          .statSync(path.join(/*turbopackIgnore: true*/ process.cwd(), filePath))
-          .mtime.getTime();
-      } catch {
-        return null;
-      }
-    })
-    .filter((timestamp): timestamp is number => typeof timestamp === 'number');
-
-  if (timestamps.length === 0) {
-    return fallbackLastModified;
-  }
-
-  return new Date(Math.max(...timestamps));
-}
-
-function getProjectSlugs() {
-  const contentDir = path.join(process.cwd(), 'content', 'projects');
-
-  if (!fs.existsSync(contentDir)) {
-    return [];
-  }
-
-  return fs
-    .readdirSync(contentDir)
-    .filter((file) => file.endsWith('.md'))
-    .map((file) => file.replace(/\.md$/, ''));
+function getNewestFileModified(
+  filePaths: string[],
+  fallback: string | Date | null = fallbackLastModified
+) {
+  return getNewestLastModified(
+    filePaths.map((filePath) =>
+      path.join(/*turbopackIgnore: true*/ process.cwd(), filePath)
+    ),
+    fallback
+  );
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -62,24 +42,36 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: getNewestFileModified(files),
   }));
 
-  const blogRoutes = getBlogPosts().map((post) => ({
+  const posts = getBlogPosts();
+
+  const blogRoutes = posts.map((post) => ({
     url: post.url,
     lastModified: new Date(post.lastModified),
   }));
 
-  const tagRoutes = Array.from(
-    new Set(getBlogPosts().flatMap((post) => post.tags))
-  ).map((tag) => ({
-    url: `${siteUrl}/blog/tags/${encodeURIComponent(tag)}`,
-    lastModified: getNewestFileModified(['content/blog']),
-  }));
+  const latestPostModified =
+    posts.length > 0
+      ? new Date(
+          Math.max(...posts.map((post) => new Date(post.lastModified).getTime()))
+        )
+      : fallbackLastModified;
 
-  const projectRoutes = getProjectSlugs().map((slug) => ({
-    url: `${siteUrl}/projects/${slug}`,
-    lastModified: getNewestFileModified([
-      `content/projects/${slug}.md`,
-      `content/projects-cn/${slug}.md`,
-    ]),
+  const tagRoutes = Array.from(new Set(posts.flatMap((post) => post.tags))).map(
+    (tag) => ({
+      url: `${siteUrl}/blog/tags/${encodeURIComponent(tag)}`,
+      lastModified: latestPostModified,
+    })
+  );
+
+  const projectRoutes = getProjectSummaries().map((project) => ({
+    url: `${siteUrl}${project.url}`,
+    lastModified: getNewestFileModified(
+      [
+        `content/projects/${project.slug}.md`,
+        `content/projects-cn/${project.slug}.md`,
+      ],
+      project.date
+    ),
   }));
 
   return [...staticRoutes, ...blogRoutes, ...tagRoutes, ...projectRoutes];

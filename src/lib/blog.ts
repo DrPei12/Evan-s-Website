@@ -3,6 +3,7 @@ import path from 'path';
 import matter from 'gray-matter';
 
 import { getBlogCategoryKey } from '@/lib/blogCategories';
+import { getFileLastModified } from '@/lib/fileModified';
 import { siteUrl } from '@/lib/site';
 
 const blogDirectory = path.join(process.cwd(), 'content', 'blog');
@@ -134,13 +135,14 @@ function buildPostSummary(slug: string, filePath: string): BlogPostSummary {
   const frontmatter = parsed.data as BlogFrontmatter;
   const title = frontmatter.title || slug;
   const content = parsed.content.trim();
-  const modifiedAt = fs.statSync(filePath).mtime.toISOString();
+  const date = frontmatter.date || new Date().toISOString().split('T')[0];
+  const modifiedAt = getFileLastModified(filePath, date).toISOString();
 
   return {
     slug,
     title,
     titleEn: frontmatter.title_en,
-    date: frontmatter.date || new Date().toISOString().split('T')[0],
+    date,
     lastModified: modifiedAt,
     tags: normalizeTags(frontmatter.tags),
     category: frontmatter.category || 'Uncategorized',
