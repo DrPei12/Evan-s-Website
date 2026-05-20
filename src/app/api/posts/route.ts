@@ -11,13 +11,13 @@ interface Post {
 }
 
 function parseFrontmatter(content: string) {
-  const match = content.match(/^---\n([\s\S]*?)\n---/);
+  const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   if (!match) return null;
   
   const frontmatter = match[1];
   const result: Record<string, any> = {};
   
-  frontmatter.split('\n').forEach(line => {
+  frontmatter.split(/\r?\n/).forEach(line => {
     const colonIndex = line.indexOf(':');
     if (colonIndex > 0) {
       const key = line.slice(0, colonIndex).trim();
@@ -36,7 +36,7 @@ function parseFrontmatter(content: string) {
   return result;
 }
 
-export async function getPosts(): Promise<Post[]> {
+async function getPosts(): Promise<Post[]> {
   const contentDir = path.join(process.cwd(), 'content', 'blog');
   
   if (!fs.existsSync(contentDir)) {

@@ -8,13 +8,13 @@ import remarkGfm from 'remark-gfm';
 
 // 解析 frontmatter
 function parseFrontmatter(content: string) {
-  const match = content.match(/^---\n([\s\S]*?)\n---/);
+  const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   if (!match) return null;
   
   const frontmatter = match[1];
   const result: Record<string, any> = {};
   
-  frontmatter.split('\n').forEach(line => {
+  frontmatter.split(/\r?\n/).forEach(line => {
     const colonIndex = line.indexOf(':');
     if (colonIndex > 0) {
       const key = line.slice(0, colonIndex).trim();
@@ -33,7 +33,26 @@ function parseFrontmatter(content: string) {
 
 // 移除 frontmatter 获取正文
 function getMarkdownBody(content: string): string {
-  return content.replace(/^---\n[\s\S]*?\n---/, '');
+  return content.replace(/^---\r?\n[\s\S]*?\r?\n---/, '');
+}
+
+function stripLeadingMarkdownTitle(markdown: string, title: string): string {
+  const lines = markdown.split(/\r?\n/);
+  const firstContentLine = lines.findIndex(line => line.trim().length > 0);
+
+  if (firstContentLine === -1) return markdown;
+
+  const headingMatch = lines[firstContentLine].match(/^#\s+(.+)$/);
+  if (!headingMatch || headingMatch[1].trim() !== title.trim()) {
+    return markdown;
+  }
+
+  const remainingLines = lines.slice(firstContentLine + 1);
+  while (remainingLines[0]?.trim() === '') {
+    remainingLines.shift();
+  }
+
+  return remainingLines.join('\n');
 }
 
 interface PageProps {
@@ -63,7 +82,6 @@ export default async function BlogPostPage({ params }: PageProps) {
   
   const content = fs.readFileSync(filePath, 'utf-8');
   const frontmatter = parseFrontmatter(content);
-  const markdown = getMarkdownBody(content);
   
   if (!frontmatter) {
     return (
@@ -75,6 +93,9 @@ export default async function BlogPostPage({ params }: PageProps) {
       </div>
     );
   }
+
+  const rawMarkdown = getMarkdownBody(content).trim();
+  const markdown = stripLeadingMarkdownTitle(rawMarkdown, String(frontmatter.title || slug));
   
   return (
     <article className="pt-20 min-h-screen bg-gray-50 dark:bg-gray-900">
