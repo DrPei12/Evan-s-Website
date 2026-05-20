@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">LiDAR 因果时序世界模型</title>
+  <desc id="desc">LiDAR 因果时序世界模型</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="0.55" stop-color="#eef7f8"/>
+      <stop offset="1" stop-color="#f7f3e8"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.13"/>
+    </filter>
+    <marker id="arrow" markerWidth="16" markerHeight="16" refX="13" refY="8" orient="auto" markerUnits="strokeWidth">
+      <path d="M 2 2 L 14 8 L 2 14 z" fill="#31566b"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <circle cx="1410" cy="120" r="190" fill="#dceef0" opacity="0.52"/>
+  <circle cx="140" cy="790" r="230" fill="#f0dfbd" opacity="0.34"/>
+  <text x="800" y="78" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="42" font-weight="900" fill="#0f172a"><tspan x="800" dy="0">LiDAR 因果时序世界模型</tspan></text>
+  <text x="800" y="125" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="24" font-weight="600" fill="#557086"><tspan x="800" dy="0">同时建模世界如何变化，以及传感器为什么看到这些点</tspan></text>
+  <g>
+    <rect x="95" y="170" width="600" height="600" rx="28" fill="#ffffff" opacity="0.45" stroke="#94a3b8" stroke-width="3" stroke-dasharray="12 10"/>
+    <text x="121" y="212" text-anchor="start" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="28" font-weight="800" fill="#334155"><tspan x="121" dy="0">观测与动作</tspan></text>
+  </g>
+<g>
+    <rect x="755" y="170" width="750" height="600" rx="28" fill="#ffffff" opacity="0.45" stroke="#94a3b8" stroke-width="3" stroke-dasharray="12 10"/>
+    <text x="781" y="212" text-anchor="start" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="28" font-weight="800" fill="#334155"><tspan x="781" dy="0">生成机制与验证</tspan></text>
+  </g>
+<g>
+    <path d="M 390 315 L 805 300" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="505.5" y="281.5" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="597.5" y="317.5" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="597.5" dy="0">输入</tspan></text>
+  </g>
+<g>
+    <path d="M 670 315 L 805 310" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    
+  </g>
+<g>
+    <path d="M 530 555 L 805 520" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="575.5" y="511.5" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="667.5" y="547.5" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="667.5" dy="0">交互</tspan></text>
+  </g>
+<g>
+    <path d="M 1060 305 L 1110 305" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    
+  </g>
+<g>
+    <path d="M 1238 360 L 1238 485" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    
+  </g>
+<g>
+    <path d="M 1110 540 L 1060 540" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    
+  </g>
+<g>
+    <path d="M 930 485 L 930 360" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="838" y="396.5" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="930" y="432.5" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="930" dy="0">预测</tspan></text>
+  </g>
+<g>
+    <path d="M 760 665 L 875 600" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="725.5" y="606.5" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="817.5" y="642.5" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="817.5" dy="0">干预</tspan></text>
+  </g>
+<g>
+    <path d="M 1000 600 L 1120 665" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="968" y="606.5" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="1060" y="642.5" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="1060" dy="0">验证</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="155" y="260" width="235" height="110" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="155" y="260" width="235" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="272.5" y="302" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="272.5" dy="0">LiDAR 时序</tspan></text>
+    <text x="272.5" y="346" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="272.5" dy="0">多帧点云</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="435" y="260" width="235" height="110" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="435" y="260" width="235" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="552.5" y="302" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="552.5" dy="0">自车动作</tspan></text>
+    <text x="552.5" y="346" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="552.5" dy="0">速度 / 轨迹</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="295" y="500" width="235" height="110" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="295" y="500" width="235" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="412.5" y="542" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="412.5" dy="0">场景 Agent</tspan></text>
+    <text x="412.5" y="586" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="412.5" dy="0">车辆 / 行人</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="805" y="245" width="255" height="115" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="805" y="245" width="255" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="932.5" y="287" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="932.5" dy="0">世界动力学</tspan></text>
+    <text x="932.5" y="331" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="932.5" dy="0">运动因果</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="1110" y="245" width="255" height="115" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="1110" y="245" width="255" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="1237.5" y="287" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="1237.5" dy="0">遮挡机制</tspan></text>
+    <text x="1237.5" y="331" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="1237.5" dy="0">可见性变化</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="1110" y="485" width="255" height="115" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="1110" y="485" width="255" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="1237.5" y="527" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="1237.5" dy="0">传感器观测</tspan></text>
+    <text x="1237.5" y="571" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="1237.5" dy="0">线数 / 天气</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="805" y="485" width="255" height="115" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="805" y="485" width="255" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="932.5" y="527" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="932.5" dy="0">未来状态</tspan></text>
+    <text x="932.5" y="571" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="932.5" dy="0">占据 / scene flow</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="640" y="665" width="245" height="105" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="640" y="665" width="245" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="762.5" y="707" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="762.5" dy="0">干预变量</tspan></text>
+    <text x="762.5" y="751" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="762.5" dy="0">如果换动作</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="1045" y="665" width="275" height="105" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="1045" y="665" width="275" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="1182.5" y="707" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="1182.5" dy="0">反事实评测</tspan></text>
+    <text x="1182.5" y="751" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="1182.5" dy="0">安全验证</tspan></text>
+  </g>
+</svg>

@@ -9,6 +9,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import ReactMarkdown from 'react-markdown'
 
 import { isKnownBlogCategory } from '../src/lib/blogCategories.ts'
+import { getTopicPosts, KNOWLEDGE_TOPICS } from '../src/lib/topics.ts'
 
 const rootDir = process.cwd()
 const blogDir = path.join(rootDir, 'content', 'blog')
@@ -32,6 +33,50 @@ function assertLocalImageExists(imagePath: string, sourceFile: string) {
     fs.existsSync(publicPath),
     `${sourceFile} references missing image ${imagePath}`
   )
+}
+
+function normalizeTags(tags: unknown): string[] {
+  if (Array.isArray(tags)) {
+    return tags.filter((tag): tag is string => typeof tag === 'string')
+  }
+
+  if (typeof tags === 'string') {
+    return tags
+      .split(',')
+      .map((tag) => tag.trim())
+      .filter(Boolean)
+  }
+
+  return []
+}
+
+function readCurrentBlogSummaries() {
+  return readMarkdownFiles(blogDir).map((fileName) => {
+    const slug = fileName.replace(/\.md$/, '')
+    const { data } = matter(
+      fs.readFileSync(path.join(blogDir, fileName), 'utf8')
+    )
+
+    return {
+      slug,
+      title: String(data.title ?? slug),
+      titleEn:
+        typeof data.title_en === 'string' ? data.title_en : undefined,
+      excerpt: String(data.excerpt ?? ''),
+      excerptEn:
+        typeof data.excerpt_en === 'string' ? data.excerpt_en : undefined,
+      category: String(data.category ?? ''),
+      tags: normalizeTags(data.tags),
+      date: String(data.date ?? ''),
+      lastModified: String(data.date ?? ''),
+      coverImage:
+        typeof data.cover_image === 'string'
+          ? data.cover_image
+          : '/images/blog/default-cover.svg',
+      readingTimeMinutes: 1,
+      url: `https://evanpayne.space/blog/${slug}`,
+    }
+  })
 }
 
 test('blog frontmatter keeps required publishing fields complete', () => {
@@ -106,4 +151,107 @@ test('markdown rendering snapshot keeps headings, emphasis, and lists stable', (
     html,
     '<h2>Snapshot</h2>\n<p>A paragraph with <strong>bold</strong> text.</p>\n<ul>\n<li>one</li>\n<li>two</li>\n</ul>'
   )
+})
+
+test('curated knowledge topics map representative article metadata', () => {
+  const posts = [
+    {
+      slug: 'claude-agent-teams',
+      title: 'Claude Agent Teams',
+      titleEn: 'Claude Agent Teams',
+      excerpt: 'Agent workflow note',
+      excerptEn: 'Agent workflow note',
+      category: 'AI Observations',
+      tags: ['Claude', 'Agent Teams'],
+      date: '2026-02-19',
+      lastModified: '2026-02-19T00:00:00.000Z',
+      coverImage: '/images/blog/default-cover.svg',
+      readingTimeMinutes: 3,
+      url: 'https://evanpayne.space/blog/claude-agent-teams',
+    },
+    {
+      slug: 'openclow-webui-troubleshooting',
+      title: 'OpenClaw WebUI Troubleshooting',
+      titleEn: 'OpenClaw WebUI Troubleshooting',
+      excerpt: 'Debugging developer tools',
+      excerptEn: 'Debugging developer tools',
+      category: 'Technical Practice',
+      tags: ['OpenClaw', 'Troubleshooting'],
+      date: '2026-02-19',
+      lastModified: '2026-02-19T00:00:00.000Z',
+      coverImage: '/images/blog/default-cover.svg',
+      readingTimeMinutes: 3,
+      url: 'https://evanpayne.space/blog/openclow-webui-troubleshooting',
+    },
+    {
+      slug: 'ouroboros-self-evolving-agent',
+      title: 'Ouroboros Self-Evolving Agent and Second Brain',
+      titleEn: 'Ouroboros Self-Evolving Agent and Second Brain',
+      excerpt: 'External memory and second brain systems',
+      excerptEn: 'External memory and second brain systems',
+      category: 'Ideas',
+      tags: ['Agent', 'Second Brain'],
+      date: '2026-03-08',
+      lastModified: '2026-03-08T00:00:00.000Z',
+      coverImage: '/images/blog/default-cover.svg',
+      readingTimeMinutes: 3,
+      url: 'https://evanpayne.space/blog/ouroboros-self-evolving-agent',
+    },
+    {
+      slug: 'lidar-causal-world-model',
+      title: 'LiDAR World Models',
+      titleEn: 'LiDAR World Models',
+      excerpt: 'World model and robotics research',
+      excerptEn: 'World model and robotics research',
+      category: 'AI Observations',
+      tags: ['LiDAR', 'World Models', 'Robotics'],
+      date: '2026-05-10',
+      lastModified: '2026-05-10T00:00:00.000Z',
+      coverImage: '/images/blog/default-cover.svg',
+      readingTimeMinutes: 3,
+      url: 'https://evanpayne.space/blog/lidar-causal-world-model',
+    },
+    {
+      slug: 'purpose-profit-dan-koe',
+      title: 'Purpose Profit Product Thinking',
+      titleEn: 'Purpose Profit Product Thinking',
+      excerpt: 'Product and personal growth reflection',
+      excerptEn: 'Product and personal growth reflection',
+      category: 'Ideas',
+      tags: ['Product', 'Personal Growth', 'Dan Koe'],
+      date: '2026-02-07',
+      lastModified: '2026-02-07T00:00:00.000Z',
+      coverImage: '/images/blog/default-cover.svg',
+      readingTimeMinutes: 3,
+      url: 'https://evanpayne.space/blog/purpose-profit-dan-koe',
+    },
+  ]
+
+  for (const topic of KNOWLEDGE_TOPICS) {
+    assert.ok(
+      getTopicPosts(topic, posts).length > 0,
+      `${topic.slug} should map to at least one article`
+    )
+  }
+})
+
+test('knowledge topics stay bilingual and map current content', () => {
+  const posts = readCurrentBlogSummaries()
+
+  for (const topic of KNOWLEDGE_TOPICS) {
+    assert.ok(topic.title.trim(), `${topic.slug} needs an English title`)
+    assert.ok(topic.titleZh.trim(), `${topic.slug} needs a Chinese title`)
+    assert.ok(
+      topic.description.trim(),
+      `${topic.slug} needs an English description`
+    )
+    assert.ok(
+      topic.descriptionZh.trim(),
+      `${topic.slug} needs a Chinese description`
+    )
+    assert.ok(
+      getTopicPosts(topic, posts).length > 0,
+      `${topic.slug} should map to at least one current article`
+    )
+  }
 })

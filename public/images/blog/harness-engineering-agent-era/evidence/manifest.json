@@ -1,0 +1,62 @@
+[
+  {
+    "name": "openai-agent-knowledge",
+    "source": "OpenAI Harness engineering",
+    "url": "https://images.ctfassets.net/kftzwdyauwt9/7uWHsJIC6o3uQPsnQ2Avz9/8be3e321892054bd215afb2b250a176a/OAI_Harness_engineering_The_limits_of_agent_knowledge_desktop-light.png?fm=webp&q=90&w=3840",
+    "originalWidth": 3400,
+    "originalHeight": 1771,
+    "width": 1900,
+    "height": 990,
+    "path": "/images/blog/harness-engineering-agent-era/evidence/openai-agent-knowledge.webp"
+  },
+  {
+    "name": "openai-layered-domain-architecture",
+    "source": "OpenAI Harness engineering",
+    "url": "https://images.ctfassets.net/kftzwdyauwt9/4Rlip1H3T9apPlSmWs7Wr8/7708c176bfbe11951e06ad8e2b83bf01/OAI_Harness_engineering_Layered_domain_architecture_with_explicit_cross-cutting_boundries_desktop-light.png?fm=webp&q=90&w=3840",
+    "originalWidth": 2576,
+    "originalHeight": 2617,
+    "width": 1900,
+    "height": 1930,
+    "path": "/images/blog/harness-engineering-agent-era/evidence/openai-layered-domain-architecture.webp"
+  },
+  {
+    "name": "langchain-terminal-bench-improvement",
+    "source": "LangChain Improving Deep Agents with harness engineering",
+    "url": "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cba9e8e691fa7cd1fac872_Screenshot-2026-02-12-at-12.25.20---PM.png",
+    "originalWidth": 2000,
+    "originalHeight": 1127,
+    "width": 1900,
+    "height": 1071,
+    "path": "/images/blog/harness-engineering-agent-era/evidence/langchain-terminal-bench-improvement.webp"
+  },
+  {
+    "name": "langchain-trace-analyzer-skill",
+    "source": "LangChain Improving Deep Agents with harness engineering",
+    "url": "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cba9eae691fa7cd1fac8d6_langsmith_trace_analyzer_skill.png",
+    "originalWidth": 2111,
+    "originalHeight": 1049,
+    "width": 1900,
+    "height": 944,
+    "path": "/images/blog/harness-engineering-agent-era/evidence/langchain-trace-analyzer-skill.webp"
+  },
+  {
+    "name": "anthropic-evaluation-components",
+    "source": "Anthropic Demystifying evals for AI agents",
+    "url": "https://www.anthropic.com/_next/image?q=75&url=https%3A%2F%2Fwww-cdn.anthropic.com%2Fimages%2F4zrzovbb%2Fwebsite%2F0205b36f9639fc27f2f6566f73cb56b06f59d555-4584x2580.png&w=3840",
+    "originalWidth": 3840,
+    "originalHeight": 2161,
+    "width": 1900,
+    "height": 1069,
+    "path": "/images/blog/harness-engineering-agent-era/evidence/anthropic-evaluation-components.webp"
+  },
+  {
+    "name": "anthropic-prompt-vs-context-engineering",
+    "source": "Anthropic Effective context engineering for AI agents",
+    "url": "https://www.anthropic.com/_next/image?q=75&url=https%3A%2F%2Fwww-cdn.anthropic.com%2Fimages%2F4zrzovbb%2Fwebsite%2Ffaa261102e46c7f090a2402a49000ffae18c5dd6-2292x1290.png&w=3840",
+    "originalWidth": 2292,
+    "originalHeight": 1290,
+    "width": 1900,
+    "height": 1069,
+    "path": "/images/blog/harness-engineering-agent-era/evidence/anthropic-prompt-vs-context-engineering.webp"
+  }
+]

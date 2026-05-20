@@ -9,7 +9,8 @@
   },
   "git": {
     "deploymentEnabled": {
-      "main": true
+      "master": true,
+      "main": false
     }
   }
 }

@@ -18,7 +18,11 @@ import {
   getLocalizedBlogTag,
   IDEAS_BLOG_CATEGORY_KEY,
 } from '../src/lib/blogCategories.ts'
-import { normalizeCommitMessage } from '../src/lib/gitSecurity.ts'
+import {
+  PRODUCTION_BRANCH,
+  isProductionBranch,
+  normalizeCommitMessage,
+} from '../src/lib/gitSecurity.ts'
 import { isAllowedGithubTarget } from '../src/lib/githubSecurity.ts'
 import {
   getLanguageForCountryCode,
@@ -146,6 +150,13 @@ test('commit messages are argument-safe inputs, not shell command strings', () =
     'update content"; echo owned; "'
   )
   assert.throws(() => normalizeCommitMessage('bad\nmessage'))
+})
+
+test('publishing is locked to the master branch', () => {
+  assert.equal(PRODUCTION_BRANCH, 'master')
+  assert.equal(isProductionBranch('master'), true)
+  assert.equal(isProductionBranch('main'), false)
+  assert.equal(isProductionBranch('codex/harness-engineering-blog'), false)
 })
 
 test('GitHub proxy only allows configured owner, repo, and content paths', () => {

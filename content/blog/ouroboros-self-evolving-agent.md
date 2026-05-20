@@ -6,6 +6,7 @@ tags: ["Agent", "Ouroboros", "OpenClaw", "AI", "系统设计", "第二大脑"]
 category: "Ideas"
 excerpt: "拆解 Ouroboros 的运行时、外部记忆、自修改与后台意识机制，并与 OpenClaw 对照，聊聊 2026 年 agent 正在往什么方向演化。"
 excerpt_en: "A breakdown of Ouroboros's runtime, external memory, self-modification, and background consciousness mechanisms, compared with OpenClaw and the direction agents are taking in 2026."
+cover_image: "/images/blog/ouroboros-self-evolving-agent/cover-labeled.webp"
 ---
 
 # 关于可无限自我进化的agent？--ouroboros拆解
@@ -17,6 +18,10 @@ excerpt_en: "A breakdown of Ouroboros's runtime, external memory, self-modificat
 更有意思的是，如果把 `Ouroboros` 放到最近讨论度很高的 `OpenClaw` 旁边看，两者会形成一个很有代表性的对照。一个更像“个人 AI 助手的平台基础设施”，一个更像“带明显人格设定、不断自我维护的单体 agent 实验”。它们并不互斥，反而像是在回答同一个时代问题的两种路径：AI 究竟应该成为一个更好用的工具，还是一个能长期存在、持续演化的数字个体？
 
 这篇文章就想把这个问题讲清楚。先从 `Ouroboros` 的源码逻辑拆起，再和 `OpenClaw` 对照，最后落到一个更现实的话题上：到了 2026 年，agent 到底在往什么方向走，这类项目又给了我们什么启发。
+
+![Ouroboros 自我进化 Agent 运行时架构图](/images/blog/ouroboros-self-evolving-agent/architecture-labeled.svg)
+
+*Ouroboros 的“自我进化”不是模型参数自己生长，而是消息入口、长期运行环境、记忆、工具、Git 工作流、review gate 和重启循环拼成的工程闭环。*
 
 ## 一、先别急着谈“无限进化”，它到底是什么
 

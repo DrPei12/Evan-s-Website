@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react';
 
+import { PRODUCTION_BRANCH } from '@/lib/gitSecurity';
+
 type ContentItem = {
   slug: string;
   title: string;
@@ -200,6 +202,7 @@ ${formData.content}`;
           path,
           content: fullContent,
           message: `Update ${activeTab}: ${formData.title}`,
+          branch: PRODUCTION_BRANCH,
         }),
       });
       
@@ -213,39 +216,6 @@ ${formData.content}`;
     } catch (error: unknown) {
       setSyncStatus(
         '❌ 同步失败: ' +
-          (error instanceof Error ? error.message : 'Unknown error')
-      );
-    }
-  };
-
-  // 从 GitHub 拉取
-  const handlePullFromGithub = async () => {
-    if (!selectedRepo) {
-      setMessage('请先选择 GitHub 仓库');
-      return;
-    }
-    
-    setSyncStatus('拉取中...');
-    const path = activeTab === 'blog' 
-      ? 'content/blog'
-      : 'content/projects';
-    
-    try {
-      const res = await fetch(`/api/github?action=contents&owner=DrPei12&repo=${selectedRepo}&path=${path}`);
-      
-      if (res.ok) {
-        setSyncStatus('✅ 拉取成功！请刷新页面');
-        // 重新加载本地内容
-        const listRes = await fetch(`/api/admin/content?type=${activeTab}`);
-        const data = await listRes.json();
-        setItems(data.items || []);
-        setTimeout(() => setSyncStatus(''), 3000);
-      } else {
-        setSyncStatus('❌ 拉取失败或仓库为空');
-      }
-    } catch (error: unknown) {
-      setSyncStatus(
-        '❌ 拉取失败: ' +
           (error instanceof Error ? error.message : 'Unknown error')
       );
     }
@@ -366,13 +336,7 @@ ${formData.content}`;
               onClick={handleSyncToGithub}
               style={{ padding: '8px 16px', background: '#2563eb', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer' }}
             >
-              ☁️ 同步到 {selectedRepo}
-            </button>
-            <button 
-              onClick={handlePullFromGithub}
-              style={{ padding: '8px 16px', background: '#7c3aed', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer' }}
-            >
-              📥 从 {selectedRepo} 拉取
+              ☁️ 同步到 {selectedRepo}:{PRODUCTION_BRANCH}
             </button>
           </div>
         )}

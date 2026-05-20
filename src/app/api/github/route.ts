@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 import { getAdminAuthStatus } from '@/lib/adminAuth'
+import { PRODUCTION_BRANCH } from '@/lib/gitSecurity'
 import {
   encodeGithubPath,
   getAllowedGithubOwner,
@@ -161,10 +162,14 @@ export async function POST(request: NextRequest) {
             ? message.trim().slice(0, 200)
             : 'Update via CMS',
         content: encoded,
+        branch: PRODUCTION_BRANCH,
       }
 
-      if (typeof branch === 'string' && isSafeGithubName(branch)) {
-        body.branch = branch
+      if (typeof branch === 'string' && branch !== PRODUCTION_BRANCH) {
+        return NextResponse.json(
+          { error: `Content sync is locked to ${PRODUCTION_BRANCH}.` },
+          { status: 400 }
+        )
       }
 
       const result = await githubFetch(

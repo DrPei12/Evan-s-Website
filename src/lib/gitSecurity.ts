@@ -1,5 +1,7 @@
 const controlCharacterPattern = /[\u0000-\u001f\u007f]/
 
+export const PRODUCTION_BRANCH = 'master'
+
 export function normalizeCommitMessage(value: unknown) {
   const message =
     typeof value === 'string' && value.trim()
@@ -30,4 +32,8 @@ export function parseGitAction(value: unknown) {
   }
 
   return null
+}
+
+export function isProductionBranch(value: unknown) {
+  return value === PRODUCTION_BRANCH
 }

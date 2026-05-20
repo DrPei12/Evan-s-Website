@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">果蝇全脑仿真：从连接组到具身行为</title>
+  <desc id="desc">果蝇全脑仿真：从连接组到具身行为</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="0.55" stop-color="#eef7f8"/>
+      <stop offset="1" stop-color="#f7f3e8"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.13"/>
+    </filter>
+    <marker id="arrow" markerWidth="16" markerHeight="16" refX="13" refY="8" orient="auto" markerUnits="strokeWidth">
+      <path d="M 2 2 L 14 8 L 2 14 z" fill="#31566b"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <circle cx="1410" cy="120" r="190" fill="#dceef0" opacity="0.52"/>
+  <circle cx="140" cy="790" r="230" fill="#f0dfbd" opacity="0.34"/>
+  <text x="800" y="78" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="42" font-weight="900" fill="#0f172a"><tspan x="800" dy="0">果蝇全脑仿真：从连接组到具身行为</tspan></text>
+  <text x="800" y="125" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="24" font-weight="600" fill="#557086"><tspan x="800" dy="0">不是复制意识，而是把神经模型接进身体与环境闭环</tspan></text>
+  <g>
+    <rect x="75" y="178" width="650" height="590" rx="28" fill="#ffffff" opacity="0.45" stroke="#94a3b8" stroke-width="3" stroke-dasharray="12 10"/>
+    <text x="101" y="220" text-anchor="start" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="28" font-weight="800" fill="#334155"><tspan x="101" dy="0">大脑重建</tspan></text>
+  </g>
+<g>
+    <rect x="780" y="178" width="740" height="590" rx="28" fill="#ffffff" opacity="0.45" stroke="#94a3b8" stroke-width="3" stroke-dasharray="12 10"/>
+    <text x="806" y="220" text-anchor="start" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="28" font-weight="800" fill="#334155"><tspan x="806" dy="0">具身闭环</tspan></text>
+  </g>
+<g>
+    <path d="M 375 322 L 435 322" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    
+  </g>
+<g>
+    <path d="M 555 375 L 420 480" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="395.5" y="401.5" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="487.5" y="437.5" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="487.5" dy="0">建模</tspan></text>
+  </g>
+<g>
+    <path d="M 415 590 L 415 625" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    
+  </g>
+<g>
+    <path d="M 545 535 L 845 315" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="603" y="399" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="695" y="435" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="695" dy="0">接入</tspan></text>
+  </g>
+<g>
+    <path d="M 1085 315 L 1145 315" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    
+  </g>
+<g>
+    <path d="M 1270 370 L 1270 485" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    
+  </g>
+<g>
+    <path d="M 1145 540 L 1085 540" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    
+  </g>
+<g>
+    <path d="M 965 595 L 1050 640" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="915.5" y="591.5" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="1007.5" y="627.5" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="1007.5" dy="0">反馈</tspan></text>
+  </g>
+<g>
+    <path d="M 1130 640 L 905 595" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="925.5" y="591.5" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="1017.5" y="627.5" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="1017.5" dy="0">闭环</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="135" y="270" width="240" height="105" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="135" y="270" width="240" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="255" y="312" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="255" dy="0">EM 扫描</tspan></text>
+    <text x="255" y="356" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="255" dy="0">切片图像</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="435" y="270" width="240" height="105" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="435" y="270" width="240" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="555" y="312" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="555" dy="0">连接组</tspan></text>
+    <text x="555" y="356" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="555" dy="0">神经线路</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="285" y="480" width="260" height="110" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="285" y="480" width="260" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="415" y="522" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="415" dy="0">LIF 模型</tspan></text>
+    <text x="415" y="566" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="415" dy="0">脉冲动力学</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="285" y="625" width="260" height="110" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="285" y="625" width="260" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="415" y="667" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="415" dy="0">递质推断</tspan></text>
+    <text x="415" y="711" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="415" dy="0">兴奋 / 抑制</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="845" y="260" width="240" height="110" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="845" y="260" width="240" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="965" y="302" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="965" dy="0">感觉输入</tspan></text>
+    <text x="965" y="346" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="965" dy="0">味觉 / 触觉</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="1145" y="260" width="250" height="110" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="1145" y="260" width="250" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="1270" y="302" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="1270" dy="0">虚拟身体</tspan></text>
+    <text x="1270" y="346" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="1270" dy="0">关节 / 网格</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="1145" y="485" width="250" height="110" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="1145" y="485" width="250" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="1270" y="527" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="1270" dy="0">MuJoCo 物理</tspan></text>
+    <text x="1270" y="571" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="1270" dy="0">环境交互</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="845" y="485" width="240" height="110" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="845" y="485" width="240" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="965" y="527" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="965" dy="0">行为输出</tspan></text>
+    <text x="965" y="571" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="965" dy="0">行走 / 梳理</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="1000" y="640" width="260" height="105" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="1000" y="640" width="260" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="1130" y="682" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="1130" dy="0">15ms 同步</tspan></text>
+    <text x="1130" y="726" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="1130" dy="0">脑-身状态</tspan></text>
+  </g>
+</svg>

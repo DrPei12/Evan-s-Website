@@ -6,7 +6,7 @@ tags: ["LiDAR", "自动驾驶", "世界模型", "因果推理", "点云", "机�
 category: "ideas"
 excerpt: "LiDAR 世界模型的下一步，不只是补全缺失点云，而是把时序预测、因果干预、传感器物理和反事实评测连接起来，让自动驾驶与机器人系统真正理解未来观测背后的生成机制。"
 excerpt_en: "The next step for LiDAR world models is not just completing missing point clouds. It is connecting temporal prediction, causal intervention, sensor physics, and counterfactual evaluation so autonomous systems can understand how future observations are generated."
-cover_image: "/images/blog/lidar-causal-world-model/velodyne-lidar-autonomous-shuttle.jpg"
+cover_image: "/images/blog/lidar-causal-world-model/cover-labeled.webp"
 ---
 
 # LiDAR 世界模型的下一步：时序、因果与可干预预测
@@ -62,7 +62,7 @@ LiDAR，即激光雷达，通过发射激光束并接收回波，获得周围环
 
 这就是本文所说的“因果时序预测”：它不是将因果概念贴到点云补全任务上，而是把 LiDAR 预测任务从“观测未来”推进到“理解未来观测背后的生成机制”。
 
-![LiDAR 因果时序世界模型架构图](/images/blog/lidar-causal-world-model/causal-lidar-world-model-architecture.svg)
+![LiDAR 因果时序世界模型架构图](/images/blog/lidar-causal-world-model/causal-lidar-world-model-architecture-labeled.svg)
 
 *一个更有用的 LiDAR 世界模型，需要把观测输入、干预变量、世界动力学、传感器观测机制和反事实安全验证拆开建模。*
 

@@ -6,6 +6,7 @@ tags: ["OpenClaw", "Minimax", "工具调用", "会话管理", "故障排查", "A
 category: "技术实践"
 excerpt: "当所有表面迹象都显示系统正常运行，但就是没有任何输出时，你会怎么办？本文记录了我在排查 OpenClaw 2026.2.3 版本中遇到的一个诡异问题的完整过程，以及从中获得的技术洞察。"
 excerpt_en: "What do you do when every surface signal says the system is healthy, but there is still no output? This post records a full debugging pass through a strange OpenClaw 2026.2.3 issue and the lessons it left behind."
+cover_image: "/images/blog/openclow-webui-troubleshooting/cover-labeled.webp"
 ---
 
 # OpenClaw WebUI 无回复之谜：一次深度技术排查手记
@@ -17,6 +18,10 @@ excerpt_en: "What do you do when every surface signal says the system is healthy
 在 AI 助手开发领域，有一种令人沮丧的情况：系统日志显示一切正常，API 调用成功返回，但用户界面却一片空白。这不是 Bug，这是**系统正常运转却产出为空**的怪异状态。
 
 本文将分享我遇到的一个真实案例：OpenClaw WebUI 中完全看不到 AI 的回复，但后端日志却显示执行成功。我将详细记录排查过程、问题根因，以及从中提炼出的系统性解决方案。
+
+![OpenClaw WebUI 无回复问题排查架构图](/images/blog/openclow-webui-troubleshooting/architecture-labeled.svg)
+
+*这类“后端成功、前端空白”的故障，通常要把 WebUI、gateway、session 状态、agent loop、工具调用和流式返回路径放在一张图里看。*
 
 ---
 

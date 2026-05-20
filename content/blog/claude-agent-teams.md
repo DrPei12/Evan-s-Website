@@ -6,6 +6,7 @@ tags: ["Claude", "AI助手", "Agent Teams", "效率工具", "教程", "多线程
 category: "效率工具"
 excerpt: "一个人干不过来的活，能不能同时叫3个AI一起干？这篇文章聊聊Claude最新出的Agent Teams功能，让我3个AI助手同时给我写代码、查bug、做测试，效率直接起飞。"
 excerpt_en: "Could three AI assistants handle work that is too much for one person? This post walks through Claude's Agent Teams feature and how it helped me run coding, debugging, and testing work in parallel."
+cover_image: "/images/blog/claude-agent-teams/cover-labeled.webp"
 ---
 
 # 我让3个AI同时给我打工，结果一个人干三天的事，半天就搞定了
@@ -70,6 +71,10 @@ excerpt_en: "Could three AI assistants handle work that is too much for one pers
 | 成本 | 较低（就一个AI在跑） | 较高（多个AI同时跑） |
 
 > **说人话版本：** Subagents是你派出去的一个个独立特工，干完活回来打报告。Agent Teams是你拉的一个作战小组，组员之间可以互相配合、互相质疑。
+
+![Agent Teams 与 Subagents 协作方式对比图](/images/blog/claude-agent-teams/architecture-labeled.svg)
+
+*Agent Teams 的重点不是“多几个小助手”，而是共享任务板、并行会话、直接沟通和最终汇合；这和一次性派出去再汇报的 subagent 模式不一样。*
 
 ---
 

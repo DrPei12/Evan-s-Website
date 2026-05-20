@@ -1,0 +1,10 @@
+.git
+.next
+.omx
+node_modules
+output
+skills
+*.tsbuildinfo
+*.log
+.env
+.env*.local

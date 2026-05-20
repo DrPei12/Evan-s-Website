@@ -1,8 +1,8 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Calendar, Clock, Rss, Search, Tag } from 'lucide-react'
+import { ArrowRight, Calendar, Clock, FileText, Rss, Search, Tag } from 'lucide-react'
 
 import { useLanguage } from '@/components/LanguageProvider'
 import type { BlogPostSummary } from '@/lib/blog'
@@ -37,6 +37,14 @@ export default function BlogPageContent({
   const { language } = useLanguage()
   const t = messages[language].blog
   const rssUrl = `${siteUrl}/rss.xml?lang=${language}`
+
+  useEffect(() => {
+    const initialQuery = new URLSearchParams(window.location.search).get('query')
+
+    if (initialQuery) {
+      setSearchQuery(initialQuery)
+    }
+  }, [])
 
   const categories = useMemo(
     () => [
@@ -359,6 +367,13 @@ export default function BlogPageContent({
                     {t.readMore}
                     <ArrowRight size={18} />
                   </Link>
+                  <a
+                    href={`/blog/${post.slug}.md`}
+                    className="ml-4 inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+                  >
+                    <FileText size={15} />
+                    Markdown
+                  </a>
                 </article>
               ))}
             </div>

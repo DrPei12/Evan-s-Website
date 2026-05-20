@@ -2,7 +2,12 @@ import { execFileSync } from 'child_process'
 import { NextRequest, NextResponse } from 'next/server'
 
 import { getAdminAuthStatus } from '@/lib/adminAuth'
-import { normalizeCommitMessage, parseGitAction } from '@/lib/gitSecurity'
+import {
+  PRODUCTION_BRANCH,
+  isProductionBranch,
+  normalizeCommitMessage,
+  parseGitAction,
+} from '@/lib/gitSecurity'
 
 function runGit(args: string[]) {
   return execFileSync('git', args, {
@@ -10,6 +15,10 @@ function runGit(args: string[]) {
     encoding: 'utf-8',
     windowsHide: true,
   })
+}
+
+function getCurrentBranch() {
+  return runGit(['branch', '--show-current']).trim()
 }
 
 export async function POST(request: NextRequest) {
@@ -39,7 +48,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (gitAction === 'add') {
-      runGit(['add', 'content/'])
+      runGit(['add', 'content/', 'public/images/blog/'])
       return NextResponse.json({ success: true })
     }
 
@@ -50,12 +59,28 @@ export async function POST(request: NextRequest) {
     }
 
     if (gitAction === 'push') {
-      runGit(['push'])
-      return NextResponse.json({ success: true })
+      const currentBranch = getCurrentBranch()
+      runGit(['push', 'origin', `HEAD:${PRODUCTION_BRANCH}`])
+      return NextResponse.json({
+        success: true,
+        branch: currentBranch,
+        pushedTo: PRODUCTION_BRANCH,
+      })
     }
 
     if (gitAction === 'pull') {
-      runGit(['pull', '--ff-only'])
+      const currentBranch = getCurrentBranch()
+
+      if (!isProductionBranch(currentBranch)) {
+        return NextResponse.json(
+          {
+            error: `Pull is only allowed on ${PRODUCTION_BRANCH}. Current branch is ${currentBranch || 'detached HEAD'}.`,
+          },
+          { status: 409 }
+        )
+      }
+
+      runGit(['pull', '--ff-only', 'origin', PRODUCTION_BRANCH])
       return NextResponse.json({ success: true })
     }
 

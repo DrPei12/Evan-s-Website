@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">未来开发者：管理一组智能体而不只是写代码</title>
+  <desc id="desc">未来开发者：管理一组智能体而不只是写代码</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="0.55" stop-color="#eef7f8"/>
+      <stop offset="1" stop-color="#f7f3e8"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.13"/>
+    </filter>
+    <marker id="arrow" markerWidth="16" markerHeight="16" refX="13" refY="8" orient="auto" markerUnits="strokeWidth">
+      <path d="M 2 2 L 14 8 L 2 14 z" fill="#31566b"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <circle cx="1410" cy="120" r="190" fill="#dceef0" opacity="0.52"/>
+  <circle cx="140" cy="790" r="230" fill="#f0dfbd" opacity="0.34"/>
+  <text x="800" y="78" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="42" font-weight="900" fill="#0f172a"><tspan x="800" dy="0">未来开发者：管理一组智能体而不只是写代码</tspan></text>
+  <text x="800" y="125" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="24" font-weight="600" fill="#557086"><tspan x="800" dy="0">需求越清楚，Agent 分工、实现、测试和审查越可靠</tspan></text>
+  <g>
+    <path d="M 335 425 L 405 265" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    
+  </g>
+<g>
+    <path d="M 335 425 L 405 575" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    
+  </g>
+<g>
+    <path d="M 665 265 L 730 405" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    
+  </g>
+<g>
+    <path d="M 665 575 L 730 450" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    
+  </g>
+<g>
+    <path d="M 980 405 L 1060 215" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    
+  </g>
+<g>
+    <path d="M 980 420 L 1300 335" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    
+  </g>
+<g>
+    <path d="M 980 455 L 1300 560" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    
+  </g>
+<g>
+    <path d="M 980 470 L 1060 680" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    
+  </g>
+<g>
+    <path d="M 1170 630 L 950 690" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="968" y="634" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="1060" y="670" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="1060" dy="0">合并</tspan></text>
+  </g>
+<g>
+    <path d="M 880 690 L 515 630" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="605.5" y="634" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="697.5" y="670" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="697.5" dy="0">验收</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="105" y="365" width="230" height="120" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="105" y="365" width="230" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="220" y="407" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="220" dy="0">开发者</tspan></text>
+    <text x="220" y="451" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="220" dy="0">定义问题</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="405" y="210" width="260" height="110" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="405" y="210" width="260" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="535" y="252" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="535" dy="0">需求约束</tspan></text>
+    <text x="535" y="296" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="535" dy="0">spec / 边界</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="405" y="520" width="260" height="110" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="405" y="520" width="260" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="535" y="562" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="535" dy="0">验收标准</tspan></text>
+    <text x="535" y="606" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="535" dy="0">测试 / 指标</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="730" y="365" width="250" height="125" rx="26" fill="#fff8e6" stroke="#244056" stroke-width="3"/>
+    <rect x="730" y="365" width="250" height="12" rx="26" fill="#c8842f" opacity="0.95"/>
+    <text x="855" y="407" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="855" dy="0">任务编排</tspan></text>
+    <text x="855" y="451" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="855" dy="0">拆分 / 分派</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="1060" y="165" width="220" height="105" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="1060" y="165" width="220" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="1170" y="207" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="1170" dy="0">搜索 Agent</tspan></text>
+    <text x="1170" y="251" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="1170" dy="0">资料定位</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="1300" y="285" width="220" height="105" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="1300" y="285" width="220" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="1410" y="327" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="1410" dy="0">实现 Agent</tspan></text>
+    <text x="1410" y="371" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="1410" dy="0">代码变更</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="1300" y="510" width="220" height="105" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="1300" y="510" width="220" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="1410" y="552" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="1410" dy="0">测试 Agent</tspan></text>
+    <text x="1410" y="596" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="1410" dy="0">验证行为</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="1060" y="630" width="220" height="105" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="1060" y="630" width="220" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="1170" y="672" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="1170" dy="0">审查 Agent</tspan></text>
+    <text x="1170" y="716" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="1170" dy="0">风险把关</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="755" y="690" width="250" height="110" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="755" y="690" width="250" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="880" y="732" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="880" dy="0">汇总 PR</tspan></text>
+    <text x="880" y="776" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="880" dy="0">人类验收</tspan></text>
+  </g>
+</svg>

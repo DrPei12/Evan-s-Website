@@ -6,6 +6,7 @@ tags: ["脑科学", "全脑仿真", "奇点", "数字意识", "Eon Systems", "�
 category: "AI观察"
 excerpt: "从果蝇连接组、具身化模拟到全脑仿真，这篇文章拆解 Eon Systems 的技术突破，并从个人与企业视角重新理解这场可能改变未来的进展。"
 excerpt_en: "From fruit fly connectomes to embodied simulation and whole-brain emulation, this essay breaks down Eon Systems' breakthrough and what it could mean for individuals and companies."
+cover_image: "/images/blog/fruit-fly-brain-upload-singularity-dawn/cover-labeled.webp"
 ---
 
 # 果蝇大脑被完整上传：奇点纪元的第一道曙光
@@ -91,6 +92,10 @@ Eon Systems 的最新突破，正是将计算模型与虚拟身体结合起来�
 - 运动改变感觉状态，形成闭环
 
 这个系统的精妙之处在于：行为不是预先编程的，而是从大脑模型中"涌现"出来的。当虚拟果蝇的腿接触到糖分时，味觉受体神经元被激活，信号传递到大脑，大脑计算出运动指令，身体做出反应——整个过程与真实果蝇的神经通路一致。
+
+![果蝇全脑仿真从连接组到具身行为的流程图](/images/blog/fruit-fly-brain-upload-singularity-dawn/architecture-labeled.svg)
+
+*这条技术链不是“把意识复制出来”那么简单，而是从连接组、神经元动力学、感觉输入、虚拟身体到行为闭环逐步搭起来。*
 
 ---
 

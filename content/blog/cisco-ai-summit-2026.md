@@ -6,7 +6,7 @@ tags: ["AI", "NVIDIA", "JensenHuang", "Cisco", "AI-Factory", "EnterpriseAI", "AG
 category: "科技洞察"
 excerpt: "从显式编程到隐式编程，从工具到劳动力，从云计算到主权AI——黄仁勋在 Cisco AI Summit 2026 的核心观点提炼，加上批判性解读。"
 excerpt_en: "From explicit programming to implicit programming, from tools to labor, from cloud computing to sovereign AI: a critical read of Jensen Huang's core ideas at Cisco AI Summit 2026."
-cover_image: "/images/cisco-ai-summit-cover.png"
+cover_image: "/images/blog/cisco-ai-summit-2026/cover-labeled.webp"
 ---
 
 # 工具时代的终结：深度解读黄仁勋在 Cisco AI Summit 2026 的《午夜宣言》
@@ -35,6 +35,10 @@ cover_image: "/images/cisco-ai-summit-cover.png"
 - 当算力从稀缺走向丰裕，企业评估 AI 的方式也会从“先算 ROI”转向“先试出新能力”
 - AI 的终局不只是提升效率的工具，而是可以长期创造价值的数字劳动力
 - 在主权 AI 时代，真正稀缺的资产不再只是答案，而是定义问题和组织知识的能力
+
+![企业 AI 工厂与意图驱动工作流架构图](/images/blog/cisco-ai-summit-2026/architecture-labeled.svg)
+
+*从显式编程到意图驱动，企业 AI 的关键不只是模型，而是推理、工具调用、业务系统、网络和反馈评估组成的运行闭环。*
 
 ## 文章结构
 

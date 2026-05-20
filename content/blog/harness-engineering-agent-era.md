@@ -6,6 +6,7 @@ tags: ["Harness Engineering", "Agent", "AI Engineering", "LangChain", "Anthropic
 category: "AI观察"
 excerpt: "当大家还在讨论 prompt 和 context 时，真正把 Agent 推向生产的关键已经转向另一层：状态、工具、护栏、评估、可观测性与长期运行机制。Harness Engineering 正在成为 2026 年最重要的 AI 工程主题之一。"
 excerpt_en: "As everyone keeps debating prompt and context, the real key to production agents has moved to another layer: state, tools, guardrails, evaluation, observability, and long-running mechanisms."
+cover_image: "/images/blog/harness-engineering-agent-era/cover-labeled.webp"
 ---
 
 # Harness Engineering：为什么 2026 年决定 Agent 上限的，不再是 Prompt，而是运行环境
@@ -34,7 +35,9 @@ excerpt_en: "As everyone keeps debating prompt and context, the real key to prod
 
 为了更直观地理解它到底在管什么，可以先看一张架构图。你会发现，**Prompt 和 Context 只是其中两块，真正把 Agent 变成可运营系统的，是外层那套 runtime、状态、工具、护栏、评估和反馈闭环。**
 
-![Harness Engineering 架构图](/images/blog/harness-engineering/harness-architecture-diagram.png)
+![Agent Harness 与 Evaluation Harness 架构图](/images/blog/harness-engineering-agent-era/architecture-labeled.svg)
+
+*这里的 harness 不是 prompt 的花活，而是围绕模型运行、工具权限、状态持久化、trace、grader 和反馈改进形成的一套系统职责。*
 
 --- 
 
@@ -51,6 +54,10 @@ excerpt_en: "As everyone keeps debating prompt and context, the real key to prod
 Prompt 仍然重要。系统提示、工具说明、few-shot 示例、角色边界，这些东西今天依旧是有效的。Anthropic 在关于 Context Engineering 的文章里明确说过，Prompt Engineering 仍然是构建 Agent 的重要组成部分，只是它不再是全部。[Anthropic《Effective context engineering for AI agents》](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)
 
 Context 也依然重要。尤其当 Agent 进入循环执行、长期运行和多工具协作阶段时，上下文管理几乎决定了模型每一步会不会“走神”。Anthropic 也特别强调，LLM 的上下文不是越多越好，而是一种有限的注意力预算；当上下文不断膨胀时，模型会出现明显的“context rot”。[Anthropic《Effective context engineering for AI agents》](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)
+
+![Anthropic 对 Prompt Engineering 与 Context Engineering 的拆解](/images/blog/harness-engineering-agent-era/evidence/anthropic-prompt-vs-context-engineering.webp)
+
+*Anthropic 在解释 context engineering 时，把单次 prompt 与 agent 所需上下文系统拆成两层：后者不仅包含指令，还包含文档、工具结果、记忆、系统状态和消息历史。图片来源：Anthropic Engineering。*
 
 但问题在于，即便你 prompt 写得很好、context 管得很精致，Agent 依然会在真实环境里翻车。
 
@@ -106,6 +113,10 @@ Claude Agent SDK 的文档里就很典型。它强调 SDK 不只是发请求，�
 ### 2. Evaluation Harness：让你知道它到底是不是可靠
 
 Anthropic 在 evals 文章里给出的定义很值得抄下来反复看：evaluation harness 负责运行任务、并发执行、记录 transcript、调用 grader、汇总结果。换句话说，**你不是凭感觉觉得 agent 变好了，而是通过任务、试次、结果状态、评分器和轨迹记录，系统地知道它哪里变好了、哪里还不行。**
+
+![Anthropic 的 Agent 评估组件示意图](/images/blog/harness-engineering-agent-era/evidence/anthropic-evaluation-components.webp)
+
+*Anthropic 的 eval 图把 evaluation harness、task、trial、outcome、grader 和 agent harness 放在同一张图里。它强调的不是“看最终答案”，而是记录完整轨迹，再用评分器与人工复核把行为变成可比较的数据。图片来源：Anthropic Engineering。*
 
 这一层常常包括：
 
@@ -220,6 +231,10 @@ Anthropic SDK 把允许工具、权限边界、MCP、Hooks 都显式做成一等
 
 OpenAI 那篇关于 Codex harness 的文章里有一句我觉得非常关键的话：他们不是去微观规定 agent 每一步要怎么做，而是**强制边界、允许边界内自治**。[OpenAI《Harness engineering》](https://openai.com/index/harness-engineering/)
 
+![OpenAI 关于 Agent 知识边界的示意图](/images/blog/harness-engineering-agent-era/evidence/openai-agent-knowledge.webp)
+
+*OpenAI 用这张图说明了一个很容易被低估的问题：Codex 并不会天然知道团队文档、Slack 约定和代码库里的隐性知识；这些知识需要被编码进可读取的环境，才能成为 agent 的有效上下文。图片来源：OpenAI。*
+
 这听起来像平台工程，但恰恰是 agent 时代最重要的组织思想之一。
 
 护栏可以是：
@@ -244,6 +259,10 @@ Anthropic 对 eval 的定义非常值得抄作业：任务、试次、grader、t
 ### 5. 可观测性与轨迹分析
 
 LangChain 在提升 Deep Agents 的案例里强调，他们是通过 traces 去理解 agent 在文本空间里的失败模式，再把这些失败转成 harness 优化的输入。[LangChain《Improving Deep Agents with harness engineering》](https://blog.langchain.com/improving-deep-agents-with-harness-engineering/)
+
+![LangChain Trace Analyzer Skill 示意图](/images/blog/harness-engineering-agent-era/evidence/langchain-trace-analyzer-skill.webp)
+
+*LangChain 的 trace analyzer skill 展示了另一种调试方式：先抓取完整调用轨迹，再分批分析失败模式，最后让人类复核下一轮 harness 修改。图片来源：LangChain Blog。*
 
 这一点特别重要。因为模型内部权重基本黑箱，但 agent 外部行为不是。我们至少可以看到：
 
@@ -272,6 +291,10 @@ OpenAI 在内部 Codex 实验里提到，他们最早每周都要花一天时间
 如果说前面还只是概念阐释，那 LangChain 的例子就是最直接的证据。
 
 在 2026 年 2 月的文章里，LangChain 公开写到，他们把自家的 coding agent `deepagents-cli` 在 Terminal-Bench 2.0 上从 **52.8%** 提升到 **66.5%**，提升了 **13.7 个百分点**，而他们强调的一点是：**模型没有换，改的是 harness。**[LangChain《Improving Deep Agents with harness engineering》](https://blog.langchain.com/improving-deep-agents-with-harness-engineering/)
+
+![LangChain 在 Terminal-Bench 2.0 上展示的 deepagents-cli 排名截图](/images/blog/harness-engineering-agent-era/evidence/langchain-terminal-bench-improvement.webp)
+
+*这张榜单截图是本文里最直接的“同模型、改 harness”证据之一：Deep Agents 使用 GPT-5.2-Codex，在 Terminal-Bench 2.0 榜单中显示为 66.5%。图片来源：LangChain Blog。*
 
 这意味着什么？
 
@@ -310,6 +333,10 @@ OpenAI 那篇文章里有一条我觉得最值得记住的句子：**Humans stee
 - 通过后台 agent 做“垃圾回收”，持续纠正模式漂移
 
 这套做法本质上是在说：**当主要执行者不再是人，而是 agent 时，工程师的价值越来越体现为“搭平台”和“设规则”。**
+
+![OpenAI 的分层领域架构与跨层边界示意图](/images/blog/harness-engineering-agent-era/evidence/openai-layered-domain-architecture.webp)
+
+*OpenAI 的分层架构图把“环境设计”说得很具体：业务逻辑、provider、service、runtime、UI、repo、config、types 之间的边界需要被显式表达，agent 才能在边界内稳定行动。图片来源：OpenAI。*
 
 ### Anthropic 的信号：真正可用的 agent 必须围绕长期运行来设计
 

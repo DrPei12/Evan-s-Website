@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, Calendar, Clock } from 'lucide-react'
+import { ArrowLeft, Calendar, Clock, FileText } from 'lucide-react'
 
 import {
   BlogDateText,
@@ -24,6 +24,7 @@ import {
   getLocalizedBlogTitle,
 } from '@/lib/blogLocalization'
 import { getBlogCategoryKey, getLocalizedBlogCategory } from '@/lib/blogCategories'
+import { authorName, authorUrl } from '@/lib/seo'
 import { getRequestLanguage } from '@/lib/serverLanguage'
 import { siteUrl } from '@/lib/site'
 
@@ -70,6 +71,9 @@ export async function generateMetadata({
     description,
     alternates: {
       canonical: `/blog/${post.slug}`,
+      types: {
+        'text/markdown': `${siteUrl}/blog/${post.slug}.md?lang=zh`,
+      },
     },
     openGraph: {
       title,
@@ -102,32 +106,73 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   const language = await getRequestLanguage()
   const relatedPosts = getRelatedBlogPosts(post)
-  const structuredData = {
+  const blogPostingJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
+    '@id': `${siteUrl}/blog/${post.slug}#article`,
     headline: getLocalizedBlogTitle(post, language),
+    alternativeHeadline:
+      language === 'en' && post.title ? post.title : post.titleEn,
     description: getLocalizedBlogExcerpt(post, language),
     datePublished: post.date,
     dateModified: post.lastModified,
+    url: `${siteUrl}/blog/${post.slug}`,
     image: toAbsoluteUrl(post.coverImage),
-    mainEntityOfPage: `${siteUrl}/blog/${post.slug}`,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': `${siteUrl}/blog/${post.slug}`,
+    },
     author: {
       '@type': 'Person',
-      name: 'Evan Payne',
-      url: siteUrl,
+      '@id': `${authorUrl}#person`,
+      name: authorName,
+      url: authorUrl,
     },
     publisher: {
       '@type': 'Person',
-      name: 'Evan Payne',
-      url: siteUrl,
+      '@id': `${authorUrl}#person`,
+      name: authorName,
+      url: authorUrl,
+    },
+    isPartOf: {
+      '@id': `${siteUrl}#website`,
     },
     articleSection: getLocalizedBlogCategory(
       getBlogCategoryKey(post.category),
       language
     ),
     keywords: post.tags.join(', '),
+    about: post.tags.map((tag) => ({
+      '@type': 'Thing',
+      name: tag,
+    })),
     inLanguage: language === 'zh' ? 'zh-CN' : 'en-US',
   }
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: siteUrl,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Blog',
+        item: `${siteUrl}/blog`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: getLocalizedBlogTitle(post, language),
+        item: `${siteUrl}/blog/${post.slug}`,
+      },
+    ],
+  }
+  const structuredData = [blogPostingJsonLd, breadcrumbJsonLd]
 
   return (
     <article className="pt-20 min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -186,6 +231,13 @@ export default async function BlogPostPage({ params }: PageProps) {
               ))}
             </div>
           )}
+          <a
+            href={`/blog/${post.slug}.md?lang=zh`}
+            className="inline-flex items-center gap-2 text-sm font-semibold text-accent-600 underline decoration-accent-200 underline-offset-4 hover:text-accent-700 dark:text-accent-400"
+          >
+            <FileText size={16} />
+            <LocalizedText en="Markdown version for agents" zh="面向 Agent 的 Markdown 版本" />
+          </a>
         </div>
       </section>
 

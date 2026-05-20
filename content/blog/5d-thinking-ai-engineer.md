@@ -6,6 +6,7 @@ tags: ["思维模型", "5D思维", "认知升级", "AI工程师", "个人成长"
 category: "Ideas"
 excerpt: "作为一个每天训练AI模型的工程师，我却发现自己的思维方式存在严重的'维度缺陷'。Dan Koe的5D思维框架让我意识到：真正限制我的不是技术能力，而是思维的广度、深度和高度。"
 excerpt_en: "Even as an engineer who trains AI models every day, I found a serious dimensional flaw in how I think. Dan Koe's 5D thinking framework helped me see that my real limit is not technical skill, but breadth, depth, and perspective."
+cover_image: "/images/blog/5d-thinking-ai-engineer/cover-labeled.webp"
 ---
 
 # 从5D思维框架看我作为AI工程师的认知局限
@@ -92,6 +93,10 @@ Dan Koe引用了Ken Wilber的AQAL理论，将思维分为5个层次：
         │ 纯生存反应，几乎不思考              │
         └─────────────────────────────────────┘
 ```
+
+![5D 思维框架与 AI 工程师认知层级图](/images/blog/5d-thinking-ai-engineer/architecture-labeled.svg)
+
+*这张图把五层认知、跨维度视角切换和工程决策中的系统反馈放在同一个框架里，避免把 5D 思维只理解成抽象鸡汤。*
 
 ### 3.2 我在各层次的反思
 

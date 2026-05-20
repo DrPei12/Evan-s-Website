@@ -6,6 +6,7 @@ tags: ["Jeff Dean", "Agent", "Google", "Gemini", "AI工程", "开发者"]
 category: "AI观察"
 excerpt: "从 Jeff Dean 最近的访谈里，能看到 AI 编程、统一模型、低延迟系统和个性化 agent 正在汇成一条清晰主线：未来开发者管理的，可能不是代码库，而是一整个智能体团队。"
 excerpt_en: "Jeff Dean's recent interview points to a clear convergence in AI programming, unified models, low-latency systems, and personalized agents: future developers may manage agent teams rather than codebases."
+cover_image: "/images/blog/jeff-dean-50-agents-future-developers/cover-labeled.webp"
 ---
 
 # Jeff Dean 最新访谈：未来开发者人均 50 个智能体
@@ -42,6 +43,10 @@ excerpt_en: "Jeff Dean's recent interview points to a clear convergence in AI pr
 换句话说，未来的开发者更像一个小型团队的负责人，只不过团队成员不再全是人，而是一批能力不同、擅长领域不同、需要不同程度监督的智能体。
 
 这也意味着一个重要变化：**软件开发会越来越像管理系统，而不只是编写系统。**
+
+![未来开发者管理多智能体团队的工作流图](/images/blog/jeff-dean-50-agents-future-developers/architecture-labeled.svg)
+
+*“50 个智能体”更像一种组织方式：开发者把需求、约束和验收标准写清楚，再让不同 agent 分工搜索、实现、测试、审查和汇总。*
 
 你要决定：
 
@@ -121,10 +126,6 @@ Gemini 之所以重要，并不只是因为它是一个“新模型”，而是�
 看起来每个方向都对，但如果底层能力、上下文系统、评测方法和工具层完全割裂，最后很容易出现“每个都做了，但没有一个真正形成平台能力”的局面。
 
 Jeff Dean 这段关于 Gemini 的回顾，我觉得对企业最大的启发就是：**资源整合往往比多点开花更重要。**
-
-![Google Gemini 标志](/images/blog/jeff-dean-50-agents/google-gemini-logo.svg)
-
-*Gemini 这个名字本身就带着“统一”和“合流”的意味。图片来源：Wikimedia Commons。*
 
 ---
 

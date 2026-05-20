@@ -6,10 +6,8 @@ tags: ["AI", "Elon Musk", "SpaceX", "太空数据中心", "GPU", "Starship", "�
 category: "科技洞察"
 excerpt: "埃隆·马斯克在Dwarkesh Podcast中宣布：36个月内，太空将成为AI基础设施最具成本效益的选址。太空太阳能的5倍效率、无需电池、零审批障碍——这是马斯克的第一性原理胜利，也是人类迈向Kardashev文明的第一步。本文深度解读这场世纪对话中的每一个技术细节、商业逻辑与哲学思考。"
 excerpt_en: "Elon Musk argues that within 36 months space could become the most cost-effective home for AI infrastructure. This essay unpacks the technical details, business logic, and philosophical stakes behind that claim."
-cover_image: "/images/Elon-Musk@-Dwarkesh-Podcast-Feb-5-2026.jpg"
+cover_image: "/images/blog/elon-musk-dwarkesh-podcast-2026/cover-labeled.webp"
 ---
-
-# 太空数据中心：埃隆·马斯克的AI算力新边疆
 
 > 2026年2月5日 | Dwarkesh Podcast
 > 人物：Elon Musk & Dwarkesh Patel & John Collison

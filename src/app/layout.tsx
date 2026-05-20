@@ -4,6 +4,7 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import ThemeProvider from '@/components/ThemeProvider'
 import LanguageProvider from '@/components/LanguageProvider'
+import { getPersonJsonLd, getWebSiteJsonLd } from '@/lib/seo'
 import { getHtmlLang, getRequestLanguage } from '@/lib/serverLanguage'
 import { siteUrl } from '@/lib/site'
 
@@ -62,10 +63,17 @@ export default async function RootLayout({
   children: React.ReactNode
 }) {
   const initialLanguage = await getRequestLanguage()
+  const structuredData = [getPersonJsonLd(), getWebSiteJsonLd()]
 
   return (
     <html lang={getHtmlLang(initialLanguage)} suppressHydrationWarning>
       <body className="antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
+          }}
+        />
         <ThemeProvider>
           <LanguageProvider initialLanguage={initialLanguage}>
             <div className="min-h-screen flex flex-col">

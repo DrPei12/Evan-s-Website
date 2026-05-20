@@ -22,6 +22,22 @@ export default function Footer() {
     },
     { name: 'Email', href: profileLinks.email, icon: Mail },
   ]
+  const utilityLinks =
+    language === 'zh'
+      ? [
+          { name: '专题', href: '/topics' },
+          { name: '归档', href: '/archive' },
+          { name: '作者', href: '/author/evan-payne' },
+          { name: 'RSS', href: '/rss.xml?lang=zh' },
+          { name: 'llms.txt', href: '/llms.txt' },
+        ]
+      : [
+          { name: 'Topics', href: '/topics' },
+          { name: 'Archive', href: '/archive' },
+          { name: 'Author', href: '/author/evan-payne' },
+          { name: 'RSS', href: '/rss.xml?lang=en' },
+          { name: 'llms.txt', href: '/llms.txt' },
+        ]
 
   return (
     <footer className="bg-gray-50 dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800">
@@ -53,6 +69,20 @@ export default function Footer() {
         </div>
 
         <div className="mt-8 pt-8 border-t border-gray-200 dark:border-gray-800">
+          <nav
+            aria-label="Footer"
+            className="mb-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm"
+          >
+            {utilityLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="text-gray-500 transition-colors hover:text-accent-500 dark:text-gray-400 dark:hover:text-accent-400"
+              >
+                {link.name}
+              </Link>
+            ))}
+          </nav>
           <p className="text-center text-sm text-gray-500 dark:text-gray-400">
             &copy; {currentYear} Evan Payne. {t.rights}
           </p>

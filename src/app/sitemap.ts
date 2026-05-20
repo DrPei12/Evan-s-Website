@@ -5,6 +5,7 @@ import { getBlogPosts } from '@/lib/blog';
 import { getNewestLastModified } from '@/lib/fileModified';
 import { getProjectSummaries } from '@/lib/projects';
 import { siteUrl } from '@/lib/site';
+import { KNOWLEDGE_TOPICS } from '@/lib/topics';
 
 const fallbackLastModified = new Date('2026-02-03T00:00:00.000Z');
 
@@ -32,6 +33,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       files: ['src/app/blog/page.tsx', 'src/components/BlogPageContent.tsx'],
     },
     { route: '/blog/tags', files: ['src/app/blog/tags/page.tsx'] },
+    { route: '/archive', files: ['src/app/archive/page.tsx'] },
+    { route: '/topics', files: ['src/app/topics/page.tsx'] },
+    {
+      route: '/author/evan-payne',
+      files: ['src/app/author/evan-payne/page.tsx'],
+    },
     { route: '/contact', files: ['src/app/contact/page.tsx'] },
     {
       route: '/projects',
@@ -63,6 +70,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })
   );
 
+  const topicRoutes = KNOWLEDGE_TOPICS.map((topic) => ({
+    url: `${siteUrl}/topics/${topic.slug}`,
+    lastModified: latestPostModified,
+  }));
+
   const projectRoutes = getProjectSummaries().map((project) => ({
     url: `${siteUrl}${project.url}`,
     lastModified: getNewestFileModified(
@@ -74,5 +86,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ),
   }));
 
-  return [...staticRoutes, ...blogRoutes, ...tagRoutes, ...projectRoutes];
+  return [
+    ...staticRoutes,
+    ...blogRoutes,
+    ...tagRoutes,
+    ...topicRoutes,
+    ...projectRoutes,
+  ];
 }

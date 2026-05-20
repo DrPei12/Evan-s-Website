@@ -311,9 +311,10 @@ body {
 
 /* Cover Image */
 .blog-cover-image {
+  display: block;
   width: 100%;
-  max-height: 400px;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
   border-radius: 16px;
   margin-bottom: 3em;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
@@ -321,6 +322,11 @@ body {
 
 .dark .blog-cover-image {
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+}
+
+.markdown-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* Callout boxes */
