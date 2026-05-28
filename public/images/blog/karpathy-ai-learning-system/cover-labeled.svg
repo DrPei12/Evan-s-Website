@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">把 AI 当学习操作系统</title>
+  <desc id="desc">A technical blog cover showing a model-centered learning workflow with source documents, NotebookLM audio, Obsidian graph notes, and an LLM Wiki.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071a22"/>
+      <stop offset="0.42" stop-color="#0e3640"/>
+      <stop offset="1" stop-color="#f4efe3"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="67%" cy="42%" r="48%">
+      <stop offset="0" stop-color="#68e1d1" stop-opacity="0.38"/>
+      <stop offset="0.52" stop-color="#2a9d8f" stop-opacity="0.13"/>
+      <stop offset="1" stop-color="#071a22" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mask" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#08121d" stop-opacity="0.94"/>
+      <stop offset="0.58" stop-color="#08121d" stop-opacity="0.70"/>
+      <stop offset="1" stop-color="#08121d" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="20" stdDeviation="24" flood-color="#021015" flood-opacity="0.32"/>
+    </filter>
+    <filter id="textShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity="0.42"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="url(#glow)"/>
+
+  <g opacity="0.55" stroke="#ffffff" stroke-width="1">
+    <path d="M984 140 C1135 220 1234 210 1396 126" fill="none" opacity="0.14"/>
+    <path d="M906 756 C1042 622 1212 646 1448 548" fill="none" opacity="0.14"/>
+    <path d="M852 232 C1030 360 1192 326 1470 420" fill="none" opacity="0.12"/>
+  </g>
+
+  <g transform="translate(688 156)" filter="url(#softShadow)">
+    <rect x="0" y="0" width="702" height="472" rx="36" fill="#f8fbf6" opacity="0.97"/>
+    <rect x="34" y="34" width="236" height="404" rx="22" fill="#102932"/>
+    <rect x="304" y="44" width="346" height="46" rx="14" fill="#eaf3ec"/>
+    <rect x="304" y="118" width="286" height="18" rx="9" fill="#cddbd3"/>
+    <rect x="304" y="154" width="312" height="18" rx="9" fill="#d7e3db"/>
+    <rect x="304" y="190" width="238" height="18" rx="9" fill="#cddbd3"/>
+    <rect x="304" y="262" width="322" height="118" rx="24" fill="#edf7f4"/>
+    <path d="M334 324 C362 264 388 392 418 314 C448 242 478 402 508 316 C536 252 566 386 596 322" fill="none" stroke="#2a9d8f" stroke-width="8" stroke-linecap="round"/>
+    <text x="324" y="422" font-family="Inter, Microsoft YaHei, sans-serif" font-size="24" font-weight="800" fill="#18343c">NotebookLM Audio</text>
+
+    <g transform="translate(72 82)" stroke="#66d8c8" stroke-width="3">
+      <circle cx="80" cy="70" r="19" fill="#e7fff9"/>
+      <circle cx="154" cy="126" r="16" fill="#fff3ca"/>
+      <circle cx="64" cy="194" r="15" fill="#e7fff9"/>
+      <circle cx="166" cy="242" r="20" fill="#e7fff9"/>
+      <circle cx="114" cy="314" r="17" fill="#fff3ca"/>
+      <path d="M80 70 L154 126 L64 194 L166 242 L114 314 M154 126 L166 242 M64 194 L114 314" fill="none"/>
+      <text x="32" y="378" font-family="Inter, Microsoft YaHei, sans-serif" font-size="24" font-weight="800" fill="#d9fff7">Obsidian graph</text>
+    </g>
+  </g>
+
+  <g transform="translate(1008 610)" filter="url(#softShadow)">
+    <rect width="402" height="156" rx="28" fill="#142d36" opacity="0.96"/>
+    <text x="34" y="54" font-family="Inter, Microsoft YaHei, sans-serif" font-size="26" font-weight="900" fill="#f7f7ef">LLM Wiki</text>
+    <text x="34" y="94" font-family="Inter, Microsoft YaHei, sans-serif" font-size="18" font-weight="700" fill="#b6d8d1">raw sources → wiki → schema</text>
+    <rect x="34" y="116" width="86" height="14" rx="7" fill="#6ee7d8"/>
+    <rect x="136" y="116" width="126" height="14" rx="7" fill="#f4c95d"/>
+    <rect x="278" y="116" width="78" height="14" rx="7" fill="#b8d8f0"/>
+  </g>
+
+  <g opacity="0.48" fill="#f5efe0">
+    <circle cx="1298" cy="142" r="5"/>
+    <circle cx="1428" cy="248" r="4"/>
+    <circle cx="884" cy="714" r="5"/>
+    <circle cx="1488" cy="690" r="4"/>
+    <circle cx="1112" cy="82" r="3"/>
+  </g>
+
+  <rect x="0" y="292" width="960" height="372" fill="url(#mask)"/>
+  <g filter="url(#textShadow)">
+    <text x="84" y="424" font-family="Inter, Microsoft YaHei, PingFang SC, sans-serif" font-size="86" font-weight="950" fill="#fffdf4">把 AI 当学习操作系统</text>
+    <text x="88" y="500" font-family="Inter, Microsoft YaHei, PingFang SC, sans-serif" font-size="38" font-weight="800" fill="#d7fff7">Karpathy 的模型学习法与知识管理</text>
+    <g transform="translate(88 546)">
+      <rect width="154" height="50" rx="25" fill="#ffffff" opacity="0.15" stroke="#ffffff" stroke-opacity="0.45"/>
+      <text x="77" y="33" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="22" font-weight="800" fill="#ffffff">NotebookLM</text>
+      <rect x="176" width="122" height="50" rx="25" fill="#ffffff" opacity="0.15" stroke="#ffffff" stroke-opacity="0.45"/>
+      <text x="237" y="33" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="22" font-weight="800" fill="#ffffff">Obsidian</text>
+      <rect x="320" width="116" height="50" rx="25" fill="#ffffff" opacity="0.15" stroke="#ffffff" stroke-opacity="0.45"/>
+      <text x="378" y="33" text-anchor="middle" font-family="Inter, Microsoft YaHei, sans-serif" font-size="22" font-weight="800" fill="#ffffff">LLM Wiki</text>
+    </g>
+  </g>
+</svg>
