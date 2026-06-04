@@ -55,7 +55,7 @@ export default function AboutPage() {
             {t.skillsTitle}
           </motion.h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {Object.entries(skills).map(([category, skillList], index) => (
               <motion.div
                 key={category}
@@ -70,9 +70,9 @@ export default function AboutPage() {
                   {skillList.map((skill) => (
                     <li
                       key={skill}
-                      className="flex items-center gap-2 text-gray-600 dark:text-gray-300"
+                      className="flex items-start gap-2 text-gray-600 dark:text-gray-300"
                     >
-                      <span className="w-2 h-2 bg-accent-500 rounded-full" />
+                      <span className="mt-2 w-2 h-2 shrink-0 bg-accent-500 rounded-full" />
                       {skill}
                     </li>
                   ))}

@@ -46,29 +46,20 @@ export const messages = {
       skillsTitle: 'Technical Skills',
       skills: {
         'AI & Machine Learning': [
-          'OpenAI API',
+          'Harness Engineering',
           'LangChain',
           'Vector Databases',
           'RAG Systems',
           'Agent Frameworks',
         ],
-        Frontend: [
-          'React',
-          'Next.js',
-          'TypeScript',
-          'Tailwind CSS',
-          'Framer Motion',
-        ],
-        Backend: [
-          'Node.js',
-          'Python',
-          'FastAPI',
-          'PostgreSQL',
-          'Docker',
+        'Full-stack': [
+          'Frontend: React + Next.js + TypeScript, Tailwind CSS, Framer Motion',
+          'Backend API: Python + FastAPI, PostgreSQL',
+          'Runtime & Deployment: Node.js, Python, Docker',
         ],
         'Tools & Platforms': [
           'Git',
-          'Vercel',
+          'codex',
           'AWS',
           'Linux',
           'REST APIs',
@@ -227,15 +218,18 @@ export const messages = {
       skillsTitle: '技术能力',
       skills: {
         'AI 与机器学习': [
-          'OpenAI API',
+          'Harness Engineering',
           'LangChain',
           '向量数据库',
           'RAG 系统',
           'Agent 框架',
         ],
-        前端: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Framer Motion'],
-        后端: ['Node.js', 'Python', 'FastAPI', 'PostgreSQL', 'Docker'],
-        '工具与平台': ['Git', 'Vercel', 'AWS', 'Linux', 'REST APIs'],
+        全栈技术栈: [
+          '前端：React + Next.js + TypeScript、Tailwind CSS、Framer Motion',
+          '后端 API：Python + FastAPI、PostgreSQL',
+          '全栈运行 & 部署：Node.js、Python、Docker',
+        ],
+        '工具与平台': ['Git', 'codex', 'AWS', 'Linux', 'REST APIs'],
       },
       valuesTitle: '我重视的事情',
       values: [

@@ -140,7 +140,7 @@ export default function HomePageContent({
               'OpenAI',
               'PostgreSQL',
               'Docker',
-              'Vercel',
+              'codex',
             ].map((tech) => (
               <span
                 key={tech}
