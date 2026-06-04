@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="title desc">
+  <title id="title">RTX Spark 本地个人智能体 PC 架构图</title>
+  <desc id="desc">用户意图进入 Windows 和 OpenShell 策略层，再路由到本地模型、云端模型、文件应用和创作开发工具。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07100b"/>
+      <stop offset="0.48" stop-color="#101722"/>
+      <stop offset="1" stop-color="#071427"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8cff68"/>
+      <stop offset="1" stop-color="#29d7c8"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <style>
+      .label { font-family: "Microsoft YaHei", "Noto Sans SC", Arial, sans-serif; fill: #f6fbff; }
+      .small { font-family: "Microsoft YaHei", "Noto Sans SC", Arial, sans-serif; fill: #aebecb; }
+      .box { fill: rgba(255,255,255,0.06); stroke: rgba(140,255,104,0.42); stroke-width: 1.5; }
+      .box2 { fill: rgba(255,255,255,0.075); stroke: rgba(41,215,200,0.45); stroke-width: 1.5; }
+      .line { stroke: url(#green); stroke-width: 3; fill: none; marker-end: url(#arrow); opacity: 0.88; }
+    </style>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#74f66c"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <circle cx="980" cy="168" r="180" fill="#74f66c" opacity="0.08"/>
+  <circle cx="250" cy="610" r="240" fill="#2ccbd2" opacity="0.07"/>
+  <text x="72" y="78" class="label" font-size="38" font-weight="800">RTX Spark 本地个人智能体 PC</text>
+  <text x="72" y="118" class="small" font-size="22">从用户意图到本地模型、应用、文件与云端模型的可控路由</text>
+
+  <rect class="box" x="72" y="184" width="222" height="118" rx="18"/>
+  <text x="104" y="232" class="label" font-size="28" font-weight="700">用户意图</text>
+  <text x="104" y="268" class="small" font-size="18">任务、文件、代码库</text>
+
+  <rect class="box2" x="430" y="160" width="420" height="156" rx="22"/>
+  <text x="470" y="204" class="label" font-size="30" font-weight="800">Windows + OpenShell</text>
+  <text x="470" y="244" class="small" font-size="20">策略层：identity · containment · policy · audit</text>
+  <text x="470" y="286" class="small" font-size="19">决定本地执行、云端调用、文件和网络权限</text>
+
+  <rect class="box" x="972" y="128" width="236" height="118" rx="18"/>
+  <text x="1006" y="176" class="label" font-size="26" font-weight="700">云端模型</text>
+  <text x="1006" y="212" class="small" font-size="18">frontier calls</text>
+
+  <rect class="box" x="160" y="430" width="264" height="128" rx="18"/>
+  <text x="196" y="480" class="label" font-size="27" font-weight="700">本地大模型</text>
+  <text x="196" y="516" class="small" font-size="18">120B / 1M context</text>
+
+  <rect class="box" x="526" y="430" width="264" height="128" rx="18"/>
+  <text x="562" y="480" class="label" font-size="27" font-weight="700">文件与应用</text>
+  <text x="562" y="516" class="small" font-size="18">IDE · browser · documents</text>
+
+  <rect class="box" x="890" y="430" width="264" height="128" rx="18"/>
+  <text x="926" y="480" class="label" font-size="27" font-weight="700">创作与开发工具</text>
+  <text x="926" y="516" class="small" font-size="18">CUDA · RTX · TensorRT · WSL</text>
+
+  <path class="line" d="M294 243 C340 243 375 238 430 238"/>
+  <path class="line" d="M850 222 C910 202 930 188 972 188"/>
+  <path class="line" d="M560 316 C450 360 358 398 300 430"/>
+  <path class="line" d="M650 316 C652 356 654 394 656 430"/>
+  <path class="line" d="M762 316 C846 358 944 398 1005 430"/>
+  <path class="line" d="M430 497 C398 497 440 497 526 497"/>
+  <path class="line" d="M790 497 C824 497 858 497 890 497"/>
+
+  <g filter="url(#glow)">
+    <circle cx="292" cy="497" r="10" fill="#29d7c8"/>
+    <circle cx="656" cy="497" r="10" fill="#29d7c8"/>
+    <circle cx="1022" cy="497" r="10" fill="#29d7c8"/>
+  </g>
+
+  <text x="72" y="650" class="small" font-size="18">关键边界：1 petaflop 是理论 FP4 / sparsity 峰值；本地 Agent 的成熟度仍取决于真实性能、策略默认值、安全审计和应用集成。</text>
+</svg>
