@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
-  <title id="title">FDE deployment loop cover</title>
-  <desc id="desc">A diagram-like cover showing AI models, forward deployed engineers, enterprise workflows, and measurable impact connected in a loop.</desc>
+  <title id="title">FDE 部署闭环封面</title>
+  <desc id="desc">一张图解式封面，展示 AI 模型、前线部署工程师、企业流程与可衡量影响之间的闭环。</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#101820"/>
@@ -18,11 +18,11 @@
     <path d="M160 0V900M360 0V900M560 0V900M760 0V900M960 0V900M1160 0V900M1360 0V900"/>
   </g>
 
-  <text x="104" y="118" fill="#f5f1e8" font-family="Inter, Arial, sans-serif" font-size="64" font-weight="800" letter-spacing="0">
+  <text x="104" y="118" fill="#f5f1e8" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, Inter, Arial, sans-serif" font-size="64" font-weight="800" letter-spacing="0">
     FDE
   </text>
-  <text x="104" y="172" fill="#b9c9c2" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="600" letter-spacing="0">
-    From frontier models to working enterprise systems
+  <text x="104" y="172" fill="#b9c9c2" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, Inter, Arial, sans-serif" font-size="30" font-weight="650" letter-spacing="0">
+    从前沿模型到企业生产系统
   </text>
 
   <g filter="url(#shadow)">
@@ -31,7 +31,7 @@
     <rect x="132" y="366" width="186" height="18" rx="9" fill="#38a3a5"/>
     <rect x="132" y="410" width="224" height="18" rx="9" fill="#e3b23c"/>
     <rect x="132" y="454" width="156" height="18" rx="9" fill="#7c3aed"/>
-    <text x="132" y="560" fill="#111820" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="800" letter-spacing="0">MODEL LAB</text>
+    <text x="132" y="264" fill="#f2efe6" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, Inter, Arial, sans-serif" font-size="29" font-weight="800" letter-spacing="0">模型实验室</text>
   </g>
 
   <g filter="url(#shadow)">
@@ -41,8 +41,8 @@
     <path d="M742 374L800 326L858 374L800 422Z" fill="#10262b"/>
     <rect x="676" y="474" width="248" height="18" rx="9" fill="#f2efe6" opacity="0.92"/>
     <rect x="714" y="506" width="172" height="14" rx="7" fill="#f2efe6" opacity="0.55"/>
-    <text x="681" y="612" fill="#f2efe6" font-family="Inter, Arial, sans-serif" font-size="32" font-weight="850" letter-spacing="0">FORWARD DEPLOYED</text>
-    <text x="703" y="652" fill="#91f0e6" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="760" letter-spacing="0">ENGINEER</text>
+    <text x="694" y="612" fill="#f2efe6" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, Inter, Arial, sans-serif" font-size="40" font-weight="850" letter-spacing="0">前线部署</text>
+    <text x="746" y="656" fill="#91f0e6" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, Inter, Arial, sans-serif" font-size="32" font-weight="760" letter-spacing="0">工程师</text>
   </g>
 
   <g filter="url(#shadow)">
@@ -50,7 +50,7 @@
     <rect x="1212" y="326" width="252" height="36" rx="8" fill="#243747"/>
     <rect x="1212" y="386" width="252" height="36" rx="8" fill="#2f6f6c"/>
     <rect x="1212" y="446" width="252" height="36" rx="8" fill="#816335"/>
-    <text x="1212" y="560" fill="#111820" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="800" letter-spacing="0">WORKFLOW</text>
+    <text x="1212" y="264" fill="#f2efe6" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, Inter, Arial, sans-serif" font-size="29" font-weight="800" letter-spacing="0">企业流程</text>
   </g>
 
   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -65,7 +65,7 @@
     <rect x="544" y="742" width="122" height="40" rx="12" fill="#46d5c8"/>
     <rect x="694" y="742" width="122" height="40" rx="12" fill="#f4c75f"/>
     <rect x="844" y="742" width="122" height="40" rx="12" fill="#7c3aed"/>
-    <text x="1010" y="773" fill="#111820" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="800" letter-spacing="0">MEASURED IMPACT</text>
+    <text x="922" y="704" fill="#f2efe6" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, Inter, Arial, sans-serif" font-size="30" font-weight="800" letter-spacing="0">可衡量影响</text>
   </g>
 
   <path d="M1326 520C1326 682 1138 770 1088 770" fill="none" stroke="#91f0e6" stroke-width="8" stroke-linecap="round"/>
@@ -73,7 +73,7 @@
   <path d="M524 770C280 750 248 584 248 526" fill="none" stroke="#e3b23c" stroke-width="8" stroke-linecap="round"/>
   <path d="M218 556L248 518L278 556" fill="none" stroke="#e3b23c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <text x="104" y="826" fill="#d8ded7" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="620" letter-spacing="0">
-    The bottleneck is no longer only model capability. It is deployment, context, trust, and change inside the organization.
+  <text x="104" y="826" fill="#d8ded7" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, Inter, Arial, sans-serif" font-size="28" font-weight="620" letter-spacing="0">
+    瓶颈不只在模型能力，而在部署、上下文、信任与组织改变。
   </text>
 </svg>
