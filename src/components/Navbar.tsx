@@ -22,6 +22,7 @@ export default function Navbar() {
     { name: t.navbar.about, href: '/about' },
     { name: t.navbar.projects, href: '/projects' },
     { name: t.navbar.blog, href: '/blog' },
+    { name: t.navbar.knowledge, href: '/knowledge' },
     { name: t.navbar.contact, href: '/contact' },
   ]
 

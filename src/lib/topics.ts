@@ -1,5 +1,5 @@
-import type { BlogPostSummary } from '@/lib/blog'
-import type { Language } from '@/lib/languagePreference'
+import type { BlogPostSummary } from './blog'
+import type { Language } from './languagePreference'
 
 export type KnowledgeTopic = {
   slug: string
@@ -28,7 +28,7 @@ export const KNOWLEDGE_TOPICS: KnowledgeTopic[] = [
       'ouroboros',
       'harness engineering',
       'multi-agent',
-      '多线程ai',
+      '多智能体',
       'ai助手',
       '系统设计',
     ],
@@ -157,7 +157,10 @@ export function getKnowledgeTopic(slug: string) {
   return KNOWLEDGE_TOPICS.find((topic) => topic.slug === slug) ?? null
 }
 
-export function getLocalizedTopicTitle(topic: KnowledgeTopic, language: Language) {
+export function getLocalizedTopicTitle(
+  topic: KnowledgeTopic,
+  language: Language
+) {
   return language === 'zh' ? topic.titleZh : topic.title
 }
 
@@ -168,7 +171,10 @@ export function getLocalizedTopicDescription(
   return language === 'zh' ? topic.descriptionZh : topic.description
 }
 
-export function getAlternateTopicTitle(topic: KnowledgeTopic, language: Language) {
+export function getAlternateTopicTitle(
+  topic: KnowledgeTopic,
+  language: Language
+) {
   return language === 'zh' ? topic.title : topic.titleZh
 }
 
