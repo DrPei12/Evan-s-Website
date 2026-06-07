@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="760" viewBox="0 0 1400 760" role="img" aria-labelledby="title desc">
+  <title id="title">静态 harness 与 dynamic workflow 对照</title>
+  <desc id="desc">对比固定研究流程和按任务生成的动态工作流：前者产出通用报告，后者读取具体上下文、分流验证并给出具体建议。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#25302c"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#d86b4a"/>
+    </marker>
+    <style>
+      .label{font-family:'Microsoft YaHei','Noto Sans SC',Arial,sans-serif}.mono{font-family:'Cascadia Mono','SFMono-Regular',Consolas,monospace}
+      .ink{fill:#232927}.muted{fill:#6b756f}.panel{fill:#fff;stroke:#d8d3c9;stroke-width:2}.box{fill:#fff;stroke:#27302d;stroke-width:2}.accentBox{fill:#fff7f2;stroke:#d86b4a;stroke-width:2}.dark{fill:#25221f}.dash{stroke-dasharray:6 7} text{letter-spacing:0}
+    </style>
+  </defs>
+  <rect width="1400" height="760" fill="#fbfaf7"/>
+  <rect x="354" y="28" width="692" height="56" rx="13" fill="#ffffff" stroke="#27302d" stroke-width="2"/>
+  <text x="700" y="64" class="label ink" font-size="30" font-weight="800" text-anchor="middle">“是否要把结算服务迁到新供应商？”</text>
+  <path d="M520 86C430 128 355 154 278 190" fill="none" stroke="#27302d" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M880 86C970 128 1045 154 1122 190" fill="none" stroke="#27302d" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="700" y1="120" x2="700" y2="700" stroke="#dedad0" stroke-width="2" stroke-dasharray="5 8"/>
+
+  <g class="label" transform="translate(78 160)">
+    <text x="210" y="26" class="muted" font-size="20" font-weight="800" text-anchor="middle">STATIC HARNESS</text>
+    <rect x="42" y="72" width="336" height="52" rx="9" class="box"/>
+    <text x="210" y="105" class="ink" font-size="18" text-anchor="middle">拆成 5 次网页搜索</text>
+    <path d="M210 126V164" stroke="#9ca6a0" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="42" y="168" width="336" height="52" rx="9" class="box"/>
+    <text x="210" y="201" class="ink" font-size="18" text-anchor="middle">抓取搜索结果</text>
+    <path d="M210 222V260" stroke="#9ca6a0" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="42" y="264" width="336" height="52" rx="9" class="box"/>
+    <text x="210" y="297" class="ink" font-size="18" text-anchor="middle">统一验证</text>
+    <path d="M210 318V356" stroke="#9ca6a0" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="42" y="360" width="336" height="52" rx="9" class="box"/>
+    <text x="210" y="393" class="ink" font-size="18" text-anchor="middle">写成摘要</text>
+    <path d="M210 414V452" stroke="#9ca6a0" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="0" y="456" width="420" height="66" rx="12" class="dark"/>
+    <text x="210" y="497" fill="#fff" font-size="20" font-weight="800" text-anchor="middle">一份通用研究报告</text>
+    <text x="210" y="556" class="muted" font-size="16" text-anchor="middle">优点：稳定、可预期。弱点：难贴合具体上下文。</text>
+  </g>
+
+  <g class="label" transform="translate(812 160)">
+    <text x="244" y="26" fill="#d86b4a" font-size="20" font-weight="800" text-anchor="middle">DYNAMIC WORKFLOW</text>
+    <rect x="62" y="72" width="364" height="72" rx="10" class="box"/>
+    <text x="244" y="105" class="ink" font-size="18" text-anchor="middle">读取真实代码、账单与交易上下文</text>
+    <g class="mono" font-size="13" fill="#d86b4a">
+      <rect x="104" y="116" width="72" height="24" rx="12" fill="#fff7f2" stroke="#d86b4a" stroke-dasharray="6 5"/>
+      <text x="140" y="133" text-anchor="middle">billing/</text>
+      <rect x="198" y="116" width="88" height="24" rx="12" fill="#fff7f2" stroke="#d86b4a" stroke-dasharray="6 5"/>
+      <text x="242" y="133" text-anchor="middle">webhooks/</text>
+      <rect x="306" y="116" width="70" height="24" rx="12" fill="#fff7f2" stroke="#d86b4a" stroke-dasharray="6 5"/>
+      <text x="341" y="133" text-anchor="middle">taxes/</text>
+    </g>
+    <path d="M182 146V210" stroke="#d86b4a" stroke-width="2" marker-end="url(#arrowRed)"/>
+    <path d="M334 146V210" stroke="#d86b4a" stroke-width="2" marker-end="url(#arrowRed)"/>
+    <rect x="0" y="214" width="260" height="74" rx="10" class="box"/>
+    <text x="130" y="244" class="ink" font-size="17" text-anchor="middle">逐项对照供应商文档</text>
+    <text x="130" y="270" class="muted" font-size="15" text-anchor="middle">功能、接口、迁移风险</text>
+    <rect x="284" y="214" width="260" height="74" rx="10" class="box"/>
+    <text x="414" y="244" class="ink" font-size="17" text-anchor="middle">估算本公司交易成本</text>
+    <text x="414" y="270" class="muted" font-size="15" text-anchor="middle">量级、税费、失败重试</text>
+    <path d="M130 290V350" stroke="#d86b4a" stroke-width="2" marker-end="url(#arrowRed)"/>
+    <path d="M414 290V350" stroke="#d86b4a" stroke-width="2" marker-end="url(#arrowRed)"/>
+    <rect x="66" y="354" width="412" height="58" rx="10" class="accentBox" stroke-dasharray="8 7"/>
+    <text x="272" y="380" fill="#9e432c" font-size="17" font-weight="800" text-anchor="middle">反方审查</text>
+    <text x="272" y="402" class="muted" font-size="14" text-anchor="middle">找出最强的“不迁移”理由</text>
+    <path d="M272 414V456" stroke="#d86b4a" stroke-width="2" marker-end="url(#arrowRed)"/>
+    <rect x="56" y="460" width="432" height="66" rx="12" class="dark"/>
+    <text x="272" y="501" fill="#fff" font-size="20" font-weight="800" text-anchor="middle">一份针对当前系统的具体建议</text>
+    <text x="272" y="556" class="muted" font-size="16" text-anchor="middle">优点：上下文贴合、可验证。代价：token 和编排复杂度更高。</text>
+  </g>
+</svg>

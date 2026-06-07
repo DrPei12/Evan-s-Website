@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="780" viewBox="0 0 1400 780" role="img" aria-labelledby="title desc">
+  <title id="title">六种 Agent workflow pattern</title>
+  <desc id="desc">中文化展示分类执行、扇出汇总、对抗验证、生成过滤、锦标赛和循环直到完成六种常见模式。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#27302d"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#d86b4a"/>
+    </marker>
+    <style>
+      .bg{fill:#fbfaf7}.card{fill:#fff;stroke:#d8d3c9;stroke-width:2}.badge{fill:#d86b4a}.ink{fill:#222826}.muted{fill:#6a746f}.accent{stroke:#d86b4a}.line{stroke:#27302d}.dash{stroke-dasharray:8 7}.label{font-family:'Microsoft YaHei','Noto Sans SC',Arial,sans-serif}.mono{font-family:'Cascadia Mono','SFMono-Regular',Consolas,monospace}
+      text{letter-spacing:0}
+    </style>
+  </defs>
+  <rect width="1400" height="780" class="bg"/>
+  <text x="56" y="72" class="label ink" font-size="38" font-weight="800">六种 Workflow Pattern</text>
+  <text x="56" y="108" class="label muted" font-size="19">从原文六类模式抽取结构后中文化重绘：Agent 与 workflow 保留英文，解释文字本地化。</text>
+
+  <g class="label">
+    <g transform="translate(56 140)">
+      <rect class="card" width="404" height="268" rx="10"/>
+      <rect class="badge" x="26" y="26" width="32" height="32" rx="2"/><text x="42" y="49" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">1</text>
+      <text x="76" y="50" class="ink" font-size="25" font-weight="800">Classify-and-act</text>
+      <text x="76" y="78" class="muted" font-size="16">先判断任务类型，再路由给合适 agent</text>
+      <line x1="26" y1="94" x2="378" y2="94" stroke="#dedad0"/>
+      <rect x="42" y="148" width="72" height="38" rx="7" fill="#fff" stroke="#27302d" stroke-width="2"/>
+      <text x="78" y="173" class="ink" font-size="15" text-anchor="middle">任务</text>
+      <path d="M116 167H170" class="line" stroke-width="2" marker-end="url(#arrow)"/>
+      <path d="M190 142l32 32-32 32-32-32z" fill="#fff" stroke="#27302d" stroke-width="2"/>
+      <text x="190" y="224" class="muted" font-size="14" text-anchor="middle">分类器</text>
+      <path d="M222 174C270 138 296 126 333 124" fill="none" class="line" stroke-width="2" opacity=".35" marker-end="url(#arrow)"/>
+      <path d="M222 174H333" fill="none" class="accent" stroke-width="3" marker-end="url(#arrowRed)"/>
+      <path d="M222 174C270 210 296 224 333 224" fill="none" class="line" stroke-width="2" opacity=".35" marker-end="url(#arrow)"/>
+      <circle cx="352" cy="122" r="15" fill="#fff" stroke="#bcc6c0" stroke-width="2"/><text x="374" y="128" class="muted" font-size="14">A</text>
+      <circle cx="352" cy="174" r="15" fill="#fff" stroke="#d86b4a" stroke-width="3"/><text x="374" y="180" class="ink" font-size="14">B</text>
+      <circle cx="352" cy="226" r="15" fill="#fff" stroke="#bcc6c0" stroke-width="2"/><text x="374" y="232" class="muted" font-size="14">C</text>
+    </g>
+
+    <g transform="translate(498 140)">
+      <rect class="card" width="404" height="268" rx="10"/>
+      <rect class="badge" x="26" y="26" width="32" height="32" rx="2"/><text x="42" y="49" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">2</text>
+      <text x="76" y="50" class="ink" font-size="25" font-weight="800">Fan-out-and-synthesize</text>
+      <text x="76" y="78" class="muted" font-size="16">拆成多路并行，最后统一汇总</text>
+      <line x1="26" y1="94" x2="378" y2="94" stroke="#dedad0"/>
+      <rect x="42" y="150" width="72" height="38" rx="7" fill="#fff" stroke="#27302d" stroke-width="2"/>
+      <text x="78" y="175" class="ink" font-size="15" text-anchor="middle">任务</text>
+      <g fill="#fff" stroke="#27302d" stroke-width="2">
+        <circle cx="190" cy="122" r="14"/><circle cx="190" cy="155" r="14"/><circle cx="190" cy="188" r="14"/><circle cx="190" cy="221" r="14"/>
+      </g>
+      <path d="M116 169L175 122M116 169L175 155M116 169L175 188M116 169L175 221" class="line" stroke-width="2" marker-end="url(#arrow)"/>
+      <line x1="268" y1="120" x2="268" y2="222" stroke="#d86b4a" stroke-width="10"/>
+      <path d="M204 122L258 168M204 155L258 168M204 188L258 168M204 221L258 168" class="line" stroke-width="2" marker-end="url(#arrow)"/>
+      <path d="M276 168H326" class="line" stroke-width="2" marker-end="url(#arrow)"/>
+      <circle cx="350" cy="168" r="24" fill="#fff" stroke="#27302d" stroke-width="2"/>
+      <text x="350" y="214" class="muted" font-size="14" text-anchor="middle">综合</text>
+    </g>
+
+    <g transform="translate(940 140)">
+      <rect class="card" width="404" height="268" rx="10"/>
+      <rect class="badge" x="26" y="26" width="32" height="32" rx="2"/><text x="42" y="49" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">3</text>
+      <text x="76" y="50" class="ink" font-size="25" font-weight="800">Adversarial Verification</text>
+      <text x="76" y="78" class="muted" font-size="16">每个结果交给独立 verifier 反向审查</text>
+      <line x1="26" y1="94" x2="378" y2="94" stroke="#dedad0"/>
+      <circle cx="120" cy="174" r="24" fill="#fff" stroke="#27302d" stroke-width="3"/><text x="120" y="224" class="muted" font-size="14" text-anchor="middle">worker</text>
+      <g fill="#fff" stroke="#6a8791" stroke-width="2">
+        <circle cx="300" cy="128" r="16"/><circle cx="300" cy="174" r="16"/><circle cx="300" cy="220" r="16"/>
+      </g>
+      <text x="300" y="104" class="muted" font-size="14" text-anchor="middle">verifiers</text>
+      <path d="M143 166L281 131M145 174H280M143 182L281 217" class="line" stroke-width="2" marker-end="url(#arrow)"/>
+      <path d="M282 137L146 166M280 174H146M282 211L146 182" class="line dash" stroke-width="1.6" opacity=".45" marker-end="url(#arrow)"/>
+    </g>
+
+    <g transform="translate(56 438)">
+      <rect class="card" width="404" height="268" rx="10"/>
+      <rect class="badge" x="26" y="26" width="32" height="32" rx="2"/><text x="42" y="49" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">4</text>
+      <text x="76" y="50" class="ink" font-size="25" font-weight="800">Generate-and-filter</text>
+      <text x="76" y="78" class="muted" font-size="16">先大量生成，再按 rubric 去重过滤</text>
+      <line x1="26" y1="94" x2="378" y2="94" stroke="#dedad0"/>
+      <g fill="#fff" stroke="#27302d" stroke-width="2">
+        <circle cx="66" cy="132" r="16"/><circle cx="66" cy="177" r="16"/><circle cx="66" cy="222" r="16"/>
+      </g>
+      <g fill="#fff" stroke="#27302d" stroke-width="2">
+        <rect x="140" y="117" width="32" height="20" rx="4"/><rect x="140" y="149" width="32" height="20" rx="4"/><rect x="140" y="181" width="32" height="20" rx="4"/><rect x="140" y="213" width="32" height="20" rx="4"/>
+      </g>
+      <path d="M82 132L138 127M82 132L138 159M82 177L138 159M82 177L138 191M82 222L138 223" class="line" stroke-width="2" marker-end="url(#arrow)"/>
+      <rect x="214" y="151" width="98" height="58" rx="8" fill="#fff8f4" stroke="#d86b4a" stroke-width="2"/>
+      <text x="263" y="176" class="ink" font-size="15" font-weight="700" text-anchor="middle">过滤器</text>
+      <text x="263" y="197" class="muted" font-size="13" text-anchor="middle">rubric + 去重</text>
+      <path d="M172 127L214 180M172 159L214 180M172 191L214 180M172 223L214 180" class="line" stroke-width="2" marker-end="url(#arrow)"/>
+      <rect x="346" y="132" width="30" height="18" rx="3" fill="#fff" stroke="#d86b4a" stroke-width="2"/>
+      <rect x="346" y="162" width="30" height="18" rx="3" fill="#fff" stroke="#d86b4a" stroke-width="2"/>
+      <rect x="346" y="218" width="30" height="18" rx="3" fill="#fff" stroke="#cfd6d2" stroke-width="2" stroke-dasharray="5 4"/>
+      <path d="M312 180L344 141M312 180L344 171" class="accent" stroke-width="2" marker-end="url(#arrowRed)"/>
+      <path d="M312 188L344 226" stroke="#b9c3bd" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+      <text x="362" y="260" class="muted" font-size="13" text-anchor="middle">丢弃</text>
+    </g>
+
+    <g transform="translate(498 438)">
+      <rect class="card" width="404" height="268" rx="10"/>
+      <rect class="badge" x="26" y="26" width="32" height="32" rx="2"/><text x="42" y="49" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">5</text>
+      <text x="76" y="50" class="ink" font-size="25" font-weight="800">Tournament</text>
+      <text x="76" y="78" class="muted" font-size="16">让多个方案竞争，用比较判断选胜者</text>
+      <line x1="26" y1="94" x2="378" y2="94" stroke="#dedad0"/>
+      <g fill="#fff" stroke="#27302d" stroke-width="2">
+        <circle cx="70" cy="124" r="14"/><circle cx="70" cy="170" r="14"/><circle cx="70" cy="216" r="14"/>
+      </g>
+      <path d="M84 124L154 142M84 170L154 142M84 216L154 206" class="line" stroke-width="2" marker-end="url(#arrow)"/>
+      <path d="M172 122l22 22-22 22-22-22z" fill="#fff" stroke="#d86b4a" stroke-width="2"/>
+      <path d="M172 186l22 22-22 22-22-22z" fill="#fff" stroke="#d86b4a" stroke-width="2"/>
+      <text x="172" y="106" fill="#d86b4a" font-size="14" text-anchor="middle">pairwise judges</text>
+      <path d="M194 144L260 174M194 208L260 174" class="line" stroke-width="2" marker-end="url(#arrow)"/>
+      <path d="M278 154l22 22-22 22-22-22z" fill="#fff" stroke="#d86b4a" stroke-width="2"/>
+      <path d="M300 176H338" class="line" stroke-width="2" marker-end="url(#arrow)"/>
+      <rect x="342" y="158" width="46" height="36" rx="5" fill="#fff" stroke="#27302d" stroke-width="2"/>
+      <text x="365" y="181" class="ink" font-size="13" font-weight="700" text-anchor="middle">赢家</text>
+    </g>
+
+    <g transform="translate(940 438)">
+      <rect class="card" width="404" height="268" rx="10"/>
+      <rect class="badge" x="26" y="26" width="32" height="32" rx="2"/><text x="42" y="49" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">6</text>
+      <text x="76" y="50" class="ink" font-size="25" font-weight="800">Loop until done</text>
+      <text x="76" y="78" class="muted" font-size="16">工作量未知时，循环到停止条件成立</text>
+      <line x1="26" y1="94" x2="378" y2="94" stroke="#dedad0"/>
+      <circle cx="92" cy="174" r="22" fill="#fff" stroke="#27302d" stroke-width="2"/>
+      <text x="92" y="218" class="muted" font-size="14" text-anchor="middle">agent</text>
+      <path d="M114 174H200" class="line" stroke-width="2" marker-end="url(#arrow)"/>
+      <path d="M224 148l28 28-28 28-28-28z" fill="#fff" stroke="#27302d" stroke-width="2"/>
+      <text x="224" y="224" class="muted" font-size="14" text-anchor="middle">还有新发现？</text>
+      <path d="M224 148C198 104 113 110 94 150" fill="none" class="accent" stroke-width="2" marker-end="url(#arrowRed)"/>
+      <text x="150" y="116" fill="#d86b4a" font-size="15" text-anchor="middle">是，再开一轮</text>
+      <path d="M252 176H316" class="line" stroke-width="2" marker-end="url(#arrow)"/>
+      <rect x="324" y="160" width="32" height="32" rx="4" fill="#27302d"/>
+      <text x="288" y="166" class="muted" font-size="14">否</text>
+      <text x="340" y="218" class="muted" font-size="14" text-anchor="middle">完成</text>
+    </g>
+  </g>
+</svg>
