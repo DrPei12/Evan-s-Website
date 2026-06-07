@@ -4,7 +4,7 @@ title_en: "Agent Workflow Explained: From Fixed SOPs to Dynamic Orchestration"
 date: "2026-06-07"
 tags: ["AI Agents", "Agent Workflow", "Claude Code", "Harness Engineering", "AI工程"]
 category: "AI观察"
-excerpt: "这不是对 Thariq X Article 的翻译，而是一次版权友好的结构重写：从 workflow 是什么、有哪些形态和典型用例讲起，再解释 dynamic workflow 为什么是更进阶的 agent harness 范式。"
+excerpt: "这不是对 Thariq X Article 的翻译，而是一篇基于其结构和素材的原创重写：先讲清 workflow 是什么、有哪些形态和典型用例，再解释 dynamic workflow 为什么会成为更进阶的 agent harness 范式。"
 excerpt_en: "A Chinese original explainer that rewrites the structure of Thariq's X Article: what agent workflows are, common patterns and use cases, and why dynamic workflows are a more advanced agent harness paradigm."
 cover_image: "/images/blog/agent-workflow-guide/cover-labeled.svg"
 seoTitle: "Agent Workflow 详解：从 SOP、Subagents 到 Dynamic Workflows"
@@ -13,7 +13,7 @@ canonicalUrl: "https://evanpayne.space/blog/agent-workflow-guide"
 summary: "本文基于 Thariq 关于 Claude Code dynamic workflows 的 X Article 做结构性重写，讲清 Agent workflow 的层级、模式、用例、动态编排逻辑和适用边界。"
 keywords: ["Agent workflow", "dynamic workflows", "Claude Code", "AI Agent", "subagents", "workflow patterns", "harness engineering"]
 agentSummary:
-  - "解释 Agent workflow 不是简单 prompt，而是目标、角色、状态、工具、验证和停止条件组成的执行结构。"
+  - "解释 Agent workflow 不是简单 prompt，而是由目标、角色、状态、工具、验证和停止条件组成的执行结构。"
   - "整理六种 workflow pattern：分类执行、扇出汇总、对抗验证、生成过滤、锦标赛和循环直到完成。"
   - "归纳十类原文 use case，并补充组织场景中的扩展用例。"
   - "说明 dynamic workflow 的核心：由模型按任务生成可运行编排脚本，用独立上下文和结构化验证处理复杂工作。"
@@ -30,21 +30,21 @@ llmReadableUrl: "https://evanpayne.space/blog/agent-workflow-guide.md?lang=zh"
 
 # Agent Workflow 详解：从固定 SOP 到动态编排，AI Agent 到底该怎样工作
 
-这篇文章的原始触发点，是 Thariq Shihipar 在 2026 年 6 月 2 日发布的一篇 X Article：**A harness for every task: dynamic workflows in Claude Code**。我读取的是原文和 FxTwitter API 解析结果，包括标题、正文结构、链接和插图素材。
+这篇文章的起点，是 Thariq Shihipar 在 2026 年 6 月 2 日发布的一篇 X Article：**A harness for every task: dynamic workflows in Claude Code**。我读取了原文和 FxTwitter API 的解析结果，包括标题、正文结构、链接和插图素材。
 
-先说明边界：这不是翻译，也不是改写原文句子。原文的价值在于它把 Claude Code 的 dynamic workflows 放进了一个更大的问题里：**当 AI Agent 不再只是回答问题，而是要长时间完成复杂任务时，它需要什么样的 workflow 和 harness？** 本文只抽取它的底层框架、模式、用例和图示结构，再用中文重新组织成一篇原创解释文。
+先把边界说清楚：这不是翻译，也不是把原文换一种中文说法。原文真正有价值的地方，是它把 Claude Code 的 dynamic workflows 放进了一个更大的问题里：**当 AI Agent 不再只是回答问题，而是要长时间完成复杂任务时，它到底需要什么样的 workflow 和 harness？** 这篇文章会抽取原文的框架、模式、用例和图示结构，再用中文重新组织成一篇原创解释文。
 
-我的写法会先从更基础的地方讲起：workflow 是什么，它有哪些形式，典型场景是什么。然后再进入 dynamic workflow 这个更进阶的范式。Claude Code 的具体实现案例不在本文展开，想看官方细节可以直接读 [Claude Blog 的原文版本](https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code) 和 [Claude Code workflows 文档](https://code.claude.com/docs/en/workflows)。
+所以我不会一上来就讲 Claude Code 的实现细节。更合适的顺序是：先讲 workflow 到底是什么，它有哪些常见形态，在哪些任务里真的有用；然后再进入 dynamic workflow 这个更进阶的范式。Claude Code 的具体案例，本文只给官方入口，想看实现细节可以直接读 [Claude Blog 原文](https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code) 和 [Claude Code workflows 文档](https://code.claude.com/docs/en/workflows)。
 
 ## 先把词说清楚：workflow 不是“多写几句 prompt”
 
-很多人第一次听到 Agent workflow，会自然把它理解成“给 AI 一套步骤”。比如：
+很多人第一次听到 Agent workflow，会把它理解成“给 AI 一套步骤”。比如：
 
 ```text
 先读代码，再列计划，再修改文件，最后跑测试。
 ```
 
-这当然是 workflow 的一种最小形态，但它还不够。对真正能执行任务的 Agent 来说，一个 workflow 至少包含六个东西：
+这当然算 workflow 的最小形态，但还远远不够。对一个真正要执行任务的 Agent 来说，workflow 至少要回答六件事：
 
 | 组成部分 | 它回答的问题 |
 | --- | --- |
@@ -55,33 +55,33 @@ llmReadableUrl: "https://evanpayne.space/blog/agent-workflow-guide.md?lang=zh"
 | 状态 | 中间结果存在哪里，怎么传给下一步？ |
 | 验证 | 谁判断结果可信，停止条件是什么？ |
 
-所以 workflow 的本质不是“步骤列表”，而是一个小型执行系统。它把模型的推理能力放进一个更大的结构里，让它知道什么时候该拆任务，什么时候该并行，什么时候该停下来等验证，什么时候该承认还没完成。
+换句话说，workflow 不是一张“步骤清单”，而是一个小型执行系统。它把模型的推理能力放进更大的结构里：什么时候拆任务，什么时候并行，什么时候停下来等验证，什么时候承认还没完成。
 
-这也是为什么 Claude Code 文档会把 **agentic harness** 定义为把模型变成 coding agent 的外部系统：工具、上下文管理、执行环境、权限、记忆和循环机制都属于 harness，而模型只是里面的智能核心。
+这也是为什么 Claude Code 文档会把 **agentic harness** 描述成让模型成为 coding agent 的外部系统。工具、上下文管理、执行环境、权限、记忆和循环机制都属于 harness；模型是智能核心，但不是整个系统本身。
 
 ## Workflow 的几种层级：从人肉 SOP 到动态编排
 
-如果按“谁在控制流程”来分，Agent workflow 大概可以分成六层。
+如果按“谁在控制流程”来分，Agent workflow 大致可以分成六层。
 
 **第一层：提示词里的固定步骤。**  
-这是最轻量的 workflow。你在 prompt 里写清楚“先做 A，再做 B，最后输出 C”。适合短任务、低风险任务、一次性任务。它的缺点也明显：流程状态都塞在对话上下文里，任务一长就容易丢细节。
+这是最轻量的 workflow。你在 prompt 里写清楚“先做 A，再做 B，最后输出 C”。它适合短任务、低风险任务、一次性任务。问题也很直接：流程状态都挤在对话上下文里，任务一长，细节就容易丢。
 
 **第二层：可复用的技能或命令。**  
-比如把某类任务写成 Skill、command、runbook 或 SOP 文件。它比单次 prompt 稳，因为流程能复用，团队也能共享。但它依然主要靠 Agent 在对话中解释和执行步骤。
+比如把某类任务写成 Skill、command、runbook 或 SOP 文件。它比单次 prompt 稳，因为流程可以复用，团队也可以共享。但执行时，它依然主要依赖 Agent 在对话里理解和遵循步骤。
 
 **第三层：Subagents。**  
-当一个任务会产生大量搜索结果、日志、代码阅读输出时，可以派一个 subagent 在独立上下文里完成，然后只把摘要带回主会话。Claude Code 文档里也强调，subagent 的价值不只是并行，更重要的是减少主上下文污染、限制工具权限、让专业角色复用。
+当一个任务会产生大量搜索结果、日志或代码阅读输出时，可以派一个 subagent 在独立上下文里完成，然后只把摘要带回主会话。Claude Code 文档也强调，subagent 的价值不只是并行，更重要的是减少主上下文污染、限制工具权限，并让专业角色可以复用。
 
 **第四层：Agent teams。**  
-这类模式更像一个小团队：多个独立 agent 有共享任务列表，可以相互通信，由 lead agent 统筹。它适合需要协作的项目，但协调成本也会升高。
+这类模式更像一个小团队：多个独立 agent 有共享任务列表，可以相互通信，由 lead agent 统筹。它适合需要协作的项目，但协调成本也会同步升高。
 
 **第五层：静态 orchestrator / static harness。**  
-这时 workflow 已经不是“让模型照着做”，而是外部程序固定地调度模型：先搜索、再抓取、再验证、再汇总。优点是稳定、可控、好调试；缺点是为了覆盖所有边界，往往会变得很通用，不够贴合某个具体任务。
+这时 workflow 已经不是“让模型照着做”，而是由外部程序固定调度模型：先搜索、再抓取、再验证、再汇总。它稳定、可控、好调试；代价是为了覆盖更多边界，流程往往会越来越通用，不够贴合某个具体任务。
 
 **第六层：Dynamic workflow。**  
-这就是原文真正讨论的范式：让 Agent 根据当前任务临时写出一段可执行的 workflow 脚本，由 runtime 在后台调度 subagents、保存中间变量、处理循环、分支和验证。它不再是一个固定模板，而是“为当前任务定制的 harness”。
+这就是原文真正讨论的范式：让 Agent 根据当前任务临时写出一段可执行的 workflow 脚本，由 runtime 在后台调度 subagents、保存中间变量、处理循环、分支和验证。它不是拿一个固定模板到处套，而是为当前任务临时定制一套 harness。
 
-Claude Code 官方文档对这点说得很直接：dynamic workflow 是 Claude 写出的 JavaScript 脚本，用来大规模编排 subagents；中间结果保存在脚本变量里，而不是堆进主对话上下文。这就是它和普通 subagents、skills、agent teams 的关键区别：**计划不再完全留在聊天里，而是进入可运行的代码结构。**
+Claude Code 官方文档对这一点说得很明确：dynamic workflow 是 Claude 写出的 JavaScript 脚本，用来大规模编排 subagents；中间结果保存在脚本变量里，而不是堆进主对话上下文。这就是它和普通 subagents、skills、agent teams 的关键区别：**计划不再只存在于聊天里，而是进入了可运行的代码结构。**
 
 ## 六种常见 workflow pattern
 
@@ -99,53 +99,53 @@ Claude Code 官方文档对这点说得很直接：dynamic workflow 是 Claude �
 - 代码问题先分成类型错误、权限问题、架构问题、性能问题。
 - 文档需求先分成教程、API 说明、迁移指南、FAQ。
 
-它的关键是把“判断路线”从主 agent 的临场反应里抽出来，变成一个明确的前置阶段。
+这个模式的价值，是把“该走哪条路线”从主 agent 的临场反应里抽出来，变成一个明确的前置阶段。
 
 ### 2. Fan-out-and-synthesize：扇出，再综合
 
 这是最常见的并行模式：把一个大问题拆成多个独立子问题，让多个 agent 同时处理，最后由 synthesizer 汇总。
 
-适用场景包括代码库大范围扫描、竞品研究、跨文档信息整理、长报告资料搜集。它的收益来自两个地方：并行加速，以及每个 agent 有干净的上下文，不会被其他分支的信息污染。
+它适合代码库大范围扫描、竞品研究、跨文档信息整理、长报告资料搜集。收益不只是更快，也来自上下文隔离：每个 agent 只处理自己的那块材料，不会被其他分支的信息带偏。
 
 ### 3. Adversarial verification：对抗式验证
 
-不要让同一个 agent 自己给自己打分。对抗验证会把 worker 的产出交给另一个 verifier，按 rubric 反向审查。
+不要让同一个 agent 自己给自己打分。对抗验证会把 worker 的产出交给另一个 verifier，让它按 rubric 反向审查。
 
-这种模式特别适合高风险结论：安全审计、技术声明核验、法律/金融材料检查、发布前事实校对。它解决的是原文提到的一个核心失败模式：模型容易偏爱自己的答案。
+这种模式特别适合高风险结论，比如安全审计、技术声明核验、法律/金融材料检查、发布前事实校对。它解决的是原文提到的一个核心失败模式：模型容易偏爱自己的答案。
 
 ### 4. Generate-and-filter：生成，再过滤
 
-先让多个 agent 大量生成候选，再用 rubric、去重、验证和人工偏好筛选。
+先让多个 agent 生成候选，再用 rubric、去重、验证和人工偏好筛选。
 
-它适合命名、设计方向、增长实验、产品方案、测试用例生成。重点不是“多生成”，而是把筛选标准写清楚，否则只是制造更多低质量选项。
+它适合命名、设计方向、增长实验、产品方案、测试用例生成。重点不是“多生成”，而是把筛选标准写清楚。否则你得到的不是更多好选择，只是更多需要清理的低质量选项。
 
 ### 5. Tournament：锦标赛
 
-Tournament 和 generate-and-filter 类似，但不是简单打分，而是让候选两两比较，通过比较判断一路淘汰。
+Tournament 和 generate-and-filter 有点像，但它不是简单打分，而是让候选两两比较，通过相对判断一路淘汰。
 
 这个模式适合“绝对评分不稳定，但相对比较更可靠”的任务。比如从 1000 个支持工单里排严重程度，或者从几十个候选标题里选最强的 3 个。相比让模型一次性给每个对象打 1 到 10 分，pairwise judgment 往往更稳。
 
 ### 6. Loop until done：循环直到完成
 
-有些任务不知道要跑几轮。比如找 flaky test 根因、处理错误日志、持续 triage backlog、修复直到测试通过。固定跑 3 轮很可能不够，跑 20 轮又浪费。
+有些任务事先不知道要跑几轮。比如找 flaky test 根因、处理错误日志、持续 triage backlog、修复直到测试通过。固定跑 3 轮可能不够，跑 20 轮又明显浪费。
 
-这时 workflow 应该以停止条件驱动：没有新发现、所有测试通过、剩余问题低于阈值、预算耗尽、需要人类判断。关键是：循环必须有清晰的退出规则，否则 dynamic workflow 会变成 token 漏斗。
+这时 workflow 应该由停止条件驱动：没有新发现、所有测试通过、剩余问题低于阈值、预算耗尽，或者需要人类判断。循环可以很强，但必须有清晰出口。否则 dynamic workflow 会变成 token 漏斗。
 
 ## 十类原文 use case，以及我会补充的几个场景
 
-原文列出的 use cases 很有意思，因为它没有把 workflow 限制在“写代码”里。更准确地说，workflow 适合的是这几类任务：
+原文列出的 use cases 很有意思，因为它没有把 workflow 限制在“写代码”里。更准确地说，workflow 适合的是那些对象多、证据分散、判断有风险、结果需要验证的任务。
 
 **1. Migrations and refactors：迁移与重构。**  
 比如大规模重命名、框架迁移、API 替换、数据库 schema 调整。workflow 可以按 callsite、模块、失败测试拆分，让每个 agent 在隔离空间里修，再由 verifier 审查合并风险。
 
 **2. Deep research：深度研究。**  
-不是让一个模型读几篇网页就总结，而是多路搜索、抓取来源、交叉核验、引用归因、最后合成报告。Claude Code 官方的 `/deep-research` 就是这一类 bundled workflow。
+不是让一个模型读几篇网页就总结，而是多路搜索、抓取来源、交叉核验、引用归因，最后合成报告。Claude Code 官方的 `/deep-research` 就是这一类 bundled workflow。
 
 **3. Deep verification：深度核验。**  
-把报告里的 factual claims 先抽出来，再逐条派 agent 查证来源，最后可再加一个 source auditor 检查来源质量。写技术博客、投资备忘录、行业报告时很有用。
+把报告里的 factual claims 先抽出来，再逐条派 agent 查证来源，最后还可以加一个 source auditor 检查来源质量。写技术博客、投资备忘录、行业报告时，这一步很有用。
 
 **4. Sorting：大规模排序。**  
-当对象很多且评价标准偏定性时，单轮上下文装不下，质量也会下降。可以用 tournament、bucket ranking、分组排序再合并。
+当对象很多且评价标准偏定性时，单轮上下文装不下，判断质量也会下降。可以用 tournament、bucket ranking、分组排序再合并。
 
 **5. Memory and rule adherence：记忆与规则遵守。**  
 一边可以让 verifier 按规则逐条检查 diff；另一边也可以反向挖掘你最近多次纠正 Agent 的记录，聚类出真正应该写进规则文件的长期偏好。
@@ -172,21 +172,21 @@ Tournament 和 generate-and-filter 类似，但不是简单打分，而是让候
 - **Voice-of-customer mining：客户声音挖掘。** 从销售记录、客服工单和产品反馈里找重复痛点，并把可验证需求沉淀成 roadmap 输入。
 - **Data quality audit：数据质量审计。** 多个 agent 分别检查 schema、样本异常、上游变更、下游报表差异，再形成修复计划。
 
-这些场景的共同点不是“它们很复杂”这么简单，而是它们都有四个特征：对象多、证据分散、判断有风险、结果需要验证。
+这些场景的共同点不是“复杂”这么笼统，而是更具体：材料多，证据散，判断不能拍脑袋，最后还要能被复核。
 
 ## 静态 workflow 和 dynamic workflow 的真正差别
 
-静态 workflow 像一条固定流水线。它会把任何研究问题都变成“搜索、抓取、验证、总结”。这很稳，但也容易产出一份通用报告。
+静态 workflow 像一条固定流水线。它会把很多研究问题都处理成“搜索、抓取、验证、总结”。这很稳，但也容易产出一份看起来完整、其实很通用的报告。
 
-Dynamic workflow 则更像临时搭建的项目小组。它先看这次任务本身，再决定该读哪些上下文、拆成哪些角色、在哪里设置反方审查、什么时候结束。
+Dynamic workflow 更像临时搭建的项目小组。它先看这次任务本身，再决定该读哪些上下文、拆成哪些角色、在哪里设置反方审查、什么时候结束。
 
 ![静态 harness 与 dynamic workflow 的中文化对照图](/images/blog/agent-workflow-guide/static-vs-dynamic-labeled.svg)
 
 *这张图改写自原文的静态/动态对照结构：dynamic workflow 的重点不是步骤更多，而是流程能围绕当前任务自适应。*
 
-举一个抽象例子：你问“我们要不要把结算服务迁到新供应商？”
+举个抽象例子。你问：“我们要不要把结算服务迁到新供应商？”
 
-静态研究流程可能会做 5 次 web search，读供应商文档，验证资料，最后写一份“迁移利弊报告”。这份报告可能不错，但它没有真正进入你的业务上下文。
+静态研究流程可能会做几次 web search，读供应商文档，验证资料，最后写一份“迁移利弊报告”。这份报告可能没错，但它未必真正进入了你的业务上下文。
 
 dynamic workflow 更可能先读你的 billing、webhooks、taxes 相关代码，估算你自己的交易量、失败重试、税费边界，再让反方 agent 写出最强的“不迁移”理由，最后给一份针对当前系统的建议。
 
@@ -194,7 +194,7 @@ dynamic workflow 更可能先读你的 billing、webhooks、taxes 相关代码�
 
 ## Dynamic workflow 背后的核心逻辑
 
-Dynamic workflow 之所以值得单独讨论，不是因为它“同时开更多 agent”，而是因为它改变了复杂任务的控制权位置。
+Dynamic workflow 值得单独讨论，不是因为它“同时开更多 agent”，而是因为它改变了复杂任务的控制权位置。
 
 在普通对话里，主 agent 一边计划、一边执行、一边记住所有中间结果。任务越长，失败概率越高。原文提到几个典型失败模式：
 
@@ -207,7 +207,7 @@ Dynamic workflow 的解法，是把计划、循环、中间状态和验证逻辑
 更具体地说，它通常有六个原则。
 
 **第一，计划进入脚本，而不只留在上下文里。**  
-脚本保存任务分支、变量、阶段和合并逻辑。这样主上下文不需要背着所有中间材料走完全程。
+脚本保存任务分支、变量、阶段和合并逻辑。这样主上下文不用背着所有中间材料走完全程。
 
 **第二，每个 agent 有独立上下文。**  
 搜索证据的 agent 不污染写结论的 agent；执行修复的 agent 不污染 verifier；读不可信内容的 agent 不能直接做高权限动作。
@@ -228,7 +228,7 @@ workflow 会放大能力，也会放大 token 消耗和风险。越是大规模�
 
 ## 什么时候该用 dynamic workflow？
 
-我会用一个很简单的判断表：
+我会用一个很朴素的判断表：
 
 | 任务特征 | 普通对话 | 固定 workflow / skill | Dynamic workflow |
 | --- | --- | --- | --- |
@@ -275,7 +275,7 @@ workflow 会放大能力，也会放大 token 消耗和风险。越是大规模�
 
 ## 也要知道什么时候不要用
 
-Dynamic workflow 不是万能解。原文也提醒了成本问题：它经常会使用更多 token。我的补充是，它还会增加三类复杂度。
+Dynamic workflow 不是万能解。原文提醒了成本问题：它经常会使用更多 token。我的补充是，它还会增加三类复杂度。
 
 **第一，协调复杂度。**  
 如果任务本来一个 agent 十分钟能做完，你拆成五个 agent，只会增加等待、汇总和冲突处理成本。
@@ -290,13 +290,13 @@ Dynamic workflow 不是万能解。原文也提醒了成本问题：它经常会
 
 ## 结论：Agent 的下一步，不是更会聊天，而是更会组织工作
 
-如果只看产品新闻，dynamic workflows 像是 Claude Code 的一个新功能。但把它放进 Agent 发展的长线里看，它代表的其实是一个更大的转向：
+如果只看产品新闻，dynamic workflows 像是 Claude Code 的一个新功能。但把它放进 Agent 发展的长线里看，它代表的是一个更大的转向：
 
 **AI Agent 的能力上限，越来越不只取决于模型本身，而取决于模型外面的 workflow 和 harness。**
 
 Prompt 决定你怎么提出任务。Context 决定模型能看到什么。Workflow 决定工作怎样被拆分、执行、验证和结束。Harness 决定这些流程能否在真实工具、真实代码、真实组织环境里稳定运行。
 
-这也是为什么我觉得 “Agent workflow 详解” 这个主题重要。未来真正有价值的 AI 使用者，不一定是最会写神奇 prompt 的人，而是最会把任务组织成可执行系统的人：知道什么时候让一个 Agent 独立完成，什么时候派 subagents，什么时候建立 agent team，什么时候该把流程写成动态 workflow。
+这也是为什么我觉得 “Agent workflow 详解” 这个主题重要。未来真正有价值的 AI 使用者，不一定是最会写神奇 prompt 的人，而是最会把任务组织成可执行系统的人：知道什么时候让一个 Agent 独立完成，什么时候派 subagents，什么时候建立 agent team，什么时候该把流程写成 dynamic workflow。
 
 当 Agent 开始真正工作，人类的角色也会变化：从逐行执行，变成定义目标、设计边界、提供证据、设置验证、管理风险。
 
