@@ -131,48 +131,151 @@ Tournament 和 generate-and-filter 有点像，但它不是简单打分，而是
 
 这时 workflow 应该由停止条件驱动：没有新发现、所有测试通过、剩余问题低于阈值、预算耗尽，或者需要人类判断。循环可以很强，但必须有清晰出口。否则 dynamic workflow 会变成 token 漏斗。
 
-## 十类原文 use case，以及我会补充的几个场景
+## 十四个 use case：从原文十类到组织扩展场景
 
-原文列出的 use cases 很有意思，因为它没有把 workflow 限制在“写代码”里。更准确地说，workflow 适合的是那些对象多、证据分散、判断有风险、结果需要验证的任务。
+原文列出的 use cases 很有意思，因为它没有把 workflow 限制在“写代码”里。更准确地说，workflow 适合那些材料多、证据散、判断有风险、结果还必须能复核的任务。下面这部分，我会把原文提到的十类 use case 展开讲清楚，再补充四个更偏组织实践的场景。
 
-**1. Migrations and refactors：迁移与重构。**  
-比如大规模重命名、框架迁移、API 替换、数据库 schema 调整。workflow 可以按 callsite、模块、失败测试拆分，让每个 agent 在隔离空间里修，再由 verifier 审查合并风险。
+### 1. Migrations and refactors：迁移与重构
 
-**2. Deep research：深度研究。**  
-不是让一个模型读几篇网页就总结，而是多路搜索、抓取来源、交叉核验、引用归因，最后合成报告。Claude Code 官方的 `/deep-research` 就是这一类 bundled workflow。
+![迁移与重构 workflow 示意图](/images/blog/agent-workflow-guide/usecase-01-migrations-refactors.svg)
 
-**3. Deep verification：深度核验。**  
-把报告里的 factual claims 先抽出来，再逐条派 agent 查证来源，最后还可以加一个 source auditor 检查来源质量。写技术博客、投资备忘录、行业报告时，这一步很有用。
+迁移和重构最怕的不是“改不动”，而是改了一半以后不知道哪里被顺手破坏了。大规模重命名、框架迁移、接口替换、数据库字段调整，都有同一个难点：影响面散在很多文件里，单个 Agent 很容易只看见局部。
 
-**4. Sorting：大规模排序。**  
-当对象很多且评价标准偏定性时，单轮上下文装不下，判断质量也会下降。可以用 tournament、bucket ranking、分组排序再合并。
+更好的 workflow 是先让探索 Agent 建一张影响面地图：哪些调用点、哪些模块边界、哪些测试会受影响。然后按模块或调用链分派子 Agent 做局部修改，每个分支只处理自己负责的范围。最后由验证 Agent 统一检查行为锁定、测试结果、边界兼容和回滚风险。
 
-**5. Memory and rule adherence：记忆与规则遵守。**  
-一边可以让 verifier 按规则逐条检查 diff；另一边也可以反向挖掘你最近多次纠正 Agent 的记录，聚类出真正应该写进规则文件的长期偏好。
+这个场景里，dynamic workflow 的价值不在于“自动改很多文件”，而在于把大改动拆成可验证的小改动。停止条件也要写清楚：关键测试通过、未处理调用点归零、兼容层有明确去除计划。否则迁移很容易变成一场没有出口的长期改造。
 
-**6. Root-cause investigation：根因调查。**  
-一个 agent 很容易爱上自己最先提出的假设。更好的做法是让不同 agent 从日志、代码、数据、监控、最近变更等不同证据面生成假设，再互相反驳。
+### 2. Deep research：深度研究
 
-**7. Triaging at scale：大规模分诊。**  
-支持工单、bug backlog、用户反馈、Slack incident，都可以先隔离读取、分类、去重，再把结构化摘要交给高权限 agent 处理。
+![深度研究 workflow 示意图](/images/blog/agent-workflow-guide/usecase-02-deep-research.svg)
 
-**8. Exploration and taste：探索与品味任务。**  
-设计方向、命名、文案、产品概念，经常没有唯一正确答案，但可以有 rubric。workflow 可以生成多个方向，再让 reviewer 按标准排序。
+深度研究不是让一个模型读几篇网页后写总结。真正有价值的研究，通常需要先拆问题：背景是什么，关键争议是什么，哪些来源值得信，哪些数据可能过期，哪些观点彼此冲突。
 
-**9. Evals：轻量评测。**  
-当你写了一个 skill、prompt、agent 或自动化流程，可以让 workflow 在多个隔离任务上运行，再用 comparison agents 评分，形成小规模 eval。
+一个可用的 workflow 会把研究任务分成几条并行线：资料搜集 Agent 找官方来源和一手材料，反方 Agent 专门寻找反例和质疑，事实核验 Agent 检查日期、数字和引用边界，最后由合成 Agent 把材料组织成结论。Claude Code 官方的 `/deep-research` 属于这一类 bundled workflow。
 
-**10. Model and intelligence routing：模型与智能路由。**  
-先由 classifier 判断任务复杂度，再决定用更强模型还是更便宜模型。这样可以把强模型预算留给真正需要深推理、长链路、多工具的部分。
+这种 workflow 的关键不是资料更多，而是来源关系更清楚。输出最好不是一篇“看起来很完整”的报告，而是一份能看见证据链的报告：结论来自哪里，哪些地方仍不确定，哪些信息只是推断。
 
-我还会补充四个很适合组织使用的场景：
+### 3. Deep verification：深度核验
 
-- **Incident review：事故复盘。** 从日志、告警、PR、聊天记录和 runbook 中分头提取证据，再汇总成可行动的复盘。
-- **Compliance review：合规与隐私检查。** 低权限 agent 只读材料，高权限 agent 只接收脱敏摘要，避免原始敏感内容扩散。
-- **Voice-of-customer mining：客户声音挖掘。** 从销售记录、客服工单和产品反馈里找重复痛点，并把可验证需求沉淀成 roadmap 输入。
-- **Data quality audit：数据质量审计。** 多个 agent 分别检查 schema、样本异常、上游变更、下游报表差异，再形成修复计划。
+![深度核验 workflow 示意图](/images/blog/agent-workflow-guide/usecase-03-deep-verification.svg)
 
-这些场景的共同点不是“复杂”这么笼统，而是更具体：材料多，证据散，判断不能拍脑袋，最后还要能被复核。
+深度核验适合在文章、报告、投资备忘录、技术方案发布前使用。它和 deep research 的区别是：研究从问题出发，核验从已有文本出发。你已经有一份内容，现在要判断里面的 claim 是否站得住。
+
+一个实用流程通常先让抽取 Agent 把文本拆成可验证 claim：事实、数字、日期、引用、因果判断、产品声明。然后每条 claim 分派给核验 Agent 找来源，来源审查 Agent 再判断来源是否足够权威、是否过期、是否被误读。最后才进入改稿阶段。
+
+这里最重要的输出不是“通过/不通过”，而是 claim 级别的证据表。每条结论都要能回答：它的来源是什么，可信等级如何，原文是否真的支持这个说法。如果不能回答，就应该降级为推测，或者直接删掉。
+
+### 4. Sorting：大规模排序
+
+![大规模排序 workflow 示意图](/images/blog/agent-workflow-guide/usecase-04-sorting.svg)
+
+排序问题看起来简单，实际很容易失真。比如从上千条工单里挑最紧急的 20 条，或者从几十个候选标题里选最强的 3 个。如果把所有对象一次性塞进上下文，模型会忘前顾后；如果让它逐条打分，分数又会漂。
+
+workflow 可以先把对象分桶：明显高优先级、明显低优先级、需要比较的中间区域。然后用 tournament 或 pairwise judgment 做相对比较，让 Agent 判断“A 是否比 B 更紧急”，而不是强行给每个对象打一个绝对分。最后由合并 Agent 校准不同分组之间的排序。
+
+这个场景的验证重点是排序理由，而不是排序本身。一个可信的排序结果，应该能解释每个高优先级对象为什么上榜，哪些对象被排除，以及评价标准是否前后一致。
+
+### 5. Memory and rule adherence：记忆与规则遵守
+
+![记忆与规则遵守 workflow 示意图](/images/blog/agent-workflow-guide/usecase-05-memory-rule-adherence.svg)
+
+很多团队给 Agent 写了规则文件，却发现它仍然会犯同类错误。问题往往不在于“规则不够多”，而在于规则没有被转化成可检查的执行流程。
+
+一个好 workflow 可以分两条线：第一条线是执行前读取规则，把它们转成检查清单；第二条线是执行后让 verifier 对照清单逐条审查，比如文件范围是否越界、命名是否一致、是否触碰了禁止路径、是否遗漏测试。另一种反向用法，是收集多次人工纠错记录，聚类出真正应该固化进规则文件的长期偏好。
+
+这里的核心是把“记住规则”变成“按规则验收”。Agent 不需要在每一轮对话里凭感觉记忆所有偏好，而是让 workflow 在关键节点强制检查规则是否被遵守。
+
+### 6. Root-cause investigation：根因调查
+
+![根因调查 workflow 示意图](/images/blog/agent-workflow-guide/usecase-06-root-cause-investigation.svg)
+
+根因调查最常见的失败，是 Agent 很快爱上第一个看起来合理的假设。日志里有一个报错，它就围绕这个报错讲故事；最近有一个改动，它就默认改动是罪魁祸首。
+
+更稳的 workflow 会让多个 Agent 从不同证据面独立提出假设：日志 Agent 看错误模式，代码 Agent 看调用路径，变更 Agent 看最近提交，数据 Agent 看异常分布，运行环境 Agent 看配置和依赖。然后再派一个反驳 Agent 专门挑战这些假设，要求每个结论都能解释全部已知现象。
+
+最后的交付不应该只有“根因是 X”。更好的形式是：候选根因列表、支持证据、反证、复现路径、最小修复建议，以及仍需人工确认的未知项。这样即使最终结论还没完全确定，团队也能继续推进。
+
+### 7. Triaging at scale：大规模分诊
+
+![大规模分诊 workflow 示意图](/images/blog/agent-workflow-guide/usecase-07-triaging-at-scale.svg)
+
+大规模分诊适合处理支持工单、缺陷 backlog、用户反馈、社区讨论、事故聊天记录。它的难点是输入杂乱：重复内容多、噪声多、表达不标准，真正重要的问题常常埋在大量普通反馈里。
+
+workflow 可以先用低权限 Agent 做隔离读取和初步分类：问题类型、严重程度、影响范围、是否重复、是否需要升级。去重 Agent 把同类问题合并，摘要 Agent 生成结构化卡片，高权限 Agent 只处理已经清洗过的摘要。
+
+这样做还有一个安全价值：不可信输入不会直接触碰高权限动作。来自用户、社区或外部系统的原始文本先进入隔离区，只能被分类和摘要；真正能修改系统或创建任务的 Agent，只接收结构化后的结果。
+
+### 8. Exploration and taste：探索与品味任务
+
+![探索与品味任务 workflow 示意图](/images/blog/agent-workflow-guide/usecase-08-exploration-taste.svg)
+
+命名、设计方向、产品概念、文案风格这类任务没有唯一正确答案。很多人会让模型“一次给 20 个方案”，但这样得到的通常只是数量，不是判断。
+
+更好的 workflow 是先定义 taste rubric：目标受众、语气边界、品牌限制、不可接受方向、成功样例。然后让多个创意 Agent 从不同角度生成候选，再由 reviewer Agent 按 rubric 解释优劣，而不是只给一个分数。必要时还可以让反方 Agent 专门指出“看起来高级但不适合”的方案。
+
+这类任务的重点是把审美判断显性化。最后输出不应该只有“最佳方案”，还要有为什么它适合、哪些备选方向值得保留、哪些方向应该明确排除。
+
+### 9. Evals：轻量评测
+
+![轻量评测 workflow 示意图](/images/blog/agent-workflow-guide/usecase-09-evals.svg)
+
+当你写了一个 skill、prompt、Agent 或自动化流程，最危险的错觉是“我试了一次，效果不错”。一次演示不等于稳定能力，尤其是当任务类型稍微变化时。
+
+轻量 eval workflow 可以先构造一组代表性任务：简单样例、边界样例、反例样例、长上下文样例、容易误判的样例。执行 Agent 在每个样例上运行，评分 Agent 按 rubric 记录结果，比较 Agent 对新旧版本做差异分析。
+
+它的价值是让 prompt 和 workflow 迭代有证据，而不是靠体感。输出最好包括通过率、失败类型、典型失败案例、是否值得上线，以及下一轮应该改规则、改工具还是改任务拆分。
+
+### 10. Model and intelligence routing：模型与智能路由
+
+![模型与智能路由 workflow 示意图](/images/blog/agent-workflow-guide/usecase-10-model-routing.svg)
+
+不是每个任务都值得动用最强模型，也不是每个任务都适合便宜模型。模型路由的目标，是把推理预算花在真正有难度、有风险、有上下文压力的环节上。
+
+workflow 可以先由分类 Agent 判断任务复杂度：是否需要多步推理，是否涉及代码修改，是否需要外部工具，是否有高风险结论，是否需要长上下文。低风险任务走快速模型，高风险任务走强模型，验证环节可以单独使用更严格的模型或不同提示策略。
+
+这里要避免一个误区：路由不是为了省钱而牺牲质量，而是为了让不同智能层级各司其职。简单任务快速完成，复杂任务保留深推理预算，关键结论再交给 verifier 把关。
+
+### 11. Incident review：事故复盘
+
+![事故复盘 workflow 示意图](/images/blog/agent-workflow-guide/usecase-11-incident-review.svg)
+
+事故复盘不是把时间线写漂亮，而是帮助团队找到可行动的改进点。真正的材料通常分散在告警、日志、变更记录、聊天记录、值班手册和监控截图里。
+
+workflow 可以先让时间线 Agent 重建事件顺序，证据 Agent 从不同材料里抽取事实，影响评估 Agent 判断用户和系统影响，机制分析 Agent 区分直接原因、触发条件和系统性缺口。最后由行动项 Agent 把结论转成 owner、截止时间、验证方式都明确的改进任务。
+
+这里的验证重点是避免“事后合理化”。每个根因都要能对应证据，每个行动项都要能解释它防止哪类复发。否则复盘就会变成一篇礼貌但无效的总结。
+
+### 12. Compliance review：合规与隐私检查
+
+![合规与隐私检查 workflow 示意图](/images/blog/agent-workflow-guide/usecase-12-compliance-review.svg)
+
+合规与隐私检查很适合 workflow，因为它天然需要权限隔离。原始材料里可能有用户数据、合同条款、内部策略、敏感字段，不能随便让所有 Agent 都读。
+
+一个更安全的 workflow 会把任务拆成低权限读取、脱敏摘要、规则匹配、风险评估和人工审批几个阶段。低权限 Agent 只负责识别材料类型和生成结构化摘要；规则 Agent 对照政策条款检查；高权限 reviewer 只看必要片段和风险解释。
+
+这个场景里，workflow 的价值不只是效率，而是减少敏感信息扩散。停止条件也不能只写“检查完成”，而要写清楚：哪些规则已覆盖，哪些材料未读取，哪些结论必须交给人类审批。
+
+### 13. Voice-of-customer mining：客户声音挖掘
+
+![客户声音挖掘 workflow 示意图](/images/blog/agent-workflow-guide/usecase-13-customer-voice.svg)
+
+客户声音挖掘的难点，是客户不会按你的产品分类体系表达问题。销售记录、客服工单、访谈纪要、社群讨论里，同一个痛点可能有十几种说法。
+
+workflow 可以先用聚类 Agent 找重复主题，再让证据 Agent 抽取原话和上下文，需求 Agent 把痛点翻译成可验证需求，优先级 Agent 结合频率、付费意愿、影响范围和战略方向排序。最后输出给产品团队的，不是一堆“用户说”，而是一组带证据的机会主题。
+
+这个场景最需要警惕的是过度概括。Agent 很容易把零散抱怨包装成宏大趋势，所以每个结论都应该保留样本数量、代表性原话和反例。
+
+### 14. Data quality audit：数据质量审计
+
+![数据质量审计 workflow 示意图](/images/blog/agent-workflow-guide/usecase-14-data-quality-audit.svg)
+
+数据质量问题通常不是一个点坏了，而是一条链路上多个环节轻微错位：上游字段变化、采样偏差、时间窗口不一致、口径变更、下游报表缓存。这类问题很适合用 workflow 拆开查。
+
+一个可用流程会让结构 Agent 检查数据定义，样本 Agent 找异常记录，链路 Agent 查看上游变更，报表 Agent 对比下游指标，影响 Agent 估算业务影响。最后由修复 Agent 汇总成优先级清晰的修复计划。
+
+这里的交付最好包括四件事：异常清单、影响范围、可能根因、修复验证方式。只有“发现数据不对”不够，团队真正需要的是知道哪里先修、修完怎么证明已经恢复。
+
+这些场景放在一起看，会得到一个更清楚的判断：workflow 不是为了把任务弄复杂，而是为了在复杂任务里保留控制力。只要任务涉及多来源、多角色、多轮判断和可验证交付，就值得认真设计 workflow；反过来，如果任务很小、证据很少、风险很低，普通对话往往更直接。
 
 ## 静态 workflow 和 dynamic workflow 的真正差别
 
