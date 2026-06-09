@@ -30,11 +30,11 @@ llmReadableUrl: "https://evanpayne.space/blog/agent-workflow-guide.md?lang=zh"
 
 # Agent Workflow 详解：从固定 SOP 到动态编排，AI Agent 到底该怎样工作
 
-这篇文章的起点，是 Thariq Shihipar 在 2026 年 6 月 2 日发布的一篇 X Article：**A harness for every task: dynamic workflows in Claude Code**。我读取了原文和 FxTwitter API 的解析结果，包括标题、正文结构、链接和插图素材。
+本文的创作契机，源自 Thariq Shihipar 在2026年6月2日发布在X平台的一篇文章——《A harness for every task: dynamic workflows in Claude Code》。我完整梳理了这篇原文内容，同时结合官方博客、技术社区资讯等相关素材，完成了内容的整理与解读。
 
-先把边界说清楚：这不是翻译，也不是把原文换一种中文说法。原文真正有价值的地方，是它把 Claude Code 的 dynamic workflows 放进了一个更大的问题里：**当 AI Agent 不再只是回答问题，而是要长时间完成复杂任务时，它到底需要什么样的 workflow 和 harness？** 这篇文章会抽取原文的框架、模式、用例和图示结构，再用中文重新组织成一篇原创解释文。
+先提前厘清一点：这篇内容既不是直译翻译，也不是简单的文本换述。这篇文章真正的核心价值，在于它跳出了细碎的功能讲解，抛出了一个更底层的问题：当AI Agent不再局限于单次问答，而是需要独立承接、长期推进各类复杂任务时，究竟需要一套怎样的工作流程与约束框架？而我将基于原文的核心框架、逻辑范式、实操案例和图示思路，重新梳理重构，写成一篇全新的深度解读。
 
-所以我不会一上来就讲 Claude Code 的实现细节。更合适的顺序是：先讲 workflow 到底是什么，它有哪些常见形态，在哪些任务里真的有用；然后再进入 dynamic workflow 这个更进阶的范式。Claude Code 的具体案例，本文只给官方入口，想看实现细节可以直接读 [Claude Blog 原文](https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code) 和 [Claude Code workflows 文档](https://code.claude.com/docs/en/workflows)。
+基于这个思路，我不会开篇就堆砌Claude Code的实现细节，而是换一种更易懂的叙事逻辑：先讲清楚工作流（workflow）的本质、常见形态，以及它真正能落地发挥价值的场景；再循序渐进，深入拆解动态工作流（dynamic workflow）这一进阶范式。至于Claude Code的具体案例实现，我会直接附上官方入口，想要深究细节的读者，可以自行查阅[Claude官方博客原文](https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code)和[Claude Code工作流官方文档](https://code.claude.com/docs/en/workflows)。
 
 ## 先把词说清楚：workflow 不是“多写几句 prompt”
 
