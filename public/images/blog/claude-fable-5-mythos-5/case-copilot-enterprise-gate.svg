@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="760" viewBox="0 0 1440 760" role="img" aria-labelledby="title desc">
+  <title id="title">GitHub Copilot 中 Claude Fable 5 的企业启用和数据留存边界</title>
+  <desc id="desc">信息图展示 Claude Fable 5 在 GitHub Copilot 中不是企业自动可用，需要管理员 policy，并伴随最多 30 天 prompts/outputs 留存。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#101318"/>
+      <stop offset="1" stop-color="#161d2a"/>
+    </linearGradient>
+    <style>
+      .title { fill:#f8f2e7; font:700 48px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .sub { fill:#c7d4e5; font:400 24px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .head { fill:#ffffff; font:700 30px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .body { fill:#dfe8f6; font:400 23px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .small { fill:#afbdd0; font:400 20px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .panel { fill:rgba(255,255,255,0.07); stroke:rgba(255,255,255,0.18); stroke-width:1.5; }
+      .chip { fill:#8fb7ff; }
+      .dark { fill:#101318; font:700 21px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .arrow { stroke:#8fb7ff; stroke-width:5; fill:none; stroke-linecap:round; marker-end:url(#arrowhead); }
+    </style>
+    <marker id="arrowhead" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 z" fill="#8fb7ff"/>
+    </marker>
+  </defs>
+  <rect width="1440" height="760" fill="url(#bg)"/>
+  <rect x="70" y="58" width="1300" height="642" rx="10" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.10)"/>
+  <text class="sub" x="112" y="118">案例 3｜企业用户不是“看到模型名就能用”</text>
+  <text class="title" x="112" y="178">GitHub Copilot：Fable 5 进入入口，也进入治理流程</text>
+  <text class="sub" x="112" y="224">对企业来说，模型能力只是第一关；管理员开关、留存条款和合同边界同样决定能否上线。</text>
+
+  <rect class="panel" x="112" y="300" width="260" height="196" rx="8"/>
+  <rect class="chip" x="136" y="326" width="116" height="38" rx="8"/>
+  <text class="dark" x="155" y="352">可选入口</text>
+  <text class="head" x="136" y="410">Copilot 模型</text>
+  <text class="body" x="136" y="456">Pro+、Max、Business、</text>
+  <text class="body" x="136" y="488">Enterprise 逐步可见。</text>
+
+  <rect class="panel" x="430" y="300" width="260" height="196" rx="8"/>
+  <rect class="chip" x="454" y="326" width="116" height="38" rx="8"/>
+  <text class="dark" x="473" y="352">管理员</text>
+  <text class="head" x="454" y="410">policy 默认关</text>
+  <text class="body" x="454" y="456">Business / Enterprise</text>
+  <text class="body" x="454" y="488">需要显式启用。</text>
+
+  <rect class="panel" x="748" y="300" width="260" height="196" rx="8"/>
+  <rect class="chip" x="772" y="326" width="116" height="38" rx="8"/>
+  <text class="dark" x="791" y="352">数据</text>
+  <text class="head" x="772" y="410">最多 30 天留存</text>
+  <text class="body" x="772" y="456">prompts / outputs</text>
+  <text class="body" x="772" y="488">用于安全分类器。</text>
+
+  <rect class="panel" x="1066" y="300" width="260" height="196" rx="8"/>
+  <rect class="chip" x="1090" y="326" width="116" height="38" rx="8"/>
+  <text class="dark" x="1109" y="352">决策</text>
+  <text class="head" x="1090" y="410">合规先过门</text>
+  <text class="body" x="1090" y="456">ZDR、审计、合同</text>
+  <text class="body" x="1090" y="488">都要重新评估。</text>
+
+  <path class="arrow" d="M372 398 L430 398"/>
+  <path class="arrow" d="M690 398 L748 398"/>
+  <path class="arrow" d="M1008 398 L1066 398"/>
+  <rect x="112" y="568" width="1214" height="58" rx="8" fill="rgba(143,183,255,0.13)" stroke="rgba(143,183,255,0.34)"/>
+  <text class="body" x="136" y="604">读法：Fable 5 在 Copilot 中的“可用”，实际是一串企业治理条件，而不是一个单纯模型下拉选项。</text>
+</svg>

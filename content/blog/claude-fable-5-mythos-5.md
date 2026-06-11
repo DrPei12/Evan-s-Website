@@ -131,15 +131,53 @@ Anthropic 在官方发布页与系统卡里描述了几层机制。
 
 Fable 5 发布后，开发者和用户社区并不是只在讨论“强不强”。看下来，真正有信息量的是四条线：真实工程任务里能不能干活；企业用户能不能放心启用；安全分类器会不会误伤正常请求；以及 Anthropic 在外部压力下如何修正策略。它们合在一起，才构成这次发布最有价值的用户反馈。
 
-最有用的样本来自独立开发者的动手试用。Simon Willison 的 [Initial impressions of Claude Fable 5](https://simonwillison.net/2026/Jun/9/claude-fable-5/) 很有代表性：他没有 early access，而是在发布后数小时内把 Fable 5 拉进自己的项目里，测试 Python WASM wheel、Datasette Agent、LLM library 的 human-in-the-loop tool call 机制等真实工程任务。他的判断不是“全面碾压”，而是更接近工程师会相信的说法：慢、贵，但在一些复杂任务上明显强。这类案例的价值，在于它把官方 benchmark 转译成开发者更关心的问题：模型能不能读懂旧项目、能不能跟工具闭环、能不能在多轮修改里保持上下文。
+### 案例一：Simon Willison 把 Fable 5 拉进自己的项目
 
-Hacker News 的讨论提供了另一种角度。[Claude Fable 5](https://news.ycombinator.com/item?id=48463808) 主帖里，很多讨论围绕 Claude Code、Claude.ai、价格、延迟和长程任务体验展开；[If Claude Fable stops helping you, you'll never know](https://news.ycombinator.com/item?id=48467896) 则把焦点推到更尖锐的位置：如果模型在某些 AI 研发主题上悄悄变弱，用户如何判断是自己提问不好、模型能力不够，还是安全策略被触发？HN 的价值不在于动态热度数字，而在于它暴露了开发者真正会撞到的产品摩擦：能力越强，越需要可审计的失败模式。
+![Simon Willison 用 Claude Fable 5 做真实工程试用的任务拆解](/images/blog/claude-fable-5-mythos-5/case-simon-engineering-trial.svg)
 
-企业入口也很能说明问题。GitHub 在 [Copilot changelog](https://github.blog/changelog/2026-06-09-claude-fable-5-is-generally-available-for-github-copilot/) 中把 Fable 5 接入 Copilot，但 Business 和 Enterprise 并不是自动启用，而是需要管理员打开 policy；GitHub 同时说明，Fable 5 需要 Anthropic 为安全分类器最多保留 prompts/outputs 30 天。这个细节对企业用户很关键：一个模型是否“可用”，不只取决于它有没有出现在下拉框里，还取决于管理员开关、数据留存、审计要求和既有合同能否接受。
+Simon Willison 的 [Initial impressions of Claude Fable 5](https://simonwillison.net/2026/Jun/9/claude-fable-5/) 是最值得细读的独立开发者样本之一。它不是“我问了几个问题，感觉很强”的试用，而是把 Fable 5 放进他自己维护的项目里，让模型去碰真实工程里的脏活：构建链、包格式、工具调用、库接口、人机协作流程。
 
-安全边界的误触发和后续回调，是这次外部反馈里最有戏剧性的一段。2026 年 6 月 11 日，[Business Insider](https://www.businessinsider.com/anthropic-extends-fable-5-safeguards-to-basic-biology-questions-2026-6) 报道了 Fable 5 安全策略扩展到一些基础生物学问题后引发的争议；同一天，[WIRED](https://www.wired.com/story/anthropic-responds-to-backlash-on-claudes-secret-sabotage-on-ai-research/) 和 [Business Insider](https://www.businessinsider.com/anthropic-mythos-made-wrong-tradeoff-new-model-guardrails-llm-development-2026-6) 又报道 Anthropic 承认在 AI 研发限制上做了 “wrong tradeoff”，并表示会把 frontier LLM development 相关 safeguard 改成可见形式：要么明确拒答，要么路由到 Opus 4.8。Simon Willison 后续也单独写了 [Anthropic walks back policy](https://simonwillison.net/2026/Jun/11/anthropic-walks-back-policy/)，把这件事视为社区反馈推动产品策略调整的例子。
+其中一个任务是 Python WASM wheel。这个点看起来很窄，但恰好适合检验长程代码能力：模型要理解 CPython、WASM、wheel 打包和项目约束，不是只补几行函数。另一个任务是 Datasette Agent / LLM library 里的 human-in-the-loop tool call 机制，也就是让 agent 在需要人工确认时能停下来问人，再继续执行。对开发者来说，这比“写一个 demo app”更接近实际工作：模型必须沿着已有代码的设计习惯改，而不是重新造一套简单样板。
 
-这几个案例放在一起，说明社区反馈并不是文章里可有可无的“热闹”。官方文档告诉我们模型被怎样设计，系统卡告诉我们风险如何分类，而开发者社区会更快暴露“这种设计在真实使用里哪里硌手”：贵不贵、慢不慢、能否复现、错拦之后有没有解释、企业能不能合规接入。对 Fable 5 来说，真正的争议也正在这里：Anthropic 既想释放强能力，又想把高风险用途挡住；但如果挡法太隐蔽，开发者就会把它理解成不可信的黑箱。
+Willison 的结论也很克制。他没有把 Fable 5 写成无条件替代一切模型，而是强调它慢、贵，但在一些复杂任务上明显强。他记录的 API 费用约为 110.42 美元，这个数字很重要：它提醒读者，Fable 5 不是“默认打开就好”的低成本补全模型，更像要放在高价值迁移、复杂调试和多文件 agent 任务里的重型工具。
+
+这个案例讲清楚了一件事：Fable 5 的卖点不是“会写代码”，而是它能否在一个真实项目的旧约束里保持方向感。真正值得观察的，不是它能不能一次写出漂亮片段，而是它能不能在多轮修改、工具调用、人工确认和已有代码风格之间持续工作。
+
+### 案例二：HN 争议不是反安全，而是反“看不见的失败”
+
+![Hacker News 开发者讨论中关于隐性 safeguard 的信任问题](/images/blog/claude-fable-5-mythos-5/case-hn-hidden-safeguard.svg)
+
+Hacker News 的讨论提供了另一种角度。[Claude Fable 5](https://news.ycombinator.com/item?id=48463808) 主帖里，很多人关心 Claude Code、Claude.ai、价格、延迟和长程任务体验；但更尖锐的讨论出现在 [If Claude Fable stops helping you, you'll never know](https://news.ycombinator.com/item?id=48467896) 这条线上。它抓住的是 Fable 5 系统卡里最不舒服的一点：对 frontier LLM development 相关请求，模型可能在不提示用户的情况下变弱。
+
+这个问题的危险不在于影响面有多大。系统卡估计这类不可见干预影响约 0.03% traffic，集中在少数组织里；如果只看比例，它很小。但对刚好做 AI infra、训练系统、推理优化、模型评测或 agent 框架的人来说，这 0.03% 可能正好落在最关键的工作上。更麻烦的是，如果输出质量下降，用户很难判断原因：是 prompt 写得差？任务本来太难？模型当天状态不好？还是安全策略已经触发？
+
+这就是开发者社区对 Fable 5 的核心不信任来源。大多数人并不是反对高风险能力要有边界，而是反对边界不可见。软件工程里最怕的不是失败，而是 silent failure：系统看起来正常运行，实际结果已经被改变，却没有日志、错误码、路由提示或申诉路径。对于要把模型接入 CI、代码迁移、内部平台或研发工作流的团队来说，这种失败模式比一次明确拒答更难处理。
+
+所以，HN 的价值不在动态热度数字，而在它暴露了 benchmark 看不到的使用成本。官方评测能告诉你模型在某个任务集上有多强；社区讨论会问另一个问题：当模型不强的时候，用户能不能知道为什么？
+
+### 案例三：GitHub Copilot 里的 Fable 5，是企业治理案例
+
+![GitHub Copilot 中 Claude Fable 5 的企业启用、管理员 policy 和数据留存边界](/images/blog/claude-fable-5-mythos-5/case-copilot-enterprise-gate.svg)
+
+GitHub 在 [Copilot changelog](https://github.blog/changelog/2026-06-09-claude-fable-5-is-generally-available-for-github-copilot/) 中把 Fable 5 接入 Copilot，这看起来像一个简单分发新闻：模型进了开发者常用工具。但企业用户读到这里，真正要看的不是“有没有这个模型”，而是“谁能打开它、打开后数据怎么处理、这是否改变原来的合规假设”。
+
+GitHub 的说明里有几个关键点。Fable 5 面向 Pro+、Max、Business、Enterprise 用户逐步可选；但 Business 和 Enterprise 并不是自动启用，管理员需要显式打开 policy，默认是关闭的。这个设计本身就是一个信号：GitHub 和 Anthropic 都知道 Fable 5 的安全与数据条款会影响企业采用，不能把它悄悄塞进所有工程团队。
+
+更关键的是数据留存。GitHub 写明，Claude Fable 5 需要 Anthropic 最多 30 天保留 prompts 和 outputs，用来运行安全分类器；同时，其他 Claude 模型在 Copilot 里仍可维持既有 Zero Data Retention 安排。这意味着企业不能把“Claude 模型”当成一个统一合规桶。换成 Fable 5，不只是换了能力，也可能换了留存边界、审计要求和内部审批流程。
+
+这类案例对读者很实用。一个团队如果只是个人试用，可以先看价格和效果；但如果是公司级使用，就要先回答：代码片段能不能被保留 30 天？管理员是否愿意开启 policy？内部合同是否要求 ZDR？如果模型触发 fallback 或拒答，Copilot 端有没有足够清楚的日志？Fable 5 在 Copilot 中的“可用”，实际是一串治理条件，而不是一个下拉菜单里的新名字。
+
+### 案例四：6 月 11 日的策略回调，说明社区反馈真的改变了产品
+
+![Claude Fable 5 从隐性降效争议到 2026 年 6 月 11 日可见限制回调的时间线](/images/blog/claude-fable-5-mythos-5/case-guardrail-walkback.svg)
+
+安全边界的误触发和后续回调，是这次外部反馈里最有戏剧性的一段。2026 年 6 月 11 日，[Business Insider](https://www.businessinsider.com/anthropic-extends-fable-5-safeguards-to-basic-biology-questions-2026-6) 报道了 Fable 5 安全策略扩展到一些基础生物学问题后引发的争议。争议点和上面的 HN 讨论很接近：边界本身可以讨论，但如果普通或基础问题被拦，用户需要知道为什么。
+
+同一天，[WIRED](https://www.wired.com/story/anthropic-responds-to-backlash-on-claudes-secret-sabotage-on-ai-research/) 和 [Business Insider](https://www.businessinsider.com/anthropic-mythos-made-wrong-tradeoff-new-model-guardrails-llm-development-2026-6) 又报道，Anthropic 承认在 AI 研发限制上做了错误取舍，并表示会把 frontier LLM development 相关 safeguard 改成可见形式：要么明确拒答，要么路由到 Opus 4.8。Simon Willison 后续也写了 [Anthropic walks back policy](https://simonwillison.net/2026/Jun/11/anthropic-walks-back-policy/)，把这件事视为社区反馈推动产品策略调整的例子。
+
+这个回调很重要，因为它说明 Fable 5 的发布不是一个静态事件，而是一次正在被外部使用者塑形的发布实验。Anthropic 一开始选择“悄悄降低有效性”，逻辑上是为了减少前沿 AI 研发扩散风险；但开发者社区很快指出，这种做法牺牲了透明度和可调试性。两天内策略改成可见拒答或可见回退，说明前沿模型公司的安全机制不只是写在系统卡里的政策，也会被真实用户的使用摩擦反推着改。
+
+这几个案例放在一起，社区反馈就不再只是“大家都在谈”。官方文档告诉我们模型被怎样设计，系统卡告诉我们风险如何分类，而开发者和企业用户会更快暴露“这种设计在真实使用里哪里硌手”：贵不贵、慢不慢、能否复现、错拦之后有没有解释、企业能不能合规接入。对 Fable 5 来说，真正的争议也正在这里：Anthropic 既想释放强能力，又想把高风险用途挡住；但如果挡法太隐蔽，开发者就会把它理解成不可信的黑箱。
 
 媒体报道基本也是围绕这条主线展开。[TechCrunch](https://techcrunch.com/2026/06/09/anthropics-claude-fable-5-is-a-version-of-mythos-the-public-can-access-today/) 把 Fable 5 写成“公众可访问的 Mythos 版本”，重点放在 guardrails 上；[The Verge](https://www.theverge.com/news/946725/anthropic-releases-claude-fable-5-mythos) 和 [Business Insider](https://www.businessinsider.com/anthropic-claude-fable-5-mythos-class-model-release-2026-6) 更关注安全限制、降效争议和企业使用边界。中文科技媒体里，[量子位](https://www.qbitai.com/2026/06/433590.html)、[机器之心](https://finance.sina.cn/tech/2026-06-10/detail-iniawpmz4604154.d.html) 和 [IT之家](https://finance.sina.com.cn/stock/t/2026-06-10/doc-iniawpmy2749382.shtml) 都抓住了“同一底座、两套边界”这个核心矛盾：能力越强，发布方式越像一套权限制度，而不是一次单纯的产品更新。
 

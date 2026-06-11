@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="760" viewBox="0 0 1440 760" role="img" aria-labelledby="title desc">
+  <title id="title">Simon Willison 对 Claude Fable 5 的真实工程试用</title>
+  <desc id="desc">信息图展示 Simon Willison 发布后测试 Claude Fable 5 的三个工程任务：Python WASM wheel、Datasette Agent、LLM tool call 交互流程，以及慢、贵、但复杂任务强的结论。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#101318"/>
+      <stop offset="1" stop-color="#18201e"/>
+    </linearGradient>
+    <style>
+      .title { fill:#f8f2e7; font:700 48px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .sub { fill:#bfd0d7; font:400 24px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .label { fill:#0f1517; font:700 22px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .head { fill:#ffffff; font:700 30px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .body { fill:#dce7ea; font:400 23px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .small { fill:#aab8bf; font:400 20px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .panel { fill:rgba(255,255,255,0.07); stroke:rgba(255,255,255,0.18); stroke-width:1.5; }
+      .line { stroke:#7ed9c3; stroke-width:5; stroke-linecap:round; }
+    </style>
+  </defs>
+  <rect width="1440" height="760" fill="url(#bg)"/>
+  <rect x="70" y="58" width="1300" height="642" rx="10" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.10)"/>
+  <text class="sub" x="112" y="118">案例 1｜独立开发者真实工程试用</text>
+  <text class="title" x="112" y="178">Simon Willison：把 Fable 5 拉进自己的项目里</text>
+  <text class="sub" x="112" y="224">价值不在“评价一句强不强”，而在它把模型放进了真实维护任务、工具调用和成本约束里。</text>
+
+  <rect class="panel" x="112" y="288" width="345" height="262" rx="8"/>
+  <rect x="136" y="314" width="96" height="38" rx="8" fill="#7ed9c3"/>
+  <text class="label" x="157" y="340">任务 A</text>
+  <text class="head" x="136" y="395">Python WASM wheel</text>
+  <text class="body" x="136" y="440">让模型处理 CPython WASM</text>
+  <text class="body" x="136" y="472">wheel 的打包、调试和整合。</text>
+  <text class="small" x="136" y="520">重点：老项目 + 构建链 + 细节修复</text>
+
+  <rect class="panel" x="548" y="288" width="345" height="262" rx="8"/>
+  <rect x="572" y="314" width="96" height="38" rx="8" fill="#f4cd73"/>
+  <text class="label" x="593" y="340">任务 B</text>
+  <text class="head" x="572" y="395">Datasette Agent</text>
+  <text class="body" x="572" y="440">把 ask_user() 加入 agent 流程，</text>
+  <text class="body" x="572" y="472">让工具调用可以暂停、提问、继续。</text>
+  <text class="small" x="572" y="520">重点：不是补全代码，而是改工作流</text>
+
+  <rect class="panel" x="984" y="288" width="345" height="262" rx="8"/>
+  <rect x="1008" y="314" width="96" height="38" rx="8" fill="#8fb7ff"/>
+  <text class="label" x="1029" y="340">结论</text>
+  <text class="head" x="1008" y="395">慢、贵，但复杂任务强</text>
+  <text class="body" x="1008" y="440">约 5.5 小时密集试用，</text>
+  <text class="body" x="1008" y="472">API 账单约 $110.42。</text>
+  <text class="small" x="1008" y="520">重点：能力强，但不是低成本默认模型</text>
+
+  <path class="line" d="M457 420 C496 420 509 420 548 420"/>
+  <path class="line" d="M893 420 C932 420 945 420 984 420"/>
+  <rect x="112" y="596" width="1217" height="56" rx="8" fill="rgba(126,217,195,0.13)" stroke="rgba(126,217,195,0.32)"/>
+  <text class="body" x="136" y="632">读法：这个案例不是 benchmark，而是说明 Fable 5 在“真实项目维护 + 工具闭环 + 高 token 成本”里的实际形状。</text>
+</svg>

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="760" viewBox="0 0 1440 760" role="img" aria-labelledby="title desc">
+  <title id="title">Claude Fable 5 安全策略从隐性降效到可见回调</title>
+  <desc id="desc">信息图展示 Claude Fable 5 发布后两天内，外部反馈推动 Anthropic 将 frontier LLM development 限制改为可见拒答或回退到 Opus 4.8。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#111318"/>
+      <stop offset="1" stop-color="#19182a"/>
+    </linearGradient>
+    <style>
+      .title { fill:#f8f2e7; font:700 48px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .sub { fill:#d2d0ee; font:400 24px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .date { fill:#101318; font:700 22px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .head { fill:#ffffff; font:700 30px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .body { fill:#e4e2f8; font:400 23px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .small { fill:#bbb8d6; font:400 20px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .panel { fill:rgba(255,255,255,0.07); stroke:rgba(255,255,255,0.18); stroke-width:1.5; }
+      .rail { stroke:#b69cff; stroke-width:7; stroke-linecap:round; }
+      .dot { fill:#b69cff; stroke:#f8f2e7; stroke-width:4; }
+    </style>
+  </defs>
+  <rect width="1440" height="760" fill="url(#bg)"/>
+  <rect x="70" y="58" width="1300" height="642" rx="10" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.10)"/>
+  <text class="sub" x="112" y="118">案例 4｜社区反馈推动策略修正</text>
+  <text class="title" x="112" y="178">两天后的回调：从隐性降效到可见限制</text>
+  <text class="sub" x="112" y="224">争议真正改变了产品形态：AI 研发限制不再悄悄发生，而要给用户可见信号。</text>
+
+  <line class="rail" x1="176" y1="360" x2="1264" y2="360"/>
+  <circle class="dot" cx="230" cy="360" r="18"/>
+  <circle class="dot" cx="582" cy="360" r="18"/>
+  <circle class="dot" cx="934" cy="360" r="18"/>
+  <circle class="dot" cx="1210" cy="360" r="18"/>
+
+  <rect class="panel" x="112" y="410" width="280" height="178" rx="8"/>
+  <rect x="136" y="434" width="110" height="38" rx="8" fill="#b69cff"/>
+  <text class="date" x="155" y="460">6 月 9 日</text>
+  <text class="head" x="136" y="512">Fable 5 发布</text>
+  <text class="body" x="136" y="552">系统卡披露隐藏式</text>
+  <text class="body" x="136" y="584">AI 研发干预。</text>
+
+  <rect class="panel" x="464" y="410" width="280" height="178" rx="8"/>
+  <rect x="488" y="434" width="110" height="38" rx="8" fill="#b69cff"/>
+  <text class="date" x="507" y="460">6 月 10 日</text>
+  <text class="head" x="488" y="512">开发者质疑</text>
+  <text class="body" x="488" y="552">输出变差时，用户</text>
+  <text class="body" x="488" y="584">无法知道原因。</text>
+
+  <rect class="panel" x="816" y="410" width="280" height="178" rx="8"/>
+  <rect x="840" y="434" width="110" height="38" rx="8" fill="#b69cff"/>
+  <text class="date" x="859" y="460">6 月 11 日</text>
+  <text class="head" x="840" y="512">承认取舍不当</text>
+  <text class="body" x="840" y="552">Anthropic 表示会</text>
+  <text class="body" x="840" y="584">改成可见限制。</text>
+
+  <rect class="panel" x="1120" y="410" width="208" height="178" rx="8"/>
+  <rect x="1144" y="434" width="110" height="38" rx="8" fill="#b69cff"/>
+  <text class="date" x="1163" y="460">结果</text>
+  <text class="head" x="1144" y="512">两种信号</text>
+  <text class="body" x="1144" y="552">明确拒答</text>
+  <text class="body" x="1144" y="584">或回退 Opus 4.8</text>
+
+  <rect x="112" y="626" width="1216" height="52" rx="8" fill="rgba(182,156,255,0.13)" stroke="rgba(182,156,255,0.34)"/>
+  <text class="body" x="136" y="660">读法：这个案例说明社区反馈可以迫使前沿模型发布策略从“内部安全逻辑”转向“用户可理解的产品信号”。</text>
+</svg>

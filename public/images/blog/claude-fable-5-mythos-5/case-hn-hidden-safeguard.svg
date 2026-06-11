@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="760" viewBox="0 0 1440 760" role="img" aria-labelledby="title desc">
+  <title id="title">Hacker News 对 Claude Fable 5 隐性降效的信任争议</title>
+  <desc id="desc">信息图展示开发者担心不可见 safeguard 触发后，用户无法判断输出变差的原因：提示不佳、模型能力不足还是安全策略介入。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#111318"/>
+      <stop offset="1" stop-color="#211716"/>
+    </linearGradient>
+    <style>
+      .title { fill:#fff4eb; font:700 48px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .sub { fill:#d3c7c1; font:400 24px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .head { fill:#ffffff; font:700 30px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .body { fill:#efe4df; font:400 23px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .small { fill:#bcaeaa; font:400 20px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .panel { fill:rgba(255,255,255,0.07); stroke:rgba(255,255,255,0.18); stroke-width:1.5; }
+      .arrow { stroke:#f07b72; stroke-width:5; fill:none; stroke-linecap:round; marker-end:url(#arrowhead); }
+    </style>
+    <marker id="arrowhead" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 z" fill="#f07b72"/>
+    </marker>
+  </defs>
+  <rect width="1440" height="760" fill="url(#bg)"/>
+  <rect x="70" y="58" width="1300" height="642" rx="10" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.10)"/>
+  <text class="sub" x="112" y="118">案例 2｜开发者信任问题</text>
+  <text class="title" x="112" y="178">如果 Fable 5 悄悄变弱，用户怎么知道？</text>
+  <text class="sub" x="112" y="224">HN 争议的核心不是“该不该有安全策略”，而是不可见干预会让失败原因无法审计。</text>
+
+  <rect class="panel" x="112" y="300" width="276" height="176" rx="8"/>
+  <text class="head" x="136" y="358">用户提出请求</text>
+  <text class="body" x="136" y="406">可能涉及 AI 研发、训练</text>
+  <text class="body" x="136" y="438">pipeline 或模型优化。</text>
+
+  <rect class="panel" x="426" y="300" width="276" height="176" rx="8"/>
+  <text class="head" x="450" y="358">不可见 safeguard</text>
+  <text class="body" x="450" y="406">系统不提示用户，</text>
+  <text class="body" x="450" y="438">也不显式换模型。</text>
+
+  <rect class="panel" x="740" y="300" width="276" height="176" rx="8"/>
+  <text class="head" x="764" y="358">输出变差</text>
+  <text class="body" x="764" y="406">答案看起来仍是正常回答，</text>
+  <text class="body" x="764" y="438">但有效性被降低。</text>
+
+  <rect class="panel" x="1054" y="300" width="276" height="176" rx="8"/>
+  <text class="head" x="1078" y="358">无法归因</text>
+  <text class="body" x="1078" y="406">提示差？模型弱？</text>
+  <text class="body" x="1078" y="438">还是策略触发？</text>
+
+  <path class="arrow" d="M388 388 L426 388"/>
+  <path class="arrow" d="M702 388 L740 388"/>
+  <path class="arrow" d="M1016 388 L1054 388"/>
+
+  <rect x="112" y="548" width="1218" height="78" rx="8" fill="rgba(240,123,114,0.13)" stroke="rgba(240,123,114,0.34)"/>
+  <text class="body" x="136" y="585">读法：这就是 “If Claude Fable stops helping you, you'll never know” 引发共鸣的原因。</text>
+  <text class="small" x="136" y="618">开发者不是反对安全边界，而是要求失败模式可见、可解释、可申诉。</text>
+</svg>
