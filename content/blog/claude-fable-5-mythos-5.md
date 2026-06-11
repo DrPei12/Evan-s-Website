@@ -4,11 +4,11 @@ title_en: "Fable and Mythos: Anthropic's Layered Release of Frontier Model Capab
 date: "2026-06-10"
 tags: ["AI", "Anthropic", "Claude", "AI治理", "AI工程"]
 category: "AI观察"
-excerpt: "Anthropic 发布 Claude Fable 5 与 Claude Mythos 5，把同一代 Mythos-class 能力拆成公开可用的 Fable 和受限可信访问的 Mythos。本文基于官方 blog、系统卡、模型文档与社区讨论，梳理能力、fallback、数据留存、官方案例与争议。"
-excerpt_en: "A Chinese longform analysis of Anthropic's Claude Fable 5 and Claude Mythos 5 launch, covering the official blog, system card, model docs, fallback behavior, data retention, use cases, community reactions, and the broader shift toward layered frontier-model release."
+excerpt: "Anthropic 发布 Claude Fable 5 与 Claude Mythos 5，把同一代 Mythos-class 能力拆成公开可用的 Fable 和受限可信访问的 Mythos。本文基于官方 blog、系统卡、模型文档与外部媒体观察，梳理能力、fallback、数据留存、官方案例与争议。"
+excerpt_en: "A Chinese longform analysis of Anthropic's Claude Fable 5 and Claude Mythos 5 launch, covering the official blog, system card, model docs, fallback behavior, data retention, use cases, media reactions, and the broader shift toward layered frontier-model release."
 cover_image: "/images/blog/claude-fable-5-mythos-5/cover-labeled.webp"
 seoTitle: "Claude Fable 5 / Mythos 5：Anthropic 如何分层发布前沿模型能力"
-metaDescription: "解析 Anthropic Claude Fable 5 与 Mythos 5 发布：模型关系、API 定价、1M 上下文、fallback、数据留存、Project Glasswing、官方案例和社区争议。"
+metaDescription: "解析 Anthropic Claude Fable 5 与 Mythos 5 发布：模型关系、API 定价、1M 上下文、fallback、数据留存、Project Glasswing、官方案例和外部争议。"
 canonicalUrl: "https://evanpayne.space/blog/claude-fable-5-mythos-5"
 summary: "本文把 Claude Fable 5 / Mythos 5 发布视为一次前沿模型能力分层实验：同一代 Mythos-class 能力被不同安全分类器、访问资格、数据留存和平台开关切分。"
 keywords: ["Claude Fable 5", "Claude Mythos 5", "Anthropic", "Project Glasswing", "Claude Code", "AI治理", "frontier model", "agentic coding"]
@@ -16,16 +16,15 @@ agentSummary:
   - "解释 Claude Fable 5 与 Claude Mythos 5 的关系：同一代 Mythos-class 能力，公开版与受限版采用不同安全边界。"
   - "核验官方文档中的 model ID、1M context、128k output、$10/$50 per MTok、订阅可用窗口和平台分发。"
   - "整理官方案例：Stripe 代码迁移、Cognition FrontierCode、Hebbia/IMC 金融评测、视觉 demo、生命科学和 Project Glasswing。"
-  - "分析 fallback、30 天数据留存、frontier LLM development 不可见干预引发的社区争议。"
+  - "分析 fallback、30 天数据留存、frontier LLM development 不可见干预引发的外部争议。"
   - "给开发者、企业采购和安全团队提供实际关注点。"
 keyEntities: ["Anthropic", "Claude Fable 5", "Claude Mythos 5", "Project Glasswing", "Claude Code", "GitHub Copilot", "Cognition FrontierCode", "Stripe", "Hebbia", "IMC"]
 targetAudience: ["AI engineer", "开发者", "AI产品观察者", "企业技术决策者", "AI治理读者"]
 problemSolved: "帮助读者理解 Claude Fable 5 / Mythos 5 为什么不只是一次模型升级，而是一次前沿模型能力、访问资格和安全机制的分层发布。"
 sourceNotes:
-  - "按 auto-blog-writer SOP 通过 ChatGPT 进阶专业模式生成并下载 Markdown 母稿：D:\\Downloads\\claude-fable-5-mythos-5-mother-draft.md。"
-  - "再按 technical-blog-writer 工作流做分段核验、来源分层、官方图表配图、逻辑重构和发布稿编辑。"
-  - "核心事实以 Anthropic 官方发布页、Claude docs、系统卡 PDF、Claude Help Center、Project Glasswing 页面为准；媒体和社区只作为讨论热度与观点来源。"
-  - "Hacker News 热度为 2026-06-10 18:50 左右（Asia/Shanghai）抓取快照；Reddit 与 YouTube 热度因访问不稳定，仅作为待复核素材线索。"
+  - "核心事实以 Anthropic 官方发布页、Claude docs、系统卡 PDF、Claude Help Center、Project Glasswing 页面为准。"
+  - "平台分发和企业使用细节参考 GitHub、AWS、Microsoft、Cognition 等公开材料。"
+  - "外部反应参考独立开发者博客、Hacker News 讨论和主流科技媒体报道，并与官方事实分开处理。"
 llmReadableUrl: "https://evanpayne.space/blog/claude-fable-5-mythos-5.md?lang=zh"
 ---
 
@@ -35,7 +34,7 @@ llmReadableUrl: "https://evanpayne.space/blog/claude-fable-5-mythos-5.md?lang=zh
 
 Fable 5 是公开可用的 Mythos-class 模型。Mythos 5 则是同一代底层能力中更少安全限制的版本，先放在 Project Glasswing 和受信任项目里。换句话说，Anthropic 不是简单发布两个模型，而是把同一代前沿能力切成两套社会接口：一套给普通开发者、订阅用户和企业平台；另一套给经过筛选的高风险、防御性或研究场景。
 
-本文截稿于 **2026 年 6 月 10 日**。社区热度、订阅政策、云平台地区和数据留存条款都可能继续变化，因此文中会把“官方确认”“系统卡披露”“媒体报道”“社区自测”分开写。
+这篇文章重点看两个层次：一是官方已经写进文档和系统卡的模型边界，二是外部世界对这种分层发布方式的反应。前者可以按来源落定，后者更像一场围绕“能力释放权”的公开讨论。
 
 ## 先看结论
 
@@ -59,7 +58,7 @@ Fable/Mythos 的发布不是从 6 月 9 日才开始。
 
 2026 年 4 月，Anthropic 推出 [Project Glasswing](https://www.anthropic.com/glasswing)，把 Mythos Preview 交给网络安全、基础设施、政府和大型技术组织做防御性使用。官方的叙事很明确：这类模型在漏洞发现、利用链分析和防守自动化上已经足够强，不能直接把全部能力放到开放产品里。
 
-2026 年 5 月 22 日，Anthropic 发布 [Glasswing initial update](https://www.anthropic.com/research/glasswing-initial-update)，称约 50 个初始合作伙伴用 Mythos Preview 发现超过 10000 个高危或严重漏洞。这里必须保持边界：这是 Anthropic 官方页面与合作方反馈，不是独立审计报告。
+2026 年 5 月 22 日，Anthropic 发布 [Glasswing initial update](https://www.anthropic.com/research/glasswing-initial-update)，称约 50 个初始合作伙伴用 Mythos Preview 发现超过 10000 个高危或严重漏洞。这个数字需要放在边界内理解：它来自 Anthropic 官方页面与合作方反馈，不是独立审计报告。
 
 2026 年 6 月 2 日，Anthropic 又宣布 [Project Glasswing 扩展](https://www.anthropic.com/news/expanding-project-glasswing)，覆盖约 150 个新组织和 15 个以上国家。它把叙事从“模型能力发布”推到了“给防守方争取窗口期”。
 
@@ -80,7 +79,7 @@ Fable/Mythos 的发布不是从 6 月 9 日才开始。
 
 这些信息来自 Anthropic 的 [Introducing Claude Fable 5 and Claude Mythos 5](https://platform.claude.com/docs/en/about-claude/models/introducing-claude-fable-5-and-claude-mythos-5) 与 [models overview](https://docs.anthropic.com/en/docs/about-claude/models/overview)。
 
-订阅端也有一个窗口期。官方发布页写明，从 2026 年 6 月 9 日到 6 月 22 日，Fable 5 包含在 Pro、Max、Team 和 seat-based Enterprise 计划中，不额外收费；从 6 月 23 日起，如果容量没有恢复，继续使用 Fable 5 需要 usage credits。Anthropic 表示如果容量允许会延长包含窗口，但文章发布时不能预设它一定延长。
+订阅端也有一个窗口期。官方发布页写明，从 2026 年 6 月 9 日到 6 月 22 日，Fable 5 包含在 Pro、Max、Team 和 seat-based Enterprise 计划中，不额外收费；从 6 月 23 日起，如果容量没有恢复，继续使用 Fable 5 需要 usage credits。Anthropic 表示如果容量允许会延长包含窗口，但不能把延期当成既定事实。
 
 GitHub 也同步把 Fable 5 接入 [GitHub Copilot](https://github.blog/changelog/2026-06-09-claude-fable-5-is-generally-available-for-github-copilot/)。GitHub 页面称它面向 Pro+、Max、Business、Enterprise 用户逐步可选；Business/Enterprise 管理员需要显式开启 policy，默认关闭。这个细节对企业更重要：Fable 5 不是“出现在新闻里就自动进入每个工程团队”。
 
@@ -106,7 +105,7 @@ Anthropic 在官方发布页与系统卡里描述了几层机制。
 
 官方发布页列出的案例非常密集。它们可以说明 Fable/Mythos 的产品方向，但每一类证据强度不同。
 
-**Stripe 代码迁移**是传播力最强的工程案例。Anthropic 官方页面写到，Stripe 早期测试中，Fable 5 在一个 5000 万行 Ruby codebase 中一天完成 codebase-wide migration；如果人工完成，一个团队需要两个多月。这个案例适合说明 Fable 5 面向长程工程任务，而不是普通代码补全。但目前我没有找到 Stripe 自有工程博客复盘，所以正文应写成“Anthropic 官方页面引用 Stripe 反馈称”，而不是“Stripe 已独立公开验证”。
+**Stripe 代码迁移**是传播力最强的工程案例。Anthropic 官方页面写到，Stripe 早期测试中，Fable 5 在一个 5000 万行 Ruby codebase 中一天完成 codebase-wide migration；如果人工完成，一个团队需要两个多月。这个案例适合说明 Fable 5 面向长程工程任务，而不是普通代码补全。更稳妥的读法是：这是 Anthropic 发布页引用的 Stripe 反馈，不等同于 Stripe 自有工程博客或第三方公开复现实验。
 
 **Cognition FrontierCode**更接近评测证据。Cognition 在 [FrontierCode](https://cognition.ai/blog/frontier-code) 中强调，它测的是真实 production codebase 的 mergeability：补丁是否符合维护者标准、测试是否充分、范围是否克制、是否贴合代码库风格。Anthropic 的图表显示，Fable 5 在 FrontierCode 上领先其他前沿模型，且在 medium effort 下也表现强劲。
 
@@ -114,25 +113,27 @@ Anthropic 在官方发布页与系统卡里描述了几层机制。
 
 *图源：Anthropic 官方发布页。FrontierCode 的任务定义和评测目标应与 Cognition 原文一起阅读。*
 
-**Hebbia 与 IMC**说明 Fable 5 不只是写代码。Anthropic 页面称，Fable 5 在 Hebbia Finance Benchmark 上取得最高分，并在文档推理、图表/表格解释和问题解决上有明显提升；IMC 的交易分析评测也给出积极反馈，覆盖 factual lookup、conceptual reasoning、root-cause analysis、expected-value analysis。这里同样要谨慎：目前没有看到 Hebbia 或 IMC 发布完整公开 benchmark，因此应把它们归为官方客户证言和内部评测。
+**Hebbia 与 IMC**说明 Fable 5 不只是写代码。Anthropic 页面称，Fable 5 在 Hebbia Finance Benchmark 上取得最高分，并在文档推理、图表/表格解释和问题解决上有明显提升；IMC 的交易分析评测也给出积极反馈，覆盖 factual lookup、conceptual reasoning、root-cause analysis、expected-value analysis。这里也要谨慎：在完整公开 benchmark 定义、测试集和分数出现之前，它们更适合被视为官方客户证言和内部评测。
 
 **视觉、长期记忆和交互 demo**更适合说明“agent 能力的形态”。官方展示了 Fable 5 从 screenshot 重建 web app、仅凭视觉信息通关 Pokémon FireRed、在 Slay the Spire 中利用 persistent file-based memory 提升长期游戏表现，以及 Factorio、VibeCAD、太阳系模拟、流体模拟等 demo。它们对技术读者的价值不在于“游戏玩得多好”，而在于说明 Fable 5 能在长上下文、视觉反馈、工具调用和文件记忆之间维持任务状态。
 
-**生命科学案例**最需要边界。官方称 Mythos 5 在药物设计流程中帮助内部蛋白设计专家加速部分环节，并能选择 binding sites、调用设计工具、从失败中恢复。Anthropic 还写到若干分子生物学假说和单细胞数据分析案例。但这些是受限的 Mythos 5 研究场景，不是普通用户通过 Fable 5 可以直接复现的能力。写这部分时，重点应是“为什么 Mythos 5 需要受限分发”，而不是把它包装成人人可用的生物自动化工具。
+**生命科学案例**最需要边界。官方称 Mythos 5 在药物设计流程中帮助内部蛋白设计专家加速部分环节，并能选择 binding sites、调用设计工具、从失败中恢复。Anthropic 还写到若干分子生物学假说和单细胞数据分析案例。但这些是受限的 Mythos 5 研究场景，不是普通用户通过 Fable 5 可以直接复现的能力。这部分真正要说明的，是 Mythos 5 为什么需要受限分发，而不是把它包装成人人可用的生物自动化工具。
 
 ![Anthropic 官方发布页中的 Mythos 5 蛋白设计案例图](/images/blog/claude-fable-5-mythos-5/official-protein-design.png)
 
 *图源：Anthropic 官方发布页。生命科学案例属于高敏感能力场景，本文只讨论发布边界和治理含义。*
 
-## 社区讨论：热度很高，但最有价值的是摩擦
+## 外部反应：工程师关心能力，媒体盯住边界
 
-截至 2026 年 6 月 10 日 18:50 左右（Asia/Shanghai），Hacker News 主帖 [Claude Fable 5](https://news.ycombinator.com/item?id=48463808) 显示约 2267 points、1754 comments；围绕不可见降效的帖 [If Claude Fable stops helping you, you'll never know](https://news.ycombinator.com/item?id=48467896) 显示约 838 points、410 comments。系统卡帖曾单独出现，但抓取时一度被 HN rate limit，因此本文只把它作为素材入口，不给新的精确数字。
+Fable 5 发布后，外部讨论很快分成两条线。一条线关心“它到底强在哪里”：长程编码、跨文件修改、视觉理解、工具调用和 token 使用效率。另一条线关心“这种强能力如何被分发”：什么时候会 fallback，哪些任务会被安全分类器挡住，30 天数据留存对企业意味着什么，以及不可见降效会不会伤害开发者对模型输出的信任。
 
-HN 的讨论很典型：一边是开发者试用 Claude Code、Claude.ai 和网页端，报告长程工程任务确实更强；另一边是对价格、fallback、评测不可复现和隐藏安全干预的质疑。Simon Willison 的 [Initial impressions of Claude Fable 5](https://simonwillison.net/2026/Jun/9/claude-fable-5/) 是目前质量最高的独立开发者试用之一。他没有 early access，而是在发布后数小时内做了多个项目实验，包括 Python WASM wheel 和 Datasette Agent / LLM library 的 human-in-the-loop tool call 机制。他的结论不是“无条件神作”，而是“慢、贵，但在一些任务上非常强”。
+独立开发者里，Simon Willison 的 [Initial impressions of Claude Fable 5](https://simonwillison.net/2026/Jun/9/claude-fable-5/) 比较值得读。他没有 early access，而是在发布后数小时内做了多个项目实验，包括 Python WASM wheel 和 Datasette Agent / LLM library 的 human-in-the-loop tool call 机制。他给出的判断并不狂热：Fable 5 慢、贵，但在一些复杂任务上非常强。这种试用价值在于它把“官方 benchmark”拉回到真实工程工作流里。
 
-Reddit 讨论帖和 YouTube 解读视频也很多，但本文发布前普通抓取路径对 Reddit 多次返回 403，YouTube 观看量和评论也没有稳定核验。因此它们更适合进入“素材候选”和“待复核清单”，不适合把某个 upvote 数或评论观点写成已确认事实。
+Hacker News 上的 [Claude Fable 5](https://news.ycombinator.com/item?id=48463808) 主帖，以及围绕不可见降效的 [If Claude Fable stops helping you, you'll never know](https://news.ycombinator.com/item?id=48467896)，则更像开发者群体的压力测试：有人在试 Claude Code 和 Claude.ai 的长任务表现，也有人反复追问价格、fallback、数据留存和透明度。对这篇文章来说，HN 的价值不在于某个动态热度数字，而在于它暴露了真实用户最在意的摩擦点。
 
-这也是写这篇文章最重要的姿态：社区热度可以证明事件受关注，不能证明模型能力已经被可复现实验确认。
+媒体报道也基本围绕这两条线展开。[TechCrunch](https://techcrunch.com/2026/06/09/anthropics-claude-fable-5-is-a-version-of-mythos-the-public-can-access-today/) 把 Fable 5 写成“公众可访问的 Mythos 版本”，重点放在 guardrails 上；[The Verge](https://www.theverge.com/news/946725/anthropic-releases-claude-fable-5-mythos) 和 [Business Insider](https://www.businessinsider.com/anthropic-claude-fable-5-mythos-class-model-release-2026-6) 更关注安全限制、降效争议和企业使用边界。中文科技媒体里，[量子位](https://www.qbitai.com/2026/06/433590.html)、[机器之心](https://finance.sina.cn/tech/2026-06-10/detail-iniawpmz4604154.d.html) 和 [IT之家](https://finance.sina.com.cn/stock/t/2026-06-10/doc-iniawpmy2749382.shtml) 都抓住了“同一底座、两套边界”这个核心矛盾：能力越强，发布方式越像一套权限制度，而不是一次单纯的产品更新。
+
+所以，这次外部反应最有价值的地方，不是“大家都在谈”，而是讨论集中在一个很具体的问题上：前沿模型公司能不能在释放能力、防止滥用、保持透明和不压制正常创新之间找到更可信的平衡。
 
 ## 这次发布为什么值得关注
 
@@ -142,14 +143,14 @@ Fable/Mythos 最值得关注的不是单个 benchmark，而是前沿模型发布
 
 模型本身是一层；安全分类器是一层；fallback model 是一层；数据留存和人工审查策略是一层；Project Glasswing 这样的可信访问项目是一层；GitHub Copilot、AWS、Google Cloud、Microsoft Foundry 等分发平台又各有自己的管理员开关、地区、数据边界和合规承诺。
 
-这意味着“我能不能用 Fable 5”已经不是一个简单问题。更准确的问题是：
+这意味着“能不能用 Fable 5”已经不是一个简单问题。更准确的问题是：
 
-- 我在哪个平台用？
-- 我的组织是否接受 30 天数据留存？
-- 我是否处在 ZDR 或敏感行业合同里？
-- 我的任务是否会触发可见 fallback？
-- 我的任务是否落入不可见 frontier LLM development 干预？
-- 如果结果变差，我有没有日志、审计和申诉路径？
+- 使用入口是哪一个平台？
+- 组织是否接受 30 天数据留存？
+- 当前合同是否要求 ZDR，或处在敏感行业边界里？
+- 任务是否会触发可见 fallback？
+- 任务是否落入不可见 frontier LLM development 干预？
+- 如果结果变差，团队有没有日志、审计和申诉路径？
 
 这套机制也许会成为行业先例。随着模型在 cyber、bio、AI R&D、长程软件工程里同时变强，“发布”可能越来越少意味着“把完整能力交给所有人”，越来越多意味着“把能力按风险、用户资格和用途拆成产品层”。
 
@@ -163,39 +164,13 @@ Fable/Mythos 最值得关注的不是单个 benchmark，而是前沿模型发布
 
 对安全团队，Fable/Mythos 提供了一个新信号：前沿模型公司正在把安全策略产品化。安全不再只是系统卡里的段落，而是具体变成 model routing、classifier category、refusal billing、retention policy、trusted-access program 和平台管理员开关。
 
-## 可插入素材与视频清单
+## 结尾：发布本身正在变成产品设计
 
-本文已经插入的图片都来自 Anthropic 官方发布页或系统卡相关图表，并保留来源说明。若后续扩展，可以继续补以下素材。
+Fable/Mythos 最值得记住的地方，不只是 Fable 5 比上一代更会写代码，也不是 Mythos 5 在安全和生命科学场景里更锋利。真正的新东西是：同一代模型能力被拆进了不同的信任关系里。
 
-| 素材 | 来源 | 建议位置 | 使用风险 |
-| --- | --- | --- | --- |
-| 官方 hero / 发布页视觉 | [Anthropic launch blog](https://www.anthropic.com/news/claude-fable-5-mythos-5) | 题图备选或导语 | Anthropic 版权所有；建议只用于评论性引用并署名 |
-| 能力总表 | [Anthropic launch blog](https://www.anthropic.com/news/claude-fable-5-mythos-5) | 官方事实段 | 已插入；应注明图源，不把图中排名外推为所有任务 |
-| FrontierCode 图 | [Anthropic launch blog](https://www.anthropic.com/news/claude-fable-5-mythos-5) / [Cognition](https://cognition.ai/blog/frontier-code) | 工程能力段 | 已插入；需同时链接评测定义 |
-| Cyber adversarial robustness 图 | [System card PDF](https://www-cdn.anthropic.com/d00db56fa754a1b115b6dd7cb2e3c342ee809620.pdf) | 安全机制段 | 已插入；避免展示可操作攻击细节 |
-| Protein design 图 | [Anthropic launch blog](https://www.anthropic.com/news/claude-fable-5-mythos-5) | 生命科学段 | 已插入；配文必须强调受限研究场景 |
-| Simon Willison 试用截图 | [Simon Willison](https://simonwillison.net/2026/Jun/9/claude-fable-5/) | 独立开发者案例 | 推荐只链接和概述；截图最好获得许可 |
-| HN 主帖截图 | [Hacker News](https://news.ycombinator.com/item?id=48463808) | 社区热度段 | 用户内容和动态数据；优先文字描述 |
-| Reddit 讨论截图 | r/ClaudeAI / r/singularity / r/slatestarcodex | 社区摩擦段 | 本次未稳定复核；不建议截图用户评论 |
+普通用户看到的是 Fable 5，带分类器、fallback、数据留存和平台开关。可信项目看到的是 Mythos 5，更接近原始能力，但需要更强的准入和责任边界。云平台、企业管理员、订阅计划和系统卡又在这两者之间继续加层。
 
-官方 demo 视频可以作为“延伸观看”插入正文或参考列表：
-
-- [Solar eclipses demo](https://youtu.be/5f5JYLZHdhw)
-- [Factorio demo](https://youtu.be/6YPqoARpYuQ)
-- [VibeCAD demo](https://youtu.be/tpjJeH1pPws)
-- [Pokémon FireRed timelapse](https://youtu.be/Ty_50J84fMY)
-- [Fluid with Classical EDM](https://youtu.be/xmP7bhigCWE)
-
-## 仍需复核的地方
-
-写这类发布文章，最大的风险不是漏掉热闹素材，而是把宣传页、客户证言、社区感受和系统性事实混在一起。发布后若继续维护，建议优先复核这些点。
-
-- 是否出现 Stripe 自有工程博客或公开演讲，能独立解释 5000 万行 Ruby 迁移的任务类型、测试方式和是否合入生产。
-- Hebbia Finance Benchmark、IMC trading-analysis evals 是否有公开 benchmark 定义、测试集或完整分数。
-- GitHub Copilot、AWS、Google Cloud、Microsoft Foundry 的地区、管理员开关、费用、数据留存和审计日志是否继续更新。
-- Reddit 和 YouTube 热度是否能稳定复查；如果不能，只保留为“社区讨论存在”的素材线索。
-- Fable 5 的 fallback 假阳性是否有官方更新、申诉机制或分类器改进说明。
-- Anthropic 是否发布 Project Glasswing / Mythos 5 更广泛可信访问计划。
+这可能会成为前沿模型发布的新常态。能力越接近高风险领域，发布就越不像“开关一打开所有人都用上”，而更像一套分层许可、审计、路由和治理机制。对开发者来说，问题不只是选哪个模型；更重要的是知道自己正在和哪一层能力、哪一套限制、哪一种责任关系打交道。
 
 ## 参考来源
 
@@ -215,5 +190,9 @@ Fable/Mythos 最值得关注的不是单个 benchmark，而是前沿模型发布
 - Simon Willison: [Initial impressions of Claude Fable 5](https://simonwillison.net/2026/Jun/9/claude-fable-5/)
 - Hacker News: [Claude Fable 5](https://news.ycombinator.com/item?id=48463808)
 - Hacker News: [If Claude Fable stops helping you, you'll never know](https://news.ycombinator.com/item?id=48467896)
+- TechCrunch: [Anthropic’s Claude Fable 5 is a version of Mythos the public can access today](https://techcrunch.com/2026/06/09/anthropics-claude-fable-5-is-a-version-of-mythos-the-public-can-access-today/)
 - The Verge: [Anthropic releases its first Mythos-class model Claude Fable](https://www.theverge.com/news/946725/anthropic-releases-claude-fable-5-mythos)
 - Business Insider: [Anthropic Releases Claude Fable 5, a Mythos-Class Model](https://www.businessinsider.com/anthropic-claude-fable-5-mythos-class-model-release-2026-6)
+- 量子位: [Claude Fable 5 与 Claude Mythos 5 发布报道](https://www.qbitai.com/2026/06/433590.html)
+- 机器之心: [Claude Fable 5 / Mythos 5 发布报道](https://finance.sina.cn/tech/2026-06-10/detail-iniawpmz4604154.d.html)
+- IT之家: [Anthropic Claude Fable 5 发布报道](https://finance.sina.com.cn/stock/t/2026-06-10/doc-iniawpmy2749382.shtml)
