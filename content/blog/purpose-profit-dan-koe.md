@@ -1,5 +1,5 @@
 ---
-title: "读完DanKoe的《Purpose-Profit》这本书，我的想法是……"
+title: "读完Dan Koe的《Purpose & Profit》，我的想法是……"
 title_en: "After Reading Dan Koe's Purpose-Profit, Here Is What I Think"
 date: "2026-02-07"
 tags: ["读书笔记", "Purpose", "Profit", "DanKoe", "创作者", "个人成长", "AI工程师"]

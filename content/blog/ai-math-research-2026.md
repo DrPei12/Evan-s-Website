@@ -5,12 +5,12 @@ date: "2026-05-27"
 tags: ["AI", "数学", "OpenAI", "AlphaEvolve", "形式化证明", "Lean", "Erdős Problems"]
 category: "AI观察"
 excerpt: "近期 AI 工具在 Erdős 平面单位距离问题、Erdős Problems 社区、AlphaEvolve、Rethlas/Archon 与 AxiomProver 等案例中进入研究级数学。真正变化不是“AI 取代数学家”，而是发现、证明、形式化验证、人类理解和选题判断正在重新分工。"
-excerpt_en: "A Chinese long-form essay on AI tools entering research mathematics through Erdős problems, AlphaEvolve, formal proof systems, Rethlas/Archon, and AxiomProver, with source boundaries and a personal outlook on human-AI mathematical work."
+excerpt_en: "AI tools are beginning to enter research mathematics through construction search, proof strategy, Lean verification and human review."
 cover_image: "/images/blog/ai-math-research-2026/cover.webp"
 seoTitle: "AI 正在进入数学研究：Erdős 问题、AlphaEvolve 与形式化证明"
 metaDescription: "从 OpenAI 的 Erdős 平面单位距离问题突破，到 Erdős Problems 社区、AlphaEvolve、Rethlas/Archon 与 AxiomProver，梳理 AI 如何进入研究级数学。"
 canonicalUrl: "https://evanpayne.space/blog/ai-math-research-2026"
-summary: "本文基于官方材料、arXiv 论文、Erdős Problems 社区 tracker 与媒体报道，分析近期 AI 工具进入研究级数学的几条路径：构造发现、证明策略、形式化验证、人机协作和产业化。"
+summary: "我把近期 AI 数学进展看成研究分工变化的信号：构造发现、证明策略、形式化验证、人机协作和产业化正在被重新拆开。"
 keywords: ["AI 数学", "Erdős Problems", "OpenAI unit distance", "AlphaEvolve", "Rethlas", "Archon", "AxiomProver", "Lean", "形式化验证", "人机协作"]
 agentSummary:
   - "从 2026-05-20 OpenAI 平面单位距离问题事件切入，强调其推翻的是 Erdős 近线性增长猜想方向，而不是完整解决 unit distance problem。"
@@ -22,21 +22,19 @@ keyEntities: ["OpenAI", "Paul Erdős", "Will Sawin", "Erdős Problems", "Terence
 targetAudience: ["AI engineer", "technical founder", "math-aware technology reader", "AI industry observer", "research tool builder"]
 problemSolved: "帮助读者用一篇中文长文理解 2025-2026 年 AI 工具进入研究级数学的关键案例、来源层级、媒体叙事差异和未来分工。"
 sourceNotes:
-  - "ChatGPT GPT-5.5 Pro + Thinking 完成选题校准，GPT-5.5 Pro + 进阶专业生成 Markdown 深度资料母稿。"
-  - "Codex 按 auto-blog-writer 与 technical-blog-writer SOP 检索、下载母稿，并基于官方材料、arXiv、社区 tracker 和媒体报道进行发布稿重组。"
   - "强说法均按来源层级处理：官方 claim、arXiv 预印本、社区 tracker、媒体报道、形式化证明和同行评审不混写。"
   - "Nature、The Atlantic 等部分媒体网页存在访问边界，正文只使用可访问标题、导语或公开片段，不扩展不可核验细节。"
 llmReadableUrl: "https://evanpayne.space/blog/ai-math-research-2026.md?lang=zh"
 ---
 # AI 正在进入数学研究：从 Erdős 问题到形式化证明的新分工
 
-> 这篇文章讨论的不是“AI 已经解决数学”这种过于顺手的口号，而是一个更具体、也更有意思的问题：当 AI 开始能提出构造、补全证明、调用形式化系统、在长尾问题上批量试探时，数学研究这条知识生产链会怎样被重新分配。
+这件事很容易被写成“AI 破解 80 年数学难题”。但我真正关心的不是这个标题，而是另一个更长期的问题：当 AI 生成的构造开始进入数学共同体的检查、改写和吸收流程，数学研究本身会怎么重新分工？
 
-## 先把边界说清楚
+## OpenAI 这次让我停下来的地方
 
 2026 年 5 月 20 日，OpenAI 发布了一篇足以让数学界和 AI 圈同时停下来看看的文章：一个内部通用推理模型在平面单位距离问题上给出了新构造，推翻了 Paul Erdős 1946 年相关猜想中长期被相信的近线性增长方向。OpenAI 同时发布了证明、companion remarks 和整理后的模型推理摘要，并称证明已由外部数学家检查。[S1]
 
-这个事件很容易被写成“AI 破解 80 年数学难题”。Nature 的标题就采用了这种强烈新闻表达，Guardian 也把它放在 “AI reasoning advance” 的叙事里。[S9][S10] 但真正重要的部分不在标题，而在限定语里：OpenAI 的结果不是给出平面单位距离问题的完整渐近答案，而是构造出无穷多个点集，使单位距离对数达到 `n^(1+δ)` 的量级，从而推翻了 Erdős 近线性猜想方向。Will Sawin 同日发布的 arXiv 论文进一步把 OpenAI 原证明中非显式的指数改进成显式的 `n^1.014` 下界。[S2]
+这里最容易被误读的地方，是把“推翻一个长期相信的增长方向”写成“完整解决 unit distance problem”。Nature 的标题采用了更强烈的新闻表达，Guardian 也把它放在 “AI reasoning advance” 的叙事里。[S9][S10] 但真正重要的部分在限定语里：OpenAI 的结果不是给出平面单位距离问题的完整渐近答案，而是构造出无穷多个点集，使单位距离对数达到 `n^(1+δ)` 的量级，从而推翻了 Erdős 近线性猜想方向。Will Sawin 同日发布的 arXiv 论文进一步把 OpenAI 原证明中非显式的指数改进成显式的 `n^1.014` 下界。[S2]
 
 换句话说，这不是“AI 终结数学家”的故事。它更像一个节点：AI 生成的结果开始进入研究级数学共同体必须认真检查、改写、吸收和继续推进的区域。
 

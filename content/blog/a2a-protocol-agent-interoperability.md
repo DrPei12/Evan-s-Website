@@ -5,7 +5,7 @@ date: "2026-05-27"
 tags: ["AI Agent", "A2A", "MCP", "Google", "Microsoft", "AWS", "Agent协议"]
 category: "技术实践"
 excerpt: "一篇面向开发者的 A2A 协议教程：解释 Agent Card、message/send、任务生命周期、流式返回、安全边界，并梳理 Google、Microsoft、AWS、OpenAI、Anthropic、IBM、SAP、Salesforce、ServiceNow 的当前做法。"
-excerpt_en: "A developer-oriented Chinese tutorial on the A2A protocol, covering Agent Cards, message/send, task lifecycle, streaming, security boundaries, and how major AI companies currently approach agent interoperability."
+excerpt_en: "A developer-oriented look at A2A as an agent interoperability boundary: Agent Cards, task lifecycle, streaming, security, and how major AI platforms approach cross-agent work."
 cover_image: "/images/blog/a2a-protocol-agent-interoperability/cover-labeled.svg"
 seoTitle: "A2A 协议教程：Agent2Agent、MCP 与 AI Agent 互操作"
 metaDescription: "用一篇中文教程讲清 A2A 协议、Agent Card、任务委托、A2A 与 MCP 的区别，以及 Google、Microsoft、AWS、OpenAI、Anthropic 等公司的做法。"
@@ -30,7 +30,9 @@ llmReadableUrl: "https://evanpayne.space/blog/a2a-protocol-agent-interoperabilit
 
 # A2A 协议教程：从 Agent Card 到跨公司多智能体协作
 
-> 写作日期：2026-05-27。本文讨论的是公开资料中已经能确认的 A2A、MCP 和主流 AI 公司实践，不把路线图、preview 或版本迁移中的能力当成已经全面上线的功能。
+A2A 最吸引我的地方，不是“很多 agent 可以聊天”，而是它给企业里的跨系统委托任务提供了一种更干净的边界。
+
+一个采购助手不应该直接拿到财务系统的所有权限，一个客服 agent 也不应该知道后端库存 agent 的内部 prompt。A2A 想解决的就是这类问题：agent 之间如何发现能力、委托任务、交换状态，同时不把内部工具链和私有上下文全暴露出去。
 
 ## 先给一个判断
 
@@ -338,6 +340,10 @@ Google 推 A2A，Microsoft 和 AWS 把它接进企业平台，Salesforce、SAP�
 - 用人工确认拦住高风险动作。
 
 如果你只记住一句话，就记这句：**A2A 不是让 agent 互相聊天，而是让 agent 在可发现、可授权、可追踪的边界上互相交付工作。**
+
+## 资料口径
+
+这篇写于 2026 年 5 月 27 日，按当时公开资料理解 A2A、MCP 和主要平台实现。涉及 preview、路线图和版本迁移的能力，只按公开文档口径处理，不写成已全面上线。
 
 ## 参考资料
 

@@ -10,7 +10,7 @@ cover_image: "/images/blog/karpathy-ai-learning-system/cover-labeled.webp"
 seoTitle: "Karpathy 的 AI 学习方法：NotebookLM、Obsidian 与 LLM Wiki 知识管理"
 metaDescription: "解析 Karpathy 如何用 LLM 学习：从 How I use LLMs 到 NotebookLM、Obsidian 和 LLM Wiki，建立可复利的知识管理系统。"
 canonicalUrl: "https://evanpayne.space/blog/karpathy-ai-learning-system"
-summary: "本文梳理 Karpathy 关于 LLM 学习、NotebookLM、Obsidian 与 LLM Wiki 的公开方法论，区分即时学习界面与长期知识库。"
+summary: "我把 Karpathy 的 LLM 学习方法看成一次学习系统迁移：模型不再只是问答框，而是和 NotebookLM、Obsidian、Markdown 与 Git 一起组成可维护的知识工作流。"
 keywords: ["Karpathy AI 学习", "NotebookLM", "Obsidian", "LLM Wiki", "知识管理", "AI native education"]
 agentSummary:
   - "把 Karpathy 的 How I use LLMs、Eureka Labs 与 LLM Wiki 串成一条学习系统主线。"
@@ -29,9 +29,11 @@ llmReadableUrl: "https://evanpayne.space/blog/karpathy-ai-learning-system.md?lan
 
 # 把 AI 当学习操作系统：Karpathy 的模型学习法、NotebookLM 与 Obsidian 知识库
 
-> 核心问题：如果模型已经能解释、检索、写代码、读文件、生成音频、整理笔记，学习本身应该变成什么样？
+我看 Karpathy 这套方法时，最有共鸣的地方不是“又多了几个学习工具”，而是它解释了我自己这两年越来越明显的感受：学习不再只是收藏资料，而是把资料、问题、模型、笔记和回看机制组织成一个能长期维护的系统。
 
-## TL;DR
+如果模型已经能解释、检索、写代码、读文件、生成音频、整理笔记，那学习的瓶颈就会从“我能不能找到答案”，变成“我能不能留下一个以后还能继续生长的知识结构”。
+
+## 先留一个判断
 
 - Karpathy 的方法不是“找一个最强模型回答问题”，而是把不同模型、搜索、代码执行、文件、语音、多模态和 notebook 放进一条学习动作链。
 - NotebookLM 适合把一组明确来源临时变成可问、可听、可复习的学习空间；它的强项是围绕 sources 生成视图，而不是自动替你维护一个长期知识库。

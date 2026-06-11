@@ -101,8 +101,12 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
 
   if (!svg) {
     return (
-      <div className="my-8 rounded-2xl border border-gray-200 bg-white p-6 text-sm text-gray-500 shadow-sm dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400">
-        Rendering architecture diagram...
+      <div
+        role="status"
+        aria-label="Rendering diagram"
+        className="my-8 h-44 animate-pulse rounded-2xl border border-gray-200 bg-gray-100 shadow-sm dark:border-gray-700 dark:bg-gray-800"
+      >
+        <span className="sr-only">Rendering diagram</span>
       </div>
     );
   }

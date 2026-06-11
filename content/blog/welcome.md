@@ -9,7 +9,7 @@ excerpt_en: "A short introduction to the themes I write about here: AI, software
 cover_image: "/images/blog/welcome/cover-labeled.webp"
 ---
 
-# 👋 你好！
+你好！
 
 这是我的第一篇博客文章。
 

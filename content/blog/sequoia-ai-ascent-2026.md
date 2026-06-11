@@ -4,13 +4,13 @@ title_en: "Sequoia AI Ascent 2026: From AGI Framing to Agentic Work"
 date: "2026-05-23"
 tags: ["AI", "Sequoia", "AI Ascent", "Agent", "Software 3.0", "机器人", "AI基础设施"]
 category: "AI观察"
-excerpt: "长篇复盘红杉 AI Ascent 2026：大会背景、红杉 AGI 与 agent 叙事、Karpathy、OpenAI、Anthropic、DeepMind、NVIDIA、Waymo 以及基础设施创业公司的公开内容。"
-excerpt_en: "A long-form Chinese report on Sequoia AI Ascent 2026, covering Sequoia's AGI and agent framing, Karpathy, OpenAI, Anthropic, DeepMind, NVIDIA, Waymo, and AI infrastructure startups."
+excerpt: "我第一次看 AI Ascent 2026 的公开资料时，最强烈的感觉是：红杉不是在复盘行业，而是在给 2026 年的 AI 重新命名。"
+excerpt_en: "A reader-facing take on Sequoia AI Ascent 2026, why Sequoia centered agents and work, and what that framing says about the next AI cycle."
 cover_image: "/images/blog/sequoia-ai-ascent-2026/cover-labeled.webp"
 seoTitle: "红杉 AI Ascent 2026：AGI、Agent、Software 3.0 与 AI 基础设施"
 metaDescription: "长篇复盘红杉 AI Ascent 2026：AGI 叙事、智能体工作、Software 3.0、Claude Code、机器人、Waymo 与 AI 基础设施。"
 canonicalUrl: "https://evanpayne.space/blog/sequoia-ai-ascent-2026"
-summary: "本文按公开来源复盘 2026-04-20 红杉 AI Ascent IV，梳理大会主线、嘉宾观点、子议题、时间线和仍需核验的事实边界。"
+summary: "我把 Sequoia AI Ascent 2026 当成一张产业地图来看：Software 3.0、agentic engineering、科学 AI、机器人、自动驾驶和基础设施被放进同一个 work 叙事里。"
 keywords: ["红杉 AI Ascent 2026", "Sequoia AI Ascent", "AGI", "Agent", "Software 3.0", "Andrej Karpathy", "Claude Code", "AI基础设施"]
 agentSummary:
   - "复盘 2026-04-20 在旧金山举办的 Sequoia AI Ascent IV，并记录 Sequoia 官方页面 2026-05-08 发布的会后信息。"
@@ -20,19 +20,19 @@ agentSummary:
   - "正文插入 Sequoia 官方页面图和 Sequoia Capital 官方 YouTube 视频缩略图，并标明来源。"
 keyEntities: ["Sequoia Capital", "AI Ascent 2026", "Pat Grady", "Sonya Huang", "Konstantine Buhler", "Andrej Karpathy", "Greg Brockman", "Boris Cherny", "Demis Hassabis", "Jim Fan", "Dmitri Dolgov", "Waymo", "NVIDIA", "Anthropic", "OpenAI", "Google DeepMind", "Starcloud", "Ricursive", "XBOW", "ElevenLabs", "Flapping Airplanes", "Unconventional AI"]
 targetAudience: ["AI engineer", "technical founder", "AI product builder", "technology reader", "AI industry observer"]
-problemSolved: "帮助读者用一篇中文长文理解 Sequoia AI Ascent 2026 的公开事实、主要议题、来源归因、时间线和事实边界。"
+problemSolved: "帮助读者从 Sequoia AI Ascent 2026 的公开事实中看出红杉为什么反复强调 agent、work 和物理世界部署。"
 sourceNotes:
-  - "ChatGPT GPT-5.5 Pro + 进阶专业生成深度资料草稿，并通过下载链接提供 Markdown 源文件。"
-  - "Codex 按 auto-blog-writer 与 technical-blog-writer 流程归档旧文、下载草稿、重组正文、插入真实来源图片、保留核验边界并发布。"
   - "大会时间、地点、届数、参会规模和主办方框架以 Sequoia 官方 AI Ascent 2026 页面为主来源。"
   - "正文图片来自 Sequoia Capital 官方 YouTube 视频缩略图；作为资讯报道配图使用，并保留图源说明。"
 llmReadableUrl: "https://evanpayne.space/blog/sequoia-ai-ascent-2026.md?lang=zh"
 ---
 # 红杉 AI Ascent 2026：从 AGI 叙事到智能体交付工作
 
-> 本文基于 Sequoia 官方页面、官方公开视频、嘉宾本人文章、公司官方资料与可信媒体报道整理。文中将大会事实、嘉宾观点、会外背景、媒体报道和待核验信息分开处理；涉及 AGI、商业指标、技术路线和未来预测的内容，均按来源口径呈现。
+我第一次看 AI Ascent 2026 的公开视频和会后资料时，最明显的感觉是：红杉不是在复盘行业，而是在给 2026 年的 AI 重新命名。
 
-## 摘要 / 导语
+AGI、agent、work、robotics、infra 这些词被放到同一个舞台上，核心其实只有一个：AI 什么时候不再只是回答问题，而是开始交付工作。
+
+这篇不是大会全记录。我只抓几条我觉得最值得留下的线：Karpathy 对 Software 3.0 的命名，Claude Code 代表的 agentic engineering，DeepMind、NVIDIA、Waymo 把 AI 推向科学和物理世界，以及红杉为什么反复强调 work 而不是 software。
 
 ![Sequoia AI Ascent 2026 keynote thumbnail](/images/blog/sequoia-ai-ascent-2026/this-is-agi-keynote.webp)
 
@@ -44,27 +44,7 @@ llmReadableUrl: "https://evanpayne.space/blog/sequoia-ai-ascent-2026.md?lang=zh"
 
 AI Ascent 2026 的重要性就在这里：它不是单点发布会，也不是某家公司产品更新，而是红杉把若干条正在汇合的行业线索——long-horizon agents、agentic coding、Claude Code、OpenAI 的 agentic tools、DeepMind 的科学 AI、NVIDIA 的机器人路线、Waymo 的自动驾驶经验、太空数据中心、AI 设计芯片、自动化安全、语音智能体、数据效率与非常规计算——放在同一个会场中集中展示。
 
-本文的主线是：**红杉试图把 2026 年描述为 AI 从“会说话的模型”进入“能交付工作的执行系统”的年份。** 但这条主线只负责组织材料，不替代材料本身。下文会先重建大会整体背景，再逐项讲述重要演讲、访谈、公开视频和子事件，最后再归纳这些事件合起来说明什么。
-
----
-
-## 0. 资料边界与阅读说明
-
-### 0.1 已能较高置信确认的事实
-
-- **大会日期与地点**：Sequoia 官方页面确认，AI Ascent 2026 于 2026 年 4 月 20 日在旧金山举办。[S1]
-- **大会性质**：Sequoia 称其为第四届 AI Ascent，并称聚集 150 多位 AI 创业者和研究者。[S1]
-- **官方会后资料发布时间**：Sequoia 官方《AI Ascent 2026》页面显示发布于 2026 年 5 月 8 日。[S1]
-- **官方公开内容渠道**：Sequoia YouTube playlist、Training Data podcast / Apple Podcasts 页面、各公开视频页面和部分嘉宾博客构成主要公开资料池。[S2][S3]
-- **红杉前置叙事**：2023 年《Generative AI’s Act Two》、2024 年《Generative AI’s Act o1》、2026 年 1 月《2026: This is AGI》是理解本次大会的前置材料。[S4][S5][S6]
-- **Karpathy 会后总结**：Andrej Karpathy 于 2026 年 4 月 30 日发布《Software 3.0, Agentic Engineering, and Jagged Intelligence》，说明这是他在 Sequoia Ascent 2026 fireside chat 的 summary 和 transcript，经 LLM 清理整理。[S7]
-
-### 0.2 需要谨慎处理的材料
-
-- **部分 YouTube 视频的完整 transcript 未能在公开网页中直接核验**。因此，除 Karpathy 有本人会后总结、Sequoia podcast 页面有较完整节目说明、XBOW / Starcloud 早期 Training Data 访谈有 transcript 外，若使用视频简介、搜索摘要、LinkedIn 转述或第三方摘要，本文会明确标注为“公开视频说明 / 公开转述 / 第三方摘要，需二次核验”。
-- **“AGI 已经到来”“AGI 已完成 70%-80% / 3/4”**这类说法属于红杉或嘉宾的功能性定义、投资叙事或个人判断，不应直接写成行业共识。
-- **融资、ARR、估值、排行榜等商业指标**需区分公司官方公告、投资人文章、媒体报道和二级聚合。本文仅在有来源时引用，并提示口径差异。
-- **正文配图只使用真实来源图片或视频缩略图线索**，不使用 AI 生成图。所有图片均保留来源说明，并需遵守平台条款和授权边界。
+我会沿着这条主线看：**红杉试图把 2026 年描述为 AI 从“会说话的模型”进入“能交付工作的执行系统”的年份。** 这不是结论先行，而是一个阅读框架；具体事实、嘉宾观点和还需要核验的材料，我放到文末的资料口径里交代。
 
 ---
 
@@ -76,7 +56,7 @@ Sequoia 官方页面将本届大会称为 **AI Ascent IV**，并在开头写明�
 
 官方页面同时概括了大会横跨的主题：long-horizon agent revolution、robotics endgame、space data centers、data efficiency、neural network science 等。[S1] 这几个短语已经说明，Sequoia 并没有把大会限定为“模型公司大会”，而是把应用、机器人、自动驾驶、基础设施、硬件和科学研究放在同一个叙事空间里。
 
-这正是本文采用“大会整体背景 -> 分环节深度讲述 -> 综合趋势判断”结构的原因。大会本身是红杉搭建的场；每个视频、访谈和子事件是场内材料；最后的行业意义，必须从这些材料之间的相互支撑关系中得出，而不能先有结论再去挑选证据。
+这也是我仍然保留长结构的原因。大会本身是红杉搭建的场；每个视频、访谈和子事件是场内材料；最后的判断，必须从这些材料之间的相互支撑关系中得出，而不能先有结论再去挑选证据。
 
 ### 1.2 红杉的三年叙事：从 Act Two 到 Act o1，再到 “This is AGI”
 
@@ -181,7 +161,7 @@ Brockman 的发言承接了 OpenAI 一贯的 full-stack 叙事：模型、基础
 
 但 “80% code” 需要谨慎处理。The Next Web 指出，这个数字至少有两种不同含义：一种是 AI 生成了 80% 被提交的代码行；另一种是 AI 以某种形式参与了 80% 的 coding 工作，例如 autocomplete、refactoring、生成后人类修改等。Brockman 的表述更接近后者，即“AI 在工作中大量参与”，而非严格可审计的代码行占比。[S12]
 
-**行业意义**：Brockman 的发言强化了大会的一个关键主题：当 agent 能力提升后，瓶颈会从“模型能不能做”转向“人类如何分配注意力、验证结果、设置治理与安全边界”。这与 Karpathy 的 verifiability、Boris Cherny 的 Claude Code workflow、XBOW 的安全 agent 形成同一条线。
+**放到我的判断里**：Brockman 的发言强化了大会的一个关键主题：当 agent 能力提升后，瓶颈会从“模型能不能做”转向“人类如何分配注意力、验证结果、设置治理与安全边界”。这与 Karpathy 的 verifiability、Boris Cherny 的 Claude Code workflow、XBOW 的安全 agent 形成同一条线。
 
 **来源边界**：OpenAI 没有在这场会中发布可独立核验的新模型或完整技术论文；“80% 到 AGI”“80% code”属于 Brockman 的现场观点或节目说明中的概括，应作为嘉宾判断处理，不应写成行业共识或公司可审计指标。
 
@@ -215,7 +195,7 @@ Business Insider 的报道提供了更具体的工作流细节。报道说，Che
 
 同时，这也解释了红杉为什么把 Claude Code 放入《2026: This is AGI》的 long-horizon agents 示例中。[S6] 对红杉来说，Claude Code 的意义不是代码编辑器，而是一个 agent harness 样本：模型、工具、上下文、权限、循环执行和人类验收被组织到一起。
 
-**行业意义**：Claude Code 代表了 “software labor” 被重新组织的早期形态。如果本文需要一个具体场景来解释 “sell work, not software”，Claude Code 可以和 Factory Droids、OpenAI Codex、XBOW pentesting agent 放在同一组里：它们都不是卖一个按钮，而是让 AI 接管一个可验证工作流程的一部分。
+**放到我的判断里**：Claude Code 代表了 “software labor” 被重新组织的早期形态。如果要找一个具体场景来解释 “sell work, not software”，Claude Code 可以和 Factory Droids、OpenAI Codex、XBOW pentesting agent 放在同一组里：它们都不是卖一个按钮，而是让 AI 接管一个可验证工作流程的一部分。
 
 **来源边界**：Cherny 的个人 workflow 不能直接外推为整个软件行业的平均生产方式；Business Insider 也注明 Anthropic 未对其报道发表评论。[S14] 正文写作时应避免把“几千个 sub-agents”写成 Anthropic 官方产品承诺。
 
@@ -240,7 +220,7 @@ Hassabis 的出场为大会提供了另一种权威性：不是只来自创业�
 
 这使 Hassabis 的 AGI 叙事与红杉的 “work” 叙事形成不同角度的呼应。红杉关注 agent 如何进入服务市场和工作流；DeepMind 的科学案例则说明 AI 的高价值任务不只在企业软件，而在 drug discovery、材料、生命科学和基础研究。
 
-**行业意义**：Hassabis 这一节可以作为“AI 从软件生产力进入科学生产力”的桥梁。若 Brockman 和 Cherny 讲的是工程组织的注意力瓶颈，Hassabis 讲的是科学发现的时间尺度可能被压缩。
+**放到我的判断里**：Hassabis 这一节可以作为“AI 从软件生产力进入科学生产力”的桥梁。若 Brockman 和 Cherny 讲的是工程组织的注意力瓶颈，Hassabis 讲的是科学发现的时间尺度可能被压缩。
 
 **来源边界**：“Three quarters of the way to AGI”和“AGI by 2030”属于 Hassabis 在对话中的判断或节目说明概括，不是可实验验证的进度条。本文只把它们处理为嘉宾观点，不写成既成事实。
 
@@ -271,11 +251,11 @@ Jim Fan 的发言把大会从软件 agent 推向机器人。按照公开摘要�
 - **EgoScale**：公开摘要称其与大规模人类第一视角视频和机器人 dexterity scaling law 有关，需核验具体数据与论文来源。[S27]
 - **DreamDojo**：公开摘要称其为 end-to-end neural physics engine，用于在模拟中扩展 RL；需二次核验。[S27]
 
-这组概念的行业意义在于：机器人不是单纯把 LLM 装进机器身体，而是需要新的数据飞轮、新的模拟环境、新的动作表示和安全验证机制。它与大会中 Waymo 的自动驾驶、Flapping Airplanes 的数据效率、Unconventional AI 的计算效率构成相互补充：AI 进入物理世界后，瓶颈从“语言理解”变成“世界建模、动作学习、数据采集、仿真真实性和安全责任”。
+放到我的判断里，这组概念说明：机器人不是单纯把 LLM 装进机器身体，而是需要新的数据飞轮、新的模拟环境、新的动作表示和安全验证机制。它与大会中 Waymo 的自动驾驶、Flapping Airplanes 的数据效率、Unconventional AI 的计算效率构成相互补充：AI 进入物理世界后，瓶颈从“语言理解”变成“世界建模、动作学习、数据采集、仿真真实性和安全责任”。
 
-**行业意义**：Jim Fan 的 talk 可以被放在“AI 从屏幕走向物理世界”的第一节。它更偏前沿研究路线，Waymo 则提供已经商业化运行多年的物理世界部署经验。
+**放到我的判断里**：Jim Fan 的 talk 可以被放在“AI 从屏幕走向物理世界”的第一节。它更偏前沿研究路线，Waymo 则提供已经商业化运行多年的物理世界部署经验。
 
-**来源边界**：由于可访问资料主要是视频标题、公开摘要和社交媒体转述，具体术语、时间码和技术细节必须在后续修订时回看 YouTube 原视频核验。本文将其作为“公开转述的技术线索”，不作为完整 transcript 引用。
+**来源边界**：由于可访问资料主要是视频标题、公开摘要和社交媒体转述，具体术语、时间码和技术细节必须在后续修订时回看 YouTube 原视频核验。这里把它作为“公开转述的技术线索”，不作为完整 transcript 引用。
 
 ---
 
@@ -299,7 +279,7 @@ Waymo 这场对话提供了大会中最成熟的“物理世界 AI”样本。Se
 
 这并不必然推翻 Waymo 在 AI Ascent 上的叙事，反而使其更有资料价值：自动驾驶是 long-horizon physical agent 的真实压力测试。它已经不是 demo，也不是只在沙盒里跑的机器人；它面对的是城市交通、施工、天气、传感器遮挡、乘客体验、监管、召回和公众安全。
 
-**行业意义**：Waymo 是大会中“agent 已经在物理世界交付服务”的最强案例之一。它说明 long-horizon agent 不是只有网页浏览或写代码，真正高风险、高价值的 agent 需要 sensor stack、world model、simulator、critic、安全评估、运营体系和监管接口共同构成。
+**放到我的判断里**：Waymo 是大会中“agent 已经在物理世界交付服务”的最强案例之一。它说明 long-horizon agent 不是只有网页浏览或写代码，真正高风险、高价值的 agent 需要 sensor stack、world model、simulator、critic、安全评估、运营体系和监管接口共同构成。
 
 **来源边界**：Waymo 的安全数据来自公司自有统计与其定义的 human benchmark，虽然有方法说明，但仍应注明口径。Reuters 报道提供了运营风险和召回边界，适合放在“反例 / 不确定性 / 现实约束”部分。[S16][S17][S18]
 
@@ -329,7 +309,7 @@ AI Ascent 上的 Starcloud talk 标题是 “Why the Cheapest Compute Will Be in
 2. **冷却**：真空中的 radiative cooling 与地面水冷 / 风冷逻辑不同，散热设计是核心工程问题；
 3. **经济性**：只有当发射成本下降到某个阈值，轨道数据中心才可能从概念变成成本优势。[S20][S21]
 
-**行业意义**：Starcloud 代表了红杉大会中“基础设施想象力”的一端。它说明 AI 产业对算力的需求已经把创业叙事推向能源地理学：不是只买更多 GPU，而是重新选择计算发生的位置。
+**放到我的判断里**：Starcloud 代表了红杉大会中“基础设施想象力”的一端。它说明 AI 产业对算力的需求已经把创业叙事推向能源地理学：不是只买更多 GPU，而是重新选择计算发生的位置。
 
 **来源边界**：Starcloud 的长期计划仍高度前瞻。88,000 星座、2028/2029 成本竞争、近万亿美元 CapEx 等属于公司愿景或媒体报道中的规划，不等同已实现能力。本文把“已发射 Starcloud-1”“已融资”“已公布合作”与“十年内主要计算上天”分开处理。
 
@@ -359,7 +339,7 @@ AI Ascent 中 Ricursive 的新意，在于把 AlphaChip 从单一“用 RL 做 f
 - Ricursive 试图让芯片设计自动化；
 - 如果软件、模型和硬件共同进入 agentic loop，AI 基础设施的边界会重新打开。
 
-**行业意义**：Ricursive 可以被放入“AI 基础设施的递归飞轮”板块。它不是单纯半导体公司，也不是单纯 AI 应用，而是试图把 EDA、芯片架构、模型需求和验证系统组织成智能体工作流。
+**放到我的判断里**：Ricursive 可以被放入“AI 基础设施的递归飞轮”板块。它不是单纯半导体公司，也不是单纯 AI 应用，而是试图把 EDA、芯片架构、模型需求和验证系统组织成智能体工作流。
 
 **来源边界**：AlphaChip 的官方影响有 Google DeepMind 资料支持；Ricursive 的三阶段商业路线目前主要来自 Sequoia 公司页和公开社交转述，仍需要完整视频 transcript 进一步核验。另需注意，AlphaChip 相关学术争议与方法学讨论存在，但超出本次大会报道主线；本文涉及“superhuman chip layout”措辞时，均按 DeepMind 官方说法处理，而非独立验证。
 
@@ -383,7 +363,7 @@ GV 的文章更直接地解释了投资 thesis：当主流 AI 产业把注意力
 
 公开视频标题中的 “100,000x Less Data” 指向一个关键问题：如果搜索、代码等领域的数据相对丰富，机器人、科学、金融、供应链、专业工业流程等领域的数据则可能稀缺。下一代 AI 如果只依赖互联网级数据规模，可能很难进入这些长尾、高价值、数据贫乏领域。
 
-**行业意义**：Flapping Airplanes 不是大会中信息最完整的子事件，但它在结构上很重要。它提醒读者：agent 和 AGI 叙事不只需要更强模型，也需要解决样本效率问题。若不能显著提高数据效率，AI 进入物理世界、科学实验和小样本企业流程时会受到根本限制。
+**放到我的判断里**：Flapping Airplanes 不是大会中信息最完整的子事件，但它在结构上很重要。它提醒我：agent 和 AGI 叙事不只需要更强模型，也需要解决样本效率问题。若不能显著提高数据效率，AI 进入物理世界、科学实验和小样本企业流程时会受到根本限制。
 
 **来源边界**：公开视频具体技术路线、是否涉及 custom VM、重新思考 loss function / gradient descent 等，需要回看视频或获取 transcript；本文只把这些作为后续核验线索。已确认的是：该公司被 Sequoia、GV、Index 等投资方公开定义为面向 data-efficiency problem 的 frontier / foundational AI research lab。[S24][S25][S26]
 
@@ -406,7 +386,7 @@ Unconventional 官方文章的论点可以概括为：未来 AI 的能源瓶颈�
 
 A16z 的解释更适合补充技术背景：AI 模型是概率性的，但 GPU 和数字处理器不是；GPU 把概率分布表示为浮点数组并进行高效数字运算，这非常强大，但仍是一种昂贵抽象。Unconventional 试图用 analog 和 mixed-signal 设计，把概率分布存储或表达在底层物理 substrate 中，而不是只用数字近似。[S30]
 
-**行业意义**：Unconventional AI 与 Starcloud 一起说明，AI Ascent 2026 的基础设施讨论已经远远超出“买多少 GPU”。一个方向是寻找新位置、新能源和新冷却方式；另一个方向是重新设计计算本身。两者都来自同一个压力源：如果 agent、science AI 和 physical AI 真正大规模部署，能源和计算效率会成为产业瓶颈。
+**放到我的判断里**：Unconventional AI 与 Starcloud 一起说明，AI Ascent 2026 的基础设施讨论已经远远超出“买多少 GPU”。一个方向是寻找新位置、新能源和新冷却方式；另一个方向是重新设计计算本身。两者都来自同一个压力源：如果 agent、science AI 和 physical AI 真正大规模部署，能源和计算效率会成为产业瓶颈。
 
 **来源边界**：Analog / mixed-signal / physics-based computing 的长期可扩展性并未被本次大会证明。a16z 自身也承认这是“ambitious bet”，并提到 analog computers 过去面临 scaling challenges。[S30] 因此本文把它作为高风险高潜力方向处理，而不是已确定替代 GPU 的路线。
 
@@ -432,7 +412,7 @@ AI Ascent 公开视频的标题 “Inside the Rise of Autonomous AI Hackers” �
 
 XBOW 的重要性在于：安全测试具有高 verifiability。漏洞能否被复现、exploit 是否有效、报告是否能修复，这些都能形成相对明确的验证回路。它因此成为 Karpathy 所说“能验证的工作可被自动化”的典型场景。
 
-**行业意义**：XBOW 是 AI Ascent 2026 中“AI 直接交付专业服务”的强案例。它支撑了红杉在《Generative AI’s Act o1》和《2026: This is AGI》中的判断：AI 应用会进入服务市场，按结果或工作收费，而不只是卖软件席位。[S5][S6]
+**放到我的判断里**：XBOW 是 AI Ascent 2026 中“AI 直接交付专业服务”的强案例。它支撑了红杉在《Generative AI’s Act o1》和《2026: This is AGI》中的判断：AI 应用会进入服务市场，按结果或工作收费，而不只是卖软件席位。[S5][S6]
 
 **来源边界**：HackerOne 排名和 XBOW 的具体漏洞案例应继续查验 HackerOne 原始榜单或官方说明。Northzone 与 Sequoia 均是投资相关方，存在正向叙事动机；第三方视频摘要中提到的具体漏洞案例不应在本文中作为唯一证据。
 
@@ -454,7 +434,7 @@ ElevenLabs 官方 2026 年 2 月融资公告提供了更硬的商业背景：公
 
 官网产品页进一步说明 ElevenLabs 已经不是单纯 text-to-speech 工具。其 ElevenAgents 可配置、部署和监控 voice / chat agents，支持 70+ languages，并包括 omnichannel agents、analytics、testing、guardrails 和 workflows。这些功能说明，voice AI 正在从生成媒体内容走向 agent 操作界面。[S35]
 
-**行业意义**：ElevenLabs 支撑的是“agent interface”这条线。文本界面对工程师和知识工作者很强，但如果 agent 要进入客服、销售、政府服务、机器人、车载系统、可穿戴设备和家庭场景，语音可能成为更自然的入口。它把 AI 从“屏幕上的助手”推向“环境中的交互层”。
+**放到我的判断里**：ElevenLabs 支撑的是“agent interface”这条线。文本界面对工程师和知识工作者很强，但如果 agent 要进入客服、销售、政府服务、机器人、车载系统、可穿戴设备和家庭场景，语音可能成为更自然的入口。它把 AI 从“屏幕上的助手”推向“环境中的交互层”。
 
 **来源边界**：Apple 节目说明中的 “over $400M in revenue” 仍需进一步确认口径，是 revenue、run-rate revenue 还是 ARR。ElevenLabs 官方融资公告确认 2025 年 ARR 超过 3.3 亿美元，但不等于 2026 年实时收入。[S34]
 
@@ -520,7 +500,7 @@ AI Ascent 2026 的后半组材料显示，红杉已经把 AI 基础设施问题�
 
 这些方向都不确定，但共同说明一点：当 AI 从聊天、代码、客服扩展到科学、机器人、自动驾驶、企业工作和持续运行 agent，基础设施不再只是云厂商资本开支问题，而会成为创业公司重新切入的深水区。
 
-### 6.6 本次大会的最大行业意义：投资机构版本的 AI 产业地图
+### 6.6 放到我的判断里：投资机构版本的 AI 产业地图
 
 AI Ascent 2026 最适合被理解为 **Sequoia 版本的 2026 AI 产业地图**。
 
@@ -588,6 +568,16 @@ AI Ascent 2026 最适合被理解为 **Sequoia 版本的 2026 AI 产业地图**�
 | 视频 | Why the Brain Computes 1,000,000x More Efficiently Than A GPU: Unconventional AI’s Naveen Rao | 公开视频；大会 2026-04-20 | https://www.youtube.com/watch?v=Zw1J5pJJMGw | energy bottleneck、biology-scale efficiency、analog / mixed-signal / physics-based computing | 公司官方 + a16z 投资文章支持基础论点；技术兑现仍高不确定 |
 
 ---
+
+## 资料口径
+
+这篇基于 Sequoia 官方页面、官方公开视频、嘉宾本人文章、公司官方资料与可信媒体报道整理。大会日期、地点、届数、参会规模和主办方框架以 Sequoia 官方 AI Ascent 2026 页面为主来源。[S1]
+
+涉及 AGI、商业指标、技术路线和未来预测的内容，我尽量区分大会事实、嘉宾观点、会外背景、媒体报道和仍待核验信息。“AGI 已经到来”“AGI 已完成 70%-80% / 3/4”这类说法属于红杉或嘉宾的功能性定义、投资叙事或个人判断，不写成行业共识。
+
+部分 YouTube 视频的完整 transcript 未能在公开网页中直接核验。除 Karpathy 有本人会后总结、Sequoia podcast 页面有较完整节目说明、XBOW / Starcloud 早期 Training Data 访谈有 transcript 外，若使用视频简介、搜索摘要、LinkedIn 转述或第三方摘要，我会按对应来源口径处理。
+
+正文配图来自真实来源图片或公开视频缩略图线索，不使用 AI 生成图；图片均保留来源说明。
 
 ## 核验边界与仍待确认的信息
 

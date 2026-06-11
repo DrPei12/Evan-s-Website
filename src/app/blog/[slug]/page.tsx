@@ -236,7 +236,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             className="inline-flex items-center gap-2 text-sm font-semibold text-accent-600 underline decoration-accent-200 underline-offset-4 hover:text-accent-700 dark:text-accent-400"
           >
             <FileText size={16} />
-            <LocalizedText en="Markdown version for agents" zh="面向 Agent 的 Markdown 版本" />
+            <LocalizedText en="View Markdown" zh="查看 Markdown 版本" />
           </a>
         </div>
       </section>

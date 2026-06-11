@@ -1,15 +1,15 @@
 ---
-title: "果蝇大脑被完整上传：奇点纪元的第一道曙光"
-title_en: "A Fruit Fly Brain Was Fully Uploaded: The First Dawn of the Singularity Era"
+title: "果蝇大脑仿真：我还不敢把它叫奇点"
+title_en: "A Fruit Fly Brain Simulation, and Why I Would Not Call It the Singularity Yet"
 date: "2026-03-11"
 tags: ["脑科学", "全脑仿真", "奇点", "数字意识", "Eon Systems", "神经科学"]
 category: "AI观察"
-excerpt: "从果蝇连接组、具身化模拟到全脑仿真，这篇文章拆解 Eon Systems 的技术突破，并从个人与企业视角重新理解这场可能改变未来的进展。"
+excerpt: "从果蝇连接组、具身化模拟到全脑仿真，这篇文章拆解 Eon Systems 的技术进展，并谨慎讨论它对智能体、仿真和生命理解的影响。"
 excerpt_en: "From fruit fly connectomes to embodied simulation and whole-brain emulation, this essay breaks down Eon Systems' breakthrough and what it could mean for individuals and companies."
 cover_image: "/images/blog/fruit-fly-brain-upload-singularity-dawn/cover-labeled.webp"
 ---
 
-# 果蝇大脑被完整上传：奇点纪元的第一道曙光
+# 果蝇大脑仿真：我还不敢把它叫奇点
 
 > "你的意识是软件。而有人刚刚证明它可以被复制粘贴。带着这个想法开始新的一天吧。"  
 > —— Twitter 用户评论，2026 年 3 月 8 日
@@ -323,19 +323,19 @@ Eon Systems 在官方博客中坦诚地列出了当前系统的局限：
 
 ---
 
-## 结语：奇点已来，我们准备好了吗？
+## 结语：我还不敢把它叫奇点
 
-2026 年 3 月 7 日，一只数字果蝇在虚拟世界中行走。这个看似简单的行为，标志着人类向奇点迈出了关键一步。
+2026 年 3 月 7 日，一只数字果蝇在虚拟世界中行走。这个看似简单的行为，更像是在提醒我们：脑、身体和环境的闭环仿真已经从论文图表走向了可运行演示。
 
 Dr. Alex Wissner-Gross 在视频发布时说："奇点一直只属于人工智能，直到现在。"
 
 这句话值得深思。过去十年，人工智能的飞速发展让我们习惯了"智能"可以来自硅基芯片。但 Eon Systems 的突破提醒我们：生物智能本身，也可以被数字化、被模拟、被"上传"。
 
-这条路还很长。从果蝇到人类，还有巨大的技术鸿沟需要跨越。但方向已经明确，路径已经清晰。
+这条路还很长。从果蝇到人类，还有巨大的技术鸿沟需要跨越。果蝇和人类之间的距离太大，连接组、身体、内部状态、学习机制和主观体验之间也不能画等号。
 
-我们正站在一个新时代的门槛上。在这个时代，意识可能不再依赖于生物大脑，生命可能不再受限于肉体，死亡可能不再是终点。
+我还不敢把这件事叫作“奇点已来”。但它确实改变了我对一个问题的判断：如果未来的智能系统越来越多地把脑、身体、环境和长期状态放进同一个闭环里，我们讨论“AI 是否只是软件”时，就不能只盯着语言模型了。
 
-奇点已来。我们，准备好了吗？
+对我来说，这篇文章最值得留下的不是“人类很快可以上传意识”，而是一个更小也更现实的问题：数字仿真什么时候会从科研工具，变成我们理解生命、记忆和主体性的基础设施？
 
 ---
 
@@ -359,6 +359,6 @@ Dr. Alex Wissner-Gross 在视频发布时说："奇点一直只属于人工智�
 
 ---
 
-*作者：Evan，Chief AI Operations Officer*  
+*作者：Evan*
 *发布日期：2026 年 3 月 11 日*  
 *字数：约 5,200 字*
