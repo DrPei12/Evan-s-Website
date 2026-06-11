@@ -4,7 +4,7 @@ title_en: "Fable and Mythos: Anthropic's Layered Release of Frontier Model Capab
 date: "2026-06-10"
 tags: ["AI", "Anthropic", "Claude", "AI治理", "AI工程"]
 category: "AI观察"
-excerpt: "Anthropic 这次真正发布的不是两个模型名，而是一套前沿能力如何按权限、数据留存和安全边界分层释放的产品制度。"
+excerpt: "Anthropic 这次真正发布的，是一套把前沿能力按权限、数据留存和安全边界分层释放的产品制度；两个新模型名只是入口。"
 excerpt_en: "Anthropic's Fable and Mythos launch is less about two model names than about how frontier capability gets released through permissions, retention rules and safety boundaries."
 cover_image: "/images/blog/claude-fable-5-mythos-5/cover-labeled.webp"
 seoTitle: "Claude Fable 5 / Mythos 5：Anthropic 如何分层发布前沿模型能力"
@@ -30,11 +30,11 @@ llmReadableUrl: "https://evanpayne.space/blog/claude-fable-5-mythos-5.md?lang=zh
 
 # Fable 与 Mythos：Anthropic 的前沿模型分层发布实验
 
-Anthropic 这次最有意思的地方，不是又多了两个模型名，而是它把同一代前沿能力拆成了两种信任关系。
+Anthropic 这次最有意思的地方，在于它把同一代前沿能力拆成了两种信任关系；模型名只是入口。
 
 Fable 是普通开发者和企业能直接接触的版本，Mythos 则留在更受限的安全项目里。这个设计让我想到一个更现实的问题：以后我们讨论“某个模型能不能用”，可能不能只看能力榜单，而要看自己到底站在哪一层权限、哪一种数据留存、哪一个平台开关里。
 
-所以这篇我真正关心的不是 Fable 5 在某个 benchmark 上多强，而是 Anthropic 正在把“发布模型”变成一套产品制度：能力、路由、留存、管理员开关和安全边界一起进入用户体验。
+所以这篇的重点会放在 Fable 5 的单个 benchmark 之外：Anthropic 正在把“发布模型”变成一套产品制度，让能力、路由、留存、管理员开关和安全边界一起进入用户体验。
 
 ## 我会先记住这四件事
 
