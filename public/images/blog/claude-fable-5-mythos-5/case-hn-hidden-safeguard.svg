@@ -23,7 +23,7 @@
   <rect x="70" y="58" width="1300" height="642" rx="10" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.10)"/>
   <text class="sub" x="112" y="118">案例 2｜开发者信任问题</text>
   <text class="title" x="112" y="178">如果 Fable 5 悄悄变弱，用户怎么知道？</text>
-  <text class="sub" x="112" y="224">HN 争议的核心不是“该不该有安全策略”，而是不可见干预会让失败原因无法审计。</text>
+  <text class="sub" x="112" y="224">HN 争议的核心在于：安全策略可以存在，但干预需要留下可审计的失败信号。</text>
 
   <rect class="panel" x="112" y="300" width="276" height="176" rx="8"/>
   <text class="head" x="136" y="358">用户提出请求</text>
@@ -51,5 +51,5 @@
 
   <rect x="112" y="548" width="1218" height="78" rx="8" fill="rgba(240,123,114,0.13)" stroke="rgba(240,123,114,0.34)"/>
   <text class="body" x="136" y="585">读法：这就是 “If Claude Fable stops helping you, you'll never know” 引发共鸣的原因。</text>
-  <text class="small" x="136" y="618">开发者不是反对安全边界，而是要求失败模式可见、可解释、可申诉。</text>
+  <text class="small" x="136" y="618">开发者能接受安全边界，关键是失败模式要可见、可解释、可申诉。</text>
 </svg>

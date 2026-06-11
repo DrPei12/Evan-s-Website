@@ -37,7 +37,7 @@
   <text class="head" x="572" y="395">Datasette Agent</text>
   <text class="body" x="572" y="440">把 ask_user() 加入 agent 流程，</text>
   <text class="body" x="572" y="472">让工具调用可以暂停、提问、继续。</text>
-  <text class="small" x="572" y="520">重点：不是补全代码，而是改工作流</text>
+  <text class="small" x="572" y="520">重点：从补全代码走向改工作流</text>
 
   <rect class="panel" x="984" y="288" width="345" height="262" rx="8"/>
   <rect x="1008" y="314" width="96" height="38" rx="8" fill="#8fb7ff"/>
@@ -50,5 +50,5 @@
   <path class="line" d="M457 420 C496 420 509 420 548 420"/>
   <path class="line" d="M893 420 C932 420 945 420 984 420"/>
   <rect x="112" y="596" width="1217" height="56" rx="8" fill="rgba(126,217,195,0.13)" stroke="rgba(126,217,195,0.32)"/>
-  <text class="body" x="136" y="632">读法：这个案例不是 benchmark，而是说明 Fable 5 在“真实项目维护 + 工具闭环 + 高 token 成本”里的实际形状。</text>
+  <text class="body" x="136" y="632">读法：这个案例不承担 benchmark 角色，它说明 Fable 5 在真实项目、工具闭环和高 token 成本里的形状。</text>
 </svg>
