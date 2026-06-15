@@ -190,9 +190,9 @@ export const messages = {
     },
     hero: {
       greeting: '你好，我是',
-      tagline: '把复杂工作流变成可用软件的 AI Agent 构建者。',
+      tagline: '一名 AI Agent builder，擅长将繁复的工作流，沉淀为可落地的产品。',
       subtitle:
-        '我关注开发者工具、RAG 系统和自动化产品，重点不是炫技，而是让 AI 可靠到足以服务真实用户。',
+        '我关注前沿AI研究、开发者工具和RAG 系统，重点不是炫技，而是让 AI 足够可靠，真正托举真实的用户与场景。',
       focusAreas: ['Agent 工作流', 'RAG 产品', '开发者工具'],
       viewProjects: '查看项目',
       contactMe: '联系我',
@@ -200,7 +200,7 @@ export const messages = {
     },
     home: {
       featuredEyebrow: '精选作品',
-      featuredTitle: '真正解决问题的项目',
+      featuredTitle: '项目案例',
       featuredDescription:
         '这些项目展示了我的构建方式：从工作流出发，让 AI 变得有用，并把界面做得足够简单，能被长期使用。',
       featuredCta: '查看全部项目',
