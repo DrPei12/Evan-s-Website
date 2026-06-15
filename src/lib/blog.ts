@@ -2,9 +2,9 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 
-import { getBlogCategoryKey } from '@/lib/blogCategories';
-import { getFileLastModified } from '@/lib/fileModified';
-import { siteUrl } from '@/lib/site';
+import { getBlogCategoryKey } from './blogCategories.ts';
+import { getFileLastModified } from './fileModified.ts';
+import { siteUrl } from './site.ts';
 
 const blogDirectory = path.join(process.cwd(), 'content', 'blog');
 export const DEFAULT_BLOG_COVER_IMAGE = '/images/blog/default-cover.svg';

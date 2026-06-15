@@ -22,6 +22,7 @@ export default function Navbar() {
     { name: t.navbar.about, href: '/about' },
     { name: t.navbar.projects, href: '/projects' },
     { name: t.navbar.blog, href: '/blog' },
+    { name: t.navbar.knowledge, href: '/knowledge', beta: true },
     { name: t.navbar.contact, href: '/contact' },
   ]
 
@@ -81,15 +82,20 @@ export default function Navbar() {
           <div className="hidden md:flex items-center space-x-8">
             {navItems.map((item) => (
               <Link
-                key={item.name}
+                key={item.href}
                 href={item.href}
-                className={`relative text-sm font-medium transition-colors duration-200 ${
+                className={`relative inline-flex items-center gap-1.5 text-sm font-medium transition-colors duration-200 ${
                   pathname === item.href
                     ? 'text-accent-500'
                     : 'text-gray-600 dark:text-gray-300 hover:text-accent-500 dark:hover:text-accent-400'
                 }`}
               >
                 {item.name}
+                {item.beta && (
+                  <span className="rounded-full bg-accent-500/10 px-1.5 py-0.5 text-[9px] font-bold uppercase leading-none tracking-wide text-accent-500 dark:bg-accent-500/15 dark:text-accent-300">
+                    beta
+                  </span>
+                )}
                 {pathname === item.href && (
                   <motion.div
                     layoutId="navbar-indicator"
@@ -160,15 +166,20 @@ export default function Navbar() {
             <div className="px-4 py-4 space-y-2">
               {navItems.map((item) => (
                 <Link
-                  key={item.name}
+                  key={item.href}
                   href={item.href}
-                  className={`block px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                     pathname === item.href
                       ? 'bg-accent-50 dark:bg-accent-900/20 text-accent-500'
                       : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
                   }`}
                 >
                   {item.name}
+                  {item.beta && (
+                    <span className="rounded-full bg-accent-500/10 px-1.5 py-0.5 text-[9px] font-bold uppercase leading-none tracking-wide text-accent-500 dark:bg-accent-500/15 dark:text-accent-300">
+                      beta
+                    </span>
+                  )}
                 </Link>
               ))}
             </div>
