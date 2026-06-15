@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">模型越会自己做事，SOP 越要往上层写</title>
+  <desc id="desc">A visual map showing workflow prompts moving upward into goals, boundaries, acceptance criteria, and judgment.</desc>
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fbff"/>
+      <stop offset="0.55" stop-color="#eef7f5"/>
+      <stop offset="1" stop-color="#fff6e8"/>
+    </linearGradient>
+    <linearGradient id="goal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#115e59"/>
+      <stop offset="1" stop-color="#2563eb"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-25%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#0f172a" flood-opacity="0.16"/>
+    </filter>
+    <marker id="arrow" markerWidth="18" markerHeight="18" refX="15" refY="9" orient="auto" markerUnits="strokeWidth">
+      <path d="M 2 2 L 16 9 L 2 16 z" fill="#334155"/>
+    </marker>
+    <style>
+      .title { font: 900 62px "Microsoft YaHei", "PingFang SC", "Noto Sans SC", Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 600 30px "Microsoft YaHei", "PingFang SC", "Noto Sans SC", Arial, sans-serif; fill: #475569; }
+      .label { font: 800 30px "Microsoft YaHei", "PingFang SC", "Noto Sans SC", Arial, sans-serif; fill: #0f172a; }
+      .small { font: 600 23px "Microsoft YaHei", "PingFang SC", "Noto Sans SC", Arial, sans-serif; fill: #475569; }
+      .chip { font: 800 22px "Microsoft YaHei", "PingFang SC", "Noto Sans SC", Arial, sans-serif; fill: #ffffff; }
+    </style>
+  </defs>
+  <rect width="1600" height="900" fill="url(#paper)"/>
+  <path d="M90 760 C240 665, 335 710, 470 590 C650 430, 785 448, 965 300 C1115 176, 1270 178, 1500 110" fill="none" stroke="#d7b46a" stroke-width="28" stroke-linecap="round" opacity="0.16"/>
+  <path d="M120 775 C300 670, 430 680, 610 530 C760 405, 930 420, 1090 285 C1225 172, 1360 165, 1505 98" fill="none" stroke="#0f766e" stroke-width="8" stroke-linecap="round" opacity="0.55"/>
+
+  <text x="100" y="118" class="title">模型越会自己做事</text>
+  <text x="100" y="166" class="subtitle">SOP 越要从步骤控制，上移到目标、边界、验收与判断</text>
+
+  <g filter="url(#shadow)">
+    <rect x="95" y="250" width="410" height="292" rx="34" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/>
+    <rect x="95" y="250" width="410" height="18" rx="34" fill="#64748b"/>
+    <text x="300" y="325" text-anchor="middle" class="label">过去的 prompt</text>
+    <text x="300" y="371" text-anchor="middle" class="small">拆步骤 / 锁路径 / 防跑偏</text>
+    <text x="150" y="434" class="small">1. 先读文件</text>
+    <text x="150" y="475" class="small">2. 再执行任务</text>
+    <text x="150" y="516" class="small">3. 最后汇报</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="595" y="198" width="420" height="398" rx="38" fill="#ffffff" stroke="#99c9c3" stroke-width="3"/>
+    <rect x="595" y="198" width="420" height="18" rx="38" fill="#0f766e"/>
+    <text x="805" y="278" text-anchor="middle" class="label">强模型协作</text>
+    <text x="805" y="324" text-anchor="middle" class="small">规划 / 调工具 / 验证 / 修复</text>
+    <rect x="675" y="380" width="260" height="62" rx="31" fill="#e6f5f2" stroke="#8ec8bd" stroke-width="2"/>
+    <text x="805" y="421" text-anchor="middle" class="small">agentic loop</text>
+    <path d="M705 505 C735 470, 870 470, 905 505" fill="none" stroke="#0f766e" stroke-width="5" marker-end="url(#arrow)"/>
+    <path d="M905 530 C872 565, 735 565, 705 530" fill="none" stroke="#0f766e" stroke-width="5" marker-end="url(#arrow)"/>
+    <text x="805" y="523" text-anchor="middle" class="small">目标驱动</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1110" y="232" width="395" height="334" rx="38" fill="url(#goal)" stroke="#1e3a8a" stroke-width="3"/>
+    <text x="1307" y="314" text-anchor="middle" class="chip" font-size="34">新的 SOP</text>
+    <text x="1307" y="366" text-anchor="middle" class="chip">目标是什么？</text>
+    <text x="1307" y="414" text-anchor="middle" class="chip">边界在哪里？</text>
+    <text x="1307" y="462" text-anchor="middle" class="chip">怎样才算好？</text>
+    <text x="1307" y="510" text-anchor="middle" class="chip">谁来审查风险？</text>
+  </g>
+
+  <path d="M510 395 L585 395" stroke="#334155" stroke-width="7" stroke-linecap="round" marker-end="url(#arrow)"/>
+  <path d="M1020 395 L1095 395" stroke="#334155" stroke-width="7" stroke-linecap="round" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="98" y="686" width="282" height="58" rx="29" fill="#0f766e"/>
+    <text x="239" y="723" text-anchor="middle" class="chip">Prompt Engineering</text>
+    <rect x="408" y="686" width="116" height="58" rx="29" fill="#2563eb"/>
+    <text x="466" y="723" text-anchor="middle" class="chip">Skills</text>
+    <rect x="552" y="686" width="92" height="58" rx="29" fill="#d97706"/>
+    <text x="598" y="723" text-anchor="middle" class="chip">SOP</text>
+    <rect x="672" y="686" width="230" height="58" rx="29" fill="#334155"/>
+    <text x="787" y="723" text-anchor="middle" class="chip">验收标准</text>
+  </g>
+
+  <text x="100" y="820" class="subtitle">价值没有消失，只是从“告诉模型每一步怎么走”变成“定义什么叫抵达”。</text>
+</svg>
