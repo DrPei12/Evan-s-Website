@@ -13,6 +13,7 @@ import {
 } from '@/components/BlogLocalizedText'
 import BlogCategoryLabel, { BlogTagLabel } from '@/components/BlogCategoryLabel'
 import BlogRelatedPosts from '@/components/BlogRelatedPosts'
+import FableSopInteractive from '@/components/blog/FableSopInteractive'
 import MarkdownContent from '@/components/MarkdownContent'
 import {
   getBlogPost,
@@ -248,6 +249,12 @@ export default async function BlogPostPage({ params }: PageProps) {
             alt={post.title}
             className="blog-cover-image"
           />
+        </div>
+      )}
+
+      {post.slug === 'ai-sop-skills-after-fable5' && (
+        <div className="mx-auto max-w-5xl px-4">
+          <FableSopInteractive />
         </div>
       )}
 

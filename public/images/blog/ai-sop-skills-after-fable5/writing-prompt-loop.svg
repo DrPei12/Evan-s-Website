@@ -1,0 +1,46 @@
+<svg width="1200" height="675" viewBox="0 0 1200 675" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">写 Blog 和写 Prompt 都是在外化判断</title>
+  <desc id="desc">一张浅色循环图，展示模糊判断如何通过语言表达、外部结果和反思校准变成认知资产。</desc>
+  <rect width="1200" height="675" rx="32" fill="#FCFFFD"/>
+  <rect x="56" y="54" width="1088" height="567" rx="28" fill="#FFFFFF" stroke="#D1FAE5" stroke-width="2"/>
+
+  <text x="96" y="118" fill="#064E3B" font-family="Inter, Segoe UI, sans-serif" font-size="42" font-weight="800">Blog 和 Prompt 是同一种训练</text>
+  <text x="98" y="158" fill="#475569" font-family="Inter, Segoe UI, sans-serif" font-size="20">它们都把脑内隐性判断变成可审查、可复用、可迭代的语言结构。</text>
+
+  <circle cx="600" cy="363" r="128" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="600" y="349" text-anchor="middle" fill="#065F46" font-family="Inter, Segoe UI, sans-serif" font-size="28" font-weight="800">认知资产</text>
+  <text x="600" y="385" text-anchor="middle" fill="#166534" font-family="Inter, Segoe UI, sans-serif" font-size="20">判断力可以被写下来</text>
+
+  <path d="M354 242C430 162 565 128 690 154" stroke="#38BDF8" stroke-width="8" stroke-linecap="round"/>
+  <path d="M664 133L712 159L670 191" stroke="#38BDF8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M818 228C904 305 928 430 866 521" stroke="#22C55E" stroke-width="8" stroke-linecap="round"/>
+  <path d="M901 503L852 540L844 479" stroke="#22C55E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M736 563C613 612 464 583 372 488" stroke="#F59E0B" stroke-width="8" stroke-linecap="round"/>
+  <path d="M379 531L352 466L421 482" stroke="#F59E0B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M316 435C270 343 280 271 334 211" stroke="#0EA5E9" stroke-width="8" stroke-linecap="round"/>
+  <path d="M291 225L350 194L347 260" stroke="#0EA5E9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g>
+    <rect x="146" y="250" width="238" height="116" rx="18" fill="#F0F9FF" stroke="#BAE6FD" stroke-width="2"/>
+    <text x="176" y="293" fill="#075985" font-family="Inter, Segoe UI, sans-serif" font-size="24" font-weight="800">模糊判断</text>
+    <text x="176" y="328" fill="#0369A1" font-family="Inter, Segoe UI, sans-serif" font-size="18">感觉已经想清楚了</text>
+  </g>
+
+  <g>
+    <rect x="493" y="176" width="258" height="116" rx="18" fill="#ECFDF5" stroke="#BBF7D0" stroke-width="2"/>
+    <text x="523" y="219" fill="#065F46" font-family="Inter, Segoe UI, sans-serif" font-size="24" font-weight="800">语言表达</text>
+    <text x="523" y="254" fill="#15803D" font-family="Inter, Segoe UI, sans-serif" font-size="18">写成 Blog 或 Prompt</text>
+  </g>
+
+  <g>
+    <rect x="813" y="328" width="238" height="116" rx="18" fill="#FFF7ED" stroke="#FED7AA" stroke-width="2"/>
+    <text x="843" y="371" fill="#9A3412" font-family="Inter, Segoe UI, sans-serif" font-size="24" font-weight="800">外部结果</text>
+    <text x="843" y="406" fill="#C2410C" font-family="Inter, Segoe UI, sans-serif" font-size="18">读者或模型会反馈漏洞</text>
+  </g>
+
+  <g>
+    <rect x="440" y="496" width="292" height="116" rx="18" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+    <text x="470" y="539" fill="#0F172A" font-family="Inter, Segoe UI, sans-serif" font-size="24" font-weight="800">反思校准</text>
+    <text x="470" y="574" fill="#475569" font-family="Inter, Segoe UI, sans-serif" font-size="18">补前提、改结构、沉淀范式</text>
+  </g>
+</svg>

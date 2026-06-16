@@ -540,6 +540,84 @@ code {
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4);
 }
 
+.fable-sop-radio {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fable-sop-detail,
+.fable-sop-progress,
+.fable-sop-marker {
+  display: none;
+}
+
+.fable-sop-node,
+.fable-sop-mobile-option {
+  opacity: 0.72;
+}
+
+#fable-sop-steps:checked ~ .fable-sop-header .fable-sop-tab-steps {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+}
+
+#fable-sop-contract:checked ~ .fable-sop-header .fable-sop-tab-contract {
+  border-color: #86efac;
+  background: #ecfdf5;
+  color: #047857;
+}
+
+#fable-sop-review:checked ~ .fable-sop-header .fable-sop-tab-review {
+  border-color: #fdba74;
+  background: #fff7ed;
+  color: #9a3412;
+}
+
+#fable-sop-steps:checked ~ .fable-sop-body .fable-sop-detail-steps,
+#fable-sop-contract:checked ~ .fable-sop-body .fable-sop-detail-contract,
+#fable-sop-review:checked ~ .fable-sop-body .fable-sop-detail-review,
+#fable-sop-steps:checked ~ .fable-sop-body .fable-sop-progress-steps,
+#fable-sop-contract:checked ~ .fable-sop-body .fable-sop-progress-contract,
+#fable-sop-review:checked ~ .fable-sop-body .fable-sop-progress-review,
+#fable-sop-steps:checked ~ .fable-sop-body .fable-sop-marker-steps,
+#fable-sop-contract:checked ~ .fable-sop-body .fable-sop-marker-contract,
+#fable-sop-review:checked ~ .fable-sop-body .fable-sop-marker-review {
+  display: block;
+}
+
+#fable-sop-steps:checked ~ .fable-sop-body .fable-sop-node-steps,
+#fable-sop-contract:checked ~ .fable-sop-body .fable-sop-node-contract,
+#fable-sop-review:checked ~ .fable-sop-body .fable-sop-node-review,
+#fable-sop-steps:checked ~ .fable-sop-body .fable-sop-mobile-steps,
+#fable-sop-contract:checked ~ .fable-sop-body .fable-sop-mobile-contract,
+#fable-sop-review:checked ~ .fable-sop-body .fable-sop-mobile-review {
+  opacity: 1;
+  box-shadow: 0 0 0 2px rgba(187, 247, 208, 0.75), 0 12px 28px rgba(15, 23, 42, 0.08);
+}
+
+#fable-sop-steps:checked ~ .fable-sop-body .fable-sop-progress-steps,
+#fable-sop-contract:checked ~ .fable-sop-body .fable-sop-progress-contract,
+#fable-sop-review:checked ~ .fable-sop-body .fable-sop-progress-review {
+  animation: fable-sop-trace 520ms ease-out;
+}
+
+@keyframes fable-sop-trace {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fable-sop-progress {
+    animation: none !important;
+  }
+}
+
 /* Ensure proper spacing for nested lists */
 .blog-content ul ul,
 .blog-content ol ol,
