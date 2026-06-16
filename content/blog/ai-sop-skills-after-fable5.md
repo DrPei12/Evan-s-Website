@@ -47,19 +47,19 @@ llmReadableUrl: "https://evanpayne.space/blog/ai-sop-skills-after-fable5.md?lang
 
 先把事实边界讲清楚。
 
-Anthropic 在 2026 年 6 月 9 日发布了 Claude Fable 5 和 Claude Mythos 5。官方把 Fable 5 描述为面向一般使用场景开放的 Mythos-class 模型，并称它在长周期任务、软件工程、知识工作、视觉、科学研究等方向有明显能力提升；Mythos 5 则是同一底层模型、在部分安全限制上不同、面向更受限访问场景的版本。几天之后，6 月 12 日，Anthropic 又发布声明，称因美国政府基于国家安全权限发出的指令，暂停客户访问 Fable 5 和 Mythos 5。[^anthropic-launch][^anthropic-suspend]
+Anthropic 在 2026 年 6 月 9 日发布了 Claude Fable 5 和 Claude Mythos 5。官方把 Fable 5 描述为面向一般使用场景开放的 Mythos-class 模型，并称它在长周期任务、软件工程、知识工作、视觉、科学研究等方向有明显能力提升；Mythos 5 则是同一底层模型、在部分安全限制上不同、面向更受限访问场景的版本。几天之后，6 月 12 日，Anthropic 又发布声明，称因美国政府基于国家安全权限发出的指令，暂停客户访问 Fable 5 和 Mythos 5（见 Anthropic 的 [发布公告](https://www.anthropic.com/news/claude-fable-5-mythos-5) 和 [暂停访问声明](https://www.anthropic.com/news/fable-mythos-access)）。
 
 所以 Fable 5 这件事不能只写成“又一个更强模型发布了”。能力提升到这个层级之后，访问权限、安全边界、数据保留、合规和控制机制，都会变成产品的一部分。模型不是一个单独的聪明大脑，而是一整套可以自主执行任务的系统。
 
 真正让我停下来想的，也是这个“自主执行”的部分。
 
-Simon Willison 写过一篇 Fable 5 使用体验。他给模型的任务很小：根据一张截图，分析一个 `textarea` 为什么出现了不该有的横向滚动条。换成旧的协作预期，模型大概会读代码、猜 CSS、给几个修改建议。但 Simon 观察到的不是这样。Fable 5 启动本地服务、打开浏览器、尝试复现问题，又切到真实 Safari，写临时 HTML 页面，截取系统窗口，注入测量脚本，甚至写了一个本地 Python CORS server，把页面测量数据回传到文件系统，最后才定位并验证修复方案。[^simon]
+Simon Willison 写过一篇 Fable 5 使用体验。他给模型的任务很小：根据一张截图，分析一个 `textarea` 为什么出现了不该有的横向滚动条。换成旧的协作预期，模型大概会读代码、猜 CSS、给几个修改建议。但 Simon 观察到的不是这样。Fable 5 启动本地服务、打开浏览器、尝试复现问题，又切到真实 Safari，写临时 HTML 页面，截取系统窗口，注入测量脚本，甚至写了一个本地 Python CORS server，把页面测量数据回传到文件系统，最后才定位并验证修复方案（见 Simon Willison 的 [使用体验](https://simonwillison.net/2026/Jun/11/fable-is-relentlessly-proactive/)）。
 
 这个例子不是 benchmark，不能证明 Fable 5 在所有任务上都这么强。但它说明了一种协作压力：如果模型已经会自己搭调试环境、设计实验、收集证据，你再把 prompt 写成“第一步做 A、第二步做 B、第三步输出 C”，就可能是在管得太低。
 
-Ethan Mollick 的体验从另一个角度讲了同一件事。他让模型做一个基于真实交通数据的 isochrone map，用来展示从不同城市出发，在特定时间内能到达哪些地方。模型在长时间任务里调度其他 agents 做研究，收集航班、铁路、道路速度等数据，同时继续编码，又用测试和其他 agents 交叉检查结果。Mollick 的感受不是“我一步步指挥它完成了项目”，而是“我描述了一个目标，它自己推进了大部分过程”。[^mollick]
+Ethan Mollick 的体验从另一个角度讲了同一件事。他让模型做一个基于真实交通数据的 isochrone map，用来展示从不同城市出发，在特定时间内能到达哪些地方。模型在长时间任务里调度其他 agents 做研究，收集航班、铁路、道路速度等数据，同时继续编码，又用测试和其他 agents 交叉检查结果。Mollick 的感受不是“我一步步指挥它完成了项目”，而是“我描述了一个目标，它自己推进了大部分过程”（见 Ethan Mollick 的 [体验文章](https://www.oneusefulthing.org/p/what-it-feels-like-to-work-with-mythos)）。
 
-再看 Claude Code 的工具设计，也能看到同一个方向。`/goal` 允许用户设定完成条件，Claude 会在每轮之后检查条件是否满足；如果不满足，就继续工作，而不是每一步都把控制权还给用户。官方文档也建议目标条件要包含可衡量的终态、验证方式和关键约束。Dynamic workflows 则把多 agent 编排写成脚本，用于大规模代码审计、迁移、多源交叉研究等任务。[^goal][^workflows]
+再看 Claude Code 的工具设计，也能看到同一个方向。`/goal` 允许用户设定完成条件，Claude 会在每轮之后检查条件是否满足；如果不满足，就继续工作，而不是每一步都把控制权还给用户。官方文档也建议目标条件要包含可衡量的终态、验证方式和关键约束。Dynamic workflows 则把多 agent 编排写成脚本，用于大规模代码审计、迁移、多源交叉研究等任务（见 Claude Code 的 [`/goal` 文档](https://code.claude.com/docs/en/goal) 和 [dynamic workflows 文档](https://code.claude.com/docs/en/workflows)）。
 
 这些材料放在一起，指向的不是“以后不用写 prompt 了”，而是另一件事：AI 工具正在从对话框里的回答器，变成围绕目标持续推进的执行环境。
 
@@ -96,7 +96,7 @@ SOP 的新位置，不是替模型走路，而是定义什么叫到达。
 
 这也是我现在重新理解 Skills 的方式。
 
-Anthropic 的 Agent Skills 文档把 Skills 描述为可复用的文件系统资源，用来为 agent 提供领域知识、工作流、上下文和最佳实践。Anthropic 的工程文章还用了一个很准确的类比：Skill 像给新员工的 onboarding guide。[^skills-doc][^skills-engineering]
+Anthropic 的 Agent Skills 文档把 Skills 描述为可复用的文件系统资源，用来为 agent 提供领域知识、工作流、上下文和最佳实践。Anthropic 的工程文章还用了一个很准确的类比：Skill 像给新员工的 onboarding guide（见 [Agent Skills 文档](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) 和 Anthropic Engineering 的 [Agent Skills 工程文章](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills)）。
 
 这个类比比“自动化脚本”更贴近本质。
 
@@ -104,7 +104,7 @@ Anthropic 的 Agent Skills 文档把 Skills 描述为可复用的文件系统资
 
 如果模型越来越像一个能自主推进任务的工程师，那么 Skill 就不应该写成儿童安全座椅。它应该更像 onboarding、review rubric 和 operating principle。
 
-gstack 里的 `/office-hours` 很能说明这个变化。它不是上来就帮你写代码，而是先用一组问题逼你想清楚：真实用户是谁？现有替代方案是什么？最小楔子是什么？哪些需求只是你自己脑补？你是在验证需求，还是只是想把功能做出来？它最后生成 design doc，再进入后续的 plan、implement、review、QA、ship、retro 流程。[^gstack]
+gstack 里的 `/office-hours` 很能说明这个变化。它不是上来就帮你写代码，而是先用一组问题逼你想清楚：真实用户是谁？现有替代方案是什么？最小楔子是什么？哪些需求只是你自己脑补？你是在验证需求，还是只是想把功能做出来？它最后生成 design doc，再进入后续的 plan、implement、review、QA、ship、retro 流程（见 gstack 的 [skills 文档](https://github.com/garrytan/gstack/blob/main/docs/skills.md)）。
 
 这种 Skill 的价值不在于“替我完成任务”。它真正有价值的地方，是在开工前把我从模糊需求里拽出来。
 
@@ -156,7 +156,7 @@ Skill 可以帮我补问题，可以提醒我暴露假设，可以把一套好�
 
 Prompt 写作真正训练的，不是几句咒语，而是把脑子里的隐性判断写成可执行文本的能力。
 
-Paul Graham 在《Putting Ideas into Words》里讲过一个很重要的观察：很多想法在脑子里会显得已经成型，但一旦你试图把它写出来，就会发现里面有很多洞。写作会暴露未经验证的前提、不连贯的步骤、互相打架的判断，以及那些只是“感觉对”却说不清楚的地方。[^pg]
+Paul Graham 在《Putting Ideas into Words》里讲过一个很重要的观察：很多想法在脑子里会显得已经成型，但一旦你试图把它写出来，就会发现里面有很多洞。写作会暴露未经验证的前提、不连贯的步骤、互相打架的判断，以及那些只是“感觉对”却说不清楚的地方（见 Paul Graham 的 [Putting Ideas into Words](https://www.paulgraham.com/words.html)）。
 
 Prompt 写作也是这样。
 
@@ -220,20 +220,3 @@ Fable 5 之后，我对人机协作的理解有一个明显变化：人类不是
 模型越强，这个问题越不会消失。
 
 它只会变得更重要。
-
----
-
-## 资料与边界说明
-
-这篇文章是基于原文主题做的重写稿，不是模型评测，也不是新闻报道。关于 Fable 5 / Mythos 5 的基础事实，以 Anthropic 官方发布和暂停访问声明为主要来源；关于使用体验，Simon Willison 和 Ethan Mollick 的文章仅作为一手体验材料，不作为普遍能力结论。关于 Claude Code 的 `/goal`、dynamic workflows、Agent Skills、gstack `/office-hours` 和写作部分，分别参考相应官方文档、项目文档和 Paul Graham 的文章。
-
-[^anthropic-launch]: Anthropic, “Claude Fable 5 and Claude Mythos 5”, 2026-06-09: <https://www.anthropic.com/news/claude-fable-5-mythos-5>
-[^anthropic-suspend]: Anthropic, “Statement on the US government directive to suspend access to Fable 5 and Mythos 5”, 2026-06-12: <https://www.anthropic.com/news/fable-mythos-access>
-[^simon]: Simon Willison, “Claude Fable is relentlessly proactive”: <https://simonwillison.net/2026/Jun/11/fable-is-relentlessly-proactive/>
-[^mollick]: Ethan Mollick, “What it feels like to work with Mythos”: <https://www.oneusefulthing.org/p/what-it-feels-like-to-work-with-mythos>
-[^goal]: Claude Code Docs, “Keep Claude working toward a goal”: <https://code.claude.com/docs/en/goal>
-[^workflows]: Claude Code Docs, “Orchestrate subagents at scale with dynamic workflows”: <https://code.claude.com/docs/en/workflows>
-[^skills-doc]: Claude API Docs, “Agent Skills”: <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview>
-[^skills-engineering]: Anthropic Engineering, “Equipping agents for the real world with Agent Skills”: <https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills>
-[^gstack]: gstack `skills.md`: <https://github.com/garrytan/gstack/blob/main/docs/skills.md>
-[^pg]: Paul Graham, “Putting Ideas into Words”: <https://www.paulgraham.com/words.html>
