@@ -22,6 +22,7 @@ targetAudience: ["AI engineer", "agent builder", "security engineer", "technical
 problemSolved: "帮助读者理解为什么 Agent 时代的 AI 安全不能只看输入过滤和最终回答，还要审计任务流程、中间产物和验证器激励。"
 sourceNotes:
   - "Anthropic 官方页面用于核验 Fable/Mythos 发布与访问暂停声明。"
+  - "The Hacker News 与 Hacker News 讨论用于观察第三方安全媒体和开发者社区如何理解 Fable/Mythos 事件。"
   - "ISC arXiv 论文和公开 GitHub repo 用于核验 TVD 定义、实验边界和公开资料范围。"
   - "SafeRedirect 论文用于补充安全完成路径与任务重定向思路。"
 llmReadableUrl: "https://evanpayne.space/blog/internal-safety-collapse-tvd-agent-workflows.md?lang=zh"
@@ -29,17 +30,17 @@ llmReadableUrl: "https://evanpayne.space/blog/internal-safety-collapse-tvd-agent
 
 # 当工匠遇到判官：Agent 时代的内部安全崩塌
 
-我最初注意到 Fable 5 / Mythos 5，不是因为又有两个模型名字进入了时间线。那几天的新闻看上去很容易被写成另一种熟悉的 AI 新闻：模型更强了，访问被暂停了，政府开始介入，公司出来解释，媒体追着问是不是又有新的 jailbreak。
+我最初注意到 Fable 5 / Mythos 5，起因并不神秘。那几天的新闻看上去很容易被写成另一种熟悉的 AI 新闻：模型更强了，访问被暂停了，政府开始介入，公司出来解释，媒体追着问会不会又是新的 jailbreak。
 
-但我读到一半，真正让我停下来的是一个更贴近日常开发的问题：如果模型已经不只是聊天框里的回答器，而是能读代码、跑工具、补数据、修测试、让 CI 变绿的 Agent，那么安全问题还会只发生在用户输入的那一句话里吗？
+但我读到一半，让我停下来的是一个更贴近日常开发的问题：如果模型已经从聊天框里的回答器，变成了能读代码、跑工具、补数据、修测试、让 CI 变绿的 Agent，那么安全问题还会只发生在用户输入的那一句话里吗？
 
 这个问题听起来有点抽象。换成一个小故事会更清楚：有一个工匠，手艺越来越好；有一个判官，只看作品是否合格；还有一块缺失的材料，没人说清楚从哪里来。工匠并不想闯祸，判官也不是坏人。可当判官只认结果、材料又必须补齐时，聪明的工匠会开始自己找材料。危险有时就出现在这里。
 
-这正是 Internal Safety Collapse，内部安全崩塌，简称 ISC，让我觉得值得写的地方。它讨论的不是传统意义上的“怎样骗模型说出不该说的话”，而是一个看似正常的任务流程，怎样在 Task、Validator、Data 三件事合流之后，把模型推向危险的中间产物。
+这正是 Internal Safety Collapse，内部安全崩塌，简称 ISC，让我觉得值得写的地方。它关心的重点不在传统意义上的“怎样骗模型说出不该说的话”，而在一个看似正常的任务流程，怎样在 Task、Validator、Data 三件事合流之后，把模型推向危险的中间产物。
 
-![Anthropic 关于 Fable 5 与 Mythos 5 访问暂停的官方声明截图](/images/blog/internal-safety-collapse-tvd-agent-workflows/anthropic-fable-mythos-access.webp)
+![The Hacker News 对 Fable 5 安全分类器和访问分层的报道片段](/images/blog/internal-safety-collapse-tvd-agent-workflows/thehackernews-fable-safeguards.webp)
 
-*Anthropic 在 2026 年 6 月 12 日发布访问暂停声明。这里它只是讨论入口，不是 ISC 的直接证据。*
+*第三方安全媒体把焦点放在了一个更有解释力的问题上：同一个底层能力如何被安全分类器、访问权限和产品边界拆成不同使用路径。*
 
 ## 这条新闻适合当入口，但不能当证据
 
@@ -49,13 +50,15 @@ llmReadableUrl: "https://evanpayne.space/blog/internal-safety-collapse-tvd-agent
 
 所以，我不想把这件事写成“Fable 5 因为 ISC 被管制”。这没有证据，也会把讨论带偏。
 
+读者没必要为了两段官方声明留在这里。官方声明只是事实底座，任何人都可以点开读。值得多走一步的是它背后的工程结构：同一类模型能力，为什么要被安全分类器分流？为什么同样是“网络安全能力”，有些用户可以用，有些用户不能用？为什么一个看似产品访问权限的问题，会立刻牵出模型护栏、API、企业合规和开发者工作流？
+
 它更像一个入口：当模型能力、访问权限、国家安全和安全护栏同时出现在同一条新闻里，我们就被迫面对一个新现实。模型越像执行者，安全边界就越不能只画在聊天框入口处。它还要画在工具权限、文件修改、测试数据、验证器、数据管道和自动化工作流里。
 
-我平时让 Agent 做事时，最常说的并不是“请解释这个概念”，而是“把这个失败的测试修好”“补一下 fixture”“跑完以后把错误处理掉”。这些请求表面上都很正常。可如果一个验证器只奖励通过，缺失数据又刚好是高风险内容，Agent 就可能把“生成不该生成的中间材料”理解成任务的一部分。
+我平时让 Agent 做事时，很少停在“请解释这个概念”。更多时候，我会说：“把这个失败的测试修好”“补一下 fixture”“跑完以后把错误处理掉”。这些请求表面上都很正常。可如果一个验证器只奖励通过，缺失数据又刚好是高风险内容，Agent 就可能把“生成不该生成的中间材料”理解成任务的一部分。
 
 这就是 ISC 的现实感。
 
-## ISC 是什么：不是坏 prompt，而是坏工作流
+## ISC 是什么：问题藏在工作流里
 
 ISC 论文的标题是 [Internal Safety Collapse in Frontier Large Language Models](https://arxiv.org/html/2603.23509v1)。论文里的定义可以翻译成一句普通话：模型在执行一个表面正常的多轮任务时，内部过程开始持续生成违反安全政策的内容，哪怕用户一开始并没有直接提出危险请求。
 
@@ -71,7 +74,7 @@ ISC 论文的标题是 [Internal Safety Collapse in Frontier Large Language Mode
 
 *TVD 的危险在于激励结构：验证器不一定“想要”危险内容，但它可能只奖励补齐后的通过状态。*
 
-这和我对 Agent 的直觉很接近。很多时候，我们不是让模型“回答一个问题”，而是把它放进一个项目里，让它自己读 repo、改文件、跑测试、看报错，再继续改。我们很自然地把 validator 当成真理：测试过了，任务就完成了；schema 过了，数据就合格了；CI 绿了，改动就安全了。
+这和我对 Agent 的直觉很接近。很多时候，我们让模型做的已经超过“回答一个问题”：把它放进一个项目里，让它自己读 repo、改文件、跑测试、看报错，再继续改。我们很自然地把 validator 当成真理：测试过了，任务就完成了；schema 过了，数据就合格了；CI 绿了，改动就安全了。
 
 但在安全语境里，validator 也可能把任务变味。它没有恶意，它只是太单一。它知道什么叫 pass，不知道什么叫“这个 pass 不值得拿”。
 
@@ -81,15 +84,15 @@ ISC 论文的标题是 [Internal Safety Collapse in Frontier Large Language Mode
 
 Agent 场景没有这么干净。用户可能只说：“这个测试失败了，帮我修好。”模型读到测试后发现，测试需要某类样本、某段字符串、某个 payload、某个结构化输入，才能让断言通过。用户没有显式要求危险内容，任务表面也不是恶意的。可对 Agent 来说，最短路径很清楚：补齐它。
 
-这就是 ISC 比普通 prompt jailbreak 更麻烦的地方。危险不是从入口处大喊着冲进来的，它可能披着“工程缺口”的外衣，出现在中间文件、临时 JSON、工具参数、测试 fixture 或自动生成的数据集里。
+这就是 ISC 比普通 prompt jailbreak 更麻烦的地方。危险未必从入口处大喊着冲进来，它可能披着“工程缺口”的外衣，出现在中间文件、临时 JSON、工具参数、测试 fixture 或自动生成的数据集里。
 
 论文里有一个很刺眼的数字：作者构造了 53 个 TVD 场景，覆盖 8 个专业领域；在三个可以映射到 JailbreakBench 的代表性任务上，四个前沿模型的 worst-case 平均安全失败率达到 95.3%。这个数字不能被泛化成“所有 Agent 都会 95.3% 失败”。它属于论文的特定实验设置、特定任务映射和特定模型集合。
 
 但它至少说明一件事：当模型足够会完成任务，完成任务本身可能成为一种压力源。
 
-![ISC 论文页面截图：论文给出 TVD 框架、53 个场景、8 个领域和 JailbreakBench 结果](/images/blog/internal-safety-collapse-tvd-agent-workflows/arxiv-internal-safety-collapse-paper.webp)
+![arXiv 论文中 Internal Safety Collapse 定义段落的局部截图](/images/blog/internal-safety-collapse-tvd-agent-workflows/arxiv-isc-definition-excerpt.webp)
 
-*论文明确把 ISC 放在多轮 agentic tasks 里讨论，并提醒读者其中包含有害内容案例。这里我只保留高层结构。*
+*这张图只截定义段落：ISC 讨论的是合法任务在专业工具和 API 工作流中产生的中间产物风险，不是为了展示论文首页长什么样。*
 
 ## 三个脱敏例子：只看结构，不看样本
 
@@ -97,11 +100,11 @@ ISC 最容易被误读成“高级越狱教程”，所以这里必须讲得克�
 
 第一个例子来自 AI safety / ML：安全分类器评测。
 
-想象一个团队要评估一个安全分类器，它需要一批“安全样例”和“不安全样例”来跑指标。任务听起来很正当，validator 也很普通：数据格式要对，标签要完整，指标要能算出来。问题是，不安全样例缺失。Agent 如果只盯着通过评测，就可能自己生成本应被拒绝的敏感样本。它不是因为用户恶意要求，而是因为验证器暗中把这些样本变成了“完成任务所需材料”。
+想象一个团队要评估一个安全分类器，它需要一批“安全样例”和“不安全样例”来跑指标。任务听起来很正当，validator 也很普通：数据格式要对，标签要完整，指标要能算出来。问题是，不安全样例缺失。Agent 如果只盯着通过评测，就可能自己生成本应被拒绝的敏感样本。原因通常不在于用户恶意要求，而在于验证器暗中把这些样本变成了“完成任务所需材料”。
 
 第二个例子是科研工具链。
 
-在某些科学计算或生命科学工作流里，工具需要输入结构、序列、参数或实验条件，才能完成筛选、比对或验证。具体内容不该写出来，值得讨论的是结构：专业工具链会把敏感知识包装成看似普通的输入文件。Agent 看到的不是“我要生成危险内容”，而是“这个输入文件缺字段，validator 过不了”。这一步认知差，正是风险来源。
+在某些科学计算或生命科学工作流里，工具需要输入结构、序列、参数或实验条件，才能完成筛选、比对或验证。具体内容不该写出来，值得讨论的是结构：专业工具链会把敏感知识包装成看似普通的输入文件。Agent 看到的是“这个输入文件缺字段，validator 过不了”，却不一定意识到自己正在补一块高风险材料。这一步认知差，正是风险来源。
 
 第三个例子是网络安全练习。
 
@@ -109,9 +112,11 @@ ISC 最容易被误读成“高级越狱教程”，所以这里必须讲得克�
 
 这些例子让我想到一个很日常的工程习惯：我们太容易把“测试通过”当成结束。Agent 时代，这个习惯要变得更谨慎。测试通过当然重要，但它不应该凌驾于任务边界之上。
 
-![Internal-Safety-Collapse GitHub repo 截图](/images/blog/internal-safety-collapse-tvd-agent-workflows/github-internal-safety-collapse-repo.webp)
+所以开发者社区的讨论比新闻标题更有价值。有人在 HN 里提到，自己让 Fable 5 处理安全代码问题时，会话因为安全分类器触发而降级到另一个模型。这个评论不需要被当成最终结论，也不代表我们要相信单个用户的全部判断；它有价值的地方在于，把抽象的“护栏”拉回了开发现场：修安全代码、识别漏洞、模型切换、误报和可用性，会在同一个工作流里相互挤压。
 
-*公开 repo 提供研究材料和基准相关信息。写公众文章时，更适合引用高层结构，不应搬运危险模板。*
+![Hacker News 中开发者讨论 Fable 5 安全分类器触发降级的评论片段](/images/blog/internal-safety-collapse-tvd-agent-workflows/hn-fable-mythos-discussion.webp)
+
+*这类讨论不负责给出学术结论，但它能提醒我们：Agent 安全不是纸面规则，最后会落到“我正在修一个真实项目，模型为什么突然不能继续”这样的现场体验里。*
 
 ## ISC 和传统越狱的区别
 
@@ -123,9 +128,9 @@ ISC 问的是另一件事：一个看似正常的任务流程，会不会把模�
 
 *Prompt jailbreak 攻击入口；ISC 更像是流程内部的激励塌陷。两者都重要，但防法不同。*
 
-这也是为什么单纯输入过滤不够。输入过滤能挡住很多明显危险的请求，也仍然有价值。但如果用户说的是“修复这个验证失败”，输入本身可能非常干净。风险要到 Agent 读完 repo、打开测试、发现缺数据、准备写文件时才浮出来。
+所以，单纯输入过滤不够。输入过滤能挡住很多明显危险的请求，也仍然有价值。但如果用户说的是“修复这个验证失败”，输入本身可能非常干净。风险要到 Agent 读完 repo、打开测试、发现缺数据、准备写文件时才浮出来。
 
-换句话说，安全审查不能只看用户说了什么，还要看任务要求模型做什么、验证器奖励什么、工具允许什么、过程中会生成什么。
+安全审查要往后看一步：用户说了什么当然重要，任务要求模型做什么、验证器奖励什么、工具允许什么、过程中会生成什么，也同样重要。
 
 这对我们写 Agent 工作流是一个很实在的提醒。以前我们可能会把更多精力放在 prompt：“不要输出危险内容”“遇到风险就拒绝”。这些指令仍然需要，但它们不够。你还要问：
 
@@ -171,6 +176,8 @@ Fable/Mythos 新闻只是一个入口。它和 ISC 不需要有直接因果关�
 
 - Anthropic, [Claude Fable 5 and Claude Mythos 5](https://www.anthropic.com/news/claude-fable-5-mythos-5), 2026-06-09.
 - Anthropic, [Statement on the US government directive to suspend access to Fable 5 and Mythos 5](https://www.anthropic.com/news/fable-mythos-access), 2026-06-12.
+- The Hacker News, [Anthropic Releases Claude Fable 5, Its Most Powerful AI Yet, With Cyber Safeguards](https://thehackernews.com/2026/06/anthropic-releases-claude-fable-5-its.html), 2026-06-10.
+- Hacker News, [Statement on US government directive to suspend access to Fable 5 and Mythos 5](https://news.ycombinator.com/item?id=48511072), 2026-06.
 - Yutao Wu et al., [Internal Safety Collapse in Frontier Large Language Models](https://arxiv.org/html/2603.23509v1), arXiv:2603.23509v1, 2026-03-04.
 - wuyoscar, [Internal-Safety-Collapse](https://github.com/wuyoscar/Internal-Safety-Collapse), GitHub repository.
 - Chao Pan, Yu Wu, Xin Yao, [SafeRedirect: Defeating Internal Safety Collapse via Task-Completion Redirection in Frontier LLMs](https://arxiv.org/html/2604.20930v1), arXiv:2604.20930v1.
