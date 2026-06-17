@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
+  <title id="title">Loop Engineering control loop for AI agents</title>
+  <desc id="desc">An animated compact diagram showing the trigger, goal, context, action, observation, verification, state, stop condition, and control plane of an AI agent loop.</desc>
+  <defs>
+    <style><![CDATA[
+      .bg { fill: #f8fafc; }
+      .band { fill: url(#band); }
+      .node { fill: #ffffff; stroke-width: 2.4; filter: url(#shadow); }
+      .node-title { font: 900 24px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #0f172a; }
+      .node-text { font: 700 15px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #475569; }
+      .title { font: 900 29px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 600 15px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #64748b; }
+      .label { font: 800 14px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #334155; }
+      .chip-text { font: 800 14px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #475569; }
+      .arrow { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 4.2; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; pathLength: 1; }
+      .blue { stroke: #2563eb; }
+      .teal { stroke: #0d9488; }
+      .amber { stroke: #f59e0b; }
+      .red { stroke: #ef4444; }
+      .violet { stroke: #7c3aed; }
+      .stage { opacity: 0; transform-box: fill-box; transform-origin: center; }
+      .stage-1 { animation: appear 0.45s ease-out 0.15s forwards; }
+      .stage-2 { animation: appear 0.45s ease-out 0.45s forwards; }
+      .stage-3 { animation: appear 0.45s ease-out 0.75s forwards; }
+      .stage-4 { animation: appear 0.45s ease-out 1.05s forwards; }
+      .stage-5 { animation: appear 0.45s ease-out 1.35s forwards; }
+      .stage-6 { animation: appear 0.45s ease-out 1.65s forwards; }
+      .stage-7 { animation: appear 0.45s ease-out 1.95s forwards; }
+      .stage-8 { animation: appear 0.45s ease-out 2.25s forwards; }
+      .stage-9 { animation: appear 0.45s ease-out 2.55s forwards; }
+      .draw-1 { animation: draw 0.5s ease-out 0.35s forwards; }
+      .draw-2 { animation: draw 0.5s ease-out 0.65s forwards; }
+      .draw-3 { animation: draw 0.5s ease-out 0.95s forwards; }
+      .draw-4 { animation: draw 0.5s ease-out 1.25s forwards; }
+      .draw-5 { animation: draw 0.55s ease-out 1.55s forwards; }
+      .draw-6 { animation: draw 0.55s ease-out 1.85s forwards; }
+      .draw-7 { animation: draw 0.65s ease-out 2.15s forwards; }
+      .draw-feedback { animation: draw 0.9s ease-out 2.45s forwards; }
+      .pulse { animation: pulse 2.2s ease-in-out 3.1s infinite; }
+      @keyframes appear {
+        from { opacity: 0; transform: translateY(10px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes draw {
+        0% { opacity: 0; stroke-dashoffset: 1; }
+        8% { opacity: 1; stroke-dashoffset: 1; }
+        100% { opacity: 1; stroke-dashoffset: 0; }
+      }
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.72; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .stage { opacity: 1; transform: none; animation: none; }
+        .arrow { opacity: 1; stroke-dashoffset: 0; animation: none; }
+        .pulse { animation: none; }
+      }
+    ]]></style>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#dbeafe"/>
+      <stop offset="0.5" stop-color="#ccfbf1"/>
+      <stop offset="1" stop-color="#ffedd5"/>
+    </linearGradient>
+    <marker id="arrowBlue" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M 1 1 L 11 6 L 1 11 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowTeal" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M 1 1 L 11 6 L 1 11 Z" fill="#0d9488"/>
+    </marker>
+    <marker id="arrowAmber" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M 1 1 L 11 6 L 1 11 Z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M 1 1 L 11 6 L 1 11 Z" fill="#ef4444"/>
+    </marker>
+    <marker id="arrowViolet" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M 1 1 L 11 6 L 1 11 Z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="900" height="560"/>
+  <rect class="band" x="24" y="22" width="852" height="76" rx="22" opacity="0.9"/>
+  <text class="title" x="52" y="58">Loop Engineering：把下一轮提示交给系统</text>
+  <text class="subtitle" x="54" y="82">目标、反馈、验证、状态和停止条件一起决定 Agent 下一步。</text>
+
+  <g class="stage stage-1">
+    <rect class="node" x="50" y="145" width="124" height="78" rx="20" stroke="#2563eb"/>
+    <text class="node-title" x="112" y="178" text-anchor="middle">触发</text>
+    <text class="node-text" x="112" y="204" text-anchor="middle">CI / issue</text>
+  </g>
+
+  <g class="stage stage-2">
+    <rect class="node" x="205" y="145" width="124" height="78" rx="20" stroke="#2563eb"/>
+    <text class="node-title" x="267" y="178" text-anchor="middle">目标</text>
+    <text class="node-text" x="267" y="204" text-anchor="middle">Done 边界</text>
+  </g>
+
+  <g class="stage stage-3">
+    <rect class="node" x="360" y="145" width="124" height="78" rx="20" stroke="#0d9488"/>
+    <text class="node-title" x="422" y="178" text-anchor="middle">上下文</text>
+    <text class="node-text" x="422" y="204" text-anchor="middle">规则 / 日志</text>
+  </g>
+
+  <g class="stage stage-4">
+    <rect class="node" x="515" y="145" width="124" height="78" rx="20" stroke="#0d9488"/>
+    <text class="node-title" x="577" y="178" text-anchor="middle">行动</text>
+    <text class="node-text" x="577" y="204" text-anchor="middle">工具 / 修改</text>
+  </g>
+
+  <g class="stage stage-5">
+    <rect class="node" x="670" y="145" width="124" height="78" rx="20" stroke="#f59e0b"/>
+    <text class="node-title" x="732" y="178" text-anchor="middle">观察</text>
+    <text class="node-text" x="732" y="204" text-anchor="middle">测试 / trace</text>
+  </g>
+
+  <g class="stage stage-6">
+    <rect class="node" x="670" y="288" width="124" height="78" rx="20" stroke="#f59e0b"/>
+    <text class="node-title" x="732" y="321" text-anchor="middle">验证</text>
+    <text class="node-text" x="732" y="347" text-anchor="middle">硬 gate</text>
+  </g>
+
+  <g class="stage stage-7">
+    <rect class="node" x="500" y="288" width="124" height="78" rx="20" stroke="#7c3aed"/>
+    <text class="node-title" x="562" y="321" text-anchor="middle">状态</text>
+    <text class="node-text" x="562" y="347" text-anchor="middle">证据 / 风险</text>
+  </g>
+
+  <g class="stage stage-8">
+    <rect class="node pulse" x="305" y="288" width="148" height="78" rx="20" stroke="#ef4444"/>
+    <text class="node-title" x="379" y="321" text-anchor="middle">停止/交接</text>
+    <text class="node-text" x="379" y="347" text-anchor="middle">越界 / 无进展</text>
+  </g>
+
+  <path class="arrow blue draw-1" d="M 176 184 L 198 184" marker-end="url(#arrowBlue)"/>
+  <path class="arrow blue draw-2" d="M 331 184 L 353 184" marker-end="url(#arrowBlue)"/>
+  <path class="arrow teal draw-3" d="M 486 184 L 508 184" marker-end="url(#arrowTeal)"/>
+  <path class="arrow teal draw-4" d="M 641 184 L 663 184" marker-end="url(#arrowTeal)"/>
+  <path class="arrow amber draw-5" d="M 732 226 C 786 246, 791 270, 752 286" marker-end="url(#arrowAmber)"/>
+  <path class="arrow violet draw-6" d="M 667 327 L 631 327" marker-end="url(#arrowViolet)"/>
+  <path class="arrow red draw-7" d="M 493 327 L 461 327" marker-end="url(#arrowRed)"/>
+  <path class="arrow red draw-feedback" d="M 558 368 C 500 424, 379 424, 397 232" marker-end="url(#arrowRed)"/>
+  <text class="label stage stage-9" x="494" y="423" text-anchor="middle">验证不过：补上下文、缩小修改，再跑下一轮</text>
+  <text class="label stage stage-9" x="674" y="271" text-anchor="middle">先看证据，再继续</text>
+
+  <g class="stage stage-9">
+    <rect x="58" y="456" width="784" height="72" rx="24" fill="#ffffff" stroke="#d1d5db" stroke-width="2"/>
+    <text class="label" x="90" y="486">Control Plane：</text>
+    <g transform="translate(220 468)">
+      <rect x="0" y="0" width="100" height="34" rx="15" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.6"/>
+      <text class="chip-text" x="50" y="23" text-anchor="middle">权限</text>
+      <rect x="120" y="0" width="100" height="34" rx="15" fill="#ecfdf5" stroke="#99f6e4" stroke-width="1.6"/>
+      <text class="chip-text" x="170" y="23" text-anchor="middle">预算</text>
+      <rect x="240" y="0" width="100" height="34" rx="15" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.6"/>
+      <text class="chip-text" x="290" y="23" text-anchor="middle">策略</text>
+      <rect x="360" y="0" width="100" height="34" rx="15" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.6"/>
+      <text class="chip-text" x="410" y="23" text-anchor="middle">记忆</text>
+      <rect x="480" y="0" width="100" height="34" rx="15" fill="#fef2f2" stroke="#fecaca" stroke-width="1.6"/>
+      <text class="chip-text" x="530" y="23" text-anchor="middle">审计</text>
+    </g>
+  </g>
+</svg>
