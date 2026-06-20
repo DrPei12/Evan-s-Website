@@ -23,6 +23,15 @@ import {
   serializeAtlasRouteState,
 } from '../src/lib/knowledgeAtlasRouting.ts'
 import {
+  parseAtlasClientState,
+  buildAtlasHref as buildAtlasClientHref,
+  text,
+} from '../src/components/knowledge-atlas/atlasClientUtils.ts'
+import {
+  RAG_WORLD_SCENE,
+  resolveStopNodes,
+} from '../src/lib/knowledgeAtlasWorlds.ts'
+import {
   clamp,
   computeAtlasOrbitLayout,
   computeAtlasVisualEncoding,
@@ -239,6 +248,101 @@ test('routing parser and serializer handle valid and invalid atlas states', () =
     '?planet=rag&continent=knowledge-compilation&entry=rag-as-knowledge-compilation'
   )
   assert.equal(buildAtlasHref(parseAtlasRouteState(serialized)), `/knowledge${serialized}`)
+})
+
+test('client world routing resolves stop, continent fallback, and entry regressions', () => {
+  const planets = ATLAS_PLANETS
+  const entries = getPublicAtlasEntries()
+  const parse = (query: string) =>
+    parseAtlasClientState(new URLSearchParams(query), planets, entries)
+
+  // A valid stop= resolves to the right stopSlug.
+  const validStop = parse('planet=rag&stop=index-wall')
+  assert.equal(validStop.mode, 'planet')
+  assert.equal(
+    validStop.mode === 'planet' ? validStop.stopSlug : '',
+    'index-wall'
+  )
+  assert.equal(validStop.invalidReason, undefined)
+
+  // An old continent= link with no stop= maps internally to the stop that
+  // surfaces that continent (trust-hallucination-control -> archive-room).
+  const legacyContinent = parse('planet=rag&continent=trust-hallucination-control')
+  assert.equal(legacyContinent.mode, 'planet')
+  assert.equal(
+    legacyContinent.mode === 'planet' ? legacyContinent.stopSlug : '',
+    'archive-room'
+  )
+  assert.equal(
+    legacyContinent.mode === 'planet' ? legacyContinent.continentSlug : '',
+    'trust-hallucination-control'
+  )
+
+  // An invalid stop= falls back to the first stop and records an invalidReason.
+  const invalidStop = parse('planet=rag&stop=not-a-real-stop')
+  assert.equal(invalidStop.mode, 'planet')
+  assert.equal(
+    invalidStop.mode === 'planet' ? invalidStop.stopSlug : '',
+    RAG_WORLD_SCENE.stops[0].slug
+  )
+  assert.ok(invalidStop.invalidReason)
+
+  // entry= still resolves to a real entry (regression).
+  const withEntry = parse(
+    'planet=rag&stop=index-wall&entry=rag-as-knowledge-compilation'
+  )
+  assert.equal(
+    withEntry.mode === 'planet' ? withEntry.entrySlug : '',
+    'rag-as-knowledge-compilation'
+  )
+
+  // buildAtlasHref emits ?planet&stop and never a continent= param.
+  const href = buildAtlasClientHref({
+    planetSlug: 'rag',
+    stop: 'index-wall',
+    entrySlug: 'rag-as-knowledge-compilation',
+  })
+  assert.equal(
+    href,
+    '/knowledge?planet=rag&stop=index-wall&entry=rag-as-knowledge-compilation'
+  )
+  assert.equal(href.includes('continent='), false)
+})
+
+test('new-world rendered output never emits old continent nav-label strings', () => {
+  const ragPlanet = ATLAS_PLANETS.find((planet) => planet.slug === 'rag')
+  assert.ok(ragPlanet)
+
+  // The new world navigates by STOP, not by continent. Collect the structural
+  // navigation/heading label slots the world emits (stop titles, plus the
+  // entry titles it shows as node-card headings) and assert that none of them
+  // are an old continent nav label. Descriptive prose (stop intros, entry
+  // summaries) is intentionally excluded: that prose may legitimately mention a
+  // topic like "知识编译层" without being a navigation chip.
+  const publicEntries = getPublicAtlasEntries()
+  const navLabelSlots: string[] = []
+  for (const stop of RAG_WORLD_SCENE.stops) {
+    navLabelSlots.push(text(stop.title, 'en'), text(stop.title, 'zh'))
+    for (const { entry } of resolveStopNodes(stop, publicEntries)) {
+      navLabelSlots.push(text(entry.title, 'en'), text(entry.title, 'zh'))
+    }
+  }
+
+  // The continent nav labels (the old planet-surface navigation strings).
+  const continentNavLabels = new Set(
+    ragPlanet.continents.flatMap((continent) => [
+      continent.title.en,
+      continent.title.zh,
+    ])
+  )
+
+  for (const label of navLabelSlots) {
+    assert.equal(
+      continentNavLabels.has(label),
+      false,
+      `new-world nav label "${label}" must not reuse an old continent nav label`
+    )
+  }
 })
 
 test('visual metrics map semantic data to deterministic encodings', () => {

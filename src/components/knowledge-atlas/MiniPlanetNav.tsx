@@ -1,5 +1,7 @@
 import Link from 'next/link'
 
+import { getAtlasWorldScene } from '@/lib/knowledgeAtlasWorlds'
+
 import { buildAtlasHref, text } from './atlasClientUtils'
 import type { AtlasNavigationTarget, AtlasVisualDatum } from './types'
 
@@ -19,15 +21,25 @@ export function MiniPlanetNav({
     >
       {visualSystem.map(({ planet, encoding }) => {
         const isActive = planet.slug === activePlanetSlug
-        const target: AtlasNavigationTarget = {
-          planetSlug: planet.slug,
-          continentSlug: planet.defaultContinentSlug,
-        }
+        // Planets with a world scene enter at its first stop (entry-hall);
+        // others keep the default-continent target. The default continent maps
+        // to an empty stop in slice 1, so scene planets must not use it.
+        const scene = getAtlasWorldScene(planet.slug)
+        const href =
+          scene && scene.stops.length > 0
+            ? buildAtlasHref({
+                planetSlug: planet.slug,
+                stop: scene.stops[0].slug,
+              })
+            : buildAtlasHref({
+                planetSlug: planet.slug,
+                continentSlug: planet.defaultContinentSlug,
+              } satisfies AtlasNavigationTarget)
 
         return (
           <Link
             key={planet.slug}
-            href={buildAtlasHref(target)}
+            href={href}
             className={`group flex min-w-0 items-center gap-3 rounded-lg border px-3 py-2 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9c6b3f] sm:min-w-[11.5rem] ${
               isActive
                 ? 'border-neutral-950 bg-neutral-950 text-white dark:border-white dark:bg-white dark:text-neutral-950'

@@ -19,6 +19,7 @@ export function AtlasEntryDetail({
   entry,
   planetSlug,
   continentSlug,
+  closeHref: closeHrefProp,
   language,
   labels,
   posts,
@@ -27,16 +28,25 @@ export function AtlasEntryDetail({
   entry: AtlasEntry
   planetSlug: string
   continentSlug: string
+  /**
+   * Optional explicit close/back href. When provided it overrides the default
+   * continent-based href — used by world scenes (e.g. the RAG atrium) so
+   * closing returns to the current `stop=` rather than a non-existent
+   * `continent=` derived from a stop slug.
+   */
+  closeHref?: string
   language: 'en' | 'zh'
   labels: AtlasLabels
   posts: BlogPostSummary[]
   projects: ProjectSummary[]
 }) {
   const router = useRouter()
-  const closeHref = buildAtlasHref({
-    planetSlug: planetSlug as never,
-    continentSlug,
-  })
+  const closeHref =
+    closeHrefProp ??
+    buildAtlasHref({
+      planetSlug: planetSlug as never,
+      continentSlug,
+    })
   const closeRef = useRef<HTMLAnchorElement>(null)
 
   useEffect(() => {

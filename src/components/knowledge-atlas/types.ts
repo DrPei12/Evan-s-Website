@@ -56,6 +56,7 @@ export type AtlasRouteState =
       mode: 'planet'
       planetSlug: AtlasPlanetSlug
       continentSlug: string
+      stopSlug?: string
       entrySlug?: string
       invalidReason?: string
     }

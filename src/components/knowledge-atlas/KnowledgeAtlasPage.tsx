@@ -14,6 +14,7 @@ import {
 
 import { useLanguage } from '@/components/LanguageProvider'
 import type { AtlasPlanetSlug } from '@/lib/knowledgeAtlasTypes'
+import { getAtlasWorldScene } from '@/lib/knowledgeAtlasWorlds'
 
 import { AtlasIndexMode } from './AtlasIndexMode'
 import { AtlasLegend } from './AtlasLegend'
@@ -21,7 +22,7 @@ import { AtlasSearch } from './AtlasSearch'
 import { buildAtlasHref, parseAtlasClientState, text } from './atlasClientUtils'
 import { MiniPlanetNav } from './MiniPlanetNav'
 import { OrbitStage } from './OrbitStage'
-import { PlanetSurface } from './PlanetSurface'
+import { PlanetWorldSurface } from './PlanetWorldSurface'
 import { RecentAtlasUpdates } from './RecentAtlasUpdates'
 import type { KnowledgeAtlasPageProps } from './types'
 
@@ -138,13 +139,19 @@ export default function KnowledgeAtlasPage({
         return
       }
 
-      router.push(
-        buildAtlasHref({
-          planetSlug,
-          continentSlug: planet.defaultContinentSlug,
-        }),
-        { scroll: false }
-      )
+      // Planets with a scroll-driven world scene enter at the scene's first
+      // stop (entry-hall), not the default continent — the latter maps to an
+      // empty stop in slice 1. Planets without a scene keep continent=default.
+      const scene = getAtlasWorldScene(planetSlug)
+      const entryHref =
+        scene && scene.stops.length > 0
+          ? buildAtlasHref({ planetSlug, stop: scene.stops[0].slug })
+          : buildAtlasHref({
+              planetSlug,
+              continentSlug: planet.defaultContinentSlug,
+            })
+
+      router.push(entryHref, { scroll: false })
     },
     [planets, router]
   )
@@ -163,11 +170,12 @@ export default function KnowledgeAtlasPage({
         onClickCapture={handleAtlasNavigationClickCapture}
         className="knowledge-atlas-root min-h-screen bg-[#faf8f1] text-neutral-950 dark:bg-[#0f0f0d] dark:text-white"
       >
-        <PlanetSurface
+        <PlanetWorldSurface
           visualSystem={visualSystem}
           entries={entries}
           activePlanetSlug={routeState.planetSlug}
           activeContinentSlug={routeState.continentSlug}
+          activeStopSlug={routeState.stopSlug}
           activeEntrySlug={routeState.entrySlug}
           language={language}
           labels={labels}

@@ -7,6 +7,7 @@ import * as THREE from 'three'
 import type { AtlasPlanetSlug } from '@/lib/knowledgeAtlasTypes'
 
 import { text } from './atlasClientUtils'
+import { projectPoint } from './atlasProjection'
 import type { AtlasCrossDomainConnection, AtlasLocale, AtlasVisualDatum } from './types'
 
 type PlanetRuntime = {
@@ -261,33 +262,6 @@ function createArtificialSatellite({
   group.add(antenna)
 
   return group
-}
-
-function projectPoint({
-  object,
-  camera,
-  width,
-  height,
-  radius,
-}: {
-  object: THREE.Object3D
-  camera: THREE.Camera
-  width: number
-  height: number
-  radius: number
-}) {
-  const worldPosition = new THREE.Vector3()
-  object.getWorldPosition(worldPosition)
-  const projected = worldPosition.clone().project(camera)
-  const distance = camera.position.distanceTo(worldPosition)
-
-  return {
-    x: (projected.x * 0.5 + 0.5) * width,
-    y: (-projected.y * 0.5 + 0.5) * height + Math.max(18, radius * 20),
-    visible: projected.z > -1 && projected.z < 1,
-    depth: projected.z,
-    scale: THREE.MathUtils.clamp(1.18 - distance / 18, 0.78, 1.08),
-  }
 }
 
 export default function AtlasOrbit3D({
