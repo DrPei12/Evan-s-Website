@@ -3,7 +3,7 @@ title: "我不是研究员，但这份「怎么做好研究」说的全是我每
 title_en: "I'm Not a Researcher, but This Guide to Doing Good Research Is My Daily Job"
 date: "2026-06-22"
 category: "思考方法论"
-cover_image: "/images/blog/how-to-be-a-good-researcher-vivek-nair/tight-feedback-loop.svg"
+cover_image: "/images/blog/how-to-be-a-good-researcher-vivek-nair/cover.webp"
 excerpt: "Anthropic 的 Vivek Nair 写了篇刷屏长文讲怎么做研究。我不在前沿实验室，但读下来发现它讲的紧反馈循环、盯输出、写下来、自己挑问题，全是我写 agent、维护这个网站时每天在做的手艺。"
 excerpt_en: "Anthropic's Vivek Nair wrote a viral thread on how to do research. I don't work at a frontier lab, but its core skills—tight feedback loops, staring at outputs, writing things down, picking your own problems—are exactly the craft I practice daily building agents and running this site."
 tags: ["研究方法", "AI工程", "Vivek Nair", "Andrej Karpathy", "紧反馈循环", "AI工程师", "思维模型"]
@@ -49,6 +49,10 @@ keywords: ["如何做研究", "Vivek Nair", "Anthropic", "紧反馈循环", "Kar
 
 第二条我想划重点的，是他讲「盯着输出看」。他说一条往下走的 loss 曲线不是分析，是安慰（a descending loss curve is not analysis, it's reassurance）。你的实验吐出来的信息，远比你真正去看的多——transcript、失败案例、分布里那条奇怪的长尾——大部分都没人读，死在某个 logs 文件夹里。
 
+![一位工程师拿放大镜逐条读模型输出的失败记录，背景里那块一路上扬的绿色 dashboard 被晾在一边。](/images/blog/how-to-be-a-good-researcher-vivek-nair/staring-at-outputs.webp)
+
+*那条好看的曲线只负责让你安心，真正的信息在你懒得读的那一摞输出里。*
+
 这一段我得对号入座。写 agent 最容易骗自己的瞬间，就是看到一个绿色的勾、一条还算好看的指标，就以为自己懂了。但真相往往是：模型平庸，十有八九是喂进去的数据悄悄坏了，不怪模型笨。Karpathy 有一条建议 Vivek 专门拎出来：写任何训练代码之前，先花几个小时手动看原始数据。理由是 most ml bugs live in the data, and they fail silently——大多数 ML 的 bug 藏在数据里，而且静默失败：什么都不崩，你只是得到一个平庸的模型，外加一套关于「它为什么平庸」的错误理论。
 
 做 agent 的等价物，就是去读 transcript。一段真正诡异的行为记录，教给我的东西，比指标小数点后再多一位多得多。Vivek 引了 Andrew Ng 教了十几年的那个土办法：拉一百个失败案例，全部读完，分成几堆，去打最大的那一堆。这招在模型上有用，在评测上一样有用——一个你从没读过 transcript 的 benchmark，是一个你其实并不理解的 benchmark。我现在调任何一个 agent 流程，都会强迫自己手动读几十条真实的失败输出，而不是只看那个聚合分数。聚合分数会骗人，单条 transcript 不太会。
@@ -57,7 +61,17 @@ keywords: ["如何做研究", "Vivek Nair", "Anthropic", "紧反馈循环", "Kar
 
 第三条几乎是冲着我现在正在做的事来的。他讲「把一切写下来」，引了三个人：Paul Graham 说一个想法在你试图把它写成文字之前，会一直感觉是完整的——纸面会找出你脑子里糊过去的洞；Feynman 说你第一个不能骗的人是你自己，因为你是最好骗的那个；Darwin 更狠，他把任何跟自己理论相悖的事实，当场写下来，因为他发现自己的记忆删掉「不方便的证据」比删掉「方便的证据」要快。
 
-最后这条我特别认。你的记忆对失败的实验干的就是这件事——它会悄悄帮你美化。所以他建议留一份 log：假设、设置、预期、结果、更新后的判断。重读上个月的记录，那种羞耻感是任何 reviewer 都给不了的。
+最后这条我特别认。你的记忆对失败的实验干的就是这件事——它会悄悄帮你美化。所以他建议留一份 log，五个字段就够：
+
+| 字段 | 记什么 |
+| --- | --- |
+| 假设 | 这次我赌会发生什么，为什么这么赌 |
+| 设置 | 具体改了哪一处，参数、数据、版本是什么 |
+| 预期 | 跑之前我猜的结果（数字或方向） |
+| 结果 | 实际发生了什么，包括失败和异常的那部分 |
+| 更新后的判断 | 这次让我对现实模型改了哪一点 |
+
+重读上个月的记录，那种羞耻感是任何 reviewer 都给不了的——你会清楚看到当时的自己赌错在哪。
 
 然后他说，把其中一部分放到公开的地方。他引了 Olah 和 Carter 那篇讲 research debt 的文章，意思是一个领域会被没消化的想法噎住，而一个把难东西讲清楚的解释本身就是真正的贡献，不是打杂。更扎心的是这一句：一批公开的写作，是你能拿得出的最强凭证，because it's an unfakeable sample of how you think——因为它是一份没法造假的样本，直接暴露你怎么思考。
 
