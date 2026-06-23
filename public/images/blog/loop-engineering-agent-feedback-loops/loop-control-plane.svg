@@ -12,30 +12,30 @@
       .subtitle { font: 600 15px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #64748b; }
       .label { font: 800 14px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #334155; }
       .chip-text { font: 800 14px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #475569; }
-      .arrow { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 4.2; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; pathLength: 1; }
+      .arrow { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 4.2; stroke-dasharray: 1; stroke-dashoffset: 0; opacity: 1; pathLength: 1; }
       .blue { stroke: #2563eb; }
       .teal { stroke: #0d9488; }
       .amber { stroke: #f59e0b; }
       .red { stroke: #ef4444; }
       .violet { stroke: #7c3aed; }
-      .stage { opacity: 0; transform-box: fill-box; transform-origin: center; }
-      .stage-1 { animation: appear 0.45s ease-out 0.15s forwards; }
-      .stage-2 { animation: appear 0.45s ease-out 0.45s forwards; }
-      .stage-3 { animation: appear 0.45s ease-out 0.75s forwards; }
-      .stage-4 { animation: appear 0.45s ease-out 1.05s forwards; }
-      .stage-5 { animation: appear 0.45s ease-out 1.35s forwards; }
-      .stage-6 { animation: appear 0.45s ease-out 1.65s forwards; }
-      .stage-7 { animation: appear 0.45s ease-out 1.95s forwards; }
-      .stage-8 { animation: appear 0.45s ease-out 2.25s forwards; }
-      .stage-9 { animation: appear 0.45s ease-out 2.55s forwards; }
-      .draw-1 { animation: draw 0.5s ease-out 0.35s forwards; }
-      .draw-2 { animation: draw 0.5s ease-out 0.65s forwards; }
-      .draw-3 { animation: draw 0.5s ease-out 0.95s forwards; }
-      .draw-4 { animation: draw 0.5s ease-out 1.25s forwards; }
-      .draw-5 { animation: draw 0.55s ease-out 1.55s forwards; }
-      .draw-6 { animation: draw 0.55s ease-out 1.85s forwards; }
-      .draw-7 { animation: draw 0.65s ease-out 2.15s forwards; }
-      .draw-feedback { animation: draw 0.9s ease-out 2.45s forwards; }
+      .stage { opacity: 1; transform-box: fill-box; transform-origin: center; }
+      .stage-1 { animation: appear 0.45s ease-out 0.15s both; }
+      .stage-2 { animation: appear 0.45s ease-out 0.45s both; }
+      .stage-3 { animation: appear 0.45s ease-out 0.75s both; }
+      .stage-4 { animation: appear 0.45s ease-out 1.05s both; }
+      .stage-5 { animation: appear 0.45s ease-out 1.35s both; }
+      .stage-6 { animation: appear 0.45s ease-out 1.65s both; }
+      .stage-7 { animation: appear 0.45s ease-out 1.95s both; }
+      .stage-8 { animation: appear 0.45s ease-out 2.25s both; }
+      .stage-9 { animation: appear 0.45s ease-out 2.55s both; }
+      .draw-1 { animation: draw 0.5s ease-out 0.35s both; }
+      .draw-2 { animation: draw 0.5s ease-out 0.65s both; }
+      .draw-3 { animation: draw 0.5s ease-out 0.95s both; }
+      .draw-4 { animation: draw 0.5s ease-out 1.25s both; }
+      .draw-5 { animation: draw 0.55s ease-out 1.55s both; }
+      .draw-6 { animation: draw 0.55s ease-out 1.85s both; }
+      .draw-7 { animation: draw 0.65s ease-out 2.15s both; }
+      .draw-feedback { animation: draw 0.9s ease-out 2.45s both; }
       .pulse { animation: pulse 2.2s ease-in-out 3.1s infinite; }
       @keyframes appear {
         from { opacity: 0; transform: translateY(10px) scale(0.98); }

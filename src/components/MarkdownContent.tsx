@@ -4,6 +4,7 @@ import rehypeRaw from 'rehype-raw';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import remarkGfm from 'remark-gfm';
 import MermaidDiagram from './MermaidDiagram';
+import AnimatedDiagram from './AnimatedDiagram';
 
 interface GitHubContext {
   owner: string;
@@ -214,6 +215,13 @@ export default function MarkdownContent({ markdown, githubContext }: MarkdownCon
                   </div>
                 </div>
               );
+            }
+
+            // Inline SVG diagrams so their animation can be scroll-triggered (plays on
+            // enter-viewport, not on page load). Skip in GitHub-preview mode where the
+            // asset lives on a cross-origin raw URL that client fetch can't read.
+            if (!githubContext && resolvedSrc.toLowerCase().endsWith('.svg')) {
+              return <AnimatedDiagram src={resolvedSrc} alt={alt} />;
             }
 
             return (
