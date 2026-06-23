@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
+  <title id="title">传统 RAG 直线流程 对比 Agentic RAG 带回路的循环</title>
+  <desc id="desc">左边是传统 RAG：问题 → 检索一次 → 生成，一条不回头的直线。右边是 Agentic RAG：问题 → 检索 → 判断「够了吗？」，不够就改写查询、回头再查一轮，够了才生成。差别只在那个「够了吗？」的回头判断。</desc>
+  <defs>
+    <style><![CDATA[
+      .bg { fill: #f8fafc; }
+      .band { fill: url(#band); }
+      .title { font: 900 28px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 600 14px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #64748b; }
+      .col-head { font: 900 20px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #0f172a; }
+      .col-sub { font: 600 12.5px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #64748b; }
+      .node-title { font: 800 16px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #0f172a; }
+      .node-text { font: 600 12.5px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #475569; }
+      .gen-title { font: 800 16px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #ffffff; }
+      .diamond-text { font: 900 17px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #92400e; }
+      .edge-label { font: 800 13px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #b45309; }
+      .edge-label-green { font: 800 13px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #15803d; }
+      .loop-note { font: 700 13px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #b45309; }
+      .foot { font: 700 13.5px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #475569; }
+      .pill-text { font: 800 13px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #334155; }
+      .vs { font: 900 18px "Microsoft YaHei", Arial, sans-serif; fill: #94a3b8; }
+
+      /* base state: every stroke fully drawn & visible; animation only re-reveals */
+      .flow { fill: none; stroke-linecap: round; stroke-width: 3.2; pathLength: 1; stroke-dasharray: 1; stroke-dashoffset: 0; opacity: 1; }
+      .dashed { stroke-dasharray: 7 6; }
+
+      /* base state explicit & always visible; reveal lives only inside keyframes.
+         animation-fill-mode:both -> during delay the backwards (hidden) keyframe shows;
+         once animation can't run (img / reduced-motion) it falls back to this visible base. */
+      .reveal { opacity: 1; animation: reveal 0.55s ease-out both; }
+      .pop { opacity: 1; animation: pop 0.5s ease-out both; }
+      .pop-0 { animation-delay: 0.00s; }
+      .pop-1 { animation-delay: 0.30s; }
+      .pop-2 { animation-delay: 0.48s; }
+      .pop-3 { animation-delay: 0.66s; }
+      .pop-4 { animation-delay: 0.84s; }
+      .pop-5 { animation-delay: 1.40s; }
+      .pop-6 { animation-delay: 1.66s; }
+      .pop-7 { animation-delay: 1.18s; }
+
+      /* draw-on: both -> path sits undrawn (dashoffset:1) through the delay, then draws */
+      .redraw { animation: redraw 0.7s ease-out both; }
+      .rd-1 { animation-delay: 0.56s; }
+      .rd-2 { animation-delay: 0.74s; }
+      .rd-3 { animation-delay: 1.20s; }
+      .rd-loop { animation: redraw 0.9s ease-out 1.90s both; }
+
+      .glow { animation: glow 2.6s ease-in-out 2.0s infinite; }
+      .loop-pulse { animation: redraw 0.9s ease-out 1.90s both, looppulse 2.4s ease-in-out 3.6s infinite; }
+
+      @keyframes reveal {
+        0% { opacity: 0; transform: translateY(-7px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes pop {
+        0% { opacity: 0; transform: translateY(10px) scale(0.975); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes redraw {
+        0% { stroke-dashoffset: 1; opacity: 0; }
+        1% { opacity: 1; }
+        100% { stroke-dashoffset: 0; opacity: 1; }
+      }
+      @keyframes glow {
+        0%, 100% { filter: none; }
+        50% { filter: drop-shadow(0 0 7px rgba(245, 158, 11, 0.6)); }
+      }
+      @keyframes looppulse {
+        0%, 100% { stroke-opacity: 0.9; }
+        50% { stroke-opacity: 1; filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.6)); }
+      }
+      .reveal, .pop, .redraw { transform-box: fill-box; transform-origin: center; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .reveal, .pop, .redraw, .rd-loop, .glow, .loop-pulse { animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important; stroke-opacity: 1 !important; }
+        .flow { stroke-dashoffset: 0 !important; opacity: 1 !important; animation: none !important; }
+      }
+    ]]></style>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e2e8f0"/>
+      <stop offset="0.5" stop-color="#dbeafe"/>
+      <stop offset="1" stop-color="#ffedd5"/>
+    </linearGradient>
+    <marker id="aSlate" markerWidth="11" markerHeight="11" refX="8.5" refY="5.5" orient="auto">
+      <path d="M 1 1 L 10 5.5 L 1 10 Z" fill="#64748b"/>
+    </marker>
+    <marker id="aBlue" markerWidth="11" markerHeight="11" refX="8.5" refY="5.5" orient="auto">
+      <path d="M 1 1 L 10 5.5 L 1 10 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="aAmber" markerWidth="11" markerHeight="11" refX="8.5" refY="5.5" orient="auto">
+      <path d="M 1 1 L 10 5.5 L 1 10 Z" fill="#f59e0b"/>
+    </marker>
+    <marker id="aGreen" markerWidth="11" markerHeight="11" refX="8.5" refY="5.5" orient="auto">
+      <path d="M 1 1 L 10 5.5 L 1 10 Z" fill="#22c55e"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="960" height="560"/>
+  <g class="reveal pop-0">
+    <rect class="band" x="24" y="18" width="912" height="74" rx="20" opacity="0.92"/>
+    <text class="title" x="50" y="54">检索：从一条直线，到带回路的循环</text>
+    <text class="subtitle" x="52" y="78">差别只在一个动作——检索完，停下来回头问一句「够了吗？」</text>
+  </g>
+
+  <!-- center divider -->
+  <line x1="480" y1="112" x2="480" y2="540" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="3 7"/>
+  <g class="pop pop-4">
+    <circle cx="480" cy="300" r="22" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+    <text class="vs" x="480" y="306" text-anchor="middle">vs</text>
+  </g>
+
+  <!-- ===================== LEFT: 传统 RAG (一条直线) ===================== -->
+  <g class="pop pop-1">
+    <rect x="40" y="112" width="404" height="424" rx="22" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+    <text class="col-head" x="68" y="148">传统 RAG</text>
+    <text class="col-sub" x="68" y="170">一条写死的直线，只走一趟，不回头</text>
+  </g>
+
+  <!-- question -->
+  <g class="pop pop-2">
+    <rect x="132" y="196" width="220" height="58" rx="14" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.8" filter="url(#shadow)"/>
+    <text class="node-title" x="242" y="222" text-anchor="middle">问题</text>
+    <text class="node-text" x="242" y="242" text-anchor="middle">报销上限是多少？</text>
+  </g>
+
+  <!-- retrieve once -->
+  <g class="pop pop-3">
+    <rect x="132" y="300" width="220" height="58" rx="14" fill="#eef2f7" stroke="#cbd5e1" stroke-width="1.8" filter="url(#shadow)"/>
+    <text class="node-title" x="242" y="326" text-anchor="middle">检索一次</text>
+    <text class="node-text" x="242" y="346" text-anchor="middle">捞一批片段，仅此一趟</text>
+  </g>
+
+  <!-- generate -->
+  <g class="pop pop-4">
+    <rect x="132" y="404" width="220" height="58" rx="14" fill="#475569" stroke="#334155" stroke-width="1.8" filter="url(#shadow)"/>
+    <text class="gen-title" x="242" y="430" text-anchor="middle">生成</text>
+    <text x="242" y="450" text-anchor="middle" font="600 12.5px 'Microsoft YaHei', Arial, sans-serif" fill="#e2e8f0">拿着到手的材料直接答</text>
+  </g>
+
+  <!-- straight arrows -->
+  <path class="flow redraw rd-1" stroke="#64748b" d="M 242 256 L 242 296" marker-end="url(#aSlate)"/>
+  <path class="flow redraw rd-2" stroke="#64748b" d="M 242 360 L 242 400" marker-end="url(#aSlate)"/>
+
+  <text class="foot" x="242" y="498" text-anchor="middle">查完即答 · 没查够也没有第二次</text>
+
+  <!-- ===================== RIGHT: Agentic RAG (循环) ===================== -->
+  <g class="pop pop-1">
+    <rect x="516" y="112" width="404" height="424" rx="22" fill="#ffffff" stroke="#bfdbfe" stroke-width="2"/>
+    <text class="col-head" x="544" y="148">Agentic RAG</text>
+    <text class="col-sub" x="544" y="170">检索后多一个「够了吗？」的回头判断</text>
+  </g>
+
+  <!-- question -->
+  <g class="pop pop-2">
+    <rect x="556" y="194" width="180" height="52" rx="13" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.8" filter="url(#shadow)"/>
+    <text class="node-title" x="646" y="218" text-anchor="middle">问题</text>
+    <text class="node-text" x="646" y="236" text-anchor="middle">多跳 / 答案散在多处</text>
+  </g>
+
+  <!-- retrieve -->
+  <g class="pop pop-3">
+    <rect x="556" y="276" width="180" height="50" rx="13" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.8" filter="url(#shadow)"/>
+    <text class="node-title" x="646" y="299" text-anchor="middle">检索</text>
+    <text class="node-text" x="646" y="317" text-anchor="middle">查一轮，捞回片段</text>
+  </g>
+
+  <!-- diamond: 够了吗？ -->
+  <g class="pop pop-4">
+    <polygon class="glow" points="646,352 740,400 646,448 552,400" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.4" filter="url(#shadow)"/>
+    <text class="diamond-text" x="646" y="406" text-anchor="middle">够了吗？</text>
+  </g>
+
+  <!-- rewrite query box (the loop-back side) -->
+  <g class="pop pop-6">
+    <text class="loop-note" x="838" y="268" text-anchor="middle">↺ 回头再查一轮</text>
+    <rect x="772" y="280" width="132" height="98" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="1.8"/>
+    <text class="node-title" x="838" y="308" text-anchor="middle" fill="#9a3412">改写查询</text>
+    <text x="838" y="332" text-anchor="middle" font="600 12px 'Microsoft YaHei', Arial, sans-serif" fill="#c2410c">指明缺在哪，</text>
+    <text x="838" y="352" text-anchor="middle" font="600 12px 'Microsoft YaHei', Arial, sans-serif" fill="#c2410c">带着这条反馈</text>
+    <text x="838" y="372" text-anchor="middle" font="600 12px 'Microsoft YaHei', Arial, sans-serif" fill="#c2410c">做二次检索</text>
+  </g>
+
+  <!-- generate -->
+  <g class="pop pop-5">
+    <rect x="556" y="466" width="180" height="56" rx="13" fill="#2563eb" stroke="#1d4ed8" stroke-width="1.8" filter="url(#shadow)"/>
+    <text class="gen-title" x="646" y="490" text-anchor="middle">生成</text>
+    <text x="646" y="509" text-anchor="middle" font="600 12px 'Microsoft YaHei', Arial, sans-serif" fill="#dbeafe">补全后才作答</text>
+  </g>
+
+  <!-- forward arrows -->
+  <path class="flow redraw rd-1" stroke="#2563eb" d="M 646 248 L 646 274" marker-end="url(#aBlue)"/>
+  <path class="flow redraw rd-2" stroke="#2563eb" d="M 646 332 L 646 348" marker-end="url(#aBlue)"/>
+
+  <!-- 够了 -> 生成 (green, down) -->
+  <path class="flow redraw rd-3" stroke="#22c55e" d="M 646 450 L 646 462" marker-end="url(#aGreen)"/>
+  <text class="edge-label-green" x="664" y="462" text-anchor="start">够了 ✓</text>
+
+  <!-- 不够 -> 改写查询 (amber, right) -->
+  <path class="flow rd-loop" stroke="#f59e0b" d="M 742 400 L 838 400 L 838 382" marker-end="url(#aAmber)"/>
+  <text class="edge-label" x="758" y="392" text-anchor="start">不够 ✗</text>
+
+  <!-- 改写查询 -> 检索 (amber dashed loop back, the headline turn — drawn last, then pulses) -->
+  <path class="flow dashed loop-pulse" stroke="#f59e0b" d="M 772 304 L 740 304" marker-end="url(#aAmber)"/>
+
+</svg>
