@@ -7,14 +7,16 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Override default ignores of eslint-config-next.
   globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
+    // Default ignores of eslint-config-next (globbed so nested worktrees match too):
+    "**/.next/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
-    "node_modules/**",
+    "**/node_modules/**",
     "output/**",
     "skills/**",
+    // Claude Code worktrees / session build artifacts living under the repo root:
+    ".claude/**",
   ]),
   {
     rules: {
