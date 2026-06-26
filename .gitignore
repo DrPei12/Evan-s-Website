@@ -43,3 +43,6 @@ next-env.d.ts
 # IDE
 .idea
 .vscode
+
+scripts/claims-inbox.json
+scripts/claims-approved.json

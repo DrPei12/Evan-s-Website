@@ -1,6 +1,7 @@
 import { getBlogPosts, type BlogPostSummary } from './blog.ts'
 import { getProjectSummaries, type ProjectSummary } from './projects.ts'
 import type {
+  AtlasClaim,
   AtlasEntry,
   AtlasEntryType,
   AtlasIndexPlanetGroup,
@@ -1190,7 +1191,8 @@ export function searchAtlas(
   limit = 12,
   entries = getPublicAtlasEntries(),
   posts = getBlogPosts(),
-  projects = getProjectSummaries()
+  projects = getProjectSummaries(),
+  claims: AtlasClaim[] = []
 ): AtlasSearchResult[] {
   const normalizedQuery = normalize(query)
 
@@ -1201,6 +1203,15 @@ export function searchAtlas(
   const postBySlug = new Map(posts.map((post) => [post.slug, post]))
   const projectBySlug = new Map(projects.map((project) => [project.slug, project]))
   const results: AtlasSearchResult[] = []
+
+  // Only published claims reach search (inbox isolation, TC3). A claim takes
+  // precedence over the entry it covers so a concept appears exactly once (DM4).
+  const publishedClaims = claims.filter((claim) => claim.draftState === 'published')
+  const coveredEntrySlugs = new Set(
+    publishedClaims
+      .map((claim) => claim.entrySlug)
+      .filter((slug): slug is string => Boolean(slug))
+  )
 
   for (const planet of ATLAS_PLANETS) {
     const score =
@@ -1249,7 +1260,36 @@ export function searchAtlas(
     }
   }
 
+  for (const claim of publishedClaims) {
+    const score =
+      scoreText(claim.conclusion, normalizedQuery, 28) +
+      scoreText(claim.reasoning, normalizedQuery, 8)
+
+    if (score > 0) {
+      const homePlanet = getAtlasPlanet(claim.homePlanetSlug)
+      results.push({
+        type: 'claim',
+        slug: claim.slug,
+        title: claim.conclusion,
+        summary: claim.reasoning,
+        planetSlug: claim.homePlanetSlug,
+        entrySlug: claim.entrySlug,
+        claimSlug: claim.slug,
+        href: buildAtlasHref({
+          mode: 'planet',
+          planetSlug: claim.homePlanetSlug,
+          continentSlug: homePlanet?.defaultContinentSlug ?? claim.homePlanetSlug,
+        }),
+        score,
+      })
+    }
+  }
+
   for (const entry of entries) {
+    if (coveredEntrySlugs.has(entry.slug)) {
+      continue
+    }
+
     const relatedPosts = entry.relatedPostSlugs
       .map((slug) => postBySlug.get(slug))
       .filter((post): post is BlogPostSummary => Boolean(post))

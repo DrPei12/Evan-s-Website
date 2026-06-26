@@ -4,8 +4,10 @@ import type {
   AtlasIndexPlanetGroup,
   AtlasEntry,
   AtlasLabelMap,
+  AtlasMergedClaim,
   AtlasPlanet,
   AtlasPlanetSlug,
+  AtlasQuestion,
   AtlasStatus,
   AtlasStaleness,
   AtlasEntryType,
@@ -57,6 +59,10 @@ export type AtlasRouteState =
       planetSlug: AtlasPlanetSlug
       continentSlug: string
       entrySlug?: string
+      // v2: `claim=` opens a claim detail; `question=` focuses a partition.
+      // `continent=` stays valid as a legacy alias (old links never break).
+      claimSlug?: string
+      questionSlug?: string
       invalidReason?: string
     }
 
@@ -70,6 +76,11 @@ export type KnowledgeAtlasPageProps = {
   labels: AtlasLabels
   posts: BlogPostSummary[]
   projects: ProjectSummary[]
+  // v2 claim layer (published, already merged with entry-derived evidence on the
+  // server). The client never imports atlasClaims (it links to fs); it receives
+  // these and uses pure helpers in atlasClientUtils to gate/filter.
+  claims: AtlasMergedClaim[]
+  questions: AtlasQuestion[]
 }
 
 export type AtlasNavigationTarget = {
