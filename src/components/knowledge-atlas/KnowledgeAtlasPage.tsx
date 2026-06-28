@@ -275,6 +275,7 @@ export default function KnowledgeAtlasPage({
                 entries={entries}
                 posts={posts}
                 projects={projects}
+                claims={claims}
                 language={language}
               />
               <RecentAtlasUpdates updates={recentUpdates} language={language} />

@@ -245,3 +245,46 @@ export const EPISTEMIC_STATUS_ORDER: EpistemicStatus[] = [
   'open-question',
   'overturned',
 ]
+
+export type ClaimSearchHit = {
+  claim: AtlasMergedClaim
+  planetSlug: AtlasPlanetSlug
+  score: number
+}
+
+// Client-side claim search (DM4). Mirrors AtlasSearch's entry scoring but over
+// published, merged claims, so the global search box surfaces judgments — not
+// only entries. Pure: operates solely on the props-injected claim list. The
+// caller (AtlasSearch) merges these hits with entry hits and ranks them together.
+export function searchClaims(
+  claims: AtlasMergedClaim[],
+  normalizedQuery: string
+): ClaimSearchHit[] {
+  if (!normalizedQuery) {
+    return []
+  }
+
+  return claims
+    .map((claim) => {
+      const haystack = [
+        claim.conclusion.en,
+        claim.conclusion.zh,
+        claim.reasoning.en,
+        claim.reasoning.zh,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .replace(/\s+/g, ' ')
+        .trim()
+
+      const score = haystack.includes(normalizedQuery)
+        ? haystack.startsWith(normalizedQuery)
+          ? 2
+          : 1
+        : 0
+
+      return { claim, planetSlug: claim.homePlanetSlug, score }
+    })
+    .filter((hit) => hit.score > 0)
+}
