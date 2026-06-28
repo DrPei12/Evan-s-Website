@@ -18,9 +18,15 @@ import type { AtlasPlanetSlug } from '@/lib/knowledgeAtlasTypes'
 import { AtlasIndexMode } from './AtlasIndexMode'
 import { AtlasLegend } from './AtlasLegend'
 import { AtlasSearch } from './AtlasSearch'
-import { buildAtlasHref, parseAtlasClientState, text } from './atlasClientUtils'
+import {
+  buildAtlasHref,
+  parseAtlasClientState,
+  planetRenderModeFromData,
+  text,
+} from './atlasClientUtils'
 import { MiniPlanetNav } from './MiniPlanetNav'
 import { OrbitStage } from './OrbitStage'
+import { PlanetClaimMap } from './PlanetClaimMap'
 import { PlanetSurface } from './PlanetSurface'
 import { RecentAtlasUpdates } from './RecentAtlasUpdates'
 import type { KnowledgeAtlasPageProps } from './types'
@@ -35,6 +41,8 @@ export default function KnowledgeAtlasPage({
   labels,
   posts,
   projects,
+  claims,
+  questions,
 }: KnowledgeAtlasPageProps) {
   const { language } = useLanguage()
   const router = useRouter()
@@ -49,9 +57,11 @@ export default function KnowledgeAtlasPage({
       parseAtlasClientState(
         new URLSearchParams(searchParamKey),
         planets,
-        entries
+        entries,
+        claims,
+        questions
       ),
-    [entries, planets, searchParamKey]
+    [claims, entries, planets, questions, searchParamKey]
   )
 
   const captureCurrentScrollPosition = useCallback(() => {
@@ -158,22 +168,44 @@ export default function KnowledgeAtlasPage({
       : 'Expand right sidebar'
 
   if (routeState.mode === 'planet') {
+    const activePlanet = planets.find(
+      (candidate) => candidate.slug === routeState.planetSlug
+    )
+    const renderMode = planetRenderModeFromData(
+      claims,
+      questions,
+      routeState.planetSlug
+    )
+
     return (
       <main
         onClickCapture={handleAtlasNavigationClickCapture}
         className="knowledge-atlas-root min-h-screen bg-[#faf8f1] text-neutral-950 dark:bg-[#0f0f0d] dark:text-white"
       >
-        <PlanetSurface
-          visualSystem={visualSystem}
-          entries={entries}
-          activePlanetSlug={routeState.planetSlug}
-          activeContinentSlug={routeState.continentSlug}
-          activeEntrySlug={routeState.entrySlug}
-          language={language}
-          labels={labels}
-          posts={posts}
-          projects={projects}
-        />
+        {renderMode === 'claim-map' && activePlanet ? (
+          <PlanetClaimMap
+            planet={activePlanet}
+            claims={claims}
+            questions={questions}
+            language={language}
+            labels={labels}
+            posts={posts}
+            projects={projects}
+            activeClaimSlug={routeState.claimSlug}
+          />
+        ) : (
+          <PlanetSurface
+            visualSystem={visualSystem}
+            entries={entries}
+            activePlanetSlug={routeState.planetSlug}
+            activeContinentSlug={routeState.continentSlug}
+            activeEntrySlug={routeState.entrySlug}
+            language={language}
+            labels={labels}
+            posts={posts}
+            projects={projects}
+          />
+        )}
       </main>
     )
   }
@@ -203,9 +235,7 @@ export default function KnowledgeAtlasPage({
 
         <div
           className={`fixed bottom-0 right-0 top-16 z-40 w-[calc(100vw-2.75rem)] max-w-96 transition-transform duration-300 ease-out motion-reduce:transition-none lg:w-96 ${
-            isSideRailOpen
-              ? 'translate-x-0'
-              : 'translate-x-full'
+            isSideRailOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
         >
           <button
@@ -229,9 +259,7 @@ export default function KnowledgeAtlasPage({
               aria-hidden={!isSideRailOpen}
               inert={!isSideRailOpen ? true : undefined}
               className={`grid h-full max-h-[calc(100vh-4rem)] min-w-0 gap-4 overflow-x-hidden overflow-y-auto border-l border-neutral-200 bg-[rgba(244,239,229,0.86)] p-4 shadow-[-24px_0_55px_rgba(70,55,28,0.12)] backdrop-blur-xl transition-[opacity] duration-300 ease-out motion-reduce:transition-none dark:border-white/10 dark:bg-[rgba(21,20,17,0.88)] lg:p-5 ${
-                isSideRailOpen
-                  ? 'opacity-100'
-                  : 'pointer-events-none opacity-0'
+                isSideRailOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
               }`}
             >
               <section className="min-w-0 rounded-lg border border-neutral-200/80 bg-white/75 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/[0.04]">
@@ -247,6 +275,7 @@ export default function KnowledgeAtlasPage({
                 entries={entries}
                 posts={posts}
                 projects={projects}
+                claims={claims}
                 language={language}
               />
               <RecentAtlasUpdates updates={recentUpdates} language={language} />

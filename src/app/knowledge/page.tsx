@@ -18,6 +18,7 @@ import {
   computeCrossDomainConnections,
   getAtlasVisualSystem,
 } from '@/lib/knowledgeAtlasVisuals'
+import { ATLAS_QUESTIONS, getClaims } from '@/lib/atlasClaims'
 import { getProjectSummaries } from '@/lib/projects'
 
 export const metadata: Metadata = {
@@ -63,6 +64,8 @@ export default function KnowledgePage() {
         }}
         posts={posts}
         projects={projects}
+        claims={getClaims()}
+        questions={ATLAS_QUESTIONS}
       />
     </Suspense>
   )
