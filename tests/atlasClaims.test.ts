@@ -24,6 +24,7 @@ import {
 } from '../src/lib/knowledgeAtlas.ts'
 import { EPISTEMIC_STATUSES } from '../src/lib/knowledgeAtlasTypes.ts'
 import type { AtlasClaim } from '../src/lib/knowledgeAtlasTypes.ts'
+import { searchClaims } from '../src/components/knowledge-atlas/atlasClientUtils.ts'
 
 const EPISTEMIC_SET = new Set<string>(EPISTEMIC_STATUSES)
 const ENTRY_SLUGS = new Set(ATLAS_ENTRIES.map((entry) => entry.slug))
@@ -342,4 +343,27 @@ test('searchAtlas surfaces claims and dedupes covered entries (DM4)', () => {
     ),
     'entry search must be unchanged when no claims are injected'
   )
+})
+
+test('searchClaims surfaces published judgments and stays pure (DM4 client)', () => {
+  const claims = getClaims()
+
+  // 'index' appears in claim-rag-knowledge-compilation's conclusion, so the
+  // client search box (AtlasSearch) can surface the judgment, not just entries.
+  const hits = searchClaims(claims, 'index')
+  assert.ok(
+    hits.some((hit) => hit.claim.slug === 'claim-rag-knowledge-compilation'),
+    'a claim whose conclusion contains the query must surface'
+  )
+
+  // Each hit carries its home planet and a positive score, so AtlasSearch can
+  // build a judgment link and rank it alongside entry hits.
+  for (const hit of hits) {
+    assert.equal(hit.planetSlug, hit.claim.homePlanetSlug)
+    assert.ok(hit.score > 0, 'a surfaced hit must have a positive score')
+  }
+
+  // Empty query and a no-match token both return nothing — no false hits.
+  assert.deepEqual(searchClaims(claims, ''), [])
+  assert.deepEqual(searchClaims(claims, 'zzznomatchtoken'), [])
 })
