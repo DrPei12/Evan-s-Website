@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
+  <title id="title">从教师轨迹到本地 CoT 的蒸馏流程</title>
+  <desc id="desc">教师回答、思维链和工具轨迹被整理为训练数据，经由训练更新后形成学生模型自己的权重；模型在本地任务中生成可供下一步读取的 CoT 外部草稿，并交给结果验证。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8fbff"/><stop offset="1" stop-color="#fff7ee"/></linearGradient>
+    <linearGradient id="source" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e7f0ff"/><stop offset="1" stop-color="#d9f4f1"/></linearGradient>
+    <linearGradient id="student" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1e4f8a"/><stop offset="1" stop-color="#267f8a"/></linearGradient>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L11,6 L1,11 Z" fill="#5c7895"/></marker>
+    <style><![CDATA[
+      text{font-family:"Microsoft YaHei","Noto Sans SC",Arial,sans-serif;fill:#183451}
+      .title{font-size:34px;font-weight:800}.subtitle{font-size:18px;fill:#52708d}.kicker{font-size:15px;font-weight:800;letter-spacing:1px;fill:#238290}.card-title{font-size:21px;font-weight:800}.card-copy{font-size:16px;fill:#536f87}.note{font-size:16px;fill:#eaf8fb;font-weight:700}.flow{fill:none;stroke:#5c7895;stroke-width:3;stroke-linecap:round;marker-end:url(#arrow)}.dash{fill:none;stroke:#9fb5c8;stroke-width:2;stroke-dasharray:7 9}.dot{fill:#ef8d58}.pulse{animation:pulse 4.8s ease-in-out infinite;transform-origin:center}@keyframes pulse{0%,100%{opacity:.76}50%{opacity:1;filter:drop-shadow(0 0 8px #90d7df)}}@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+    ]]></style>
+  </defs>
+  <rect width="1200" height="760" rx="34" fill="url(#bg)"/>
+  <text x="70" y="82" class="title">从教师轨迹到本地 CoT：迁移的是行为信号</text>
+  <text x="70" y="116" class="subtitle">蒸馏可以改变学生模型的解题习惯，但不会把教师的内部坐标原样搬过去。</text>
+  <path class="flow" d="M318 292 H402"/><path class="flow" d="M620 292 H704"/><path class="flow" d="M922 292 H1000"/>
+  <path class="flow" d="M1090 390 V510 H944"/><path class="flow" d="M734 592 H646"/>
+  <g transform="translate(70 194)">
+    <rect width="248" height="196" rx="24" fill="url(#source)" stroke="#b7d3e1" stroke-width="2"/>
+    <text x="26" y="40" class="kicker">教师可见轨迹</text><text x="26" y="78" class="card-title">回答、CoT 与工具调用</text>
+    <text x="26" y="113" class="card-copy">拆题、回退、查证与最终回答</text>
+    <rect x="26" y="138" width="150" height="34" rx="17" fill="#fff"/><text x="43" y="161" class="card-copy">监督信号</text>
+  </g>
+  <g transform="translate(402 194)">
+    <rect width="218" height="196" rx="24" fill="#fff" stroke="#b7d3e1" stroke-width="2"/>
+    <text x="26" y="40" class="kicker">整理与选择</text><text x="26" y="78" class="card-title">训练数据</text>
+    <text x="26" y="113" class="card-copy">对话格式、目标 token、</text><text x="26" y="140" class="card-copy">质量过滤与评测切分</text>
+  </g>
+  <g transform="translate(704 184)" class="pulse">
+    <rect width="218" height="216" rx="24" fill="url(#student)"/>
+    <text x="26" y="42" class="kicker" fill="#cef4f2">学生模型</text><text x="26" y="82" class="card-title" fill="#fff">自己的权重</text>
+    <text x="26" y="119" class="note">SFT、DPO 或 RL 更新</text>
+    <path d="M28 156 H184" stroke="#92d8de" stroke-width="2"/><text x="26" y="186" class="note">不是教师内部坐标的复制</text>
+  </g>
+  <g transform="translate(1000 194)">
+    <rect width="130" height="196" rx="24" fill="#fff" stroke="#b7d3e1" stroke-width="2"/>
+    <text x="24" y="42" class="kicker">运行</text><text x="24" y="78" class="card-title">本地</text><text x="24" y="107" class="card-title">任务</text>
+    <circle cx="50" cy="146" r="11" fill="#ef8d58"/><circle cx="82" cy="146" r="11" fill="#4fa3b0"/>
+  </g>
+  <g transform="translate(704 510)">
+    <rect width="240" height="164" rx="24" fill="#fff" stroke="#b7d3e1" stroke-width="2"/>
+    <text x="26" y="40" class="kicker">外部工作内存</text><text x="26" y="78" class="card-title">CoT 草稿</text>
+    <text x="26" y="112" class="card-copy">生成的 token 回到上下文，</text><text x="26" y="139" class="card-copy">供下一步继续读取。</text>
+  </g>
+  <g transform="translate(406 510)">
+    <rect width="240" height="164" rx="24" fill="#fff4eb" stroke="#f2c9b0" stroke-width="2"/>
+    <text x="26" y="40" class="kicker" fill="#bd6337">验收而非迷信</text><text x="26" y="78" class="card-title">结果与验证</text>
+    <text x="26" y="112" class="card-copy">正确率、工具回执、</text><text x="26" y="139" class="card-copy">循环风险与适用任务。</text>
+  </g>
+  <path class="dash" d="M193 390 V592 H406"/><circle class="dot" cx="193" cy="390" r="6"/><text x="70" y="720" class="subtitle">读模型卡时，应把“训练来源”“优化方法”和“部署格式”分开看。</text>
+</svg>
