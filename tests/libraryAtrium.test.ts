@@ -287,6 +287,8 @@ test('RAG route owns its world, scroll state, and recovery surfaces', () => {
   assert.match(world, /LibraryAtriumScene/)
   assert.match(world, /LibraryAtriumFallback/)
   assert.match(world, /LibraryNodeDetail/)
+  assert.match(world, /mediaReady/)
+  assert.match(world, /mediaReady\s*\?\s*selectLibraryAtriumPresentation/)
   assert.match(page, /getLibraryAtriumProjection/)
   assert.match(error, /reset/)
   assert.match(loading, /Loading the Library Atrium/)

@@ -50,6 +50,7 @@ export default function LibraryAtriumWorld({
   )
   const [compact, setCompact] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
+  const [mediaReady, setMediaReady] = useState(false)
   const [webglUnavailable, setWebglUnavailable] = useState(false)
   const [routeWarning, setRouteWarning] = useState<string | undefined>(
     routeState.invalidReason
@@ -58,11 +59,13 @@ export default function LibraryAtriumWorld({
   const currentStopRef = useRef(routeState.stopSlug)
   const initialScrollDoneRef = useRef(false)
   const observerSuppressedRef = useRef(true)
-  const presentation = selectLibraryAtriumPresentation({
-    compact,
-    reducedMotion,
-    webglUnavailable,
-  })
+  const presentation = mediaReady
+    ? selectLibraryAtriumPresentation({
+        compact,
+        reducedMotion,
+        webglUnavailable,
+      })
+    : 'floor-plan'
   const activeNode = routeState.nodeSlug
     ? projection.nodes.find(
         (node) =>
@@ -80,6 +83,7 @@ export default function LibraryAtriumWorld({
     const update = () => {
       setCompact(compactQuery.matches)
       setReducedMotion(motionQuery.matches)
+      setMediaReady(true)
     }
     update()
     compactQuery.addEventListener('change', update)
