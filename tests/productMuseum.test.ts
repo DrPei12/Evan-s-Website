@@ -7,6 +7,10 @@ import {
   getComparableMuseumExhibits,
   selectProductMuseumPresentation,
 } from '../src/components/knowledge-worlds/product-museum/productMuseumRuntime.ts'
+import {
+  parseProductMuseumState,
+  serializeProductMuseumState,
+} from '../src/components/knowledge-worlds/product-museum/productMuseumRouting.ts'
 import { getAtlasPlanet, getEntriesForPlanet } from '../src/lib/knowledgeAtlas.ts'
 import {
   MUSEUM_EXHIBITS,
@@ -101,4 +105,43 @@ test('museum selects independent fallback and disposes resources', () => {
     renderer: { dispose: () => calls.push('renderer') },
   })
   assert.deepEqual(calls, ['geometry', 'material', 'renderer'])
+})
+
+test('museum routing restores a valid exhibit in its gallery', () => {
+  assert.deepEqual(
+    parseProductMuseumState(
+      '?gallery=case-gallery&exhibit=thin-wrapper-to-workflow-products'
+    ),
+    {
+      gallerySlug: 'case-gallery',
+      exhibitSlug: 'thin-wrapper-to-workflow-products',
+      invalidReason: undefined,
+    }
+  )
+})
+
+test('museum routing keeps a valid gallery for a misplaced exhibit', () => {
+  const state = parseProductMuseumState(
+    '?gallery=case-gallery&exhibit=clothingrecycler-retrospective'
+  )
+  assert.equal(state.gallerySlug, 'case-gallery')
+  assert.equal(state.exhibitSlug, undefined)
+  assert.ok(state.invalidReason)
+})
+
+test('museum routing recovers an unknown gallery at Orientation Hall', () => {
+  const state = parseProductMuseumState('?gallery=missing&exhibit=missing')
+  assert.equal(state.gallerySlug, 'orientation-hall')
+  assert.equal(state.exhibitSlug, undefined)
+  assert.ok(state.invalidReason)
+})
+
+test('museum routing serializes only gallery and exhibit', () => {
+  assert.equal(
+    serializeProductMuseumState({
+      gallerySlug: 'feature-studio',
+      exhibitSlug: 'model-catalog-builder-evidence',
+    }),
+    '/knowledge/product-judgment?gallery=feature-studio&exhibit=model-catalog-builder-evidence'
+  )
 })
