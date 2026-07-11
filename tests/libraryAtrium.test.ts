@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import {
@@ -166,4 +167,28 @@ test('atrium camera interpolation clamps route progress', () => {
   assert.equal(interpolateAtriumCamera(8, -4, -1), 8)
   assert.equal(interpolateAtriumCamera(8, -4, 0.5), 2)
   assert.equal(interpolateAtriumCamera(8, -4, 2), -4)
+})
+
+test('atrium semantic adapters keep fallback and detail content accessible', () => {
+  const fallback = readFileSync(
+    new URL(
+      '../src/components/knowledge-worlds/library-atrium/LibraryAtriumFallback.tsx',
+      import.meta.url
+    ),
+    'utf8'
+  )
+  const detail = readFileSync(
+    new URL(
+      '../src/components/knowledge-worlds/library-atrium/LibraryNodeDetail.tsx',
+      import.meta.url
+    ),
+    'utf8'
+  )
+
+  assert.match(fallback, /Library Floor Plan/)
+  assert.match(fallback, /filterLibraryAtriumNodes/)
+  assert.match(fallback, /role="status"/)
+  assert.match(detail, /<article/)
+  assert.match(detail, /sourceLinks/)
+  assert.match(detail, /Escape/)
 })
