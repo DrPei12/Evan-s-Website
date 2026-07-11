@@ -13,6 +13,10 @@ import {
   filterPersonalMemories,
   selectPersonalRuinsPresentation,
 } from '../src/components/knowledge-worlds/personal-ruins/personalRuinsRuntime.ts'
+import {
+  parsePersonalRuinsState,
+  serializePersonalRuinsState,
+} from '../src/components/knowledge-worlds/personal-ruins/personalRuinsRouting.ts'
 
 test('undersea ruins define six increasing depth zones', () => {
   assert.deepEqual(
@@ -83,4 +87,41 @@ test('ruins cleanup disposes all owned resources', () => {
     renderer: { dispose: () => calls.push('renderer') },
   })
   assert.deepEqual(calls, ['geometry', 'material', 'renderer'])
+})
+
+test('ruins routing restores a memory at its depth', () => {
+  assert.deepEqual(
+    parsePersonalRuinsState('?depth=memory-vault&memory=creative-output-loop'),
+    {
+      depthSlug: 'memory-vault',
+      memorySlug: 'creative-output-loop',
+      invalidReason: undefined,
+    }
+  )
+})
+
+test('ruins routing keeps a valid depth for a misplaced memory', () => {
+  const state = parsePersonalRuinsState(
+    '?depth=surface-gate&memory=creative-output-loop'
+  )
+  assert.equal(state.depthSlug, 'surface-gate')
+  assert.equal(state.memorySlug, undefined)
+  assert.ok(state.invalidReason)
+})
+
+test('ruins routing recovers unknown depth at Surface Gate', () => {
+  const state = parsePersonalRuinsState('?depth=missing&memory=missing')
+  assert.equal(state.depthSlug, 'surface-gate')
+  assert.equal(state.memorySlug, undefined)
+  assert.ok(state.invalidReason)
+})
+
+test('ruins routing serializes only depth and memory', () => {
+  assert.equal(
+    serializePersonalRuinsState({
+      depthSlug: 'review-trench',
+      memorySlug: 'clothingrecycler-retrospective',
+    }),
+    '/knowledge/personal-systems?depth=review-trench&memory=clothingrecycler-retrospective'
+  )
 })
