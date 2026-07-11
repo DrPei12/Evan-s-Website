@@ -2,6 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
+  parseAgentResearchState,
+  serializeAgentResearchState,
+} from '../src/components/knowledge-worlds/agent-research-station/agentResearchRouting.ts'
+import {
   getAtlasPlanet,
   getEntriesForPlanet,
 } from '../src/lib/knowledgeAtlas.ts'
@@ -55,4 +59,45 @@ test('every legacy AI Agents continent maps to a lab', () => {
   )
 
   assert.ok(legacy.every((slug) => mapped.has(slug)))
+})
+
+test('agent routing restores a trace inside its requested lab', () => {
+  assert.deepEqual(
+    parseAgentResearchState(
+      '?lab=field-operations&trace=errorpare-debug-loop'
+    ),
+    {
+      labSlug: 'field-operations',
+      traceSlug: 'errorpare-debug-loop',
+      invalidReason: undefined,
+    }
+  )
+})
+
+test('agent routing keeps a valid lab when its trace is absent there', () => {
+  const state = parseAgentResearchState(
+    '?lab=mission-control&trace=multi-agent-team-patterns'
+  )
+
+  assert.equal(state.labSlug, 'mission-control')
+  assert.equal(state.traceSlug, undefined)
+  assert.match(state.invalidReason ?? '', /not available in mission-control/)
+})
+
+test('agent routing recovers an invalid lab at Mission Control', () => {
+  const state = parseAgentResearchState('?lab=unknown&trace=unknown')
+
+  assert.equal(state.labSlug, 'mission-control')
+  assert.equal(state.traceSlug, undefined)
+  assert.ok(state.invalidReason)
+})
+
+test('agent routing serializes only lab and trace vocabulary', () => {
+  assert.equal(
+    serializeAgentResearchState({
+      labSlug: 'architecture-lab',
+      traceSlug: 'agent-harness-before-autonomy',
+    }),
+    '/knowledge/ai-agents?lab=architecture-lab&trace=agent-harness-before-autonomy'
+  )
 })
