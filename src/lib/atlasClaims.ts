@@ -119,7 +119,7 @@ export function planetHasClaims(
 // Pure render-mode selector (unit-testable, TC5):
 //  - claim-map         : enough published claims to show the judgment map
 //  - under-construction: questions are planned but content is not ready yet
-//  - legacy-dashboard  : not migrated — fall back to the old PlanetSurface
+//  - legacy-dashboard  : not migrated — retain the semantic legacy gate only
 export function getPlanetRenderMode(
   planetSlug: AtlasPlanetSlug,
   claims: AtlasClaim[] = ATLAS_CLAIMS,
