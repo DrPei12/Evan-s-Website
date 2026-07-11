@@ -182,3 +182,35 @@ test('frontier scene owns a bounded and disposable WebGL lifecycle', () => {
   assert.match(sceneSource, /disposeFrontierStationResources/)
   assert.match(sceneSource, /aria-hidden="true"/)
 })
+
+test('AI Research route owns station state and client-safe projection data', () => {
+  const worldSource = readFileSync(
+    new URL(
+      '../src/components/knowledge-worlds/frontier-station/FrontierStationWorld.tsx',
+      import.meta.url
+    ),
+    'utf8'
+  )
+  const pageSource = readFileSync(
+    new URL('../src/app/knowledge/ai-research/page.tsx', import.meta.url),
+    'utf8'
+  )
+  const dataSource = readFileSync(
+    new URL(
+      '../src/lib/knowledge-worlds/frontierStationData.ts',
+      import.meta.url
+    ),
+    'utf8'
+  )
+
+  assert.match(worldSource, /data-atlas-world="ai-research"/)
+  assert.match(worldSource, /parseFrontierStationState/)
+  assert.match(worldSource, /selectFrontierStationPresentation/)
+  assert.match(worldSource, /presentation === 'scene'/)
+  assert.match(worldSource, /<FrontierStationFallback/)
+  assert.match(worldSource, /<FrontierSignalDetail/)
+  assert.match(pageSource, /getFrontierStationProjection/)
+  assert.match(pageSource, /frontierStationProjection/)
+  assert.doesNotMatch(dataSource, /knowledgeAtlas\.ts/)
+  assert.doesNotMatch(dataSource, /node:fs|child_process/)
+})

@@ -127,6 +127,15 @@
   align-items: start;
 }
 
+.radarOnly {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.radarOnly .radarFallback {
+  width: min(100%, 68rem);
+  margin: 0 auto;
+}
+
 .sceneShell {
   position: sticky;
   top: 5.5rem;
