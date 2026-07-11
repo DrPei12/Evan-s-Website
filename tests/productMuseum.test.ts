@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import {
+  disposeProductMuseumResources,
+  filterMuseumExhibits,
+  getComparableMuseumExhibits,
+  selectProductMuseumPresentation,
+} from '../src/components/knowledge-worlds/product-museum/productMuseumRuntime.ts'
 import { getAtlasPlanet, getEntriesForPlanet } from '../src/lib/knowledgeAtlas.ts'
 import {
   MUSEUM_EXHIBITS,
@@ -48,4 +54,51 @@ test('every legacy Product Judgment continent maps to a gallery', () => {
     MUSEUM_GALLERIES.flatMap((gallery) => gallery.legacyContinentSlugs)
   )
   assert.ok(legacy.every((slug) => mapped.has(slug)))
+})
+
+test('museum compares compatible exhibits without comparing an entry to itself', () => {
+  const comparable = getComparableMuseumExhibits(
+    getProductMuseumProjection().exhibits,
+    'orientation-product-framework'
+  )
+  assert.deepEqual(comparable.map((item) => item.id), ['prototype-model-catalog'])
+})
+
+test('museum pairs market signal and workflow case', () => {
+  assert.deepEqual(
+    getComparableMuseumExhibits(
+      getProductMuseumProjection().exhibits,
+      'case-workflow-products'
+    ).map((item) => item.id),
+    ['problem-frontier-deployment']
+  )
+})
+
+test('museum directory searches canonical exhibit content', () => {
+  const matches = filterMuseumExhibits(
+    getProductMuseumProjection().exhibits,
+    {
+      query: 'ClothingRecycler',
+      form: 'retrospective-record',
+      status: 'draft',
+      revisionState: 'unrevised',
+    }
+  )
+  assert.deepEqual(
+    matches.map((item) => item.entrySlug),
+    ['clothingrecycler-retrospective']
+  )
+})
+
+test('museum selects independent fallback and disposes resources', () => {
+  assert.equal(selectProductMuseumPresentation({ compact: false, reducedMotion: false, webglUnavailable: false }), 'scene')
+  assert.equal(selectProductMuseumPresentation({ compact: true, reducedMotion: false, webglUnavailable: false }), 'directory')
+  assert.equal(selectProductMuseumPresentation({ compact: false, reducedMotion: false, webglUnavailable: true }), 'recovery-directory')
+  const calls: string[] = []
+  disposeProductMuseumResources({
+    geometries: [{ dispose: () => calls.push('geometry') }],
+    materials: [{ dispose: () => calls.push('material') }],
+    renderer: { dispose: () => calls.push('renderer') },
+  })
+  assert.deepEqual(calls, ['geometry', 'material', 'renderer'])
 })
