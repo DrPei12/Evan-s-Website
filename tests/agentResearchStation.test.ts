@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import {
@@ -157,4 +158,33 @@ test('agent station cleanup disposes every owned resource once', () => {
     renderer: { dispose: () => calls.push('renderer') },
   })
   assert.deepEqual(calls, ['geometry', 'material', 'renderer'])
+})
+
+test('agent terminal and trace detail keep canonical content semantic', () => {
+  const fallbackSource = readFileSync(
+    new URL(
+      '../src/components/knowledge-worlds/agent-research-station/AgentResearchFallback.tsx',
+      import.meta.url
+    ),
+    'utf8'
+  )
+  const detailSource = readFileSync(
+    new URL(
+      '../src/components/knowledge-worlds/agent-research-station/AgentTraceDetail.tsx',
+      import.meta.url
+    ),
+    'utf8'
+  )
+
+  assert.match(fallbackSource, /Agent Research Terminal/)
+  assert.match(fallbackSource, /AGENT_LABS\.map/)
+  assert.match(fallbackSource, /filterAgentResearchNodes/)
+  assert.match(fallbackSource, /data-agent-trace-id/)
+  assert.match(fallbackSource, /role="status"/)
+  assert.match(detailSource, /<article/)
+  assert.match(detailSource, /entry\.judgment/)
+  assert.match(detailSource, /entry\.sourceLinks/)
+  assert.match(detailSource, /entry\.relatedPostSlugs/)
+  assert.match(detailSource, /entry\.relatedProjectSlugs/)
+  assert.match(detailSource, /focus\(\)/)
 })
