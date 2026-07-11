@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import {
+  parseLibraryAtriumState,
+  serializeLibraryAtriumState,
+} from '../src/components/knowledge-worlds/library-atrium/libraryAtriumRouting.ts'
 import { getAtlasPlanet, getEntriesForPlanet } from '../src/lib/knowledgeAtlas.ts'
 import {
   ATRIUM_NODES,
@@ -52,4 +56,41 @@ test('every legacy RAG continent maps to an atrium stop', () => {
     ATRIUM_STOPS.flatMap((stop) => stop.legacyContinentSlugs)
   )
   assert.ok(legacy.every((slug) => mapped.has(slug)))
+})
+
+test('atrium routing restores a node at its requested stop', () => {
+  assert.deepEqual(
+    parseLibraryAtriumState('?stop=memory-dome&node=creative-output-loop'),
+    {
+      stopSlug: 'memory-dome',
+      nodeSlug: 'creative-output-loop',
+      invalidReason: undefined,
+    }
+  )
+})
+
+test('atrium routing keeps a valid stop when its node is missing there', () => {
+  const state = parseLibraryAtriumState(
+    '?stop=source-archive&node=creative-output-loop'
+  )
+  assert.equal(state.stopSlug, 'source-archive')
+  assert.equal(state.nodeSlug, undefined)
+  assert.ok(state.invalidReason)
+})
+
+test('atrium routing recovers an invalid stop inside Entry Hall', () => {
+  const state = parseLibraryAtriumState('?stop=unknown&node=unknown')
+  assert.equal(state.stopSlug, 'entry-hall')
+  assert.equal(state.nodeSlug, undefined)
+  assert.ok(state.invalidReason)
+})
+
+test('atrium routing serializes stop and node vocabulary', () => {
+  assert.equal(
+    serializeLibraryAtriumState({
+      stopSlug: 'compilation-desk',
+      nodeSlug: 'rag-as-knowledge-compilation',
+    }),
+    '/knowledge/rag?stop=compilation-desk&node=rag-as-knowledge-compilation'
+  )
 })
