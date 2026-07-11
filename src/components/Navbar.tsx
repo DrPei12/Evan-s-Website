@@ -14,6 +14,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [mounted, setMounted] = useState(false)
   const pathname = usePathname()
+  const darkAtlasWorld = pathname.startsWith('/knowledge/ai-research')
   const { theme, setTheme, resolvedTheme } = useTheme()
   const { language, toggleLanguage } = useLanguage()
   const t = messages[language]
@@ -62,15 +63,28 @@ export default function Navbar() {
 
   const languageButtonClass =
     language === 'zh'
-      ? 'bg-accent-50 text-accent-500 dark:bg-accent-900/20 dark:text-accent-400'
-      : 'hover:bg-gray-100 dark:hover:bg-gray-800'
+      ? darkAtlasWorld
+        ? 'bg-teal-200/10 text-teal-50 hover:bg-teal-200/15'
+        : 'bg-accent-50 text-accent-500 dark:bg-accent-900/20 dark:text-accent-400'
+      : darkAtlasWorld
+        ? 'text-teal-50 hover:bg-white/10'
+        : 'hover:bg-gray-100 dark:hover:bg-gray-800'
+  const chromeButtonClass = darkAtlasWorld
+    ? 'text-teal-50 hover:bg-white/10'
+    : 'hover:bg-gray-100 dark:hover:bg-gray-800'
 
   return (
     <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        darkAtlasWorld ? 'text-teal-50' : ''
+      } ${
         scrolled
-          ? 'bg-white/80 dark:bg-gray-900/80 backdrop-blur-md shadow-md'
-          : 'bg-transparent'
+          ? darkAtlasWorld
+            ? 'bg-[#06171b]/90 backdrop-blur-md shadow-md shadow-black/20'
+            : 'bg-white/80 dark:bg-gray-900/80 backdrop-blur-md shadow-md'
+          : darkAtlasWorld
+            ? 'bg-[#06171b]/25 backdrop-blur-sm'
+            : 'bg-transparent'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -87,7 +101,9 @@ export default function Navbar() {
                 className={`relative inline-flex items-center gap-1.5 text-sm font-medium transition-colors duration-200 ${
                   pathname === item.href
                     ? 'text-accent-500'
-                    : 'text-gray-600 dark:text-gray-300 hover:text-accent-500 dark:hover:text-accent-400'
+                    : darkAtlasWorld
+                      ? 'text-teal-50/75 hover:text-teal-50'
+                      : 'text-gray-600 dark:text-gray-300 hover:text-accent-500 dark:hover:text-accent-400'
                 }`}
               >
                 {item.name}
@@ -109,7 +125,7 @@ export default function Navbar() {
 
             <button
               onClick={cycleTheme}
-              className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 transition-colors"
+              className={`p-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 transition-colors ${chromeButtonClass}`}
               aria-label={t.navbar.theme}
               title={t.navbar.theme}
             >
@@ -129,7 +145,7 @@ export default function Navbar() {
           <div className="md:hidden flex items-center space-x-4">
             <button
               onClick={cycleTheme}
-              className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 transition-colors"
+              className={`p-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 transition-colors ${chromeButtonClass}`}
               aria-label={t.navbar.theme}
               title={t.navbar.theme}
             >
@@ -146,7 +162,7 @@ export default function Navbar() {
             </button>
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              className={`p-2 rounded-lg transition-colors ${chromeButtonClass}`}
               aria-label="Toggle menu"
             >
               {isOpen ? <X size={24} /> : <Menu size={24} />}
@@ -161,7 +177,11 @@ export default function Navbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800"
+            className={`md:hidden border-t ${
+              darkAtlasWorld
+                ? 'bg-[#06171b] border-teal-100/10'
+                : 'bg-white dark:bg-gray-900 border-gray-100 dark:border-gray-800'
+            }`}
           >
             <div className="px-4 py-4 space-y-2">
               {navItems.map((item) => (
@@ -171,7 +191,9 @@ export default function Navbar() {
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                     pathname === item.href
                       ? 'bg-accent-50 dark:bg-accent-900/20 text-accent-500'
-                      : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
+                      : darkAtlasWorld
+                        ? 'text-teal-50/80 hover:bg-white/10 hover:text-teal-50'
+                        : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
                   }`}
                 >
                   {item.name}

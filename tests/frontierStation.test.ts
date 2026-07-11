@@ -202,6 +202,10 @@ test('AI Research route owns station state and client-safe projection data', () 
     ),
     'utf8'
   )
+  const navbarSource = readFileSync(
+    new URL('../src/components/Navbar.tsx', import.meta.url),
+    'utf8'
+  )
 
   assert.match(worldSource, /data-atlas-world="ai-research"/)
   assert.match(worldSource, /parseFrontierStationState/)
@@ -213,4 +217,6 @@ test('AI Research route owns station state and client-safe projection data', () 
   assert.match(pageSource, /frontierStationProjection/)
   assert.doesNotMatch(dataSource, /knowledgeAtlas\.ts/)
   assert.doesNotMatch(dataSource, /node:fs|child_process/)
+  assert.match(navbarSource, /darkAtlasWorld/)
+  assert.match(navbarSource, /knowledge\/ai-research/)
 })
