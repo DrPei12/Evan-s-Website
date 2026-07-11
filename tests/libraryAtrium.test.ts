@@ -5,6 +5,12 @@ import {
   parseLibraryAtriumState,
   serializeLibraryAtriumState,
 } from '../src/components/knowledge-worlds/library-atrium/libraryAtriumRouting.ts'
+import {
+  atriumCameraZForStop,
+  disposeLibraryAtriumResources,
+  filterLibraryAtriumNodes,
+  selectLibraryAtriumPresentation,
+} from '../src/components/knowledge-worlds/library-atrium/libraryAtriumRuntime.ts'
 import { getAtlasPlanet, getEntriesForPlanet } from '../src/lib/knowledgeAtlas.ts'
 import {
   ATRIUM_NODES,
@@ -93,4 +99,64 @@ test('atrium routing serializes stop and node vocabulary', () => {
     }),
     '/knowledge/rag?stop=compilation-desk&node=rag-as-knowledge-compilation'
   )
+})
+
+test('atrium camera depth follows stop order', () => {
+  assert.equal(atriumCameraZForStop('entry-hall'), 8)
+  assert.equal(atriumCameraZForStop('compilation-desk'), -10)
+  assert.equal(atriumCameraZForStop('memory-dome'), -22)
+})
+
+test('atrium catalog searches canonical source content', () => {
+  const matches = filterLibraryAtriumNodes(
+    getLibraryAtriumProjection().nodes,
+    {
+      query: 'second brain',
+      form: 'archive-box',
+      status: 'verified',
+      reviewState: 'reviewed',
+      asOf: '2026-07-10',
+    }
+  )
+  assert.deepEqual(
+    [...new Set(matches.map((node) => node.entrySlug))],
+    ['local-first-wiki-second-brain']
+  )
+})
+
+test('atrium chooses floor plan and recovery independently', () => {
+  assert.equal(
+    selectLibraryAtriumPresentation({
+      compact: false,
+      reducedMotion: false,
+      webglUnavailable: false,
+    }),
+    'scene'
+  )
+  assert.equal(
+    selectLibraryAtriumPresentation({
+      compact: false,
+      reducedMotion: true,
+      webglUnavailable: false,
+    }),
+    'floor-plan'
+  )
+  assert.equal(
+    selectLibraryAtriumPresentation({
+      compact: false,
+      reducedMotion: false,
+      webglUnavailable: true,
+    }),
+    'catalog-recovery'
+  )
+})
+
+test('atrium cleanup disposes its scene resources', () => {
+  const calls: string[] = []
+  disposeLibraryAtriumResources({
+    geometries: [{ dispose: () => calls.push('geometry') }],
+    materials: [{ dispose: () => calls.push('material') }],
+    renderer: { dispose: () => calls.push('renderer') },
+  })
+  assert.deepEqual(calls, ['geometry', 'material', 'renderer'])
 })
