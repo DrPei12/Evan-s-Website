@@ -7,6 +7,12 @@ import {
   PERSONAL_MEMORY_NODES,
 } from '../src/lib/knowledge-worlds/personalRuinsData.ts'
 import { getPersonalRuinsProjection } from '../src/lib/knowledge-worlds/personalRuinsProjection.ts'
+import {
+  cameraYForPersonalDepth,
+  disposePersonalRuinsResources,
+  filterPersonalMemories,
+  selectPersonalRuinsPresentation,
+} from '../src/components/knowledge-worlds/personal-ruins/personalRuinsRuntime.ts'
 
 test('undersea ruins define six increasing depth zones', () => {
   assert.deepEqual(
@@ -41,4 +47,40 @@ test('every legacy Personal Systems continent maps to a depth zone', () => {
   const legacy = getAtlasPlanet('personal-systems')?.continents.map((item) => item.slug) ?? []
   const mapped = new Set(PERSONAL_DEPTHS.flatMap((depth) => depth.legacyContinentSlugs))
   assert.ok(legacy.every((slug) => mapped.has(slug)))
+})
+
+test('ruins camera descends with semantic depth', () => {
+  assert.equal(cameraYForPersonalDepth('surface-gate'), 6)
+  assert.equal(cameraYForPersonalDepth('concept-ruins'), 2.4)
+  assert.equal(cameraYForPersonalDepth('review-trench'), -6)
+})
+
+test('sonar index searches canonical memory content', () => {
+  const matches = filterPersonalMemories(
+    getPersonalRuinsProjection().memories,
+    {
+      query: 'creative output',
+      form: 'memory-monument',
+      status: 'in-practice',
+      revisionState: 'unrevised',
+      updatedAfter: '2026-01-01',
+    }
+  )
+  assert.deepEqual(matches.map((item) => item.entrySlug), ['creative-output-loop'])
+})
+
+test('ruins choose independent sonar and recovery paths', () => {
+  assert.equal(selectPersonalRuinsPresentation({ compact: false, reducedMotion: false, webglUnavailable: false }), 'scene')
+  assert.equal(selectPersonalRuinsPresentation({ compact: true, reducedMotion: false, webglUnavailable: false }), 'sonar')
+  assert.equal(selectPersonalRuinsPresentation({ compact: false, reducedMotion: false, webglUnavailable: true }), 'recovery-sonar')
+})
+
+test('ruins cleanup disposes all owned resources', () => {
+  const calls: string[] = []
+  disposePersonalRuinsResources({
+    geometries: [{ dispose: () => calls.push('geometry') }],
+    materials: [{ dispose: () => calls.push('material') }],
+    renderer: { dispose: () => calls.push('renderer') },
+  })
+  assert.deepEqual(calls, ['geometry', 'material', 'renderer'])
 })
