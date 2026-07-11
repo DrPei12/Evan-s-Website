@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import {
+  disposeDeveloperGreenhouseResources,
+  filterGreenhousePlants,
+  greenhouseGrowthForStatus,
+  greenhouseHealthForStaleness,
+  selectDeveloperGreenhousePresentation,
+} from '../src/components/knowledge-worlds/developer-greenhouse/developerGreenhouseRuntime.ts'
 import { getAtlasPlanet, getEntriesForPlanet } from '../src/lib/knowledgeAtlas.ts'
 import {
   GREENHOUSE_PLANTS,
@@ -48,4 +55,81 @@ test('every legacy Developer Tools continent maps to a zone', () => {
     GREENHOUSE_ZONES.flatMap((zone) => zone.legacyContinentSlugs)
   )
   assert.ok(legacy.every((slug) => mapped.has(slug)))
+})
+
+test('greenhouse growth covers every Atlas status', () => {
+  assert.deepEqual(
+    [
+      'observing',
+      'working-hypothesis',
+      'in-practice',
+      'verified',
+      'revised',
+      'draft',
+      'needs-review',
+    ].map((status) =>
+      greenhouseGrowthForStatus(
+        status as Parameters<typeof greenhouseGrowthForStatus>[0]
+      )
+    ),
+    ['seed', 'graft', 'growing', 'canopy', 'growing', 'seed', 'stressed']
+  )
+})
+
+test('greenhouse health reflects canonical staleness', () => {
+  assert.equal(greenhouseHealthForStaleness('fresh'), 'healthy')
+  assert.equal(greenhouseHealthForStaleness('needs-review'), 'inspect')
+  assert.equal(greenhouseHealthForStaleness('stale'), 'stressed')
+  assert.equal(greenhouseHealthForStaleness('archived'), 'dormant')
+})
+
+test('field guide searches canonical tool evidence', () => {
+  const matches = filterGreenhousePlants(
+    getDeveloperGreenhouseProjection().plants,
+    {
+      query: 'Errorpare',
+      growth: 'growing',
+      health: 'healthy',
+      hasProjectEvidence: true,
+    }
+  )
+  assert.deepEqual(
+    matches.map((plant) => plant.entrySlug),
+    ['errorpare-debug-loop']
+  )
+})
+
+test('greenhouse presentation and cleanup are route-local', () => {
+  assert.equal(
+    selectDeveloperGreenhousePresentation({
+      compact: false,
+      reducedMotion: false,
+      webglUnavailable: false,
+    }),
+    'scene'
+  )
+  assert.equal(
+    selectDeveloperGreenhousePresentation({
+      compact: true,
+      reducedMotion: false,
+      webglUnavailable: false,
+    }),
+    'field-guide'
+  )
+  assert.equal(
+    selectDeveloperGreenhousePresentation({
+      compact: false,
+      reducedMotion: false,
+      webglUnavailable: true,
+    }),
+    'recovery-guide'
+  )
+
+  const calls: string[] = []
+  disposeDeveloperGreenhouseResources({
+    geometries: [{ dispose: () => calls.push('geometry') }],
+    materials: [{ dispose: () => calls.push('material') }],
+    renderer: { dispose: () => calls.push('renderer') },
+  })
+  assert.deepEqual(calls, ['geometry', 'material', 'renderer'])
 })
