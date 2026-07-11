@@ -188,3 +188,21 @@ test('agent terminal and trace detail keep canonical content semantic', () => {
   assert.match(detailSource, /entry\.relatedProjectSlugs/)
   assert.match(detailSource, /focus\(\)/)
 })
+
+test('agent laboratory scene owns a bounded disposable WebGL lifecycle', () => {
+  const sceneSource = readFileSync(
+    new URL(
+      '../src/components/knowledge-worlds/agent-research-station/AgentResearchScene.tsx',
+      import.meta.url
+    ),
+    'utf8'
+  )
+
+  assert.match(sceneSource, /AGENT_LABS/)
+  assert.match(sceneSource, /getContext\('webgl2'/)
+  assert.match(sceneSource, /Math\.min\(window\.devicePixelRatio, 1\.6\)/)
+  assert.match(sceneSource, /IntersectionObserver/)
+  assert.match(sceneSource, /visibilitychange/)
+  assert.match(sceneSource, /disposeAgentResearchResources/)
+  assert.match(sceneSource, /aria-hidden="true"/)
+})
