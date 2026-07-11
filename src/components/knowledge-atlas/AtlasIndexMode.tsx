@@ -2,8 +2,10 @@ import Link from 'next/link'
 import { ListTree } from 'lucide-react'
 
 import type { AtlasIndexPlanetGroup } from '@/lib/knowledgeAtlasTypes'
+import { buildKnowledgeWorldEntryHref } from '@/lib/knowledgeWorldEntryRoutes'
+import { getKnowledgeWorldPath } from '@/lib/knowledgeWorldRoutes'
 
-import { buildAtlasHref, text } from './atlasClientUtils'
+import { text } from './atlasClientUtils'
 
 export function AtlasIndexMode({
   indexGroups,
@@ -31,12 +33,18 @@ export function AtlasIndexMode({
               {text(planet.title, language)}
             </summary>
             <div className="mt-3 grid gap-3">
+              <Link
+                href={getKnowledgeWorldPath(planet.slug)}
+                className="rounded-md border border-neutral-200 px-2 py-1.5 text-xs font-semibold text-neutral-700 hover:border-neutral-400 dark:border-white/10 dark:text-neutral-200 dark:hover:border-white/30"
+              >
+                {language === 'zh' ? '进入独立世界' : `Open ${text(planet.shortTitle, language)} world`}
+              </Link>
               {planet.continentGroups.map((continent) => (
                 <div key={`${planet.slug}-${continent.slug}`}>
                   <Link
-                    href={buildAtlasHref({
+                    href={buildKnowledgeWorldEntryHref({
                       planetSlug: planet.slug,
-                      continentSlug: continent.slug,
+                      legacyContinentSlug: continent.slug,
                     })}
                     className="break-words text-xs font-semibold uppercase tracking-wide text-neutral-500 underline-offset-4 hover:underline dark:text-neutral-400"
                   >
@@ -47,9 +55,9 @@ export function AtlasIndexMode({
                       continent.entries.map((entry) => (
                         <Link
                           key={entry.slug}
-                          href={buildAtlasHref({
+                          href={buildKnowledgeWorldEntryHref({
                             planetSlug: planet.slug,
-                            continentSlug: continent.slug,
+                            legacyContinentSlug: continent.slug,
                             entrySlug: entry.slug,
                           })}
                           className="rounded-md px-2 py-1 text-sm break-words text-neutral-700 hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9c6b3f] dark:text-neutral-300 dark:hover:bg-white/10"

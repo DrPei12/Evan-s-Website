@@ -32,6 +32,7 @@ import {
 } from '../src/lib/knowledgeAtlasVisuals.ts'
 import type { AtlasEntry } from '../src/lib/knowledgeAtlasTypes.ts'
 import { KNOWLEDGE_WORLD_PATHS } from '../src/lib/knowledgeWorldRoutes.ts'
+import { getClaims } from '../src/lib/atlasClaims.ts'
 
 const REQUIRED_PLANETS = [
   'ai-research',
@@ -430,4 +431,25 @@ test('Atlas root is an orbit-only hub with six unique world routes', () => {
   assert.doesNotMatch(source, /parseAtlasRouteState|parseAtlasClientState/)
   const paths = Object.values(KNOWLEDGE_WORLD_PATHS)
   assert.equal(new Set(paths).size, 6)
+})
+
+test('global discovery links enter stable worlds and the Judgment Map', () => {
+  const ragEntry = searchAtlas('local-first').find((result) => result.type === 'entry' && result.slug === 'local-first-wiki-second-brain')
+  assert.ok(ragEntry)
+  assert.match(ragEntry.href, /^\/knowledge\/rag\?stop=/)
+  assert.match(ragEntry.href, /[?&]node=local-first-wiki-second-brain/)
+
+  const productEntry = searchAtlas('wrapper to workflow').find((result) => result.type === 'entry' && result.slug === 'thin-wrapper-to-workflow-products')
+  assert.ok(productEntry)
+  assert.match(productEntry.href, /^\/knowledge\/product-judgment\?gallery=/)
+
+  const claim = searchAtlas('index and log discipline', 12, getPublicAtlasEntries(), [], [], getClaims()).find((result) => result.type === 'claim')
+  assert.ok(claim)
+  assert.match(claim.href, /^\/knowledge\/judgments\?planet=/)
+
+  const worldPrefixes = Object.values(KNOWLEDGE_WORLD_PATHS)
+  const entryUpdates = getRecentAtlasUpdates(100).filter((update) => update.type === 'entry' || update.type === 'revision')
+  assert.ok(entryUpdates.length > 0)
+  assert.ok(entryUpdates.every((update) => worldPrefixes.some((prefix) => update.href.startsWith(prefix))))
+  assert.ok(entryUpdates.every((update) => !update.href.startsWith('/knowledge?planet=')))
 })
