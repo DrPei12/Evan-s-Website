@@ -67,6 +67,15 @@ export function getClaimsForPlanet(
   return getClaims(claims).filter((claim) => claim.planetSlugs.includes(planetSlug))
 }
 
+export function getHomeClaimsForPlanet(
+  planetSlug: AtlasPlanetSlug,
+  claims: AtlasClaim[] = ATLAS_CLAIMS
+): AtlasMergedClaim[] {
+  return getClaims(claims).filter(
+    (claim) => claim.homePlanetSlug === planetSlug
+  )
+}
+
 // The set of entry slugs already represented by a published claim. Used by the
 // search merge to drop the covered entry so a concept appears exactly once.
 export function getCoveredEntrySlugs(
@@ -99,7 +108,7 @@ export function planetHasClaims(
   planetSlug: AtlasPlanetSlug,
   claims: AtlasClaim[] = ATLAS_CLAIMS
 ): boolean {
-  const planetClaims = getClaimsForPlanet(planetSlug, claims)
+  const planetClaims = getHomeClaimsForPlanet(planetSlug, claims)
   const substantive = planetClaims.filter(
     (claim) => claim.epistemicStatus !== 'open-question'
   )

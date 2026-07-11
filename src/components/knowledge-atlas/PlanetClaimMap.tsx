@@ -15,7 +15,7 @@ import type { ProjectSummary } from '@/lib/projects'
 
 import {
   buildAtlasHref,
-  claimsForPlanet,
+  homeClaimsForPlanet,
   EPISTEMIC_STATUS_META,
   EPISTEMIC_STATUS_ORDER,
   filterClaimsByStatus,
@@ -70,7 +70,7 @@ export function PlanetClaimMap({
   const [statusFilter, setStatusFilter] = useState<EpistemicStatus | null>(null)
 
   const planetClaims = useMemo(
-    () => claimsForPlanet(claims, planet.slug),
+    () => homeClaimsForPlanet(claims, planet.slug),
     [claims, planet.slug]
   )
   const planetQuestions = useMemo(

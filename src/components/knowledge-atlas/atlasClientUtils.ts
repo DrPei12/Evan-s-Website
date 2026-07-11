@@ -143,6 +143,13 @@ export function claimsForPlanet(
   return claims.filter((claim) => claim.planetSlugs.includes(planetSlug))
 }
 
+export function homeClaimsForPlanet(
+  claims: AtlasMergedClaim[],
+  planetSlug: AtlasPlanetSlug
+): AtlasMergedClaim[] {
+  return claims.filter((claim) => claim.homePlanetSlug === planetSlug)
+}
+
 export function questionsForPlanet(
   questions: AtlasQuestion[],
   planetSlug: AtlasPlanetSlug
@@ -157,7 +164,7 @@ export function planetRenderModeFromData(
   questions: AtlasQuestion[],
   planetSlug: AtlasPlanetSlug
 ): PlanetRenderMode {
-  const planetClaims = claimsForPlanet(claims, planetSlug)
+  const planetClaims = homeClaimsForPlanet(claims, planetSlug)
   const substantive = planetClaims.filter(
     (claim) => claim.epistemicStatus !== 'open-question'
   )

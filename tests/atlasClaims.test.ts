@@ -9,6 +9,7 @@ import {
   getClaimsForPlanet,
   getClaimsForQuestion,
   getCoveredEntrySlugs,
+  getHomeClaimsForPlanet,
   getPlanetRenderMode,
   getPublishedClaims,
   getQuestionsForPlanet,
@@ -269,6 +270,23 @@ test('planet gating uses substantive threshold and falls back to legacy (AX3/S3)
     })
   )
   assert.equal(planetHasClaims('ai-research', threeOpen), true)
+})
+
+test('cross-domain claims do not activate a foreign planet claim map', () => {
+  assert.equal(getHomeClaimsForPlanet('personal-systems').length, 0)
+  assert.equal(getPlanetRenderMode('personal-systems'), 'legacy-dashboard')
+  assert.equal(getPlanetRenderMode('rag'), 'claim-map')
+})
+
+test('home-planet claim selection keeps cross-domain membership as evidence only', () => {
+  const claims = getHomeClaimsForPlanet('rag')
+
+  assert.equal(claims.length, 3)
+  assert.ok(claims.every((claim) => claim.homePlanetSlug === 'rag'))
+  assert.ok(
+    claims.some((claim) => claim.planetSlugs.includes('personal-systems')),
+    'cross-domain membership remains available on the owned claim'
+  )
 })
 
 test('getQuestionsForPlanet returns only that planet (DM5 derived relation)', () => {
