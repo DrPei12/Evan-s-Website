@@ -67,6 +67,7 @@ export type AtlasRouteState =
     }
 
 export type KnowledgeAtlasPageProps = {
+  initialWarning?: string
   planets: AtlasPlanet[]
   entries: AtlasEntry[]
   visualSystem: AtlasVisualDatum[]

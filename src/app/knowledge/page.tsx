@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { permanentRedirect } from 'next/navigation'
 import { Suspense } from 'react'
 
 import KnowledgeAtlasPage from '@/components/knowledge-atlas/KnowledgeAtlasPage'
@@ -20,6 +21,7 @@ import {
 } from '@/lib/knowledgeAtlasVisuals'
 import { ATLAS_QUESTIONS, getClaims } from '@/lib/atlasClaims'
 import { getProjectSummaries } from '@/lib/projects'
+import { resolveLegacyKnowledgeRequest } from '@/lib/legacyKnowledgeRedirects'
 
 export const metadata: Metadata = {
   title: 'Knowledge Atlas | Evan Payne',
@@ -30,7 +32,14 @@ export const metadata: Metadata = {
   },
 }
 
-export default function KnowledgePage() {
+export default async function KnowledgePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const resolution = resolveLegacyKnowledgeRequest(await searchParams)
+  if (resolution.kind === 'redirect') permanentRedirect(resolution.href)
+
   const planets = getAtlasPlanets()
   const entries = getPublicAtlasEntries()
   const posts = getBlogPosts()
@@ -49,6 +58,7 @@ export default function KnowledgePage() {
       }
     >
       <KnowledgeAtlasPage
+        initialWarning={resolution.invalidReason}
         planets={planets}
         entries={entries}
         visualSystem={getAtlasVisualSystem(planets)}

@@ -32,6 +32,7 @@ import { RecentAtlasUpdates } from './RecentAtlasUpdates'
 import type { KnowledgeAtlasPageProps } from './types'
 
 export default function KnowledgeAtlasPage({
+  initialWarning,
   planets,
   entries,
   visualSystem,
@@ -166,6 +167,7 @@ export default function KnowledgeAtlasPage({
     : language === 'zh'
       ? '展开右侧边栏'
       : 'Expand right sidebar'
+  const orbitWarning = initialWarning ?? routeState.invalidReason
 
   if (routeState.mode === 'planet') {
     const activePlanet = planets.find(
@@ -215,12 +217,12 @@ export default function KnowledgeAtlasPage({
       onClickCapture={handleAtlasNavigationClickCapture}
       className="knowledge-atlas-root min-h-screen bg-[#faf8f1] pt-16 text-neutral-950 dark:bg-[#0f0f0d] dark:text-white"
     >
-      {routeState.invalidReason && (
+      {orbitWarning && (
         <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
           <p className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-300/30 dark:bg-amber-300/10 dark:text-amber-100">
-            {language === 'zh'
+            {initialWarning ?? (language === 'zh'
               ? '链接中的星球或条目不可用，已回到轨道首页。'
-              : 'The linked planet or entry is unavailable, so the orbit view is shown.'}
+              : 'The linked planet or entry is unavailable, so the orbit view is shown.')}
           </p>
         </div>
       )}
