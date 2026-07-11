@@ -16,7 +16,8 @@ export default function Navbar() {
   const pathname = usePathname()
   const darkAtlasWorld =
     pathname.startsWith('/knowledge/ai-research') ||
-    pathname.startsWith('/knowledge/ai-agents')
+    pathname.startsWith('/knowledge/ai-agents') ||
+    pathname.startsWith('/knowledge/personal-systems')
   const { theme, setTheme, resolvedTheme } = useTheme()
   const { language, toggleLanguage } = useLanguage()
   const t = messages[language]

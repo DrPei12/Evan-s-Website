@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import { getAtlasPlanet, getEntriesForPlanet } from '../src/lib/knowledgeAtlas.ts'
@@ -124,4 +125,42 @@ test('ruins routing serializes only depth and memory', () => {
     }),
     '/knowledge/personal-systems?depth=review-trench&memory=clothingrecycler-retrospective'
   )
+})
+
+test('sonar index and memory detail preserve canonical content in HTML', () => {
+  const fallback = readFileSync(new URL('../src/components/knowledge-worlds/personal-ruins/PersonalRuinsFallback.tsx', import.meta.url), 'utf8')
+  const detail = readFileSync(new URL('../src/components/knowledge-worlds/personal-ruins/PersonalMemoryDetail.tsx', import.meta.url), 'utf8')
+  assert.match(fallback, /Personal Sonar Index/)
+  assert.match(fallback, /filterPersonalMemories/)
+  assert.match(fallback, /data-personal-memory-id/)
+  assert.match(fallback, /entry\.lastUpdated/)
+  assert.match(detail, /entry\.sourceLinks/)
+  assert.match(detail, /entry\.revisionNotes/)
+  assert.match(detail, /entry\.judgment/)
+  assert.match(detail, /Escape/)
+})
+
+test('undersea scene owns bounded WebGL and observer cleanup', () => {
+  const scene = readFileSync(new URL('../src/components/knowledge-worlds/personal-ruins/PersonalRuinsScene.tsx', import.meta.url), 'utf8')
+  assert.match(scene, /getContext\('webgl2'/)
+  assert.match(scene, /Math\.min\(window\.devicePixelRatio, 1\.6\)/)
+  assert.match(scene, /IntersectionObserver/)
+  assert.match(scene, /disposePersonalRuinsResources/)
+  assert.match(scene, /aria-hidden="true"/)
+})
+
+test('Personal Systems route owns descent state and client-safe data', () => {
+  const world = readFileSync(new URL('../src/components/knowledge-worlds/personal-ruins/PersonalRuinsWorld.tsx', import.meta.url), 'utf8')
+  const page = readFileSync(new URL('../src/app/knowledge/personal-systems/page.tsx', import.meta.url), 'utf8')
+  const data = readFileSync(new URL('../src/lib/knowledge-worlds/personalRuinsData.ts', import.meta.url), 'utf8')
+  assert.match(world, /data-atlas-world="personal-systems"/)
+  assert.match(world, /parsePersonalRuinsState/)
+  assert.match(world, /selectPersonalRuinsPresentation/)
+  assert.match(world, /IntersectionObserver/)
+  assert.match(world, /router\.replace/)
+  assert.match(world, /<PersonalRuinsFallback/)
+  assert.match(world, /<PersonalMemoryDetail/)
+  assert.match(page, /personalRuinsProjection/)
+  assert.doesNotMatch(data, /knowledgeAtlas\.ts/)
+  assert.doesNotMatch(data, /node:fs|child_process/)
 })
