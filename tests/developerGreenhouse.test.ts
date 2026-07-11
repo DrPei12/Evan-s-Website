@@ -8,6 +8,10 @@ import {
   greenhouseHealthForStaleness,
   selectDeveloperGreenhousePresentation,
 } from '../src/components/knowledge-worlds/developer-greenhouse/developerGreenhouseRuntime.ts'
+import {
+  parseDeveloperGreenhouseState,
+  serializeDeveloperGreenhouseState,
+} from '../src/components/knowledge-worlds/developer-greenhouse/developerGreenhouseRouting.ts'
 import { getAtlasPlanet, getEntriesForPlanet } from '../src/lib/knowledgeAtlas.ts'
 import {
   GREENHOUSE_PLANTS,
@@ -132,4 +136,43 @@ test('greenhouse presentation and cleanup are route-local', () => {
     renderer: { dispose: () => calls.push('renderer') },
   })
   assert.deepEqual(calls, ['geometry', 'material', 'renderer'])
+})
+
+test('greenhouse routing restores a tool in its zone', () => {
+  assert.deepEqual(
+    parseDeveloperGreenhouseState(
+      '?zone=reliability-canopy&tool=ai-coding-workflow-human-review'
+    ),
+    {
+      zoneSlug: 'reliability-canopy',
+      toolSlug: 'ai-coding-workflow-human-review',
+      invalidReason: undefined,
+    }
+  )
+})
+
+test('greenhouse routing keeps a valid zone for a misplaced tool', () => {
+  const state = parseDeveloperGreenhouseState(
+    '?zone=seed-bench&tool=errorpare-debug-loop'
+  )
+  assert.equal(state.zoneSlug, 'seed-bench')
+  assert.equal(state.toolSlug, undefined)
+  assert.ok(state.invalidReason)
+})
+
+test('greenhouse routing recovers an unknown zone at Seed Bench', () => {
+  const state = parseDeveloperGreenhouseState('?zone=missing&tool=missing')
+  assert.equal(state.zoneSlug, 'seed-bench')
+  assert.equal(state.toolSlug, undefined)
+  assert.ok(state.invalidReason)
+})
+
+test('greenhouse routing serializes only zone and tool', () => {
+  assert.equal(
+    serializeDeveloperGreenhouseState({
+      zoneSlug: 'diagnostic-conservatory',
+      toolSlug: 'errorpare-debug-loop',
+    }),
+    '/knowledge/developer-tools?zone=diagnostic-conservatory&tool=errorpare-debug-loop'
+  )
 })
