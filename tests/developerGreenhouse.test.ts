@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import {
@@ -175,4 +176,33 @@ test('greenhouse routing serializes only zone and tool', () => {
     }),
     '/knowledge/developer-tools?zone=diagnostic-conservatory&tool=errorpare-debug-loop'
   )
+})
+
+test('greenhouse field guide and detail preserve semantic maturity evidence', () => {
+  const fallbackSource = readFileSync(
+    new URL(
+      '../src/components/knowledge-worlds/developer-greenhouse/DeveloperGreenhouseFallback.tsx',
+      import.meta.url
+    ),
+    'utf8'
+  )
+  const detailSource = readFileSync(
+    new URL(
+      '../src/components/knowledge-worlds/developer-greenhouse/GreenhouseToolDetail.tsx',
+      import.meta.url
+    ),
+    'utf8'
+  )
+
+  assert.match(fallbackSource, /GREENHOUSE_ZONES\.map/)
+  assert.match(fallbackSource, /filterGreenhousePlants/)
+  assert.match(fallbackSource, /greenhouseGrowthForStatus/)
+  assert.match(fallbackSource, /greenhouseHealthForStaleness/)
+  assert.match(fallbackSource, /hasProjectEvidence/)
+  assert.match(fallbackSource, /data-greenhouse-plant-id/)
+  assert.match(detailSource, /<article/)
+  assert.match(detailSource, /entry\.sourceLinks/)
+  assert.match(detailSource, /entry\.revisionNotes/)
+  assert.match(detailSource, /Escape/)
+  assert.match(detailSource, /focus\(\)/)
 })
