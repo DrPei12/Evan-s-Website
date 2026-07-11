@@ -192,3 +192,19 @@ test('atrium semantic adapters keep fallback and detail content accessible', () 
   assert.match(detail, /sourceLinks/)
   assert.match(detail, /Escape/)
 })
+
+test('atrium scene owns WebGL lifecycle and remains supplemental', () => {
+  const scene = readFileSync(
+    new URL(
+      '../src/components/knowledge-worlds/library-atrium/LibraryAtriumScene.tsx',
+      import.meta.url
+    ),
+    'utf8'
+  )
+
+  assert.match(scene, /new THREE\.WebGLRenderer/)
+  assert.match(scene, /IntersectionObserver/)
+  assert.match(scene, /visibilitychange/)
+  assert.match(scene, /disposeLibraryAtriumResources/)
+  assert.match(scene, /aria-hidden="true"/)
+})
