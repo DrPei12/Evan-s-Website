@@ -164,3 +164,13 @@ test('museum directory, detail, and comparison keep canonical content semantic',
   assert.match(comparison, /column\(right\)/)
   assert.match(comparison, /Escape/)
 })
+
+test('museum scene owns its curated rooms and WebGL lifecycle', () => {
+  const scene = readFileSync(new URL('../src/components/knowledge-worlds/product-museum/ProductMuseumScene.tsx', import.meta.url), 'utf8')
+  assert.match(scene, /MUSEUM_GALLERIES/)
+  assert.match(scene, /getContext\('webgl2'/)
+  assert.match(scene, /Math\.min\(window\.devicePixelRatio, 1\.6\)/)
+  assert.match(scene, /IntersectionObserver/)
+  assert.match(scene, /disposeProductMuseumResources/)
+  assert.match(scene, /aria-hidden="true"/)
+})
