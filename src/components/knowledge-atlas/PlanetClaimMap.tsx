@@ -11,10 +11,10 @@ import type {
   AtlasQuestion,
   EpistemicStatus,
 } from '@/lib/knowledgeAtlasTypes'
+import { buildJudgmentHref } from '@/lib/knowledgeWorldRoutes'
 import type { ProjectSummary } from '@/lib/projects'
 
 import {
-  buildAtlasHref,
   homeClaimsForPlanet,
   EPISTEMIC_STATUS_META,
   EPISTEMIC_STATUS_ORDER,
@@ -88,7 +88,7 @@ export function PlanetClaimMap({
 
   const goToClaim = (claimSlug: string | null) => {
     router.push(
-      buildAtlasHref({
+      buildJudgmentHref({
         planetSlug: planet.slug,
         claimSlug: claimSlug ?? undefined,
       }),

@@ -363,6 +363,25 @@ test('searchAtlas surfaces claims and dedupes covered entries (DM4)', () => {
   )
 })
 
+test('claim search results point to the independent Judgment Map', () => {
+  const results = searchAtlas(
+    'index',
+    12,
+    undefined,
+    undefined,
+    undefined,
+    ATLAS_CLAIMS
+  )
+  const claim = results.find(
+    (result) => result.claimSlug === 'claim-rag-knowledge-compilation'
+  )
+
+  assert.equal(
+    claim?.href,
+    '/knowledge/judgments?planet=rag&claim=claim-rag-knowledge-compilation'
+  )
+})
+
 test('searchClaims surfaces published judgments and stays pure (DM4 client)', () => {
   const claims = getClaims()
 

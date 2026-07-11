@@ -10,6 +10,7 @@ import type {
   AtlasMergedClaim,
   AtlasPlanet,
 } from '@/lib/knowledgeAtlasTypes'
+import { buildJudgmentHref } from '@/lib/knowledgeWorldRoutes'
 import type { ProjectSummary } from '@/lib/projects'
 
 import {
@@ -165,8 +166,8 @@ export function AtlasSearch({
             return (
               <Link
                 key={`claim-${result.claim.slug}`}
-                href={buildAtlasHref({
-                  planetSlug: result.planet.slug,
+                href={buildJudgmentHref({
+                  planetSlug: result.claim.homePlanetSlug,
                   claimSlug: result.claim.slug,
                 })}
                 className="min-w-0 rounded-md border border-neutral-200 px-3 py-2 text-sm transition hover:border-neutral-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9c6b3f] dark:border-white/10 dark:hover:border-white/30"

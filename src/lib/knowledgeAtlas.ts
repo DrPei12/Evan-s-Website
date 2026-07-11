@@ -16,6 +16,7 @@ import type {
   SignalPriority,
 } from './knowledgeAtlasTypes.ts'
 import { buildAtlasHref } from './knowledgeAtlasRouting.ts'
+import { buildJudgmentHref } from './knowledgeWorldRoutes.ts'
 
 export const KNOWLEDGE_ATLAS_PRODUCT_NAME: LocaleText = {
   en: 'Knowledge Atlas',
@@ -1266,7 +1267,6 @@ export function searchAtlas(
       scoreText(claim.reasoning, normalizedQuery, 8)
 
     if (score > 0) {
-      const homePlanet = getAtlasPlanet(claim.homePlanetSlug)
       results.push({
         type: 'claim',
         slug: claim.slug,
@@ -1275,10 +1275,9 @@ export function searchAtlas(
         planetSlug: claim.homePlanetSlug,
         entrySlug: claim.entrySlug,
         claimSlug: claim.slug,
-        href: buildAtlasHref({
-          mode: 'planet',
+        href: buildJudgmentHref({
           planetSlug: claim.homePlanetSlug,
-          continentSlug: homePlanet?.defaultContinentSlug ?? claim.homePlanetSlug,
+          claimSlug: claim.slug,
         }),
         score,
       })
