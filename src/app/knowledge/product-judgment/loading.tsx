@@ -1,0 +1,2 @@
+import styles from '@/components/knowledge-worlds/product-museum/productMuseum.module.css'
+export default function ProductMuseumLoading() { return <main data-atlas-world="product-judgment" className={styles.world}><section className={styles.loadingPanel} aria-live="polite"><p className={styles.eyebrow}>Product Judgment / Gallery preparation</p><h1>Preparing the galleries…</h1><p>Curating case studies, frameworks, feature decisions, and retrospective records.</p></section></main> }

@@ -7,23 +7,24 @@ import type { ResolvedMuseumExhibit } from '@/lib/knowledge-worlds/productMuseum
 import { getComparableMuseumExhibits } from './productMuseumRuntime'
 import styles from './productMuseum.module.css'
 
-export function MuseumExhibitDetail({ exhibit, exhibits, language, onClose, onCompare }: {
+export function MuseumExhibitDetail({ exhibit, exhibits, language, onClose, onCompare, escapeDisabled = false }: {
   exhibit: ResolvedMuseumExhibit
   exhibits: ResolvedMuseumExhibit[]
   language: 'en' | 'zh'
   onClose: () => void
   onCompare: (exhibitId: string) => void
+  escapeDisabled?: boolean
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null)
   const onCloseRef = useRef(onClose)
   const { entry } = exhibit
   useEffect(() => { onCloseRef.current = onClose }, [onClose])
+  useEffect(() => { headingRef.current?.focus() }, [exhibit.id])
   useEffect(() => {
-    headingRef.current?.focus()
-    const key = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); onCloseRef.current() } }
+    const key = (event: KeyboardEvent) => { if (!escapeDisabled && event.key === 'Escape') { event.preventDefault(); onCloseRef.current() } }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [exhibit.id])
+  }, [escapeDisabled])
   const comparable = getComparableMuseumExhibits(exhibits, exhibit.id)
   return <article className={styles.detail} aria-labelledby="museum-exhibit-title">
     <div className={styles.detailHeader}><div><p className={styles.eyebrow}>{exhibit.form} / {entry.status}</p><h2 ref={headingRef} id="museum-exhibit-title" tabIndex={-1}>{text(entry.title, language)}</h2></div><button type="button" onClick={onClose}>Close</button></div>
