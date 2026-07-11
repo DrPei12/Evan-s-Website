@@ -23,7 +23,11 @@ import {
   parseLibraryAtriumState,
   serializeLibraryAtriumState,
 } from './libraryAtriumRouting'
-import { selectLibraryAtriumPresentation } from './libraryAtriumRuntime'
+import {
+  scrollAtriumTargetImmediately,
+  selectLibraryAtriumPresentation,
+  shouldSyncAtriumStop,
+} from './libraryAtriumRuntime'
 import { LibraryAtriumScene } from './LibraryAtriumScene'
 import { LibraryNodeDetail } from './LibraryNodeDetail'
 import styles from './libraryAtrium.module.css'
@@ -53,6 +57,7 @@ export default function LibraryAtriumWorld({
   const sectionRefs = useRef(new Map<AtriumStopSlug, HTMLElement>())
   const currentStopRef = useRef(routeState.stopSlug)
   const initialScrollDoneRef = useRef(false)
+  const observerSuppressedRef = useRef(true)
   const presentation = selectLibraryAtriumPresentation({
     compact,
     reducedMotion,
@@ -65,7 +70,6 @@ export default function LibraryAtriumWorld({
           node.entrySlug === routeState.nodeSlug
       )
     : undefined
-
   useEffect(() => {
     currentStopRef.current = routeState.stopSlug
   }, [routeState.stopSlug])
@@ -109,7 +113,15 @@ export default function LibraryAtriumWorld({
         const stopSlug = visible?.target.getAttribute(
           'data-library-stop'
         ) as AtriumStopSlug | null
-        if (!stopSlug || stopSlug === currentStopRef.current) {
+        if (
+          !stopSlug ||
+          !shouldSyncAtriumStop({
+            currentStopSlug: currentStopRef.current,
+            observedStopSlug: stopSlug,
+            observerSuppressed: observerSuppressedRef.current,
+            nodeOpen: Boolean(routeState.nodeSlug),
+          })
+        ) {
           return
         }
         currentStopRef.current = stopSlug
@@ -123,7 +135,7 @@ export default function LibraryAtriumWorld({
 
     sectionRefs.current.forEach((section) => observer.observe(section))
     return () => observer.disconnect()
-  }, [presentation, router])
+  }, [presentation, routeState.nodeSlug, router])
 
   useEffect(() => {
     if (presentation !== 'scene' || initialScrollDoneRef.current) {
@@ -131,16 +143,46 @@ export default function LibraryAtriumWorld({
     }
     initialScrollDoneRef.current = true
     const target = sectionRefs.current.get(routeState.stopSlug)
+    currentStopRef.current = routeState.stopSlug
     if (!target || routeState.stopSlug === 'entry-hall') {
+      observerSuppressedRef.current = false
       return
     }
+    scrollAtriumTargetImmediately(target, document.documentElement)
     window.requestAnimationFrame(() => {
-      target.scrollIntoView({
-        block: 'center',
-        behavior: reducedMotion ? 'auto' : 'smooth',
+      window.requestAnimationFrame(() => {
+        observerSuppressedRef.current = false
       })
     })
-  }, [presentation, reducedMotion, routeState.stopSlug])
+  }, [presentation, routeState.stopSlug])
+
+  useEffect(() => {
+    if (
+      presentation !== 'scene' ||
+      !routeState.nodeSlug ||
+      !initialScrollDoneRef.current
+    ) {
+      return
+    }
+    const target = sectionRefs.current.get(routeState.stopSlug)
+    if (!target) {
+      return
+    }
+    observerSuppressedRef.current = true
+    currentStopRef.current = routeState.stopSlug
+    scrollAtriumTargetImmediately(target, document.documentElement)
+    let releaseFrame = 0
+    const settleFrame = window.requestAnimationFrame(() => {
+      releaseFrame = window.requestAnimationFrame(() => {
+        observerSuppressedRef.current = false
+      })
+    })
+    return () => {
+      window.cancelAnimationFrame(settleFrame)
+      window.cancelAnimationFrame(releaseFrame)
+      observerSuppressedRef.current = false
+    }
+  }, [presentation, routeState.nodeSlug, routeState.stopSlug])
 
   const selectStop = useCallback(
     (stopSlug: AtriumStopSlug) => {

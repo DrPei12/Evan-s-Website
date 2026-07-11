@@ -11,7 +11,9 @@ import {
   disposeLibraryAtriumResources,
   filterLibraryAtriumNodes,
   interpolateAtriumCamera,
+  scrollAtriumTargetImmediately,
   selectLibraryAtriumPresentation,
+  shouldSyncAtriumStop,
 } from '../src/components/knowledge-worlds/library-atrium/libraryAtriumRuntime.ts'
 import { getAtlasPlanet, getEntriesForPlanet } from '../src/lib/knowledgeAtlas.ts'
 import {
@@ -107,6 +109,55 @@ test('atrium camera depth follows stop order', () => {
   assert.equal(atriumCameraZForStop('entry-hall'), 8)
   assert.equal(atriumCameraZForStop('compilation-desk'), -10)
   assert.equal(atriumCameraZForStop('memory-dome'), -22)
+})
+
+test('atrium preserves a deep-linked node during its initial scroll', () => {
+  assert.equal(
+    shouldSyncAtriumStop({
+      currentStopSlug: 'memory-dome',
+      observedStopSlug: 'entry-hall',
+      observerSuppressed: true,
+      nodeOpen: false,
+    }),
+    false
+  )
+  assert.equal(
+    shouldSyncAtriumStop({
+      currentStopSlug: 'entry-hall',
+      observedStopSlug: 'memory-dome',
+      observerSuppressed: false,
+      nodeOpen: false,
+    }),
+    true
+  )
+  assert.equal(
+    shouldSyncAtriumStop({
+      currentStopSlug: 'memory-dome',
+      observedStopSlug: 'entry-hall',
+      observerSuppressed: false,
+      nodeOpen: true,
+    }),
+    false
+  )
+})
+
+test('atrium deep-link scrolling bypasses and restores global smooth scroll', () => {
+  const root = { style: { scrollBehavior: 'smooth' } }
+  const calls: Array<{ block: string; behavior: string; rootBehavior: string }> = []
+
+  scrollAtriumTargetImmediately(
+    {
+      scrollIntoView(options) {
+        calls.push({ ...options, rootBehavior: root.style.scrollBehavior })
+      },
+    },
+    root
+  )
+
+  assert.deepEqual(calls, [
+    { block: 'center', behavior: 'auto', rootBehavior: 'auto' },
+  ])
+  assert.equal(root.style.scrollBehavior, 'smooth')
 })
 
 test('atrium catalog searches canonical source content', () => {

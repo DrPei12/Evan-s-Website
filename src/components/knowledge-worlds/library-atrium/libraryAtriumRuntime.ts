@@ -49,6 +49,34 @@ export function interpolateAtriumCamera(
   return fromZ + (toZ - fromZ) * clamped
 }
 
+export function shouldSyncAtriumStop(input: {
+  currentStopSlug: AtriumStopSlug
+  observedStopSlug: AtriumStopSlug
+  observerSuppressed: boolean
+  nodeOpen: boolean
+}) {
+  return (
+    !input.observerSuppressed &&
+    !input.nodeOpen &&
+    input.observedStopSlug !== input.currentStopSlug
+  )
+}
+
+export function scrollAtriumTargetImmediately(
+  target: {
+    scrollIntoView(options: { block: 'center'; behavior: 'auto' }): void
+  },
+  scrollRoot: { style: { scrollBehavior: string } }
+) {
+  const previousBehavior = scrollRoot.style.scrollBehavior
+  scrollRoot.style.scrollBehavior = 'auto'
+  try {
+    target.scrollIntoView({ block: 'center', behavior: 'auto' })
+  } finally {
+    scrollRoot.style.scrollBehavior = previousBehavior
+  }
+}
+
 export function filterLibraryAtriumNodes(
   nodes: ResolvedAtriumNode[],
   filters: LibraryCatalogFilters
