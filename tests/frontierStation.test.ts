@@ -5,6 +5,11 @@ import {
   parseFrontierStationState,
   serializeFrontierStationState,
 } from '../src/components/knowledge-worlds/frontier-station/frontierStationRouting.ts'
+import {
+  disposeFrontierStationResources,
+  filterFrontierSignals,
+  selectFrontierStationPresentation,
+} from '../src/components/knowledge-worlds/frontier-station/frontierStationRuntime.ts'
 import { getAtlasPlanet, getEntriesForPlanet } from '../src/lib/knowledgeAtlas.ts'
 import {
   FRONTIER_DECKS,
@@ -76,4 +81,57 @@ test('frontier routing serializes its own URL vocabulary', () => {
     serializeFrontierStationState({ deckSlug: 'compute-deck' }),
     '/knowledge/ai-research?deck=compute-deck'
   )
+})
+
+test('frontier radar combines deck, query, status, and recency filters', () => {
+  const matches = filterFrontierSignals(
+    getFrontierStationProjection().nodes,
+    {
+      deckSlug: 'model-telescope',
+      query: 'workflow',
+      status: 'working-hypothesis',
+      updatedAfter: '2026-01-01',
+    }
+  )
+  assert.deepEqual(
+    matches.map((node) => node.entrySlug),
+    ['thin-wrapper-to-workflow-products']
+  )
+})
+
+test('frontier station selects radar and recovery paths independently', () => {
+  assert.equal(
+    selectFrontierStationPresentation({
+      compact: false,
+      reducedMotion: false,
+      webglUnavailable: false,
+    }),
+    'scene'
+  )
+  assert.equal(
+    selectFrontierStationPresentation({
+      compact: true,
+      reducedMotion: false,
+      webglUnavailable: false,
+    }),
+    'radar'
+  )
+  assert.equal(
+    selectFrontierStationPresentation({
+      compact: false,
+      reducedMotion: false,
+      webglUnavailable: true,
+    }),
+    'recovery-radar'
+  )
+})
+
+test('frontier station cleanup disposes every owned resource once', () => {
+  const calls: string[] = []
+  disposeFrontierStationResources({
+    geometries: [{ dispose: () => calls.push('geometry') }],
+    materials: [{ dispose: () => calls.push('material') }],
+    renderer: { dispose: () => calls.push('renderer') },
+  })
+  assert.deepEqual(calls, ['geometry', 'material', 'renderer'])
 })
