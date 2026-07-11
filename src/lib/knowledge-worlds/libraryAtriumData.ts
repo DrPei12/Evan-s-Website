@@ -1,4 +1,3 @@
-import { getEntriesForPlanet } from '../knowledgeAtlas.ts'
 import type { AtlasEntry, LocaleText } from '../knowledgeAtlasTypes.ts'
 
 export type AtriumStopSlug =
@@ -118,18 +117,3 @@ export const ATRIUM_NODES: AtriumNode[] = [
 ]
 
 export type ResolvedAtriumNode = AtriumNode & { entry: AtlasEntry }
-
-export function getLibraryAtriumProjection() {
-  const entryBySlug = new Map(
-    getEntriesForPlanet('rag').map((entry) => [entry.slug, entry])
-  )
-  const nodes: ResolvedAtriumNode[] = ATRIUM_NODES.map((node) => {
-    const entry = entryBySlug.get(node.entrySlug)
-    if (!entry) {
-      throw new Error(`Missing RAG entry ${node.entrySlug}`)
-    }
-    return { ...node, entry }
-  })
-
-  return { stops: ATRIUM_STOPS, nodes }
-}

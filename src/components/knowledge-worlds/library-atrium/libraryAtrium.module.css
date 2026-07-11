@@ -15,6 +15,60 @@
     linear-gradient(180deg, #efe5d2 0%, var(--atrium-paper) 36%, #e9deca 100%);
 }
 
+.skipLink {
+  position: fixed;
+  z-index: 80;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--atrium-blue);
+  font-weight: 800;
+  transform: translateY(-160%);
+}
+
+.skipLink:focus {
+  transform: translateY(0);
+}
+
+.worldHeader {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  width: min(100% - 2rem, 76rem);
+  margin: 0 auto;
+  padding: 8rem 0 2rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.worldHeader h1,
+.errorPanel h1,
+.loadingPanel h1 {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(2.8rem, 7vw, 6.4rem);
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+}
+
+.worldHeader > div:first-child > p:last-child {
+  max-width: 42rem;
+  margin: 1rem 0 0;
+  color: var(--atrium-muted);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.worldWarning {
+  position: relative;
+  z-index: 7;
+  width: min(100% - 2rem, 76rem);
+  margin: 0 auto 1rem;
+}
+
 .eyebrow {
   margin: 0 0 0.45rem;
   color: var(--atrium-wood);
@@ -344,6 +398,7 @@
 .scrollTrack {
   position: relative;
   z-index: 2;
+  min-height: 600vh;
 }
 
 .stickyScene {
@@ -352,11 +407,185 @@
   top: 0;
   height: 100vh;
   overflow: hidden;
+  background:
+    linear-gradient(180deg, rgb(255 250 234 / 16%), rgb(70 52 35 / 14%)),
+    radial-gradient(circle at 50% 10%, rgb(255 241 202 / 54%), transparent 55%);
 }
 
 .scene {
   position: absolute;
   inset: 0;
+}
+
+.sceneOverlay {
+  position: absolute;
+  z-index: 3;
+  top: 7rem;
+  left: max(1rem, calc((100vw - 76rem) / 2));
+  display: grid;
+  gap: 0.25rem;
+  width: min(20rem, calc(100vw - 2rem));
+  padding: 1rem;
+  border: 1px solid rgb(124 90 55 / 25%);
+  border-radius: 0.8rem;
+  background: rgb(255 250 240 / 84%);
+  backdrop-filter: blur(12px);
+}
+
+.sceneOverlay p {
+  margin: 0;
+  color: var(--atrium-muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sceneOverlay strong {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.45rem;
+}
+
+.sceneProgress {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.25rem;
+  margin-top: 0.55rem;
+}
+
+.sceneProgress span {
+  height: 0.22rem;
+  border-radius: 999px;
+  background: rgb(124 90 55 / 20%);
+}
+
+.sceneProgress span[data-active='true'] {
+  background: var(--atrium-green);
+}
+
+.stopSections {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+}
+
+.stopSection {
+  display: grid;
+  min-height: 100vh;
+  padding: 7rem max(1rem, calc((100vw - 76rem) / 2));
+  align-items: center;
+}
+
+.stopSectionCard {
+  width: min(28rem, 100%);
+  margin-left: auto;
+  padding: 1.2rem;
+  border: 1px solid rgb(124 90 55 / 26%);
+  border-radius: 1rem;
+  background: rgb(255 250 240 / 88%);
+  box-shadow: 0 1rem 3rem rgb(47 41 31 / 15%);
+  backdrop-filter: blur(14px);
+  pointer-events: auto;
+}
+
+.stopSectionCard h2 {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1;
+}
+
+.stopSectionCard > p:last-of-type {
+  color: var(--atrium-muted);
+}
+
+.stopSectionCard ul {
+  display: grid;
+  gap: 0.65rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stopSectionCard li a {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.85rem;
+  border: 1px solid rgb(124 90 55 / 20%);
+  border-radius: 0.7rem;
+  color: var(--atrium-ink);
+  background: rgb(255 255 255 / 58%);
+  text-decoration: none;
+}
+
+.stopSectionCard li span {
+  color: var(--atrium-blue);
+  font-size: 0.66rem;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.stopSectionCard li small {
+  color: var(--atrium-muted);
+  line-height: 1.45;
+}
+
+.stopSectionCard > button {
+  min-height: 2.75rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--atrium-green);
+  border-radius: 999px;
+  color: var(--atrium-ink);
+  background: rgb(85 124 85 / 12%);
+  font-weight: 800;
+}
+
+.catalogWrap {
+  position: relative;
+  z-index: 8;
+  padding: 3rem 0 6rem;
+}
+
+.errorPanel,
+.loadingPanel {
+  display: grid;
+  width: min(100% - 2rem, 52rem);
+  min-height: 100vh;
+  margin: 0 auto;
+  align-content: center;
+  gap: 1rem;
+}
+
+.errorPanel h1,
+.loadingPanel h1 {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+}
+
+.errorPanel > p:last-of-type,
+.loadingPanel > p:last-of-type {
+  max-width: 40rem;
+  color: var(--atrium-muted);
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+.errorActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.errorActions :is(a, button) {
+  min-height: 2.75rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid rgb(124 90 55 / 30%);
+  border-radius: 999px;
+  color: var(--atrium-ink);
+  background: var(--atrium-paper-raised);
+  font-weight: 800;
+  text-decoration: none;
 }
 
 .world :is(a, button, input, select):focus-visible {
@@ -378,7 +607,9 @@
   }
 
   .floorPlan,
-  .detail {
+  .detail,
+  .sceneOverlay,
+  .stopSectionCard {
     background: rgb(30 36 31 / 96%);
   }
 
@@ -396,6 +627,11 @@
 }
 
 @media (max-width: 900px) {
+  .worldHeader {
+    display: grid;
+    padding-top: 6.5rem;
+  }
+
   .floorPlan {
     width: min(100% - 1rem, 46rem);
     padding: 1rem;
@@ -424,6 +660,10 @@
     left: 0.5rem;
     width: auto;
     max-height: min(80vh, 44rem);
+  }
+
+  .scrollTrack {
+    min-height: 0;
   }
 }
 

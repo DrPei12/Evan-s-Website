@@ -259,6 +259,7 @@ export function LibraryAtriumFallback({
         {filtered.map((node) => (
           <li key={node.id}>
             <Link
+              data-library-node-id={node.id}
               href={serializeLibraryAtriumState({
                 stopSlug: node.stopSlug,
                 nodeSlug: node.entrySlug,

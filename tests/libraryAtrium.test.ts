@@ -17,8 +17,8 @@ import { getAtlasPlanet, getEntriesForPlanet } from '../src/lib/knowledgeAtlas.t
 import {
   ATRIUM_NODES,
   ATRIUM_STOPS,
-  getLibraryAtriumProjection,
 } from '../src/lib/knowledge-worlds/libraryAtriumData.ts'
+import { getLibraryAtriumProjection } from '../src/lib/knowledge-worlds/libraryAtriumProjection.ts'
 
 test('Library Atrium defines six ordered stops', () => {
   assert.deepEqual(
@@ -207,4 +207,48 @@ test('atrium scene owns WebGL lifecycle and remains supplemental', () => {
   assert.match(scene, /visibilitychange/)
   assert.match(scene, /disposeLibraryAtriumResources/)
   assert.match(scene, /aria-hidden="true"/)
+})
+
+test('RAG route owns its world, scroll state, and recovery surfaces', () => {
+  const world = readFileSync(
+    new URL(
+      '../src/components/knowledge-worlds/library-atrium/LibraryAtriumWorld.tsx',
+      import.meta.url
+    ),
+    'utf8'
+  )
+  const page = readFileSync(
+    new URL('../src/app/knowledge/rag/page.tsx', import.meta.url),
+    'utf8'
+  )
+  const error = readFileSync(
+    new URL('../src/app/knowledge/rag/error.tsx', import.meta.url),
+    'utf8'
+  )
+  const loading = readFileSync(
+    new URL('../src/app/knowledge/rag/loading.tsx', import.meta.url),
+    'utf8'
+  )
+
+  assert.match(world, /data-atlas-world="rag"/)
+  assert.match(world, /parseLibraryAtriumState/)
+  assert.match(world, /IntersectionObserver/)
+  assert.match(world, /LibraryAtriumScene/)
+  assert.match(world, /LibraryAtriumFallback/)
+  assert.match(world, /LibraryNodeDetail/)
+  assert.match(page, /getLibraryAtriumProjection/)
+  assert.match(error, /reset/)
+  assert.match(loading, /Loading the Library Atrium/)
+})
+
+test('client-safe Atrium data does not import server canonical loaders', () => {
+  const data = readFileSync(
+    new URL(
+      '../src/lib/knowledge-worlds/libraryAtriumData.ts',
+      import.meta.url
+    ),
+    'utf8'
+  )
+
+  assert.doesNotMatch(data, /from ['"]\.\.\/knowledgeAtlas\.ts['"]/)
 })
