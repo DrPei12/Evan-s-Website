@@ -225,3 +225,33 @@ test('greenhouse scene encodes growth and owns its WebGL lifecycle', () => {
   assert.match(sceneSource, /disposeDeveloperGreenhouseResources/)
   assert.match(sceneSource, /aria-hidden="true"/)
 })
+
+test('Developer Tools route owns local state and client-safe data', () => {
+  const worldSource = readFileSync(
+    new URL(
+      '../src/components/knowledge-worlds/developer-greenhouse/DeveloperGreenhouseWorld.tsx',
+      import.meta.url
+    ),
+    'utf8'
+  )
+  const pageSource = readFileSync(
+    new URL('../src/app/knowledge/developer-tools/page.tsx', import.meta.url),
+    'utf8'
+  )
+  const dataSource = readFileSync(
+    new URL('../src/lib/knowledge-worlds/developerGreenhouseData.ts', import.meta.url),
+    'utf8'
+  )
+
+  assert.match(worldSource, /data-atlas-world="developer-tools"/)
+  assert.match(worldSource, /parseDeveloperGreenhouseState/)
+  assert.match(worldSource, /selectDeveloperGreenhousePresentation/)
+  assert.match(worldSource, /presentation === 'scene'/)
+  assert.match(worldSource, /greenhouseGrowthForStatus/)
+  assert.match(worldSource, /greenhouseHealthForStaleness/)
+  assert.match(worldSource, /<DeveloperGreenhouseFallback/)
+  assert.match(worldSource, /<GreenhouseToolDetail/)
+  assert.match(pageSource, /developerGreenhouseProjection/)
+  assert.doesNotMatch(dataSource, /knowledgeAtlas\.ts/)
+  assert.doesNotMatch(dataSource, /node:fs|child_process/)
+})

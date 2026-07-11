@@ -25,19 +25,24 @@ export function GreenhouseToolDetail({
   onClose: () => void
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null)
+  const onCloseRef = useRef(onClose)
   const { entry } = plant
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
 
   useEffect(() => {
     headingRef.current?.focus()
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault()
-        onClose()
+        onCloseRef.current()
       }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
+  }, [plant.id])
 
   return (
     <article className={styles.detail} aria-labelledby="greenhouse-tool-title">
