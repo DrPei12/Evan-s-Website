@@ -6,6 +6,8 @@ import process from 'node:process'
 
 import { chromium } from 'playwright'
 
+import { capturePaintedScreenshot } from './atlasScreenshotGuard.mjs'
+
 const port = 3001
 const suppliedBaseUrl = process.env.ATLAS_VERIFY_BASE_URL?.replace(/\/$/, '')
 const baseUrl = suppliedBaseUrl ?? `http://127.0.0.1:${port}`
@@ -115,7 +117,11 @@ async function runVisualScenario(browser, world, scenario) {
   const errors = monitorErrors(page)
   try {
     await waitForWorld(page, world)
-    await page.screenshot({ path: path.join(outputDirectory, `${world.slug}-${scenario.fileSuffix}.png`) })
+    await capturePaintedScreenshot(
+      page,
+      path.join(outputDirectory, `${world.slug}-${scenario.fileSuffix}.png`),
+      `${world.slug} ${scenario.name}`
+    )
     const vitals = mobile ? await readAndAssertVitals(page, `${world.slug} ${scenario.name}`) : null
     assert.deepEqual(errors, [], `${world.slug} ${scenario.name} emitted errors:\n${errors.join('\n')}`)
     console.log(`PASS ${world.slug} ${scenario.name}${vitals ? ` LCP=${vitals.lcp.toFixed(1)}ms CLS=${vitals.cls.toFixed(4)}` : ''}`)
@@ -162,6 +168,17 @@ async function runReentryScenario(browser, world) {
   }
 }
 
+async function waitForOrbitFirstFrame(page) {
+  await page.waitForFunction((expectedCount) => {
+    const hotspots = [...document.querySelectorAll('[data-planet-hotspot]')]
+    return hotspots.length === expectedCount && hotspots.every((hotspot) => (
+      Number.parseFloat(getComputedStyle(hotspot).opacity) > 0 &&
+      hotspot.getAttribute('data-projected-x') !== '0' &&
+      hotspot.getAttribute('data-projected-y') !== '0'
+    ))
+  }, worlds.length)
+}
+
 async function runOrbitAndLegacy(browser) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
   const page = await context.newPage()
@@ -170,15 +187,16 @@ async function runOrbitAndLegacy(browser) {
     await page.goto(url('/knowledge'), { waitUntil: 'domcontentloaded' })
     const orbit = page.locator('[data-atlas-orbit]').last()
     await orbit.waitFor({ state: 'visible' })
+    await waitForOrbitFirstFrame(page)
     const linkedPaths = new Set(await orbit.locator('a').evaluateAll((anchors) => anchors.map((anchor) => new URL(anchor.href).pathname)))
     assert.ok(stableWorldPaths.every((worldPath) => linkedPaths.has(worldPath)), 'Orbit does not expose all six stable world links')
-    await page.screenshot({ path: path.join(outputDirectory, 'orbit.png') })
+    await capturePaintedScreenshot(page, path.join(outputDirectory, 'orbit.png'), 'Atlas Orbit')
 
     await page.goto(url('/knowledge/judgments?planet=rag'), { waitUntil: 'domcontentloaded' })
     const judgments = page.locator('[data-atlas-judgments]').last()
     await judgments.waitFor({ state: 'visible' })
     await judgments.locator('h1').first().waitFor({ state: 'visible' })
-    await page.screenshot({ path: path.join(outputDirectory, 'judgments.png') })
+    await capturePaintedScreenshot(page, path.join(outputDirectory, 'judgments.png'), 'Judgment Map')
 
     await page.goto(url('/knowledge?planet=rag&continent=local-first-wiki-workflow&entry=local-first-wiki-second-brain'), { waitUntil: 'domcontentloaded' })
     await page.waitForURL((current) => current.pathname === '/knowledge/rag' && current.searchParams.get('node') === 'local-first-wiki-second-brain')
