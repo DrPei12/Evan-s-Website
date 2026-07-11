@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import {
@@ -134,4 +135,33 @@ test('frontier station cleanup disposes every owned resource once', () => {
     renderer: { dispose: () => calls.push('renderer') },
   })
   assert.deepEqual(calls, ['geometry', 'material', 'renderer'])
+})
+
+test('frontier semantic radar and signal detail keep content outside WebGL', () => {
+  const fallbackSource = readFileSync(
+    new URL(
+      '../src/components/knowledge-worlds/frontier-station/FrontierStationFallback.tsx',
+      import.meta.url
+    ),
+    'utf8'
+  )
+  const detailSource = readFileSync(
+    new URL(
+      '../src/components/knowledge-worlds/frontier-station/FrontierSignalDetail.tsx',
+      import.meta.url
+    ),
+    'utf8'
+  )
+
+  assert.match(fallbackSource, /Frontier Signal Radar/)
+  assert.match(fallbackSource, /FRONTIER_DECKS\.map/)
+  assert.match(fallbackSource, /filterFrontierSignals/)
+  assert.match(fallbackSource, /role="status"/)
+  assert.match(fallbackSource, /type="date"/)
+  assert.match(detailSource, /<article/)
+  assert.match(detailSource, /entry\.judgment/)
+  assert.match(detailSource, /entry\.sourceLinks/)
+  assert.match(detailSource, /entry\.relatedPostSlugs/)
+  assert.match(detailSource, /entry\.relatedProjectSlugs/)
+  assert.match(detailSource, /serializeFrontierStationState/)
 })
