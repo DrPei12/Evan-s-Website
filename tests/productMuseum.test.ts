@@ -175,6 +175,13 @@ test('museum scene owns its curated rooms and WebGL lifecycle', () => {
   assert.match(scene, /aria-hidden="true"/)
 })
 
+test('museum skip link stays hidden until focus under reduced motion', () => {
+  const css = readFileSync(new URL('../src/components/knowledge-worlds/product-museum/productMuseum.module.css', import.meta.url), 'utf8')
+  assert.match(css, /\.skipLink\{[^}]*top:-\d/)
+  assert.match(css, /\.skipLink:focus\{[^}]*top:\.75rem/)
+  assert.doesNotMatch(css, /\.skipLink\{[^}]*transform:/)
+})
+
 test('Product Judgment route owns local comparison and client-safe data', () => {
   const world = readFileSync(new URL('../src/components/knowledge-worlds/product-museum/ProductMuseumWorld.tsx', import.meta.url), 'utf8')
   const page = readFileSync(new URL('../src/app/knowledge/product-judgment/page.tsx', import.meta.url), 'utf8')
