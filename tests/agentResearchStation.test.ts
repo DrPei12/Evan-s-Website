@@ -206,3 +206,37 @@ test('agent laboratory scene owns a bounded disposable WebGL lifecycle', () => {
   assert.match(sceneSource, /disposeAgentResearchResources/)
   assert.match(sceneSource, /aria-hidden="true"/)
 })
+
+test('AI Agents route owns local state and a client-safe projection', () => {
+  const worldSource = readFileSync(
+    new URL(
+      '../src/components/knowledge-worlds/agent-research-station/AgentResearchWorld.tsx',
+      import.meta.url
+    ),
+    'utf8'
+  )
+  const pageSource = readFileSync(
+    new URL('../src/app/knowledge/ai-agents/page.tsx', import.meta.url),
+    'utf8'
+  )
+  const dataSource = readFileSync(
+    new URL('../src/lib/knowledge-worlds/agentResearchData.ts', import.meta.url),
+    'utf8'
+  )
+  const navbarSource = readFileSync(
+    new URL('../src/components/Navbar.tsx', import.meta.url),
+    'utf8'
+  )
+
+  assert.match(worldSource, /data-atlas-world="ai-agents"/)
+  assert.match(worldSource, /parseAgentResearchState/)
+  assert.match(worldSource, /selectAgentResearchPresentation/)
+  assert.match(worldSource, /router\.push/)
+  assert.match(worldSource, /presentation === 'scene'/)
+  assert.match(worldSource, /<AgentResearchFallback/)
+  assert.match(worldSource, /<AgentTraceDetail/)
+  assert.match(pageSource, /agentResearchProjection/)
+  assert.doesNotMatch(dataSource, /knowledgeAtlas\.ts/)
+  assert.doesNotMatch(dataSource, /node:fs|child_process/)
+  assert.match(navbarSource, /knowledge\/ai-agents/)
+})
