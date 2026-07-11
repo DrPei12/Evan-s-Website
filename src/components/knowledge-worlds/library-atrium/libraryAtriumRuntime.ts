@@ -40,6 +40,15 @@ export function atriumCameraZForStop(stopSlug: AtriumStopSlug) {
   return 8 - stop.order * 6
 }
 
+export function interpolateAtriumCamera(
+  fromZ: number,
+  toZ: number,
+  progress: number
+) {
+  const clamped = Math.min(1, Math.max(0, progress))
+  return fromZ + (toZ - fromZ) * clamped
+}
+
 export function filterLibraryAtriumNodes(
   nodes: ResolvedAtriumNode[],
   filters: LibraryCatalogFilters

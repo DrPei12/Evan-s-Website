@@ -9,6 +9,7 @@ import {
   atriumCameraZForStop,
   disposeLibraryAtriumResources,
   filterLibraryAtriumNodes,
+  interpolateAtriumCamera,
   selectLibraryAtriumPresentation,
 } from '../src/components/knowledge-worlds/library-atrium/libraryAtriumRuntime.ts'
 import { getAtlasPlanet, getEntriesForPlanet } from '../src/lib/knowledgeAtlas.ts'
@@ -159,4 +160,10 @@ test('atrium cleanup disposes its scene resources', () => {
     renderer: { dispose: () => calls.push('renderer') },
   })
   assert.deepEqual(calls, ['geometry', 'material', 'renderer'])
+})
+
+test('atrium camera interpolation clamps route progress', () => {
+  assert.equal(interpolateAtriumCamera(8, -4, -1), 8)
+  assert.equal(interpolateAtriumCamera(8, -4, 0.5), 2)
+  assert.equal(interpolateAtriumCamera(8, -4, 2), -4)
 })
