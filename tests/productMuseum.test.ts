@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import {
@@ -144,4 +145,22 @@ test('museum routing serializes only gallery and exhibit', () => {
     }),
     '/knowledge/product-judgment?gallery=feature-studio&exhibit=model-catalog-builder-evidence'
   )
+})
+
+test('museum directory, detail, and comparison keep canonical content semantic', () => {
+  const fallback = readFileSync(new URL('../src/components/knowledge-worlds/product-museum/ProductMuseumFallback.tsx', import.meta.url), 'utf8')
+  const detail = readFileSync(new URL('../src/components/knowledge-worlds/product-museum/MuseumExhibitDetail.tsx', import.meta.url), 'utf8')
+  const comparison = readFileSync(new URL('../src/components/knowledge-worlds/product-museum/MuseumComparison.tsx', import.meta.url), 'utf8')
+  assert.match(fallback, /MUSEUM_GALLERIES/)
+  assert.match(fallback, /filterMuseumExhibits/)
+  assert.match(fallback, /data-museum-exhibit-id/)
+  assert.match(fallback, /onCompare/)
+  assert.match(detail, /getComparableMuseumExhibits/)
+  assert.match(detail, /entry\.sourceLinks/)
+  assert.match(detail, /entry\.revisionNotes/)
+  assert.match(comparison, /comparisonColumn/)
+  assert.match(comparison, /exhibit\.entry\.summary/)
+  assert.match(comparison, /column\(left\)/)
+  assert.match(comparison, /column\(right\)/)
+  assert.match(comparison, /Escape/)
 })
