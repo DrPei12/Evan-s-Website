@@ -165,3 +165,20 @@ test('frontier semantic radar and signal detail keep content outside WebGL', () 
   assert.match(detailSource, /entry\.relatedProjectSlugs/)
   assert.match(detailSource, /serializeFrontierStationState/)
 })
+
+test('frontier scene owns a bounded and disposable WebGL lifecycle', () => {
+  const sceneSource = readFileSync(
+    new URL(
+      '../src/components/knowledge-worlds/frontier-station/FrontierStationScene.tsx',
+      import.meta.url
+    ),
+    'utf8'
+  )
+
+  assert.match(sceneSource, /getContext\('webgl2'/)
+  assert.match(sceneSource, /Math\.min\(window\.devicePixelRatio, 1\.6\)/)
+  assert.match(sceneSource, /IntersectionObserver/)
+  assert.match(sceneSource, /visibilitychange/)
+  assert.match(sceneSource, /disposeFrontierStationResources/)
+  assert.match(sceneSource, /aria-hidden="true"/)
+})
