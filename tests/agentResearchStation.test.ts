@@ -6,6 +6,11 @@ import {
   serializeAgentResearchState,
 } from '../src/components/knowledge-worlds/agent-research-station/agentResearchRouting.ts'
 import {
+  disposeAgentResearchResources,
+  filterAgentResearchNodes,
+  selectAgentResearchPresentation,
+} from '../src/components/knowledge-worlds/agent-research-station/agentResearchRuntime.ts'
+import {
   getAtlasPlanet,
   getEntriesForPlanet,
 } from '../src/lib/knowledgeAtlas.ts'
@@ -100,4 +105,56 @@ test('agent routing serializes only lab and trace vocabulary', () => {
     }),
     '/knowledge/ai-agents?lab=architecture-lab&trace=agent-harness-before-autonomy'
   )
+})
+
+test('research terminal searches canonical trace content', () => {
+  const matches = filterAgentResearchNodes(
+    getAgentResearchProjection().nodes,
+    {
+      query: 'Errorpare',
+      rig: 'tool-call',
+      status: 'in-practice',
+    }
+  )
+  assert.deepEqual(
+    matches.map((node) => node.id),
+    ['trace-errorpare-loop']
+  )
+})
+
+test('agent station selects independent semantic paths', () => {
+  assert.equal(
+    selectAgentResearchPresentation({
+      compact: false,
+      reducedMotion: false,
+      webglUnavailable: false,
+    }),
+    'scene'
+  )
+  assert.equal(
+    selectAgentResearchPresentation({
+      compact: true,
+      reducedMotion: false,
+      webglUnavailable: false,
+    }),
+    'terminal'
+  )
+  assert.equal(
+    selectAgentResearchPresentation({
+      compact: false,
+      reducedMotion: false,
+      webglUnavailable: true,
+    }),
+    'recovery'
+  )
+})
+
+test('agent station cleanup disposes every owned resource once', () => {
+  const calls: string[] = []
+  disposeAgentResearchResources({
+    geometries: [{ dispose: () => calls.push('geometry') }],
+    materials: [{ dispose: () => calls.push('material') }],
+    renderer: { dispose: () => calls.push('renderer') },
+  })
+  assert.deepEqual(calls, ['geometry', 'material', 'renderer'])
 })
