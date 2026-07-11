@@ -33,6 +33,7 @@ yarn-error.log*
 # Local agent/runtime state
 .agents/
 .omx/
+.worktrees/
 skills/
 skills-lock.json
 
