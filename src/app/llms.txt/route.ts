@@ -44,6 +44,19 @@ export function GET() {
 - RSS en-US metadata: ${siteUrl}/rss.xml?lang=en
 - Contact: ${siteUrl}/contact
 
+## Knowledge Atlas
+
+Canonical facts come from Atlas entries. These stable world routes expose independent navigation vocabularies without treating temporary query state as separate canonical pages.
+
+- Orbit: ${siteUrl}/knowledge — discover all six knowledge worlds and cross-domain connections.
+- Judgment Map: ${siteUrl}/knowledge/judgments — inspect claims, epistemic status, and supporting evidence.
+- AI Research: ${siteUrl}/knowledge/ai-research — observe frontier signals in the orbital station.
+- AI Agents: ${siteUrl}/knowledge/ai-agents — trace agent systems through the research station.
+- RAG: ${siteUrl}/knowledge/rag — browse retrieval and knowledge-compilation evidence in the library atrium.
+- Developer Tools: ${siteUrl}/knowledge/developer-tools — inspect tool maturity in the artificial greenhouse.
+- Product Judgment: ${siteUrl}/knowledge/product-judgment — compare cases, frameworks, and decisions in the museum.
+- Personal Systems: ${siteUrl}/knowledge/personal-systems — descend through ideas, learning, memory, and revision.
+
 ## Core Topics
 
 ${topicLines}
