@@ -14,17 +14,21 @@ import styles from './personalRuins.module.css'
 export function PersonalRuinsScene({
   activeDepthSlug,
   memories,
+  onReady,
   onUnavailable,
 }: {
   activeDepthSlug: PersonalDepthSlug
   memories: ResolvedPersonalMemoryNode[]
+  onReady: () => void
   onUnavailable: () => void
 }) {
   const hostRef = useRef<HTMLDivElement>(null)
   const activeDepthRef = useRef(activeDepthSlug)
+  const onReadyRef = useRef(onReady)
   const onUnavailableRef = useRef(onUnavailable)
 
   useEffect(() => { activeDepthRef.current = activeDepthSlug }, [activeDepthSlug])
+  useEffect(() => { onReadyRef.current = onReady }, [onReady])
   useEffect(() => { onUnavailableRef.current = onUnavailable }, [onUnavailable])
 
   useEffect(() => {
@@ -183,6 +187,7 @@ export function PersonalRuinsScene({
     resizeObserver.observe(host)
     viewportObserver.observe(host)
     frame = window.requestAnimationFrame(animate)
+    onReadyRef.current()
 
     return () => {
       window.cancelAnimationFrame(frame)

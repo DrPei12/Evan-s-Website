@@ -156,6 +156,8 @@ test('Personal Systems route owns descent state and client-safe data', () => {
   assert.match(world, /data-atlas-world="personal-systems"/)
   assert.match(world, /parsePersonalRuinsState/)
   assert.match(world, /selectPersonalRuinsPresentation/)
+  assert.match(world, /mediaReady/)
+  assert.match(world, /sceneReady/)
   assert.match(world, /IntersectionObserver/)
   assert.match(world, /router\.replace/)
   assert.match(world, /<PersonalRuinsFallback/)

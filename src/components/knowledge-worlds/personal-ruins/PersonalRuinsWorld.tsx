@@ -62,9 +62,13 @@ export default function PersonalRuinsWorld({ projection }: {
   const observerSuppressedRef = useRef(false)
   const [compact, setCompact] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
+  const [mediaReady, setMediaReady] = useState(false)
+  const [sceneReady, setSceneReady] = useState(false)
   const [webglUnavailable, setWebglUnavailable] = useState(false)
   const [routeWarning, setRouteWarning] = useState<string | undefined>(state.invalidReason)
-  const presentation = selectPersonalRuinsPresentation({ compact, reducedMotion, webglUnavailable })
+  const presentation = mediaReady
+    ? selectPersonalRuinsPresentation({ compact, reducedMotion, webglUnavailable })
+    : 'sonar'
   const activeDepth = projection.depths.find((depth) => depth.slug === state.depthSlug) ?? projection.depths[0]
   const activeMemory = state.memorySlug
     ? projection.memories.find((memory) => memory.depthSlug === state.depthSlug && memory.entrySlug === state.memorySlug)
@@ -74,7 +78,11 @@ export default function PersonalRuinsWorld({ projection }: {
   useEffect(() => {
     const compactQuery = matchMedia('(max-width: 767px)')
     const motionQuery = matchMedia('(prefers-reduced-motion: reduce)')
-    const update = () => { setCompact(compactQuery.matches); setReducedMotion(motionQuery.matches) }
+    const update = () => {
+      setCompact(compactQuery.matches)
+      setReducedMotion(motionQuery.matches)
+      setMediaReady(true)
+    }
     update()
     compactQuery.addEventListener('change', update)
     motionQuery.addEventListener('change', update)
@@ -93,10 +101,14 @@ export default function PersonalRuinsWorld({ projection }: {
     setRouteWarning(undefined)
     router.push(serializePersonalRuinsState(next), { scroll: false })
   }, [router])
-  const handleUnavailable = useCallback(() => setWebglUnavailable(true), [])
+  const handleSceneReady = useCallback(() => setSceneReady(true), [])
+  const handleUnavailable = useCallback(() => {
+    setSceneReady(false)
+    setWebglUnavailable(true)
+  }, [])
 
   useEffect(() => {
-    if (presentation !== 'scene') return
+    if (!mediaReady || !sceneReady || presentation !== 'scene') return
     const shouldHandleInitial = hasRequestedDepth && !initialScrollHandledRef.current
     const shouldHandleRequested = requestedScrollRef.current === state.depthSlug
     if (!shouldHandleInitial && !shouldHandleRequested) return
@@ -108,10 +120,10 @@ export default function PersonalRuinsWorld({ projection }: {
     scrollToDepthImmediately(target)
     const timer = window.setTimeout(() => { observerSuppressedRef.current = false }, 240)
     return () => window.clearTimeout(timer)
-  }, [hasRequestedDepth, presentation, state.depthSlug])
+  }, [hasRequestedDepth, mediaReady, presentation, sceneReady, state.depthSlug])
 
   useEffect(() => {
-    if (presentation !== 'scene') return
+    if (!mediaReady || !sceneReady || presentation !== 'scene') return
     const sections = [...sectionRefs.current.values()]
     if (sections.length === 0) return
     const observer = new IntersectionObserver((entries) => {
@@ -125,7 +137,7 @@ export default function PersonalRuinsWorld({ projection }: {
     }, { rootMargin: '-28% 0px -38% 0px', threshold: [.15, .35, .6] })
     sections.forEach((section) => observer.observe(section))
     return () => observer.disconnect()
-  }, [presentation, router])
+  }, [mediaReady, presentation, router, sceneReady])
 
   const closeMemory = () => {
     const triggerId = activeMemory?.id
@@ -167,7 +179,7 @@ export default function PersonalRuinsWorld({ projection }: {
         {presentation === 'scene' ? (
           <div className={styles.descentTrack}>
             <aside className={styles.stickyScene} aria-label="Undersea ruins spatial descent">
-              <PersonalRuinsScene activeDepthSlug={state.depthSlug} memories={projection.memories} onUnavailable={handleUnavailable} />
+              <PersonalRuinsScene activeDepthSlug={state.depthSlug} memories={projection.memories} onReady={handleSceneReady} onUnavailable={handleUnavailable} />
               <div className={styles.sceneReadout}><span>{activeDepth.meters} meters</span><strong>{text(activeDepth.title, language)}</strong></div>
             </aside>
             <div className={styles.depthSections}>
