@@ -206,3 +206,22 @@ test('greenhouse field guide and detail preserve semantic maturity evidence', ()
   assert.match(detailSource, /Escape/)
   assert.match(detailSource, /focus\(\)/)
 })
+
+test('greenhouse scene encodes growth and owns its WebGL lifecycle', () => {
+  const sceneSource = readFileSync(
+    new URL(
+      '../src/components/knowledge-worlds/developer-greenhouse/DeveloperGreenhouseScene.tsx',
+      import.meta.url
+    ),
+    'utf8'
+  )
+
+  assert.match(sceneSource, /GREENHOUSE_ZONES/)
+  assert.match(sceneSource, /greenhouseGrowthForStatus/)
+  assert.match(sceneSource, /greenhouseHealthForStaleness/)
+  assert.match(sceneSource, /getContext\('webgl2'/)
+  assert.match(sceneSource, /Math\.min\(window\.devicePixelRatio, 1\.6\)/)
+  assert.match(sceneSource, /IntersectionObserver/)
+  assert.match(sceneSource, /disposeDeveloperGreenhouseResources/)
+  assert.match(sceneSource, /aria-hidden="true"/)
+})
