@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import {
@@ -30,6 +31,7 @@ import {
   computeCrossDomainConnections,
 } from '../src/lib/knowledgeAtlasVisuals.ts'
 import type { AtlasEntry } from '../src/lib/knowledgeAtlasTypes.ts'
+import { KNOWLEDGE_WORLD_PATHS } from '../src/lib/knowledgeWorldRoutes.ts'
 
 const REQUIRED_PLANETS = [
   'ai-research',
@@ -419,4 +421,13 @@ test('atlas search, recent updates, and index mode expose non-3D paths', () => {
       .flatMap((planet) => planet.continentGroups)
       .flatMap((continent) => continent.entries).length >= getPublicAtlasEntries().length
   )
+})
+
+test('Atlas root is an orbit-only hub with six unique world routes', () => {
+  const source = readFileSync(new URL('../src/components/knowledge-atlas/KnowledgeAtlasPage.tsx', import.meta.url), 'utf8')
+  assert.match(source, /getKnowledgeWorldPath/)
+  assert.doesNotMatch(source, /PlanetSurface/)
+  assert.doesNotMatch(source, /parseAtlasRouteState|parseAtlasClientState/)
+  const paths = Object.values(KNOWLEDGE_WORLD_PATHS)
+  assert.equal(new Set(paths).size, 6)
 })

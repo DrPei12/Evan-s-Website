@@ -1,7 +1,9 @@
 import Link from 'next/link'
 
-import { buildAtlasHref, text } from './atlasClientUtils'
-import type { AtlasNavigationTarget, AtlasVisualDatum } from './types'
+import { getKnowledgeWorldPath } from '@/lib/knowledgeWorldRoutes'
+
+import { text } from './atlasClientUtils'
+import type { AtlasVisualDatum } from './types'
 
 export function MiniPlanetNav({
   visualSystem,
@@ -19,15 +21,10 @@ export function MiniPlanetNav({
     >
       {visualSystem.map(({ planet, encoding }) => {
         const isActive = planet.slug === activePlanetSlug
-        const target: AtlasNavigationTarget = {
-          planetSlug: planet.slug,
-          continentSlug: planet.defaultContinentSlug,
-        }
-
         return (
           <Link
             key={planet.slug}
-            href={buildAtlasHref(target)}
+            href={getKnowledgeWorldPath(planet.slug)}
             className={`group flex min-w-0 items-center gap-3 rounded-lg border px-3 py-2 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9c6b3f] sm:min-w-[11.5rem] ${
               isActive
                 ? 'border-neutral-950 bg-neutral-950 text-white dark:border-white dark:bg-white dark:text-neutral-950'
@@ -53,7 +50,7 @@ export function MiniPlanetNav({
                     : 'text-neutral-500 dark:text-neutral-400'
                 }`}
               >
-                {language === 'zh' ? '进入默认大洲' : 'Open default continent'}
+                {language === 'zh' ? '进入独立世界' : 'Open independent world'}
               </span>
             </span>
           </Link>
