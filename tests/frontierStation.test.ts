@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import {
+  parseFrontierStationState,
+  serializeFrontierStationState,
+} from '../src/components/knowledge-worlds/frontier-station/frontierStationRouting.ts'
 import { getAtlasPlanet, getEntriesForPlanet } from '../src/lib/knowledgeAtlas.ts'
 import {
   FRONTIER_DECKS,
@@ -45,4 +49,31 @@ test('every legacy AI Research continent maps to a station deck', () => {
   )
 
   assert.ok(legacy.every((slug) => mapped.has(slug)))
+})
+
+test('frontier routing restores valid deck and signal', () => {
+  assert.deepEqual(
+    parseFrontierStationState(
+      '?deck=model-telescope&signal=thin-wrapper-to-workflow-products'
+    ),
+    {
+      deckSlug: 'model-telescope',
+      signalSlug: 'thin-wrapper-to-workflow-products',
+      invalidReason: undefined,
+    }
+  )
+})
+
+test('frontier routing falls back inside the station', () => {
+  const state = parseFrontierStationState('?deck=missing&signal=missing')
+  assert.equal(state.deckSlug, 'docking-ring')
+  assert.equal(state.signalSlug, undefined)
+  assert.ok(state.invalidReason)
+})
+
+test('frontier routing serializes its own URL vocabulary', () => {
+  assert.equal(
+    serializeFrontierStationState({ deckSlug: 'compute-deck' }),
+    '/knowledge/ai-research?deck=compute-deck'
+  )
 })
