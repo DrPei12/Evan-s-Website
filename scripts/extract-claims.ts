@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 // Local dev tool (NOT run in CI). Reads a planet's public entries, asks Claude to
 // extract one claim per entry from the entry's existing judgment, and writes
 // INBOX drafts to scripts/claims-inbox.json for human review.

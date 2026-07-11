@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 // Local dev tool (NOT run in CI). Reviews the INBOX drafts produced by
 // extract-claims.ts. For each draft you approve, it is stamped reviewedAt +
 // draftState:'published' and written to scripts/claims-approved.json.
