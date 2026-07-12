@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { mkdir } from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import process from 'node:process'
 
@@ -21,6 +22,11 @@ const worlds = [
   { slug: 'personal-systems', path: '/knowledge/personal-systems?depth=memory-vault&memory=creative-output-loop', detail: '#personal-memory-title', invalid: '/knowledge/personal-systems?depth=missing&memory=missing' },
 ]
 const stableWorldPaths = worlds.map((world) => `/knowledge/${world.slug}`)
+const resolveModule = createRequire(import.meta.url)
+
+function resolveNextBin() {
+  return resolveModule.resolve('next/dist/bin/next')
+}
 
 function url(relative) {
   return new URL(relative, `${baseUrl}/`).toString()
@@ -233,7 +239,7 @@ async function main() {
   let server
   let output = ''
   if (!suppliedBaseUrl) {
-    server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', String(port)], {
+    server = spawn(process.execPath, [resolveNextBin(), 'start', '-p', String(port)], {
       cwd: process.cwd(),
       windowsHide: true,
       stdio: ['ignore', 'pipe', 'pipe'],
