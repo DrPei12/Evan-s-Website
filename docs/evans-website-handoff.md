@@ -105,6 +105,14 @@ npm test          # node --test tests/*.test.ts
 - `src/app/robots.ts`：robots。
 - `src/app/llms.txt/route.ts`：LLM 友好说明。
 
+### Atlas 当前方向覆盖（2026-07-15）
+
+- Atlas 唯一有效设计规格为 [`docs/superpowers/specs/2026-07-15-atlas-deep-space-flight-design.md`](./superpowers/specs/2026-07-15-atlas-deep-space-flight-design.md)。
+- 当前 `master` 中的六个独立世界、Judgment Map、搜索/索引/详情信息架构属于待替换的遗留实现，不再代表产品方向。
+- 只有 `/knowledge` 首页 Orbit Hub 的轨道交互作为产品概念被保留；旧星球页面的场景隐喻、路由和内容投影不得被默认带入新实现。
+- 新方向是两个独立场景：Orbit Hub 负责宏观选择，`/knowledge/space` 负责高质量深空自由飞行、自动驾驶、星图导航和星球抵近。
+- 在新实施计划获批前，不要根据遗留六世界代码继续扩展 Atlas 功能。
+
 路由管理规范：
 
 - 新页面优先放在 `src/app/<route>/page.tsx`。
