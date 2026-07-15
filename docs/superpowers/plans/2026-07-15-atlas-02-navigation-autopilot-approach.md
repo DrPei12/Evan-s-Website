@@ -8,6 +8,8 @@
 
 **Tech Stack:** TypeScript pure state machines, renderer-neutral streaming scheduler, Three.js/Rapier adapters, Worker cancellation, React HUD, sessionStorage, Node tests, Playwright
 
+**Prerequisite gate:** Start only after Plan 01 passes with the committed Gate R0 capability evidence, Asset Readiness evidence, Gate R1 comparison, user-authored environment-language confirmation, and final renderer decision. This plan consumes the one selected backend and the R0-proven reprioritization/cancellation contract; it does not reopen the renderer comparison or import either spike candidate.
+
 ---
 
 ### Task 1: Define flight-space positions and travel policy
@@ -568,7 +570,7 @@ export function buildPrefetchPlan(context: PrefetchContext): PrefetchPlan {
 
 - [ ] **Step 5: Connect selection, autopilot, jump, and free-flight updates**
 
-`NavigationSystem` increments a monotonic `prefetchGeneration` whenever target or navigation mode changes. It builds a plan on meaningful camera/velocity/ETA changes and calls `StreamingScheduler.applyPrefetchPlan(plan)`. The scheduler reprioritizes queued pages and sends cancel messages for older-generation requests that are neither resident nor shared by the new plan. It never imports Spark; the Gate-R-selected residency adapter performs backend-specific work.
+`NavigationSystem` increments a monotonic `prefetchGeneration` whenever target or navigation mode changes. It builds a plan on meaningful camera/velocity/ETA changes and calls `StreamingScheduler.applyPrefetchPlan(plan)`. The scheduler reprioritizes queued pages and sends cancel messages for older-generation requests that are neither resident nor shared by the new plan. It never imports Spark; the final-decision-selected residency adapter performs backend-specific work through the public capability contract proved by Gate R0 and the visual path proved by Gate R1.
 
 - [ ] **Step 6: Enforce jump readiness**
 
@@ -757,13 +759,14 @@ Run the `ai-research` route from station spawn under normal autopilot with jump 
 - [ ] **Step 4: Run Plan 02 gates**
 
 ```powershell
+node scripts/verify-atlas-renderer-decision.mjs
 npm run verify:atlas-navigation
 npm run lint
 npm test
 npm run build
 ```
 
-Expected: every command exits `0`; no scenario reports respawn or target loss.
+Expected: every command exits `0`; the renderer decision remains valid, and no scenario reports respawn or target loss.
 
 - [ ] **Step 5: Commit the navigation gate**
 

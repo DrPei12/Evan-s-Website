@@ -4,16 +4,20 @@
 
 **Goal:** Replace the black Space Scene shell with a route-scoped runtime in which the approved ship can fly around a high-quality navigation station using assisted six-degree-of-freedom Rapier physics and a third-person camera.
 
-**Architecture:** Keep React at the host/HUD boundary, run all per-frame work through an ordered `FramePipeline`, and require Gate R before adding renderer-specific production code. SpaceRuntime depends on renderer-neutral lifecycle and residency contracts; after the gate it contains exactly one backend, one canvas, one scene/depth pipeline, and one globally budgeted streaming system.
+**Architecture:** Keep React at the host/HUD boundary, run all per-frame work through an ordered `FramePipeline`, and require Gate R0, Asset Readiness, Gate R1, explicit user environment-language confirmation, and the final renderer decision before adding renderer-specific production code. `SpaceRuntime` depends on renderer-neutral lifecycle and residency contracts; after the decision it contains exactly one backend, one canvas, one scene/depth pipeline, and one globally budgeted streaming system.
 
-**Tech Stack:** Three.js 0.184, Gate-R-selected WebGPU or unified WebGL2 + Spark 2.1.0, `@dimforge/rapier3d`, glTF 2.0, KTX2, optional `.RAD` local environments, Worker/Wasm, React, TypeScript, Node tests, Playwright
+**Tech Stack:** Three.js 0.184, final-decision-selected WebGPU or unified WebGL2 + Spark 2.1.0, `@dimforge/rapier3d`, glTF 2.0, KTX2, optional `.RAD` local environments, Worker/Wasm, React, TypeScript, Node tests, Playwright
 
 ---
 
-### Task 1: Consume Gate R and lock one production renderer
+### Task 1: Consume R0, Asset, R1, user-confirmation, and renderer-decision gates
 
 **Files:**
 - Read: `docs/atlas-renderer-decision/renderer-decision.json`
+- Read: `docs/atlas-renderer-decision/gate-r0-capabilities.json`
+- Read: `docs/atlas-renderer-decision/asset-readiness.json`
+- Read: `docs/atlas-renderer-decision/gate-r1-summary.json`
+- Read: `docs/atlas-renderer-decision/environment-language-confirmation.json`
 - Create: `src/lib/knowledge-space/rendererBackend.ts`
 - Create: `tests/knowledgeSpaceRendererDecision.test.ts`
 - Modify: `package.json`
@@ -27,10 +31,21 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 const decision = JSON.parse(readFileSync(new URL('../docs/atlas-renderer-decision/renderer-decision.json', import.meta.url), 'utf8'))
+const r0 = JSON.parse(readFileSync(new URL('../docs/atlas-renderer-decision/gate-r0-capabilities.json', import.meta.url), 'utf8'))
+const assets = JSON.parse(readFileSync(new URL('../docs/atlas-renderer-decision/asset-readiness.json', import.meta.url), 'utf8'))
+const r1 = JSON.parse(readFileSync(new URL('../docs/atlas-renderer-decision/gate-r1-summary.json', import.meta.url), 'utf8'))
+const confirmation = JSON.parse(readFileSync(new URL('../docs/atlas-renderer-decision/environment-language-confirmation.json', import.meta.url), 'utf8'))
 const backend = readFileSync(new URL('../src/lib/knowledge-space/rendererBackend.ts', import.meta.url), 'utf8')
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 
 test('production renderer matches the selected evidence artifact', () => {
+  assert.equal(r0.status, 'passed')
+  assert.equal(assets.status, 'passed')
+  assert.equal(assets.assetSet, 'atlas-final-r1')
+  assert.equal(r1.status, 'passed')
+  assert.equal(r1.bothCandidatesHaveVisualStreamingEvidence, true)
+  assert.equal(r1.bothCandidatesHaveRealDeviceEvidence, true)
+  assert.equal(confirmation.confirmedBy, 'user')
   assert.equal(decision.status, 'selected')
   assert.ok(['webgpu-mesh', 'webgl2-spark'].includes(decision.selected))
   assert.match(backend, new RegExp(`SPACE_RENDERER_BACKEND = '${decision.selected}'`))
@@ -48,11 +63,14 @@ test('production source exposes one backend literal, not a runtime renderer swit
 Run:
 
 ```powershell
+node scripts/verify-atlas-renderer-r0.mjs
+node scripts/verify-atlas-renderer-assets.mjs
+node scripts/verify-atlas-real-mobile-evidence.mjs
 node scripts/verify-atlas-renderer-decision.mjs
 node --test tests/knowledgeSpaceRendererDecision.test.ts
 ```
 
-Expected: the verifier exits `0`; the test fails with `ENOENT` for `rendererBackend.ts`.
+Expected: all four verifiers exit `0`; the test fails with `ENOENT` for `rendererBackend.ts`.
 
 - [ ] **Step 3: Apply the selected WebGPU lock when the decision says `webgpu-mesh`**
 
@@ -80,7 +98,7 @@ export type SpaceRendererBackend = typeof SPACE_RENDERER_BACKEND
 
 Do not execute this step when the selected value is `webgpu-mesh`. This is the first point at which Spark may enter the root package.
 
-Exactly one of Steps 3–4 is executed. In the phase log, mark the other checkbox `N/A — Gate R selected <backend>` and attach the decision artifact hash; never run both dependency mutations.
+Exactly one of Steps 3–4 is executed. In the phase log, mark the other checkbox `N/A — renderer-decision.json selected the other backend` and attach the R0, Asset Readiness, R1, user-confirmation, and decision hashes; never run both dependency mutations.
 
 - [ ] **Step 5: Run the renderer-lock test and commit**
 
@@ -168,13 +186,13 @@ import test from 'node:test'
 import { FramePipeline } from '../src/components/knowledge-space/runtime/FramePipeline.ts'
 import { RuntimeBridge } from '../src/components/knowledge-space/runtime/RuntimeBridge.ts'
 
-test('frame systems run by phase then priority', () => {
+test('frame systems run by phase then priority', async () => {
   const calls: string[] = []
   const pipeline = new FramePipeline()
   pipeline.add({ phase: 'render', priority: 0, update: () => calls.push('render'), dispose() {} })
   pipeline.add({ phase: 'input', priority: 10, update: () => calls.push('input-10'), dispose() {} })
   pipeline.add({ phase: 'input', priority: 0, update: () => calls.push('input-0'), dispose() {} })
-  pipeline.update({ elapsed: 1, delta: 1 / 60, fixedDelta: 1 / 60 })
+  await pipeline.update({ elapsed: 1, delta: 1 / 60, fixedDelta: 1 / 60 })
   assert.deepEqual(calls, ['input-0', 'input-10', 'render'])
 })
 
@@ -225,7 +243,7 @@ export type FrameContext = { elapsed: number; delta: number; fixedDelta: number 
 export type FrameSystem = {
   phase: FramePhase
   priority: number
-  update(context: FrameContext): void
+  update(context: FrameContext): void | Promise<void>
   dispose(): void
 }
 
@@ -242,9 +260,9 @@ export class FramePipeline {
     })
   }
 
-  update(context: FrameContext) {
+  async update(context: FrameContext): Promise<void> {
     if (this.disposed) return
-    for (const system of this.systems) system.update(context)
+    for (const system of this.systems) await system.update(context)
   }
 
   dispose() {
@@ -424,7 +442,7 @@ export interface ResidencyAdapter {
 }
 ```
 
-It registers `mesh-texture` in both renderer outcomes and `spark-rad` only after Gate R selected WebGL2 + Spark and confirmed public budget/telemetry control. `rebalance()` distributes one fixed ceiling from current screen/target/velocity demand, never below pinned coarse/collider minima, then calls each adapter's own LRU eviction. The Spark grant is converted to `maxPagedSplats` using the measured bytes-per-resident-splat; all `.RAD` entities share Spark's single pager pool. The mesh grant sizes `ResourcePagePool`. The sum of both grants and measured resident bytes must remain within the platform ceiling; a capability gap is a Gate-R failure, not permission to exceed budget or reduce scene quality.
+It registers `mesh-texture` in both renderer outcomes and `spark-rad` only after Gate R0 confirmed public budget/telemetry control and the final decision selected WebGL2 + Spark. `rebalance()` distributes one fixed ceiling from current screen/target/velocity demand, never below pinned coarse/collider minima, then calls each adapter's own LRU eviction. The Spark grant is converted to `maxPagedSplats` using the measured bytes-per-resident-splat; all `.RAD` entities share Spark's single pager pool. The mesh grant sizes `ResourcePagePool`. The sum of both grants and measured resident bytes must remain within the platform ceiling; a capability gap blocks the decision and never permits budget overflow or quality reduction.
 
 - [ ] **Step 5: Implement Worker/Wasm request and cancellation boundaries**
 
@@ -581,7 +599,7 @@ import { SPACE_RENDERER_BACKEND } from '../src/lib/knowledge-space/rendererBacke
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
-test('space renderer implements only the Gate-R-selected backend and explicit disposal', () => {
+test('space renderer implements only the final-decision-selected backend and explicit disposal', () => {
   const source = read('../src/components/knowledge-space/runtime/rendering/SpaceRenderer.ts')
   assert.match(source, /renderer\.dispose\(\)/)
   assert.equal((source.match(/document\.createElement\('canvas'\)/g) ?? []).length, 1)
@@ -597,6 +615,9 @@ test('space renderer implements only the Gate-R-selected backend and explicit di
   } else {
     assert.match(source, /new THREE\.WebGLRenderer/)
     assert.match(source, /new SparkRenderer/)
+    assert.match(source, /autoUpdate:\s*false/)
+    assert.equal(source.match(/spark\.update/g)?.length, 1)
+    assert.match(source, /await spark\.update\(\{ scene, camera \}\)/)
     assert.doesNotMatch(source, /WebGPURenderer|three\/webgpu/)
   }
 })
@@ -629,7 +650,7 @@ export interface RendererFacade {
   readonly residencyAdapter?: ResidencyAdapter
   initialize(): Promise<void>
   compile(root: Object3D): Promise<void>
-  render(): void
+  render(): Promise<void>
   onLoss(handler: (loss: RendererLoss) => void): () => void
   setAnimationLoop(callback: XRFrameRequestCallback | null): void
   getResourceCounts(): Readonly<Record<string, number>>
@@ -684,6 +705,7 @@ renderer.setSize(host.clientWidth, host.clientHeight, false)
 renderer.setClearColor(0x000000, 1)
 const spark = new SparkRenderer({
   renderer,
+  autoUpdate: false,
   lodSplatCount: 2_500_000,
   maxPagedSplats: 16_777_216,
   numLodFetchers: 3,
@@ -691,6 +713,17 @@ const spark = new SparkRenderer({
 scene.add(spark)
 host.appendChild(canvas)
 ```
+
+The facade's only WebGL2 render implementation is asynchronous and preserves the Gate R1 order exactly:
+
+```ts
+async function render(): Promise<void> {
+  await spark.update({ scene, camera })
+  renderer.render(scene, camera)
+}
+```
+
+No `onBeforeRender`, animation callback, telemetry hook, or post-processing pass may update Spark. Measure sort latency around only the awaited `spark.update` call. The WebGPU facade implements the same `Promise<void>` contract but calls its renderer exactly once without Spark.
 
 Spark and all mesh/shader content render in this scene, canvas, color pipeline, and depth buffer. Register `webglcontextlost` with the facade's loss handler and call `preventDefault()` so Plan 04 can perform controlled full-runtime recovery. `dispose()` removes the listener and releases Spark before the WebGL renderer. Do not retain the unselected code branch in the repository.
 
@@ -742,6 +775,13 @@ git commit -m "feat: add Atlas flight runtime systems"
 - Create: `public/models/knowledge-space/atlas-scout.glb`
 - Create: `public/models/knowledge-space/navigation-station.glb`
 - Create: `public/models/knowledge-space/navigation-station-collider.glb`
+- Create when `webgpu-mesh` is selected: `public/streaming/knowledge-space/navigation-station/page-manifest.json`
+- Create when `webgpu-mesh` is selected: `public/streaming/knowledge-space/navigation-station/coarse.glb`
+- Create when `webgpu-mesh` is selected: `public/streaming/knowledge-space/navigation-station/geometry-1.glb`
+- Create when `webgpu-mesh` is selected: `public/streaming/knowledge-space/navigation-station/geometry-2.glb`
+- Create when `webgpu-mesh` is selected: `public/streaming/knowledge-space/navigation-station/material-coarse.ktx2`
+- Create when `webgpu-mesh` is selected: `public/streaming/knowledge-space/navigation-station/material-medium.ktx2`
+- Create when `webgpu-mesh` is selected: `public/streaming/knowledge-space/navigation-station/material-fine.ktx2`
 - Create when `webgl2-spark` is selected: `public/splats/knowledge-space/navigation-station-environment.rad`
 - Create: `public/basis/basis_transcoder.js`
 - Create: `public/basis/basis_transcoder.wasm`
@@ -764,6 +804,10 @@ import { SPACE_ASSETS } from '../src/components/knowledge-space/runtime/assets/s
 import { SPACE_RENDERER_BACKEND } from '../src/lib/knowledge-space/rendererBackend.ts'
 import { REPRESENTATION_POLICY } from '../src/lib/knowledge-space/representationPolicy.ts'
 
+const approved = JSON.parse(readFileSync(
+  new URL('../docs/atlas-renderer-decision/asset-readiness.json', import.meta.url), 'utf8',
+))
+
 test('flight slice declares ship, local environment, and independent collider assets', () => {
   assert.equal(SPACE_ASSETS.ship.url, '/models/knowledge-space/atlas-scout.glb')
   assert.equal(SPACE_ASSETS.station.colliderUrl, '/models/knowledge-space/navigation-station-collider.glb')
@@ -772,8 +816,8 @@ test('flight slice declares ship, local environment, and independent collider as
     assert.equal(SPACE_ASSETS.station.visualUrl, '/splats/knowledge-space/navigation-station-environment.rad')
     assert.equal(SPACE_ASSETS.station.gameplayUrl, '/models/knowledge-space/navigation-station.glb')
   } else {
-    assert.equal(SPACE_ASSETS.station.kind, 'mesh-local')
-    assert.equal(SPACE_ASSETS.station.visualUrl, '/models/knowledge-space/navigation-station.glb')
+    assert.equal(SPACE_ASSETS.station.kind, 'paged-mesh-local')
+    assert.equal(SPACE_ASSETS.station.manifestUrl, '/streaming/knowledge-space/navigation-station/page-manifest.json')
   }
   for (const url of SPACE_ASSETS.requiredUrls) assert.equal(existsSync(new URL(`../public${url}`, import.meta.url)), true)
 })
@@ -792,12 +836,44 @@ test('selected asset files carry the expected binary signatures', () => {
     if (url.endsWith('.glb')) assert.equal(bytes.subarray(0, 4).toString('ascii'), 'glTF')
     if (url.endsWith('.rad')) assert.equal(bytes.subarray(0, 4).toString('ascii'), 'RAD0')
   }
+  assert.equal(SPACE_ASSETS.approvedAssetSetSha256, approved.assetSetSha256)
 })
 ```
 
-- [ ] **Step 2: Produce the final-quality GLB assets against an exact node contract**
+- [ ] **Step 2: Import the Asset-Readiness-approved files without reauthoring them**
 
-Export `atlas-scout.glb` with these named nodes:
+Run the selected branch of these exact copy operations, then verify destination hashes against `asset-readiness.json`:
+
+```powershell
+New-Item -ItemType Directory -Force public/models/knowledge-space | Out-Null
+Copy-Item -LiteralPath spikes/atlas-renderer-decision/public/models/atlas-spike-scout.glb -Destination public/models/knowledge-space/atlas-scout.glb
+Copy-Item -LiteralPath spikes/atlas-renderer-decision/public/models/navigation-relic-collider.glb -Destination public/models/knowledge-space/navigation-station-collider.glb
+Copy-Item -LiteralPath spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/coarse.glb -Destination public/models/knowledge-space/navigation-station.glb
+```
+
+When `webgpu-mesh` is selected, run:
+
+```powershell
+New-Item -ItemType Directory -Force public/streaming/knowledge-space/navigation-station | Out-Null
+Copy-Item -LiteralPath spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/page-manifest.json -Destination public/streaming/knowledge-space/navigation-station/page-manifest.json
+Copy-Item -LiteralPath spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/coarse.glb -Destination public/streaming/knowledge-space/navigation-station/coarse.glb
+Copy-Item -LiteralPath spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/geometry-1.glb -Destination public/streaming/knowledge-space/navigation-station/geometry-1.glb
+Copy-Item -LiteralPath spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/geometry-2.glb -Destination public/streaming/knowledge-space/navigation-station/geometry-2.glb
+Copy-Item -LiteralPath spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/material-coarse.ktx2 -Destination public/streaming/knowledge-space/navigation-station/material-coarse.ktx2
+Copy-Item -LiteralPath spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/material-medium.ktx2 -Destination public/streaming/knowledge-space/navigation-station/material-medium.ktx2
+Copy-Item -LiteralPath spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/material-fine.ktx2 -Destination public/streaming/knowledge-space/navigation-station/material-fine.ktx2
+```
+
+When `webgl2-spark` is selected, run:
+
+```powershell
+New-Item -ItemType Directory -Force public/splats/knowledge-space | Out-Null
+Copy-Item -LiteralPath spikes/atlas-renderer-decision/public/splats/navigation-relic.rad -Destination public/splats/knowledge-space/navigation-station-environment.rad
+```
+
+Do not re-export, simplify, recompress, or substitute the files after Gate R1.
+
+The approved ship must contain these named nodes:
 
 ```text
 Hull
@@ -815,7 +891,7 @@ Camera.ChaseAnchor
 Camera.LookAnchor
 ```
 
-Export `navigation-station.glb` with the complete visual station when WebGPU is selected. When WebGL2 + Spark is selected, the same file contains the moving rings, docking structure, operating lights, and interactive gameplay layer while `.RAD` contains only the static high-frequency environment. Use this node contract:
+The approved station coarse/gameplay mesh must contain this node contract:
 
 ```text
 Station.Root
@@ -828,9 +904,9 @@ Collision.Station
 Navigation.SpawnAnchor
 ```
 
-Export `navigation-station-collider.glb` as a closed low-poly proxy with `Collision.Station`, `Safety.Approach`, and `Navigation.Docking`. It is never rendered. Gameplay collision, docking, and safety do not use splat raycasting.
+The approved `navigation-station-collider.glb` is a closed low-poly proxy with `Collision.Station`, `Safety.Approach`, and `Navigation.Docking`. It is never rendered. Gameplay collision, docking, and safety do not use splat raycasting.
 
-Use PBR metal/rough materials, authored UVs, normal/roughness/metalness/emissive maps, and no missing texture references. Embed final KTX2 payloads in each GLB. If selected, the `.RAD` asset must use the Gate-R-proven format, page configuration, and coordinate precision. Ship and station must pass side-by-side motion review against the Bruno reference before proceeding. This is a hard asset gate; an interim proxy asset cannot pass it.
+Require PBR metal/rough materials, authored UVs, normal/roughness/metalness/emissive maps, no missing texture references, and exact approved hashes. If selected, the `.RAD` asset uses the Gate R0/R1-proven format, page configuration, coordinate precision, and single-update lifecycle. Asset Readiness already supplies the Bruno-level approval; a missing or changed hash blocks this task.
 
 - [ ] **Step 3: Implement manifest and loader**
 
@@ -844,17 +920,20 @@ export const REPRESENTATION_POLICY = {
   gameplayCollision: 'rapier-proxy',
   blackHole: 'shader-mesh',
   atmosphereLighting: 'shader-mesh',
-  localEnvironment: 'gate-r-selected',
+  localEnvironment: 'final-decision-selected',
   futureCLevelSurface: 'separate-3dgs-world-plus-mesh-gameplay',
 } as const
 ```
+
+`SPACE_ASSETS` also exports `approvedAssetSetSha256` copied verbatim from `asset-readiness.json`; `verify-space-assets.mjs` recomputes every selected destination hash and rejects a manifest whose aggregate hash or any individual file hash differs from the approved set.
 
 When WebGPU is selected, `SPACE_ASSETS.station` is:
 
 ```ts
 {
-  kind: 'mesh-local',
-  visualUrl: '/models/knowledge-space/navigation-station.glb',
+  kind: 'paged-mesh-local',
+  manifestUrl: '/streaming/knowledge-space/navigation-station/page-manifest.json',
+  gameplayUrl: '/models/knowledge-space/navigation-station.glb',
   colliderUrl: '/models/knowledge-space/navigation-station-collider.glb',
   critical: true,
 }
@@ -874,7 +953,7 @@ When WebGL2 + Spark is selected, it is:
 
 Export `requiredUrls` as the exact flattened URLs for the selected object plus the ship.
 
-`SpaceAssetLoader` always creates one `THREE.LoadingManager`, `GLTFLoader`, and `KTX2Loader`; configures Basis, validates named mesh nodes, and loads the collider separately. With WebGL2 + Spark selected, it additionally creates the Gate-R-verified paged `SplatMesh` inside the single renderer and connects Spark page telemetry to `StreamingScheduler`. The WebGPU implementation contains no Spark import. Both outcomes own complete cancellation and disposal.
+`SpaceAssetLoader` always creates one `THREE.LoadingManager`, `GLTFLoader`, and `KTX2Loader`; configures Basis, validates named mesh nodes and approved hashes, and loads the collider separately. With WebGPU selected, it feeds the approved renderer-neutral page manifest into `StreamingScheduler`, applies coarse/geometry/KTX2 pages to the station through the Gate R1-proven visual path, and never loads a complete visual GLB outside that path. With WebGL2 + Spark selected, it creates the Gate R1-verified paged `SplatMesh` inside the single renderer and connects public page telemetry to `StreamingScheduler`. The WebGPU implementation contains no Spark import. Both outcomes own complete cancellation and disposal.
 
 Copy the official Three.js Basis transcoder runtime into `public/basis/basis_transcoder.js` and `public/basis/basis_transcoder.wasm`, and add both paths to `verify-space-assets.mjs`.
 
@@ -897,11 +976,12 @@ node --test tests/knowledgeSpaceAssets.test.ts
 node scripts/verify-space-assets.mjs
 ```
 
-Expected: PASS; every required node and texture resolves in the browser loader smoke.
+Expected: PASS; every required node and texture resolves, every production hash matches Asset Readiness, and the selected visual streaming representation matches Gate R1.
 
 ```powershell
 git add public/models/knowledge-space public/textures/knowledge-space public/basis src/lib/knowledge-space/representationPolicy.ts src/components/knowledge-space/runtime/assets src/components/knowledge-atlas/AtlasOrbit3D.tsx src/components/knowledge-atlas/OrbitStage.tsx scripts/verify-space-assets.mjs tests/knowledgeSpaceAssets.test.ts
 if (Test-Path public/splats/knowledge-space) { git add public/splats/knowledge-space }
+if (Test-Path public/streaming/knowledge-space) { git add public/streaming/knowledge-space }
 git commit -m "feat: add Atlas ship and navigation station assets"
 ```
 
@@ -1008,7 +1088,7 @@ const stationEffects = new StationEffectsSystem({ station: entities.station, shi
 
 `StationEffectsSystem` counter-rotates the authored inner/outer rings at separate deterministic rates, pulses operating lights from frame time, and changes docking-light direction/intensity from ship proximity and docking-bay alignment. It must use the named GLB nodes, not add generic geometry around the station.
 
-Register input, flight, physics, streaming, camera, effects, and the selected renderer in `FramePipeline`. Use `renderer.setAnimationLoop()`, clamp visual delta to `1 / 30`, accumulate physics at fixed `1 / 60`, publish HUD/streaming snapshots no more than 10 times per second, and stop the loop before reverse-order disposal. Dispose cancels requests and workers before releasing pages and the renderer.
+Register input, flight, physics, streaming, camera, effects, and the selected renderer in `FramePipeline`. Use `renderer.setAnimationLoop()` with one `frameInFlight` guard: await `pipeline.update(...)`, skip a callback that arrives while the preceding frame is still resolving, and clear the guard in `finally`. This prevents overlapping Spark sorts and guarantees at most one explicit Spark update and one render for each accepted scenario frame. Clamp visual delta to `1 / 30`, accumulate physics at fixed `1 / 60`, publish HUD/streaming snapshots no more than 10 times per second, and stop the loop before reverse-order disposal. Dispose waits for the accepted frame, cancels requests and workers, then releases pages and the renderer in reverse order.
 
 Treat `status: 'ready'` as a hard readiness barrier. Publish it only after renderer initialization/compile, the deterministic star field, critical ship, station/local-environment coarse representation, independent collider, Rapier bootstrap, ship spawn, input binding, and first safe HUD snapshot all succeed. Fine pages continue progressively after reveal. A partial runtime stays `loading` and is fully disposed on failure.
 
@@ -1067,11 +1147,14 @@ const end = await page.evaluate(() => window.__atlasSpaceDebug.snapshot().shipPo
 if (JSON.stringify(start) === JSON.stringify(end)) throw new Error('Ship did not move')
 ```
 
-Also assert the camera trails the ship, the station remains registered, the selected backend is the Gate-R literal, exactly one canvas exists, coarse-to-fine requests occur, no console errors occur, and three enter/leave cycles return canvas/listener/worker/request/page/body/resource counts to baseline.
+Also assert the camera trails the ship, the station remains registered, the selected backend is the final-decision literal, exactly one canvas exists, coarse-to-fine requests occur through the approved representation, no console errors occur, and three enter/leave cycles return canvas/listener/worker/request/page/body/resource counts to baseline.
 
 - [ ] **Step 4: Run full Plan 01 gates**
 
 ```powershell
+node scripts/verify-atlas-renderer-r0.mjs
+node scripts/verify-atlas-renderer-assets.mjs
+node scripts/verify-atlas-real-mobile-evidence.mjs
 node scripts/verify-atlas-renderer-decision.mjs
 npm run verify:atlas-flight-slice
 npm run lint

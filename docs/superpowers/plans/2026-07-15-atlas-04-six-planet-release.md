@@ -2,13 +2,15 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Expand the approved full-quality slice to all six Atlas planets, enforce one Gate-R-selected production renderer and one global streaming budget, complete supported mobile/reduced-motion/recovery behavior, retire the legacy six-world implementation, and ship one verified deep-space product.
+**Goal:** Expand the approved full-quality slice to all six Atlas planets, enforce one final-decision-selected production renderer and one global streaming budget, complete supported mobile/reduced-motion/recovery behavior, retire the legacy six-world implementation, and ship one verified deep-space product.
 
-**Architecture:** Reuse the proven `SpaceRuntime`, selected renderer backend, shared page pool, and planet pipeline without per-planet forks. Every complete planet remains a sphere mesh with planetary shader and texture/material LOD; optional `.RAD` content is limited to Gate-R-approved local stations, relics, anomalies, or a future separate C-level surface world. Planet differences live in data and authored assets; route, navigation, flight, physics, streaming, collision, and HUD logic remain shared. Mobile changes resource residency and request concurrency within the same asset/material system, never the scene identity. Legacy URLs become semantic redirects into Orbit or targeted space, while their six world runtimes and Judgment Map release tooling are removed.
+**Architecture:** Reuse the proven `SpaceRuntime`, selected renderer backend, shared page pool, and planet pipeline without per-planet forks. Every complete planet remains a sphere mesh with planetary shader and texture/material LOD; optional `.RAD` content is limited to Asset-Readiness-approved and Gate R1-verified local stations, relics, anomalies, or a future separate C-level surface world. Planet differences live in data and authored assets; route, navigation, flight, physics, streaming, collision, and HUD logic remain shared. Mobile changes resource residency and request concurrency within the same asset/material system, never the scene identity. Legacy URLs become semantic redirects into Orbit or targeted space, while their six world runtimes and Judgment Map release tooling are removed.
 
-**Tech Stack:** Next.js, React, TypeScript, the single renderer selected by Gate R (`THREE.WebGPURenderer` or unified `THREE.WebGLRenderer` + Spark), Rapier proxy colliders, glTF/KTX2, optional local `.RAD`, Web Audio, Worker/Wasm streaming, Node tests, Playwright, production Next build
+**Tech Stack:** Next.js, React, TypeScript, the single renderer selected after Gate R0 → Asset Readiness → Gate R1 and user confirmation (`THREE.WebGPURenderer` or unified `THREE.WebGLRenderer` + Spark), Rapier proxy colliders, glTF/KTX2, optional local `.RAD`, Web Audio, Worker/Wasm streaming, Node tests, Playwright, production Next build
 
 **Release boundary:** Phase 4 ships six B-level orbital planet experiences. A future C-level planet is a separately routed 3DGS surface world with a mesh gameplay/collision layer; it does not replace the orbital sphere and is not part of this release. Deep space, complete planets, moving ships, satellites, interactive objects, black-hole lensing, dynamic atmosphere, lighting, and gameplay collision never become 3DGS representations.
+
+**Prerequisite gate:** Start only after Plan 03 and its Bruno-level human approval pass on the single backend and final asset set named by `renderer-decision.json`. The release runner must revalidate Gate R0, Asset Readiness, both-candidate real-device Gate R1 evidence, user confirmation, and the final decision before testing production; it may never restore the discarded backend or substitute reduced assets.
 
 ---
 
@@ -159,7 +161,7 @@ Iterate `SPACE_PLANET_IDS`, flatten each profile's surface/cloud/emission URLs, 
 
 - [ ] **Step 2: Produce each complete mesh-planet material set**
 
-For every planet create authored 8192×4096 source maps and final mipmapped KTX2 output for albedo, normal, roughness, height, clouds when declared, and night emission when declared. Apply the same seam, pole, baked-lighting, roughness, and geology review used by the approved AI Research slice. These orbital planet assets stay KTX2-backed mesh materials under both Gate-R outcomes; do not generate `.RAD` substitutes.
+For every planet create authored 8192×4096 source maps and final mipmapped KTX2 output for albedo, normal, roughness, height, clouds when declared, and night emission when declared. Apply the same seam, pole, baked-lighting, roughness, and geology review used by the approved AI Research slice. These orbital planet assets stay KTX2-backed mesh materials under either renderer decision outcome; do not generate `.RAD` substitutes.
 
 Each geology key must remain identifiable in unlit albedo and in near-orbit motion. Reject recolors of another planet, repeated cloud masks, or a universal normal map.
 
@@ -338,7 +340,7 @@ Track each critical asset explicitly. Retry an individual network/decode failure
 
 - [ ] **Step 3: Implement renderer/context recovery**
 
-Listen for the selected renderer's device/context loss through `RendererFacade`. Freeze controls, persist the latest safe anchor, cancel scheduler generations, terminate the streaming worker, evict every resident page, dispose the broken runtime, and allow a single clean reinitialization using the same Gate-R-selected backend. If capability creation fails again, render `SpaceCompatibilityError` with detected backend/capability information and a return-to-Orbit action; do not instantiate the other renderer as a fallback.
+Listen for the selected renderer's device/context loss through `RendererFacade`. Freeze controls, persist the latest safe anchor, cancel scheduler generations, terminate the streaming worker, evict every resident page, dispose the broken runtime, and allow a single clean reinitialization using the same final-decision-selected backend. If capability creation fails again, render `SpaceCompatibilityError` with detected backend/capability information and a return-to-Orbit action; do not instantiate the other renderer as a fallback.
 
 - [ ] **Step 4: Implement fatal runtime recovery**
 
@@ -506,18 +508,21 @@ Remove `verify:atlas-worlds`; add:
 "verify:atlas-space": "node scripts/verify-atlas-space.mjs"
 ```
 
-The new managed runner first executes `node scripts/verify-atlas-renderer-decision.mjs`, then runs only the Gate-R-selected production backend. It executes reference desktop, every declared real supported mobile device, reduced-motion, current-network, throttled-slow-network, mid-load cancellation, context/device loss, route-exit, and re-entry scenarios. For every planet it verifies directed launch, target preservation, manual takeover, autopilot resume, screen-contribution refinement, safe observation hold, entry request, star-map recovery, refresh recovery, and clean disposal. It captures Orbit Hub separately from the true-black Space Scene, plus station/local environment, star map, ship states, and point/sphere/atmosphere/near stages for every planet.
+The new managed runner first executes, in order, `node scripts/verify-atlas-renderer-r0.mjs`, `node scripts/verify-atlas-renderer-assets.mjs`, `node scripts/verify-atlas-real-mobile-evidence.mjs`, and `node scripts/verify-atlas-renderer-decision.mjs`, then runs only the final-decision-selected production backend. It executes reference desktop, every declared real supported mobile device, reduced-motion, current-network, throttled-slow-network, mid-load cancellation, context/device loss, route-exit, and re-entry scenarios. For every planet it verifies directed launch, target preservation, manual takeover, autopilot resume, screen-contribution refinement, safe observation hold, entry request, star-map recovery, refresh recovery, and clean disposal. It captures Orbit Hub separately from the true-black Space Scene, plus station/local environment, star map, ship states, and point/sphere/atmosphere/near stages for every planet.
 
 - [ ] **Step 4: Add measured performance gates**
 
-On the selected reference desktop, require a stable median of at least `60 FPS` and frame-time p95 at or below the exact Gate-R-approved threshold. On each real supported mobile device, require at least `30 FPS` and frame-time p95 at or below the approved device threshold, with identical entities, asset manifest, material layers, lighting, and interactions.
+On the selected reference desktop, require a stable median of at least `60 FPS` and frame-time p95 at or below the exact Gate R1-approved threshold. On each real supported mobile device, require at least `30 FPS` and frame-time p95 at or below the Gate R1-approved device threshold, with identical entities, asset manifest, material layers, lighting, and interactions.
 
-Fail the release when any scenario exceeds its global GPU/CPU residency or bandwidth budget; first recognizable environment exceeds `2s` on the reference network or `5s` on the slow profile; refinement discontinuity exceeds `0.12`; cancellation takes over `500ms` or receives over `1MB` stale bytes; long-flight CPU/GPU memory growth exceeds `5%`; renderer/context recovery exceeds `5s`; or route exit/re-entry leaves any page, request, worker, listener, animation loop, physics world, canvas, or GPU resource above baseline. Record requested, decoded, resident, and evicted pages; bandwidth; decode time; transparent overdraw; black-edge contamination; mesh/local-environment bidirectional occlusion; and post/color/light compatibility. When `webgl2-spark` is selected, also enforce the Gate-R p95 splat sort-latency limit during rapid yaw and roll. Record metrics rather than changing quality automatically.
+Fail the release when any scenario exceeds its global GPU/CPU residency or bandwidth budget; first recognizable environment exceeds `2s` on the reference network or `5s` on the slow profile; refinement discontinuity exceeds `0.12`; cancellation takes over `500ms` or receives over `1MB` stale bytes; long-flight CPU/GPU memory growth exceeds `5%`; renderer/context recovery exceeds `5s`; or route exit/re-entry leaves any page, request, worker, listener, animation loop, physics world, canvas, or GPU resource above baseline. Record requested, decoded, resident, and evicted pages; bandwidth; decode time; transparent overdraw; black-edge contamination; mesh/local-environment bidirectional occlusion; and post/color/light compatibility. When `webgl2-spark` is selected, also enforce the Gate R1 p95 splat sort-latency limit during rapid yaw and roll. Record metrics rather than changing quality automatically.
 
 - [ ] **Step 5: Run and commit**
 
 ```powershell
 node --test tests/knowledgeAtlasSeo.test.ts tests/atlasReleaseScreenshotGuard.test.ts tests/knowledgeSpacePerformanceMetrics.test.ts
+node scripts/verify-atlas-renderer-r0.mjs
+node scripts/verify-atlas-renderer-assets.mjs
+node scripts/verify-atlas-real-mobile-evidence.mjs
 node scripts/verify-atlas-renderer-decision.mjs
 npm run verify:atlas-space
 npm run lint
@@ -541,6 +546,10 @@ git commit -m "test: replace Atlas release gates with deep-space verification"
 
 ```powershell
 npm ci
+node scripts/verify-atlas-renderer-r0.mjs
+node scripts/verify-atlas-renderer-assets.mjs
+node scripts/verify-atlas-real-mobile-evidence.mjs
+node scripts/verify-atlas-renderer-decision.mjs
 npm run lint
 npm test
 npm run build
@@ -555,11 +564,11 @@ Reject the release for a low-detail ship/station, unresponsive thrusters, lifted
 
 - [ ] **Step 3: Confirm quality has not been traded away for performance**
 
-Compare asset manifest hashes, entity count, material-layer count, lighting configuration, collider manifest, and interaction scenarios between desktop, every supported real mobile device, reduced-motion, current/slow network, and recovery runs on the selected backend. Differences are allowed only for resident-page count, request concurrency, input layout, and the approved reduced-motion camera/transition parameters. Review the archived Gate-R A/B evidence separately; do not keep both renderer implementations in production for release comparison.
+Compare asset manifest hashes, entity count, material-layer count, lighting configuration, collider manifest, and interaction scenarios between desktop, every supported real mobile device, reduced-motion, current/slow network, and recovery runs on the selected backend. Differences are allowed only for resident-page count, request concurrency, input layout, and the approved reduced-motion camera/transition parameters. Review the archived Gate R1 A/B evidence separately; do not keep both renderer implementations in production for release comparison.
 
 - [ ] **Step 4: Record final sign-off**
 
-The review file records commit SHA, renderer-decision artifact/hash, browser/GPU/real-device matrix, current/slow/cancel network profiles, page-residency and memory artifacts, sort/overdraw/edge/occlusion metrics, screenshot/video artifact paths, reviewer/date, each blocking criterion, and explicit approval. It separately confirms that all six orbital planets remain mesh spheres, every gameplay collision comes from Rapier proxies, and any selected `.RAD` content is confined to approved local environments. Do not mark complete while any criterion is unresolved.
+The review file records commit SHA, Gate R0/Asset Readiness/Gate R1/user-confirmation/renderer-decision artifact hashes, browser/GPU/real-device matrix, current/slow/cancel network profiles, page-residency and memory artifacts, sort/overdraw/edge/occlusion metrics, screenshot/video artifact paths, reviewer/date, each blocking criterion, and explicit approval. It separately confirms that all six orbital planets remain mesh spheres, every gameplay collision comes from Rapier proxies, and any selected `.RAD` content is confined to approved local environments. Do not mark complete while any criterion is unresolved.
 
 - [ ] **Step 5: Commit the release evidence**
 

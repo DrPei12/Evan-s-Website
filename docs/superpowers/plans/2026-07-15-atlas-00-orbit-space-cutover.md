@@ -6,6 +6,8 @@
 
 **Architecture:** Keep the current Three.js orbit renderer, hoist planet selection to `OrbitStage`, and route both free and directed launch through a versioned `LaunchIntent`. Remove all six-world discovery UI from the Orbit Hub, but defer deleting legacy route code until the replacement release is complete.
 
+**Completion handoff:** Finishing this plan unlocks Gate R0 in `2026-07-15-atlas-renderer-decision-spike.md`; it does not unlock Plan 01 directly. The required order is Plan 00 → Gate R0 → Asset Readiness → Gate R1 → user confirmation → `renderer-decision.json` → Plan 01.
+
 **Tech Stack:** Next.js App Router, React, TypeScript, Three.js, Node test runner, Playwright
 
 ---
@@ -783,4 +785,4 @@ git status --short
 git log -1 --oneline
 ```
 
-Expected: clean worktree and the seam verification commit at HEAD.
+Expected: clean worktree and the seam verification commit at HEAD. Record Gate R0 as the next executable plan boundary; do not begin `SpaceRuntime` or renderer-specific production work.

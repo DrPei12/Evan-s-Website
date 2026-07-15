@@ -6,9 +6,11 @@
 
 **Architecture:** Keep the planet itself as point → sphere mesh → atmosphere/cloud mesh → near-orbit mesh under every renderer decision. Semantic bands follow projected size, while pages inside each band refine continuously from screen contribution, view center, flight direction, target state, ETA, and the shared global budget; local `.RAD` environments never replace the complete planet sphere.
 
-**Tech Stack:** Gate-R-selected Three.js renderer, TSL node materials or WebGL shader/material equivalents, glTF/KTX2, shared page scheduler, Web Audio, React HUD, Node tests, Playwright screenshots, browser performance/streaming telemetry
+**Tech Stack:** final-decision-selected Three.js renderer, TSL node materials or WebGL shader/material equivalents, glTF/KTX2, shared page scheduler, Web Audio, React HUD, Node tests, Playwright screenshots, browser performance/streaming telemetry
 
 **Scope boundary:** This phase delivers the B-level orbital experience. A later C-level AI Research surface is a separately routed 3DGS world with a mesh gameplay/collision layer and its own evidence gate; it is not implemented here and can never replace this orbital sphere, atmosphere, or near-orbit representation.
+
+**Prerequisite gate:** Start only after Plan 02 passes on the one production backend locked by `renderer-decision.json`. Asset paths and hashes remain those approved by Asset Readiness; renderer behavior and thresholds remain those proved by Gate R1. This phase does not rerun the A/B spike, change `environmentLanguage`, or introduce a second backend.
 
 ---
 
@@ -377,7 +379,7 @@ Expected: FAIL with `ENOENT`.
 
 - [ ] **Step 3: Implement LightingSystem**
 
-Use one directional stellar key aligned with the authored system star, low-intensity hemispheric fill that does not lift the background above black, physically coherent planet phase, station/ship local lights, and shadow cameras sized only to the active near volume. Update shadow maps only when the active shadow-casting volume or key transform changes. When Spark is selected, forward the same normalized star direction, color, and exposure into the Gate-R-verified splat relighting path; gameplay mesh lighting remains authoritative for interactive surfaces.
+Use one directional stellar key aligned with the authored system star, low-intensity hemispheric fill that does not lift the background above black, physically coherent planet phase, station/ship local lights, and shadow cameras sized only to the active near volume. Update shadow maps only when the active shadow-casting volume or key transform changes. When Spark is selected, forward the same normalized star direction, color, and exposure into the Gate R1-verified splat relighting path; gameplay mesh lighting remains authoritative for interactive surfaces.
 
 - [ ] **Step 4: Implement selected-backend post-processing**
 
@@ -528,7 +530,7 @@ Record rolling CPU/GPU frame distributions, long frames, renderer resources, JS 
 "verify:atlas-planet-slice": "node scripts/verify-atlas-planet-slice.mjs"
 ```
 
-The managed Playwright runner captures deterministic states at remote point, sphere, atmosphere, and near orbit under current network, slow network, and midflight cancellation. It verifies no black/blank capture, records performance JSON to `output/playwright/atlas-planet-slice/metrics.json`, asserts the entry button is absent at unsafe speed and visible at safe observation hold, and fails on console errors, resource growth after reentry, first recognizable content over `2_000ms` current/`5_000ms` slow, refinement discontinuity over `0.12`, cancellation over `500ms`, stale transfer over `1_048_576` bytes, page-budget overflow, or the Gate-R sort/black-edge threshold.
+The managed Playwright runner captures deterministic states at remote point, sphere, atmosphere, and near orbit under current network, slow network, and midflight cancellation. It verifies no black/blank capture, records performance JSON to `output/playwright/atlas-planet-slice/metrics.json`, asserts the entry button is absent at unsafe speed and visible at safe observation hold, and fails on console errors, resource growth after reentry, first recognizable content over `2_000ms` current/`5_000ms` slow, refinement discontinuity over `0.12`, cancellation over `500ms`, stale transfer over `1_048_576` bytes, page-budget overflow, or the exact Gate R1 sort/black-edge threshold stored in the renderer decision evidence.
 
 - [ ] **Step 5: Create the human review rubric**
 
@@ -537,6 +539,7 @@ The managed Playwright runner captures deterministic states at remote point, sph
 - [ ] **Step 6: Run the complete vertical-slice gate**
 
 ```powershell
+node scripts/verify-atlas-renderer-decision.mjs
 npm run verify:atlas-planet-slice
 npm run verify:atlas-navigation
 node --test tests/knowledgeSpacePerformanceMetrics.test.ts
@@ -545,7 +548,7 @@ npm test
 npm run build
 ```
 
-Expected: all commands exit `0`; reference desktop normal flight and approach sustain the design target of 60 FPS; no visible quality compromise is introduced to reach it.
+Expected: all commands exit `0`; the locked renderer and approved asset hashes remain valid, reference desktop normal flight and approach sustain the design target of 60 FPS, and no visible quality compromise is introduced to reach it.
 
 - [ ] **Step 7: Perform and record human approval**
 

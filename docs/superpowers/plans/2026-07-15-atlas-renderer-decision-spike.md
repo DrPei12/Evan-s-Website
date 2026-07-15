@@ -1,223 +1,179 @@
-# Atlas Renderer Decision Spike Implementation Plan
+# Atlas Renderer Decision Gates Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Produce reproducible evidence that selects exactly one production renderer for Atlas SpaceRuntime: unified WebGL2 with Spark 2.x, or WebGPU with mesh/shader/texture streaming.
+**Goal:** Produce public-API capability evidence, final-asset readiness evidence, and a fair visual streaming comparison that selects exactly one Atlas production renderer without starting production `SpaceRuntime` early.
 
-**Architecture:** Run both candidates in an isolated, single-canvas harness with identical flight, physics, ship, planet, route, camera, collider, lighting, post-processing, network scenarios, and quality review. Spark remains confined to the spike package until the decision is recorded; the production repository receives only a decision artifact and later implements the selected backend.
+**Architecture:** Execute three blocking gates in order: Gate R0 proves Spark capabilities with probe-only test assets, Asset Readiness proves the final common-source ship/relic/collider assets, and Gate R1 compares unified WebGL2 + Spark against WebGPU + renderer-neutral mesh/material page streaming using the same final content and flight. The experiment uses one canvas per candidate, keeps Spark inside the isolated spike package, and writes `renderer-decision.json` only after both real-device evidence and explicit user confirmation of `environmentLanguage` exist.
 
-**Tech Stack:** Three.js 0.184, `THREE.WebGLRenderer`, `THREE.WebGPURenderer`, Spark 2.1.0, Rapier 3D, Vite, TypeScript, Node test runner, Playwright, real-device browser capture
+**Tech Stack:** Three.js 0.184, `THREE.WebGLRenderer`, `THREE.WebGPURenderer`, Spark 2.1.0, Rapier 3D, glTF/GLB, KTX2, `.SPZ`, `.RAD`, Worker/Wasm, HTTP Range, Vite, TypeScript, Node test runner, Playwright, real-device browser capture
 
 ---
 
-## Non-negotiable experiment boundary
+## Mandatory gate order
 
-- Candidate A is one `THREE.WebGLRenderer` canvas containing Spark `.RAD`, traditional mesh, procedural shader content, and Rapier proxy colliders.
-- Candidate B is one `THREE.WebGPURenderer` canvas containing mesh, procedural shader, and texture/material LoD content without Spark.
-- A WebGPU canvas overlaid with a WebGL Spark canvas is forbidden. The harness test rejects a second canvas.
-- Both candidates use the same semantic entities, transforms, 60–90 second route, flight input recording, physics tuning, camera, PBR ship, procedural planet, atmosphere, collision proxy, target-directed autopilot, lighting intent, Bloom intent, network schedule, and capture timestamps.
-- Candidate A represents the navigation relic as `.RAD`; Candidate B represents the same relic as authored PBR glTF. Gameplay collision is the same invisible Rapier proxy in both candidates.
-- Neither candidate may pass by substituting a simpler scene, fewer entities, different material intent, disabled interaction, or a lower quality asset family.
-- The spike package is isolated under `spikes/atlas-renderer-decision/`. Do not add `@sparkjsdev/spark` to the root `package.json` during this plan.
+```text
+Plan 00
+  → Gate R0 capability
+  → Asset Readiness Gate
+  → Gate R1 full comparison
+  → renderer-decision.json
+  → Plan 01
+```
 
-### Task 1: Define the experiment contract and hard decision rules
+- Gate R0 may use declared public probe assets or the deterministic generated probe in Task 2. Probe-only assets can prove APIs and request behavior, but cannot satisfy asset readiness or visual quality.
+- Asset Readiness requires Atlas-final content and remains `blocked` when any final asset, license, provenance, hash, node/material contract, limit, or Bruno-level approval is missing.
+- Gate R1 consumes only hashes approved by Asset Readiness. Candidate B's actual rendered coarse/geometry/KTX2 pages and Candidate A's actual paged `.RAD` must drive every streaming metric.
+- `environmentLanguage: 'accent'` is the first-release recommendation, not an authorization. Before decision generation, the execution agent must request and record explicit user confirmation; it must not choose the value itself.
+- A failed gate does not authorize a reduced scene, public demo asset, second canvas, runtime fallback, or a second production backend.
+
+## Non-negotiable representation boundary
+
+- Candidate A uses one `THREE.WebGLRenderer` canvas containing Spark `.RAD`, traditional meshes, procedural shaders, post-processing, and Rapier proxy colliders.
+- Candidate B uses one true `THREE.WebGPURenderer` canvas containing renderer-neutral coarse mesh, geometry refinement pages, KTX2/material refinement pages, procedural shaders, post-processing, and the same Rapier proxy colliders.
+- Deep space, complete planets, atmosphere, black-hole effects, ships, satellites, interactive objects, and collision never become 3DGS. Spark is limited to local environments and a separately approved future C-level surface world.
+- Candidate B capability probes do not count as visual streaming evidence. A page counts only after its decoded payload changes `MeshRelic` or planet material state and a rendered frame records the applied page ID.
+- Candidate A sets `autoUpdate: false` and performs exactly one awaited `spark.update({ scene, camera })` before exactly one `renderer.render(scene, camera)` per scenario frame.
+
+### Task 1: Define the three-gate evidence contract and hard decision rules
 
 **Files:**
-- Create: `spikes/atlas-renderer-decision/src/contracts/experimentContract.ts`
+- Create: `spikes/atlas-renderer-decision/src/contracts/gateContracts.ts`
 - Create: `spikes/atlas-renderer-decision/src/contracts/decisionRules.ts`
 - Create: `spikes/atlas-renderer-decision/tests/decisionRules.test.ts`
-- Create: `docs/atlas-renderer-decision/renderer-decision.schema.json`
 
-- [ ] **Step 1: Write the failing decision-rule tests**
+- [ ] **Step 1: Write the failing gate-order and decision tests**
 
 ```ts
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { evaluateRendererDecision } from '../src/contracts/decisionRules.ts'
-import type { CandidateEvidence } from '../src/contracts/experimentContract.ts'
+import type { RendererDecisionInput } from '../src/contracts/gateContracts.ts'
 
-const passing = (candidate: CandidateEvidence['candidate']): CandidateEvidence => ({
-  candidate,
-  desktop: { medianFps: 60.5, p95FrameMs: 16.6, droppedFrameRatio: 0.005 },
-  mobile: { medianFps: 31, p95FrameMs: 32, droppedFrameRatio: 0.01 },
-  recognizableMs: { currentNetwork: 900, slowNetwork: 3200 },
-  maxRefinementDiscontinuity: 0.08,
-  sortLatencyP95Ms: candidate === 'webgl2-spark' ? 42 : 0,
-  blackEdgeLeakRatio: 0.002,
-  occlusionMismatchCount: 0,
-  memoryGrowthRatio: 0.02,
-  contextRecoveryMs: 2800,
-  lifecycleResourceDelta: 0,
-  staleBytesAfterCancel: 320_000,
-  requestCancelLatencyMs: 220,
-  postColorLightingPass: true,
-  brunoQualityPass: true,
-  realMobileEvidence: true,
-  sparkApi: candidate === 'webgl2-spark' ? {
-    targetPrefetch: true,
-    velocityPrefetch: true,
-    requestReprioritization: true,
-    requestCancellation: true,
-    pageTelemetry: true,
-    globalBudgetControl: true,
-  } : undefined,
+const passingInput = (): RendererDecisionInput => ({
+  r0: { status: 'passed', reportSha256: 'a'.repeat(64), allRequiredCapabilitiesConfirmed: true },
+  assets: { status: 'passed', assetSetSha256: 'b'.repeat(64), brunoApproval: true, finalAssetSet: true },
+  r1: {
+    status: 'passed', evidenceSha256: 'c'.repeat(64), bothCandidatesUseApprovedAssets: true,
+    bothCandidatesHaveVisualStreamingEvidence: true, bothCandidatesHaveRealDeviceEvidence: true,
+  },
+  environmentLanguageConfirmation: {
+    value: 'accent', confirmedBy: 'user', confirmedAt: '2026-07-15T12:00:00.000Z',
+    decisionContextSha256: 'd'.repeat(64),
+  },
+  candidates: {
+    'webgpu-mesh': { passedHardGates: true },
+    'webgl2-spark': { passedHardGates: true },
+  },
 })
 
-test('accent-level 3DGS selects WebGPU when both candidates pass', () => {
-  assert.deepEqual(evaluateRendererDecision({
-    environmentLanguage: 'accent',
-    webgl2Spark: passing('webgl2-spark'),
-    webgpuMesh: passing('webgpu-mesh'),
-  }).selected, 'webgpu-mesh')
+test('accent selects WebGPU only after R0, assets, R1, real-device, and user confirmation pass', () => {
+  assert.deepEqual(evaluateRendererDecision(passingInput()), {
+    status: 'selected', selected: 'webgpu-mesh', failures: [],
+  })
 })
 
-test('primary 3DGS environment language selects unified WebGL2 only with complete Spark API evidence', () => {
-  assert.deepEqual(evaluateRendererDecision({
-    environmentLanguage: 'primary',
-    webgl2Spark: passing('webgl2-spark'),
-    webgpuMesh: passing('webgpu-mesh'),
-  }).selected, 'webgl2-spark')
+test('missing final assets keeps the renderer decision blocked', () => {
+  const input = passingInput()
+  input.assets.finalAssetSet = false
+  assert.equal(evaluateRendererDecision(input).status, 'blocked')
 })
 
-test('a failed hard gate blocks selection instead of authorizing a reduced scene', () => {
-  const webgl = passing('webgl2-spark')
-  webgl.sparkApi!.requestCancellation = false
-  const webgpu = passing('webgpu-mesh')
-  webgpu.desktop.medianFps = 54
-  const result = evaluateRendererDecision({ environmentLanguage: 'primary', webgl2Spark: webgl, webgpuMesh: webgpu })
-  assert.equal(result.status, 'blocked')
-  assert.equal(result.selected, undefined)
+test('an agent-authored environment language confirmation is rejected', () => {
+  const input = passingInput()
+  input.environmentLanguageConfirmation.confirmedBy = 'agent'
+  assert.equal(evaluateRendererDecision(input).status, 'blocked')
 })
 ```
 
-- [ ] **Step 2: Run the rule test and verify the missing-module failure**
+- [ ] **Step 2: Run the tests and verify the missing-module failure**
 
 Run: `node --test spikes/atlas-renderer-decision/tests/decisionRules.test.ts`
 
 Expected: FAIL with `ERR_MODULE_NOT_FOUND` for `decisionRules.ts`.
 
-- [ ] **Step 3: Implement the shared evidence types**
+- [ ] **Step 3: Define complete gate and confirmation types**
 
 ```ts
 export type RendererCandidate = 'webgl2-spark' | 'webgpu-mesh'
 export type EnvironmentLanguage = 'accent' | 'primary'
 
-export type FrameEvidence = {
-  medianFps: number
-  p95FrameMs: number
-  droppedFrameRatio: number
+export type GateR0Evidence = {
+  status: 'passed' | 'blocked'
+  reportSha256: string
+  allRequiredCapabilitiesConfirmed: boolean
 }
 
-export type SparkApiEvidence = {
-  targetPrefetch: boolean
-  velocityPrefetch: boolean
-  requestReprioritization: boolean
-  requestCancellation: boolean
-  pageTelemetry: boolean
-  globalBudgetControl: boolean
+export type AssetReadinessEvidence = {
+  status: 'passed' | 'blocked'
+  assetSetSha256: string
+  brunoApproval: boolean
+  finalAssetSet: boolean
 }
 
-export type CandidateEvidence = {
-  candidate: RendererCandidate
-  desktop: FrameEvidence
-  mobile: FrameEvidence
-  recognizableMs: { currentNetwork: number; slowNetwork: number }
-  maxRefinementDiscontinuity: number
-  sortLatencyP95Ms: number
-  blackEdgeLeakRatio: number
-  occlusionMismatchCount: number
-  memoryGrowthRatio: number
-  contextRecoveryMs: number
-  lifecycleResourceDelta: number
-  staleBytesAfterCancel: number
-  requestCancelLatencyMs: number
-  postColorLightingPass: boolean
-  brunoQualityPass: boolean
-  realMobileEvidence: boolean
-  sparkApi?: SparkApiEvidence
+export type GateR1Evidence = {
+  status: 'passed' | 'blocked'
+  evidenceSha256: string
+  bothCandidatesUseApprovedAssets: boolean
+  bothCandidatesHaveVisualStreamingEvidence: boolean
+  bothCandidatesHaveRealDeviceEvidence: boolean
+}
+
+export type EnvironmentLanguageConfirmation = {
+  value: EnvironmentLanguage
+  confirmedBy: 'user' | 'agent'
+  confirmedAt: string
+  decisionContextSha256: string
 }
 
 export type RendererDecisionInput = {
-  environmentLanguage: EnvironmentLanguage
-  webgl2Spark: CandidateEvidence
-  webgpuMesh: CandidateEvidence
-}
-
-export type RendererDecisionResult = {
-  status: 'selected' | 'blocked'
-  selected?: RendererCandidate
-  failures: Record<RendererCandidate, string[]>
+  r0: GateR0Evidence
+  assets: AssetReadinessEvidence
+  r1: GateR1Evidence
+  environmentLanguageConfirmation: EnvironmentLanguageConfirmation
+  candidates: Record<RendererCandidate, { passedHardGates: boolean }>
 }
 ```
 
-- [ ] **Step 4: Implement the hard gates and selection policy**
+- [ ] **Step 4: Implement the blocking decision rule**
 
 ```ts
-import type {
-  CandidateEvidence,
-  RendererCandidate,
-  RendererDecisionInput,
-  RendererDecisionResult,
-} from './experimentContract.ts'
-
-function hardGateFailures(evidence: CandidateEvidence): string[] {
+export function evaluateRendererDecision(input: RendererDecisionInput) {
   const failures: string[] = []
-  if (evidence.desktop.medianFps < 60 || evidence.desktop.p95FrameMs > 18.2) failures.push('desktop-60fps')
-  if (evidence.mobile.medianFps < 30 || evidence.mobile.p95FrameMs > 36.7) failures.push('mobile-30fps')
-  if (evidence.recognizableMs.currentNetwork > 2_000 || evidence.recognizableMs.slowNetwork > 5_000) failures.push('recognizable-time')
-  if (evidence.maxRefinementDiscontinuity > 0.12) failures.push('continuous-refinement')
-  if (evidence.candidate === 'webgl2-spark' && evidence.sortLatencyP95Ms > 50) failures.push('splat-sort-latency')
-  if (evidence.blackEdgeLeakRatio > 0.005) failures.push('black-edge-contamination')
-  if (evidence.occlusionMismatchCount !== 0) failures.push('bidirectional-occlusion')
-  if (evidence.memoryGrowthRatio > 0.05) failures.push('memory-stability')
-  if (evidence.contextRecoveryMs > 5_000) failures.push('context-recovery')
-  if (evidence.lifecycleResourceDelta !== 0) failures.push('lifecycle-leak')
-  if (evidence.staleBytesAfterCancel > 1_048_576 || evidence.requestCancelLatencyMs > 500) failures.push('network-cancellation')
-  if (!evidence.postColorLightingPass) failures.push('post-color-lighting')
-  if (!evidence.brunoQualityPass) failures.push('bruno-quality')
-  if (!evidence.realMobileEvidence) failures.push('real-mobile-evidence')
-  return failures
-}
+  if (input.r0.status !== 'passed' || !input.r0.allRequiredCapabilitiesConfirmed) failures.push('gate-r0')
+  if (input.assets.status !== 'passed' || !input.assets.finalAssetSet || !input.assets.brunoApproval) failures.push('asset-readiness')
+  if (input.r1.status !== 'passed') failures.push('gate-r1')
+  if (!input.r1.bothCandidatesUseApprovedAssets) failures.push('approved-asset-hash')
+  if (!input.r1.bothCandidatesHaveVisualStreamingEvidence) failures.push('visual-streaming-evidence')
+  if (!input.r1.bothCandidatesHaveRealDeviceEvidence) failures.push('real-device-evidence')
+  if (input.environmentLanguageConfirmation.confirmedBy !== 'user') failures.push('user-environment-language-confirmation')
+  if (failures.length) return { status: 'blocked' as const, failures }
 
-function sparkApiFailures(evidence: CandidateEvidence): string[] {
-  if (evidence.candidate !== 'webgl2-spark') return []
-  const api = evidence.sparkApi
-  if (!api) return ['spark-api-report']
-  return (Object.entries(api) as Array<[keyof typeof api, boolean]>)
-    .filter(([, supported]) => !supported)
-    .map(([name]) => `spark-api-${name}`)
-}
-
-export function evaluateRendererDecision(input: RendererDecisionInput): RendererDecisionResult {
-  const failures: Record<RendererCandidate, string[]> = {
-    'webgl2-spark': [...hardGateFailures(input.webgl2Spark), ...sparkApiFailures(input.webgl2Spark)],
-    'webgpu-mesh': hardGateFailures(input.webgpuMesh),
+  const selected = input.environmentLanguageConfirmation.value === 'accent'
+    ? 'webgpu-mesh' as const
+    : 'webgl2-spark' as const
+  if (!input.candidates[selected].passedHardGates) return {
+    status: 'blocked' as const, failures: [`${selected}-hard-gates`],
   }
-  const webglPass = failures['webgl2-spark'].length === 0
-  const webgpuPass = failures['webgpu-mesh'].length === 0
-  if (input.environmentLanguage === 'accent' && webgpuPass) return { status: 'selected', selected: 'webgpu-mesh', failures }
-  if (input.environmentLanguage === 'primary' && webglPass) return { status: 'selected', selected: 'webgl2-spark', failures }
-  return { status: 'blocked', failures }
+  return { status: 'selected' as const, selected, failures: [] }
 }
 ```
 
-- [ ] **Step 5: Add the decision artifact schema**
-
-The JSON schema requires `version: 1`, `status`, `environmentLanguage`, both evidence file paths, both tested package versions, `selected` only when status is `selected`, the rejected candidate, hard-gate failures, reviewer, review date, and evidence commit. It permits only `webgl2-spark` or `webgpu-mesh`; `additionalProperties` is `false` at every object level.
-
-- [ ] **Step 6: Run tests and commit the contract**
+- [ ] **Step 5: Run the contract tests**
 
 Run: `node --test spikes/atlas-renderer-decision/tests/decisionRules.test.ts`
 
 Expected: PASS, 3 tests.
 
+- [ ] **Step 6: Commit the gate contracts**
+
 ```powershell
-git add spikes/atlas-renderer-decision/src/contracts spikes/atlas-renderer-decision/tests/decisionRules.test.ts docs/atlas-renderer-decision/renderer-decision.schema.json
-git commit -m "test: define Atlas renderer decision gates"
+git add spikes/atlas-renderer-decision/src/contracts spikes/atlas-renderer-decision/tests/decisionRules.test.ts
+git commit -m "test: define Atlas renderer gate order"
 ```
 
-### Task 2: Build the isolated single-canvas comparison harness
+### Task 2: Build the isolated Gate R0 public-API probe harness
 
 **Files:**
 - Create: `spikes/atlas-renderer-decision/package.json`
@@ -226,48 +182,40 @@ git commit -m "test: define Atlas renderer decision gates"
 - Create: `spikes/atlas-renderer-decision/tsconfig.json`
 - Create: `spikes/atlas-renderer-decision/vite.config.ts`
 - Create: `spikes/atlas-renderer-decision/index.html`
-- Create: `spikes/atlas-renderer-decision/src/main.ts`
-- Create: `spikes/atlas-renderer-decision/src/harness/RendererAdapter.ts`
-- Create: `spikes/atlas-renderer-decision/src/harness/ScenarioController.ts`
-- Create: `spikes/atlas-renderer-decision/src/harness/RecordedFlight.ts`
-- Create: `spikes/atlas-renderer-decision/src/harness/ColliderProxy.ts`
-- Create: `spikes/atlas-renderer-decision/src/harness/SharedSceneContent.ts`
-- Create: `spikes/atlas-renderer-decision/tests/harnessContract.test.ts`
-- Create: `spikes/atlas-renderer-decision/public/models/atlas-spike-scout.glb`
-- Create: `spikes/atlas-renderer-decision/public/models/navigation-relic-mesh.glb`
-- Create: `spikes/atlas-renderer-decision/public/models/navigation-relic-collider.glb`
+- Create: `spikes/atlas-renderer-decision/src/r0/main.ts`
+- Create: `spikes/atlas-renderer-decision/src/r0/ProbeOnlyAssets.ts`
+- Create: `spikes/atlas-renderer-decision/scripts/generate-r0-probe.mjs`
+- Create: `spikes/atlas-renderer-decision/public/r0-assets/probe-source.ply`
+- Create: `spikes/atlas-renderer-decision/public/r0-assets/probe-source-lod.rad`
+- Create: `spikes/atlas-renderer-decision/public/r0-assets/LICENSE.txt`
+- Create: `spikes/atlas-renderer-decision/src/server/requestLedger.ts`
+- Create: `spikes/atlas-renderer-decision/tests/r0Harness.test.ts`
 
-- [ ] **Step 1: Write the harness source-contract test**
+- [ ] **Step 1: Write the failing R0 harness test**
 
 ```ts
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
-const source = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
+const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
-test('both candidates consume one scenario and one semantic content contract', () => {
-  const main = source('../src/main.ts')
-  assert.match(main, /ScenarioController/)
-  assert.match(main, /createSharedSceneContent/)
-  assert.match(main, /candidate === 'webgl2-spark'/)
-  assert.match(main, /candidate === 'webgpu-mesh'/)
+test('R0 identifies test assets as probe-only and never as final visual evidence', () => {
+  const assets = read('../src/r0/ProbeOnlyAssets.ts')
+  assert.match(assets, /purpose: 'r0-probe-only'/)
+  assert.match(assets, /licenseUrl/)
+  assert.doesNotMatch(assets, /asset-readiness.*passed|brunoApproval: true/)
 })
 
-test('the experiment creates exactly one renderer canvas', () => {
-  const main = source('../src/main.ts')
-  assert.equal((main.match(/appendChild\(adapter\.canvas\)/g) ?? []).length, 1)
-  assert.doesNotMatch(main, /overlayCanvas|secondaryCanvas|compositeCanvas/)
-})
-
-test('the same Rapier collider proxy is used independently of visual representation', () => {
-  const collider = source('../src/harness/ColliderProxy.ts')
-  assert.match(collider, /navigation-relic-collider\.glb/)
-  assert.doesNotMatch(collider, /SplatMesh|raycastable/)
+test('the request ledger records Range, order, bytes, abort, and close', () => {
+  const ledger = read('../src/server/requestLedger.ts')
+  for (const field of ['range', 'sequence', 'bytesWritten', 'clientAborted', 'closedAt']) {
+    assert.match(ledger, new RegExp(field))
+  }
 })
 ```
 
-- [ ] **Step 2: Create and lock the isolated package**
+- [ ] **Step 2: Create the isolated package and lockfile**
 
 ```json
 {
@@ -293,409 +241,635 @@ test('the same Rapier collider proxy is used independently of visual representat
 
 Run: `npm install --prefix spikes/atlas-renderer-decision`
 
-Expected: `package-lock.json` is created and `npm audit` reports no high or critical vulnerabilities.
+Expected: `package-lock.json` is created; the root dependency list is unchanged.
 
-Create `.gitignore` with exactly:
+- [ ] **Step 3: Add the spike-local ignore rules**
 
 ```gitignore
 node_modules/
 dist/
 .spark-build/
+.asset-tools/
 ```
 
-- [ ] **Step 3: Define the renderer-neutral adapter**
+- [ ] **Step 4: Define probe-only public asset metadata**
 
 ```ts
-import type { RendererCandidate } from '../contracts/experimentContract.ts'
-
-export type AdapterFrameInput = {
-  elapsed: number
-  delta: number
-  cameraPosition: readonly [number, number, number]
-  cameraQuaternion: readonly [number, number, number, number]
+export type ProbeOnlyAsset = {
+  id: string
+  url: string
+  licenseUrl: string
+  source: 'deterministic-generated' | 'licensed-public'
+  purpose: 'r0-probe-only'
 }
 
-export type RendererLoss = { api: 'WebGL2' | 'WebGPU'; reason: string }
-
-export interface RendererAdapter {
-  readonly candidate: RendererCandidate
-  readonly canvas: HTMLCanvasElement
-  initialize(): Promise<void>
-  update(input: AdapterFrameInput): Promise<void> | void
-  render(): void
-  onLoss(handler: (loss: RendererLoss) => void): () => void
-  forceContextLoss(): void
-  getResourceCounts(): Record<string, number>
-  dispose(): Promise<void> | void
-}
+export const PROBE_ONLY_ASSETS: readonly ProbeOnlyAsset[] = [
+  {
+    id: 'atlas-deterministic-r0-probe',
+    url: '/r0-assets/probe-source-lod.rad',
+    licenseUrl: '/r0-assets/LICENSE.txt',
+    source: 'deterministic-generated',
+    purpose: 'r0-probe-only',
+  },
+]
 ```
 
-- [ ] **Step 4: Implement the fixed 75-second scenario**
-
-`RecordedFlight.ts` exports 4,500 fixed-step samples at 60 Hz. The route contains station departure, manual six-axis translation, two full rolls, rapid 140-degree turns, target lock, directed autopilot acceleration, cruise, braking, glancing proxy-collider contact, safe observation hold, and return vector. `ScenarioController` feeds the same samples and Rapier fixed step to both adapters; it never branches on candidate.
-
-```ts
-export const SCENARIO = {
-  durationSeconds: 75,
-  fixedDelta: 1 / 60,
-  targetId: 'ai-research',
-  planetPosition: [0, 80, -900] as const,
-  relicPosition: [0, 0, -180] as const,
-  captureSeconds: [0.5, 2, 12, 28, 46, 62, 74] as const,
-} as const
-```
-
-- [ ] **Step 5: Produce equivalent high-quality assets**
-
-Export one PBR ship GLB with the named node contract from Plan 01. Export the navigation relic twice from one authored source composition: a mesh GLB for Candidate B and a dense 3DGS capture source for Candidate A. Export a separate low-poly closed collider GLB with `Collision.Relic`, `Safety.Approach`, and `Navigation.Docking` nodes. The collider geometry is not rendered.
-
-- [ ] **Step 6: Run the harness contract and build**
-
-Run:
+Generate the probe and its paged `.RAD` before running R0:
 
 ```powershell
-node --test spikes/atlas-renderer-decision/tests/harnessContract.test.ts
+node spikes/atlas-renderer-decision/scripts/generate-r0-probe.mjs --count 262144 --output spikes/atlas-renderer-decision/public/r0-assets/probe-source.ply
+git clone --depth 1 --branch v2.1.0 https://github.com/sparkjsdev/spark.git spikes/atlas-renderer-decision/.spark-build
+cargo run --release --manifest-path spikes/atlas-renderer-decision/.spark-build/rust/build-lod/Cargo.toml -- spikes/atlas-renderer-decision/public/r0-assets/probe-source.ply --quality
+```
+
+`generate-r0-probe.mjs` writes a deterministic standard 3DGS PLY containing four spatial detail clusters and exactly `262,144` splats, so the builder produces multiple 65,536-splat pages. `LICENSE.txt` identifies the generated fixture as project-owned test data. The execution agent may substitute a licensed public `.RAD` only by setting `source: 'licensed-public'`, recording its license and SHA-256, and keeping `purpose: 'r0-probe-only'`. `verify-atlas-renderer-assets.mjs` rejects every `r0-probe-only` asset from the final visual set.
+
+- [ ] **Step 5: Implement observable HTTP Range instrumentation**
+
+`requestLedger.ts` serves probe files with `206`, `Accept-Ranges: bytes`, exact `Content-Range`, and exact content length. It records request ID, monotonic `sequence`, URL, Range header, requested interval, bytes written, start/end timestamps, `clientAborted`, and `closedAt`; read-only `/__atlas-spike/r0/requests` and reset-only `/__atlas-spike/r0/reset` expose the ledger.
+
+- [ ] **Step 6: Run the harness test and build**
+
+```powershell
+node --test spikes/atlas-renderer-decision/tests/r0Harness.test.ts
 npm --prefix spikes/atlas-renderer-decision run build
 ```
 
-Expected: 3 tests pass; TypeScript and Vite build exit `0`.
+Expected: 2 tests pass; TypeScript and Vite exit `0`.
 
-- [ ] **Step 7: Commit the shared harness**
+- [ ] **Step 7: Commit Gate R0 harness setup**
 
 ```powershell
 git add spikes/atlas-renderer-decision
-git commit -m "feat: add isolated Atlas renderer comparison harness"
+git commit -m "test: add Atlas Gate R0 probe harness"
 ```
 
-### Task 3: Implement Candidate B with WebGPU mesh and shader streaming
+### Task 3: Execute Gate R0 Spark capability verification
 
 **Files:**
-- Create: `spikes/atlas-renderer-decision/src/candidates/webgpu/WebGpuMeshAdapter.ts`
-- Create: `spikes/atlas-renderer-decision/src/candidates/webgpu/WebGpuPlanet.ts`
-- Create: `spikes/atlas-renderer-decision/src/candidates/webgpu/WebGpuPost.ts`
-- Create: `spikes/atlas-renderer-decision/src/candidates/webgpu/MeshRelic.ts`
-- Create: `spikes/atlas-renderer-decision/tests/webGpuCandidate.test.ts`
+- Create: `spikes/atlas-renderer-decision/src/r0/capabilityTypes.ts`
+- Create: `spikes/atlas-renderer-decision/src/r0/prefetchScenarios.ts`
+- Create: `spikes/atlas-renderer-decision/src/r0/SparkCapabilityProbe.ts`
+- Create: `spikes/atlas-renderer-decision/src/r0/DisposalProbe.ts`
+- Create: `spikes/atlas-renderer-decision/tests/r0Capability.test.ts`
+- Create: `scripts/run-atlas-renderer-r0.mjs`
+- Create: `scripts/verify-atlas-renderer-r0.mjs`
+- Create: `docs/atlas-renderer-decision/gate-r0-capabilities.schema.json`
+- Create: `docs/atlas-renderer-decision/gate-r0-capabilities.json`
 
-- [ ] **Step 1: Write the Candidate B source test**
+- [ ] **Step 1: Write the failing capability-shape and public-API tests**
 
 ```ts
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
-const source = readFileSync(new URL('../src/candidates/webgpu/WebGpuMeshAdapter.ts', import.meta.url), 'utf8')
+import { REQUIRED_R0_CAPABILITIES, createEmptyR0Report } from '../src/r0/capabilityTypes.ts'
 
-test('Candidate B uses one WebGPURenderer and never imports Spark', () => {
-  assert.match(source, /from 'three\/webgpu'/)
-  assert.match(source, /new THREE\.WebGPURenderer/)
-  assert.doesNotMatch(source, /@sparkjsdev\/spark|WebGLRenderer/)
+test('Gate R0 requires every Atlas Spark capability before expensive work', () => {
+  assert.deepEqual(REQUIRED_R0_CAPABILITIES, [
+    'cameraFoveationPriority', 'targetHeaderPrefetch', 'targetRootPrefetch',
+    'velocityCorridorPrefetch', 'requestReprioritization', 'requestCancellation',
+    'residentPageTelemetry', 'requestedPageTelemetry', 'decodedPageTelemetry',
+    'evictedPageTelemetry', 'globalBudgetControl', 'disposal', 'reinitialization',
+  ])
+  assert.equal(Object.values(createEmptyR0Report().capabilities).every((value) => value === 'unsupported'), true)
+})
+
+test('Spark probe uses public APIs and observable evidence only', () => {
+  const source = readFileSync(new URL('../src/r0/SparkCapabilityProbe.ts', import.meta.url), 'utf8')
+  assert.doesNotMatch(source, /\._|\[['"][^'"]+['"]\]|private|monkeyPatch|prototype\[/)
+  assert.match(source, /SparkRenderer|SplatMesh|SplatPager/)
+  assert.match(source, /requestLedger/)
 })
 ```
 
-- [ ] **Step 2: Verify the missing-candidate failure**
-
-Run: `node --test spikes/atlas-renderer-decision/tests/webGpuCandidate.test.ts`
-
-Expected: FAIL with `ENOENT` for `WebGpuMeshAdapter.ts`.
-
-- [ ] **Step 3: Implement the adapter lifecycle**
+- [ ] **Step 2: Define the exact R0 report**
 
 ```ts
-import * as THREE from 'three/webgpu'
-import type { RendererAdapter } from '../../harness/RendererAdapter.ts'
+export type CapabilityState = 'confirmed' | 'unsupported' | 'failed'
 
-export class WebGpuMeshAdapter implements RendererAdapter {
-  readonly candidate = 'webgpu-mesh' as const
-  readonly canvas = document.createElement('canvas')
-  private renderer!: THREE.WebGPURenderer
-  private device!: GPUDevice
-  private scene = new THREE.Scene()
-  private camera = new THREE.PerspectiveCamera(58, 1, 0.1, 20_000)
-  private lossHandlers = new Set<(loss: { api: 'WebGPU'; reason: string }) => void>()
+export const REQUIRED_R0_CAPABILITIES = [
+  'cameraFoveationPriority', 'targetHeaderPrefetch', 'targetRootPrefetch',
+  'velocityCorridorPrefetch', 'requestReprioritization', 'requestCancellation',
+  'residentPageTelemetry', 'requestedPageTelemetry', 'decodedPageTelemetry',
+  'evictedPageTelemetry', 'globalBudgetControl', 'disposal', 'reinitialization',
+] as const
 
-  async initialize() {
-    const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' })
-    if (!adapter) throw new Error('atlas-spike:webgpu-adapter-unavailable')
-    this.device = await adapter.requestDevice()
-    this.device.lost.then((info) => {
-      for (const handler of this.lossHandlers) handler({ api: 'WebGPU', reason: info.reason || 'unknown' })
-    })
-    this.renderer = new THREE.WebGPURenderer({ canvas: this.canvas, antialias: true, device: this.device })
-    await this.renderer.init()
-    if (this.renderer.backend.isWebGPUBackend !== true) throw new Error('atlas-spike:webgpu-backend-not-active')
-    await this.renderer.compileAsync(this.scene, this.camera)
-  }
-
-  update() {}
-  render() { this.renderer.render(this.scene, this.camera) }
-  onLoss(handler: (loss: { api: 'WebGPU'; reason: string }) => void) {
-    this.lossHandlers.add(handler)
-    return () => this.lossHandlers.delete(handler)
-  }
-  forceContextLoss() { this.device.destroy() }
-  getResourceCounts() { return { geometries: this.renderer.info.memory.geometries, textures: this.renderer.info.memory.textures } }
-  dispose() { this.renderer.setAnimationLoop(null); this.renderer.dispose(); this.lossHandlers.clear(); this.canvas.remove() }
+export type GateR0Report = {
+  status: 'passed' | 'blocked'
+  sparkVersion: '2.1.0'
+  threeVersion: '0.184.0'
+  publicProbeAssetSha256: string
+  capabilities: Record<(typeof REQUIRED_R0_CAPABILITIES)[number], CapabilityState>
+  requestLedgerSha256: string
+  browserEvidenceSha256: string
 }
 ```
 
-Complete `update()` with the common camera state and dispose every scene-owned texture, geometry, node material, post-processing target, observer, and listener. `ScenarioController` registers `onLoss()` before the first frame; its recovery path must create a new adapter and GPU device after `forceContextLoss()` destroys the tested device. Explicit adapter/device creation prevents Three.js from silently exercising its WebGL fallback as Candidate B.
+- [ ] **Step 3: Implement deterministic navigation capability scenarios**
 
-- [ ] **Step 4: Add the common planet and relic content**
+`prefetchScenarios.ts` exports five timestamped inputs: target selection requests header/root; speed/direction/ETA changes the velocity corridor; retargeting reorders queued requests; cancellation aborts stale requests within `500ms` and `1MB`; and disposal/reinitialization returns pages, workers, requests, listeners, and canvas counts to baseline before a new renderer loads the same probe asset.
 
-`WebGpuPlanet` renders the procedural sphere, atmosphere, night side, and remote point using node materials. `MeshRelic` loads `navigation-relic-mesh.glb` with PBR maps. `WebGpuPost` preserves true black, applies the shared exposure and highlight threshold, and records Bloom target bytes.
+- [ ] **Step 4: Implement the public Spark probe**
 
-- [ ] **Step 5: Run Candidate B tests and a local smoke**
+Use only documented constructor options and methods on `SparkRenderer`, `SplatMesh`, and publicly exported `SplatPager`, plus browser/server observations. Camera/foveation requires changed request or residency priority after camera rotation. Target and velocity capabilities require an explicit public invocation plus matching request-ledger order. Page telemetry requires exact requested/decoded/resident/evicted counts, not estimates from total bytes. Global budget requires a measurable fixed `maxPagedSplats` ceiling. Unsupported API surfaces remain `unsupported`; exceptions become `failed`.
+
+- [ ] **Step 5: Implement disposal and reinitialization evidence**
+
+`DisposalProbe` records before/after canvas, worker, request, listener, page, geometry, texture, and Spark renderer counts. It disposes `SplatMesh` and `SparkRenderer`, exits the route, creates a new renderer, reloads the probe asset, and requires every pre-reinitialization delta to be zero.
+
+- [ ] **Step 6: Run Gate R0 through a managed server**
 
 Run:
 
 ```powershell
-node --test spikes/atlas-renderer-decision/tests/webGpuCandidate.test.ts
-npm --prefix spikes/atlas-renderer-decision run build
+node --test spikes/atlas-renderer-decision/tests/r0Capability.test.ts
+node scripts/run-atlas-renderer-r0.mjs --port 4317
+node scripts/verify-atlas-renderer-r0.mjs
 ```
 
-Expected: test passes; build exits `0`; `?candidate=webgpu-mesh` displays one canvas, ship, planet, relic, and black star field.
+`run-atlas-renderer-r0.mjs` starts Vite hidden, waits for `/__atlas-spike/health`, runs the browser probe, writes the capability and request-ledger artifacts, and stops Vite in `finally`.
 
-- [ ] **Step 6: Commit Candidate B**
+Expected: tests pass; the runner releases port `4317`; the verifier exits `0` only when all required capabilities are `confirmed`. Otherwise it writes `status: blocked`, exits `1`, and Asset Readiness does not start.
+
+- [ ] **Step 7: Commit Gate R0 evidence**
 
 ```powershell
-git add spikes/atlas-renderer-decision/src/candidates/webgpu spikes/atlas-renderer-decision/tests/webGpuCandidate.test.ts
-git commit -m "feat: add Atlas WebGPU spike candidate"
+git add spikes/atlas-renderer-decision/src/r0 spikes/atlas-renderer-decision/tests/r0Capability.test.ts scripts/run-atlas-renderer-r0.mjs scripts/verify-atlas-renderer-r0.mjs docs/atlas-renderer-decision/gate-r0-capabilities.schema.json docs/atlas-renderer-decision/gate-r0-capabilities.json
+git commit -m "test: verify Atlas Spark capabilities at Gate R0"
 ```
 
-### Task 4: Implement Candidate A with unified WebGL2 and Spark `.RAD`
+### Task 4: Complete the Asset Readiness Gate
 
 **Files:**
+- Create: `spikes/atlas-renderer-decision/assets/source/atlas-scout.blend`
+- Create: `spikes/atlas-renderer-decision/assets/source/navigation-relic.blend`
+- Create: `spikes/atlas-renderer-decision/assets/source/navigation-relic-material-coarse.png`
+- Create: `spikes/atlas-renderer-decision/assets/source/navigation-relic-material-medium.png`
+- Create: `spikes/atlas-renderer-decision/assets/source/navigation-relic-material-fine.png`
+- Create: `spikes/atlas-renderer-decision/assets/source/navigation-relic-capture/transforms.json`
+- Create: `spikes/atlas-renderer-decision/assets/source/navigation-relic-capture/images/`
+- Create: `spikes/atlas-renderer-decision/public/models/atlas-spike-scout.glb`
+- Create: `spikes/atlas-renderer-decision/public/models/navigation-relic-collider.glb`
+- Create: `spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/coarse.glb`
+- Create: `spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/geometry-1.glb`
+- Create: `spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/geometry-2.glb`
+- Create: `spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/material-coarse.ktx2`
+- Create: `spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/material-medium.ktx2`
+- Create: `spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/material-fine.ktx2`
+- Create: `spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/page-manifest.json`
 - Create: `spikes/atlas-renderer-decision/public/splats/navigation-relic-source.spz`
 - Create: `spikes/atlas-renderer-decision/public/splats/navigation-relic.rad`
-- Create: `spikes/atlas-renderer-decision/src/candidates/webgl/SparkWebGlAdapter.ts`
-- Create: `spikes/atlas-renderer-decision/src/candidates/webgl/WebGlPlanet.ts`
-- Create: `spikes/atlas-renderer-decision/src/candidates/webgl/WebGlPost.ts`
-- Create: `spikes/atlas-renderer-decision/src/candidates/webgl/SparkRelic.ts`
+- Create: `spikes/atlas-renderer-decision/scripts/capture-toolchain.mjs`
+- Create: `spikes/atlas-renderer-decision/scripts/export-relic-assets.py`
+- Create: `spikes/atlas-renderer-decision/scripts/export-ship-assets.py`
+- Create: `spikes/atlas-renderer-decision/scripts/render-relic-capture.py`
+- Create: `spikes/atlas-renderer-decision/scripts/build-page-manifest.mjs`
+- Create: `spikes/atlas-renderer-decision/scripts/record-asset-readiness.mjs`
 - Create: `spikes/atlas-renderer-decision/scripts/verify-rad.mjs`
-- Create: `spikes/atlas-renderer-decision/tests/webGlSparkCandidate.test.ts`
+- Create: `scripts/verify-atlas-renderer-assets.mjs`
+- Create: `tests/atlasRendererAssetReadiness.test.ts`
+- Create: `docs/atlas-renderer-decision/asset-readiness.schema.json`
+- Create: `docs/atlas-renderer-decision/asset-readiness.json`
+- Create: `docs/atlas-renderer-decision/asset-readiness-review.md`
 
-- [ ] **Step 1: Write the Candidate A source and representation tests**
+- [ ] **Step 1: Write the failing provenance and final-asset tests**
 
 ```ts
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
-const adapter = readFileSync(new URL('../src/candidates/webgl/SparkWebGlAdapter.ts', import.meta.url), 'utf8')
-const relic = readFileSync(new URL('../src/candidates/webgl/SparkRelic.ts', import.meta.url), 'utf8')
+const manifest = JSON.parse(readFileSync(new URL('../docs/atlas-renderer-decision/asset-readiness.json', import.meta.url), 'utf8'))
 
-test('Candidate A uses Spark and mesh in one WebGLRenderer canvas', () => {
-  assert.match(adapter, /new THREE\.WebGLRenderer/)
-  assert.match(adapter, /new SparkRenderer/)
-  assert.equal((adapter.match(/document\.createElement\('canvas'\)/g) ?? []).length, 1)
-  assert.doesNotMatch(adapter, /WebGPURenderer|secondaryCanvas/)
+test('Asset Readiness records final provenance, licenses, hashes, contracts, limits, and approval', () => {
+  assert.equal(manifest.status, 'passed')
+  assert.equal(manifest.assetSet, 'atlas-final-r1')
+  assert.equal(manifest.commonRelicDesignSource.id, 'navigation-relic-source-v1')
+  assert.match(manifest.assetSetSha256, /^[a-f0-9]{64}$/)
+  assert.equal(manifest.assets.every((asset: { sha256: string }) => /^[a-f0-9]{64}$/.test(asset.sha256)), true)
+  assert.equal(manifest.assets.every((asset: { license: { id: string; source: string } }) => asset.license.id && asset.license.source), true)
+  assert.equal(manifest.brunoApproval.approved, true)
 })
 
-test('Spark is visual-only and the relic uses a separate Rapier proxy', () => {
-  assert.match(relic, /navigation-relic\.rad/)
-  assert.match(relic, /paged:\s*true/)
-  assert.doesNotMatch(relic, /ColliderDesc|RigidBodyDesc|raycastable:\s*true/)
+test('probe-only assets cannot satisfy the final visual gate', () => {
+  assert.equal(manifest.assets.some((asset: { purpose: string }) => asset.purpose === 'r0-probe-only'), false)
 })
 ```
 
-- [ ] **Step 2: Verify the missing-candidate failure**
+- [ ] **Step 2: Verify the absent-manifest failure**
 
-Run: `node --test spikes/atlas-renderer-decision/tests/webGlSparkCandidate.test.ts`
+Run: `node --test tests/atlasRendererAssetReadiness.test.ts`
 
-Expected: FAIL with `ENOENT` for `SparkWebGlAdapter.ts`.
+Expected: FAIL with `ENOENT` for `asset-readiness.json`.
 
-- [ ] **Step 3: Build and verify the streamable RAD asset**
+- [ ] **Step 3: Define the final asset record**
 
-Use the pinned Spark `v2.1.0` Rust builder in a cache outside production dependencies:
+```ts
+export type FinalAssetRecord = {
+  id: string
+  purpose: 'atlas-final-r1'
+  sourcePath: string
+  outputPath: string
+  sha256: string
+  bytes: number
+  maxBytes: number
+  boundsMeters: readonly [number, number, number]
+  requiredNodes: readonly string[]
+  materialLayers: readonly string[]
+  license: { id: string; source: string; author: string }
+  toolchain: readonly { name: string; version: string; command: string }[]
+}
+```
+
+`asset-readiness.schema.json` requires the PBR ship, coarse/geometry/KTX2 mesh pages, collider, SPZ, and RAD; the shared `navigation-relic-source-v1` design ID and source hash; SPZ reconstruction/export commands; RAD builder tag, commit, and command; GLB/KTX2/collider tools; licenses; hashes; nodes; material layers; bounds; byte limits; reviewer; date; artifact paths; and Bruno-level approval. Every object uses `additionalProperties: false`.
+
+- [ ] **Step 4: Capture exact toolchain versions and commands**
+
+Run:
 
 ```powershell
 git clone --depth 1 --branch v2.1.0 https://github.com/sparkjsdev/spark.git spikes/atlas-renderer-decision/.spark-build
-cargo run --release --manifest-path spikes/atlas-renderer-decision/.spark-build/rust/build-lod/Cargo.toml -- spikes/atlas-renderer-decision/public/splats/navigation-relic-source.spz --quality
-Move-Item -LiteralPath spikes/atlas-renderer-decision/public/splats/navigation-relic-source-lod.rad -Destination spikes/atlas-renderer-decision/public/splats/navigation-relic.rad
+blender --version
+toktx --version
+npx @gltf-transform/cli --version
+ns-train --version
+git -C spikes/atlas-renderer-decision/.spark-build rev-parse HEAD
 ```
 
-`verify-rad.mjs` asserts `RAD0`, a parseable metadata length, at least two randomly seekable chunks, monotonically increasing non-overlapping offsets, 64K maximum splats per page, and a coarse root chunk.
+`capture-toolchain.mjs` records stdout plus the exact commands below. Empty versions or a Spark commit that does not resolve from tag `v2.1.0` block the gate.
 
-Run: `node spikes/atlas-renderer-decision/scripts/verify-rad.mjs`
-
-Expected: PASS with header bytes, chunk count, root bytes, and total bytes.
-
-- [ ] **Step 4: Implement one unified WebGL2 renderer**
-
-```ts
-import * as THREE from 'three'
-import { SparkRenderer } from '@sparkjsdev/spark'
-import type { RendererAdapter } from '../../harness/RendererAdapter.ts'
-
-export class SparkWebGlAdapter implements RendererAdapter {
-  readonly candidate = 'webgl2-spark' as const
-  readonly canvas = document.createElement('canvas')
-  private renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, powerPreference: 'high-performance' })
-  private scene = new THREE.Scene()
-  private camera = new THREE.PerspectiveCamera(58, 1, 0.1, 20_000)
-  private lossHandlers = new Set<(loss: { api: 'WebGL2'; reason: string }) => void>()
-  private handleContextLost = (event: Event) => {
-    event.preventDefault()
-    for (const handler of this.lossHandlers) handler({ api: 'WebGL2', reason: 'webglcontextlost' })
-  }
-  private spark = new SparkRenderer({
-    renderer: this.renderer,
-    lodSplatCount: 2_500_000,
-    maxPagedSplats: 16_777_216,
-    numLodFetchers: 3,
-  })
-
-  async initialize() { this.canvas.addEventListener('webglcontextlost', this.handleContextLost); this.scene.add(this.spark) }
-  update() {}
-  render() { this.renderer.render(this.scene, this.camera) }
-  onLoss(handler: (loss: { api: 'WebGL2'; reason: string }) => void) {
-    this.lossHandlers.add(handler)
-    return () => this.lossHandlers.delete(handler)
-  }
-  forceContextLoss() { this.renderer.forceContextLoss() }
-  getResourceCounts() { return { geometries: this.renderer.info.memory.geometries, textures: this.renderer.info.memory.textures } }
-  dispose() {
-    this.canvas.removeEventListener('webglcontextlost', this.handleContextLost)
-    this.lossHandlers.clear()
-    this.spark.dispose()
-    this.renderer.setAnimationLoop(null)
-    this.renderer.dispose()
-    this.canvas.remove()
-  }
-}
-```
-
-The procedural planet, PBR ship, star field, and post-processing remain traditional Three.js content in the same scene and depth buffer.
-
-- [ ] **Step 5: Add the paged Spark relic**
-
-```ts
-import { SplatMesh } from '@sparkjsdev/spark'
-
-export function createSparkRelic() {
-  return new SplatMesh({
-    url: '/splats/navigation-relic.rad',
-    paged: true,
-    raycastable: false,
-    lodScale: 1,
-  })
-}
-```
-
-All approach, collision, and docking queries use `navigation-relic-collider.glb` through `ColliderProxy`. No gameplay decision may depend on splat raycasting or opacity.
-
-- [ ] **Step 6: Run Candidate A tests and smoke**
-
-Run:
+- [ ] **Step 5: Build mesh, collider, KTX2, SPZ, and RAD from the recorded source**
 
 ```powershell
-node --test spikes/atlas-renderer-decision/tests/webGlSparkCandidate.test.ts
+blender -b spikes/atlas-renderer-decision/assets/source/atlas-scout.blend -P spikes/atlas-renderer-decision/scripts/export-ship-assets.py -- --output spikes/atlas-renderer-decision/public/models/atlas-spike-scout.glb
+blender -b spikes/atlas-renderer-decision/assets/source/navigation-relic.blend -P spikes/atlas-renderer-decision/scripts/export-relic-assets.py -- --output spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic --collider spikes/atlas-renderer-decision/public/models/navigation-relic-collider.glb
+blender -b spikes/atlas-renderer-decision/assets/source/navigation-relic.blend -P spikes/atlas-renderer-decision/scripts/render-relic-capture.py -- --output spikes/atlas-renderer-decision/assets/source/navigation-relic-capture --views 240 --width 1920 --height 1080
+toktx --t2 --encode uastc --genmipmap spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/material-coarse.ktx2 spikes/atlas-renderer-decision/assets/source/navigation-relic-material-coarse.png
+toktx --t2 --encode uastc --genmipmap spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/material-medium.ktx2 spikes/atlas-renderer-decision/assets/source/navigation-relic-material-medium.png
+toktx --t2 --encode uastc --genmipmap spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/material-fine.ktx2 spikes/atlas-renderer-decision/assets/source/navigation-relic-material-fine.png
+ns-train splatfacto --data spikes/atlas-renderer-decision/assets/source/navigation-relic-capture --output-dir spikes/atlas-renderer-decision/.asset-tools/nerfstudio
+ns-export gaussian-splat --load-config spikes/atlas-renderer-decision/.asset-tools/nerfstudio/config.yml --output-dir spikes/atlas-renderer-decision/.asset-tools/gaussian
+npm --prefix spikes/atlas-renderer-decision/.spark-build run assets:compress -- spikes/atlas-renderer-decision/.asset-tools/gaussian/point_cloud.ply
+Copy-Item -LiteralPath spikes/atlas-renderer-decision/.asset-tools/gaussian/point_cloud.spz -Destination spikes/atlas-renderer-decision/public/splats/navigation-relic-source.spz
+cargo run --release --manifest-path spikes/atlas-renderer-decision/.spark-build/rust/build-lod/Cargo.toml -- spikes/atlas-renderer-decision/public/splats/navigation-relic-source.spz --quality
+Move-Item -LiteralPath spikes/atlas-renderer-decision/public/splats/navigation-relic-source-lod.rad -Destination spikes/atlas-renderer-decision/public/splats/navigation-relic.rad
+node spikes/atlas-renderer-decision/scripts/build-page-manifest.mjs --root spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic
+```
+
+The build scripts copy and rename only verified outputs. `asset-readiness.json` records the resolved commands and hashes. The mesh pages and 3DGS capture must derive from the same `navigation-relic.blend` composition, scale, coordinate frame, and design-source hash.
+
+- [ ] **Step 6: Enforce exact asset limits and contracts**
+
+`verify-atlas-renderer-assets.mjs` requires: ship GLB ≤ `30 MiB`; coarse relic ≤ `2 MiB`; each geometry page ≤ `16 MiB`; all KTX2 pages combined ≤ `48 MiB`; collider ≤ `2 MiB`; SPZ ≤ `128 MiB`; paged RAD ≤ `160 MiB`. It validates GLB/KTX2/RAD signatures, HTTP Range access to the RAD header/root/page intervals, mesh bounds, common coordinate frame, collider closure, `Ship.Root`, `Engine.Main`, all RCS nodes, `Collision.Relic`, `Safety.Approach`, `Navigation.Docking`, PBR metal/rough layers, page-manifest ranges, and no collider render material.
+
+- [ ] **Step 7: Complete Bruno-level human asset approval**
+
+`asset-readiness-review.md` records reviewer/date/reference browser/GPU, common-source proof, ship PBR response, relic mesh/splat parity, silhouette, macro detail, close detail, material layers, collider alignment, scale, black-background edges, and side-by-side motion captures. Every row is pass/fail and cites an artifact hash. Missing final assets or any failed row keeps `status: blocked`.
+
+After the review is complete, generate the machine-readable gate from measured files rather than editing hashes by hand:
+
+```powershell
+node spikes/atlas-renderer-decision/scripts/capture-toolchain.mjs --output output/atlas-renderer-decision/asset-toolchain.json
+node spikes/atlas-renderer-decision/scripts/record-asset-readiness.mjs --assets spikes/atlas-renderer-decision/public --toolchain output/atlas-renderer-decision/asset-toolchain.json --review docs/atlas-renderer-decision/asset-readiness-review.md --output docs/atlas-renderer-decision/asset-readiness.json
+```
+
+- [ ] **Step 8: Run and commit the Asset Readiness Gate**
+
+```powershell
+node --test tests/atlasRendererAssetReadiness.test.ts
+node scripts/verify-atlas-renderer-assets.mjs
+node spikes/atlas-renderer-decision/scripts/verify-rad.mjs
+git add spikes/atlas-renderer-decision/assets/source spikes/atlas-renderer-decision/public spikes/atlas-renderer-decision/scripts docs/atlas-renderer-decision/asset-readiness.schema.json docs/atlas-renderer-decision/asset-readiness.json docs/atlas-renderer-decision/asset-readiness-review.md scripts/verify-atlas-renderer-assets.mjs tests/atlasRendererAssetReadiness.test.ts
+git commit -m "assets: pass the Atlas renderer asset readiness gate"
+```
+
+Expected: tests and verifiers exit `0`; every artifact is `atlas-final-r1`; Asset Readiness reports `passed`.
+
+### Task 5: Build the Gate R1 common single-canvas flight harness
+
+**Files:**
+- Create: `spikes/atlas-renderer-decision/src/r1/main.ts`
+- Create: `spikes/atlas-renderer-decision/src/r1/RendererAdapter.ts`
+- Create: `spikes/atlas-renderer-decision/src/r1/ScenarioController.ts`
+- Create: `spikes/atlas-renderer-decision/src/r1/RecordedFlight.ts`
+- Create: `spikes/atlas-renderer-decision/src/r1/ColliderProxy.ts`
+- Create: `spikes/atlas-renderer-decision/src/r1/SharedSceneContent.ts`
+- Create: `spikes/atlas-renderer-decision/tests/r1Harness.test.ts`
+
+- [ ] **Step 1: Write the final-asset and one-canvas tests**
+
+```ts
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+
+const source = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
+
+test('Gate R1 consumes only Asset Readiness hashes', () => {
+  const main = source('../src/r1/main.ts')
+  assert.match(main, /asset-readiness\.json/)
+  assert.match(main, /assertApprovedAssetHashes/)
+  assert.doesNotMatch(main, /ProbeOnlyAssets|r0-probe-only/)
+})
+
+test('each candidate creates exactly one canvas', () => {
+  const main = source('../src/r1/main.ts')
+  assert.equal((main.match(/appendChild\(adapter\.canvas\)/g) ?? []).length, 1)
+  assert.doesNotMatch(main, /overlayCanvas|secondaryCanvas|compositeCanvas/)
+})
+```
+
+- [ ] **Step 2: Define the renderer-neutral adapter**
+
+```ts
+export interface RendererAdapter {
+  readonly candidate: 'webgl2-spark' | 'webgpu-mesh'
+  readonly canvas: HTMLCanvasElement
+  initialize(): Promise<void>
+  renderScenarioFrame(frame: ScenarioFrame): Promise<RenderedFrameEvidence>
+  forceContextLoss(): void
+  dispose(): Promise<void>
+}
+```
+
+- [ ] **Step 3: Implement the fixed 75-second recording**
+
+`RecordedFlight.ts` exports exactly `4,500` samples at `60Hz`: station departure, free 6DOF translation, two rolls, rapid `140°` turns, target lock, directed autopilot, acceleration, cruise, braking, glancing collider contact, observation hold, and return. Both candidates use the same input hash, Rapier step, camera, ship GLB hash, collider hash, planet transform, exposure, Bloom intent, network schedule, and seven capture timestamps.
+
+- [ ] **Step 4: Connect common content and collision**
+
+`SharedSceneContent` creates the PBR ship, procedural planet sphere/atmosphere, star field, and true-black background. `ColliderProxy` loads only `navigation-relic-collider.glb`; approach, collision, and docking never query splats or rendered mesh detail.
+
+- [ ] **Step 5: Run the R1 harness tests**
+
+```powershell
+node --test spikes/atlas-renderer-decision/tests/r1Harness.test.ts
+npm --prefix spikes/atlas-renderer-decision run build
+```
+
+Expected: tests pass; build exits `0`; both candidate URLs create one canvas and reject unapproved hashes.
+
+- [ ] **Step 6: Commit the common R1 harness**
+
+```powershell
+git add spikes/atlas-renderer-decision/src/r1 spikes/atlas-renderer-decision/tests/r1Harness.test.ts
+git commit -m "feat: add the Atlas Gate R1 flight harness"
+```
+
+### Task 6: Implement Candidate B visual mesh and material page streaming
+
+**Files:**
+- Create: `spikes/atlas-renderer-decision/src/streaming/PageManifest.ts`
+- Create: `spikes/atlas-renderer-decision/src/streaming/MeshPageScheduler.ts`
+- Create: `spikes/atlas-renderer-decision/src/streaming/MeshPagePool.ts`
+- Create: `spikes/atlas-renderer-decision/src/streaming/MeshStreamingWorkerClient.ts`
+- Create: `spikes/atlas-renderer-decision/src/streaming/meshStreaming.worker.ts`
+- Create: `spikes/atlas-renderer-decision/src/candidates/webgpu/WebGpuMeshAdapter.ts`
+- Create: `spikes/atlas-renderer-decision/src/candidates/webgpu/MeshRelic.ts`
+- Create: `spikes/atlas-renderer-decision/src/candidates/webgpu/WebGpuPlanet.ts`
+- Create: `spikes/atlas-renderer-decision/src/candidates/webgpu/WebGpuPost.ts`
+- Create: `spikes/atlas-renderer-decision/src/candidates/webgpu/CandidateBFrameProbe.ts`
+- Create: `spikes/atlas-renderer-decision/tests/webGpuVisualStreaming.test.ts`
+- Create: `scripts/run-atlas-candidate-b-continuity.mjs`
+
+- [ ] **Step 1: Write the renderer-neutral page-manifest tests**
+
+```ts
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+
+import { PAGE_STATES, parsePageManifest } from '../src/streaming/PageManifest.ts'
+
+const FINAL_MANIFEST_JSON = readFileSync(
+  new URL('../public/mesh-pages/navigation-relic/page-manifest.json', import.meta.url), 'utf8',
+)
+
+test('Candidate B manifest has visible coarse, geometry, and KTX2 material pages', () => {
+  const manifest = parsePageManifest(FINAL_MANIFEST_JSON)
+  assert.equal(manifest.entityId, 'navigation-relic')
+  assert.equal(manifest.pages[0].kind, 'coarse-mesh')
+  assert.ok(manifest.pages.some((page) => page.kind === 'geometry-refinement'))
+  assert.ok(manifest.pages.some((page) => page.kind === 'material-refinement' && page.url.endsWith('.ktx2')))
+  assert.equal(manifest.pages.every((page) => page.byteRange[1] > page.byteRange[0]), true)
+})
+
+test('every page state is observable', () => {
+  assert.deepEqual(PAGE_STATES, ['requested', 'decoded', 'resident', 'evicted'])
+})
+```
+
+- [ ] **Step 2: Define the complete page contract**
+
+```ts
+export type VisualPageKind = 'coarse-mesh' | 'geometry-refinement' | 'material-refinement'
+export type VisualPageState = 'requested' | 'decoded' | 'resident' | 'evicted'
+
+export type VisualPage = {
+  id: string
+  entityId: 'navigation-relic' | 'ai-research-planet'
+  kind: VisualPageKind
+  url: string
+  byteRange: readonly [start: number, endExclusive: number]
+  sha256: string
+  decodedBytes: number
+  dependencies: readonly string[]
+  projectedPixelsMin: number
+}
+
+export type RendererNeutralPageManifest = {
+  version: 1
+  sourceDesignId: 'navigation-relic-source-v1'
+  entityId: VisualPage['entityId']
+  pages: readonly VisualPage[]
+}
+```
+
+- [ ] **Step 3: Implement Range fetch, cancellation, and Worker decode**
+
+`MeshPageScheduler` owns one `AbortController` per request and sends `{ type: 'fetch-decode', page, generation }` to `MeshStreamingWorkerClient`. The worker fetches `Range: bytes=start-end`, requires `206`, verifies `Content-Range` and SHA-256, and decodes meshopt/glTF geometry or KTX2 payloads off the main thread. Retargeting increments generation, reprioritizes queued pages, and aborts obsolete requests. Worker responses contain page ID, source bytes, decoded bytes, decode time, and transferable buffers.
+
+- [ ] **Step 4: Implement the fixed page pool and telemetry**
+
+```ts
+export type PageTelemetrySnapshot = {
+  requested: number
+  decoded: number
+  resident: number
+  evicted: number
+  residentBytes: number
+  inFlightBytes: number
+  staleBytes: number
+  cancellationLatencyMs: number
+}
+```
+
+`MeshPagePool` installs decoded pages into fixed slots, pins the visible coarse page and active cross-fade pages, and evicts the least-recently-used unpinned page. Every transition emits exactly one state event. The same scheduler and global byte ceiling cover the relic geometry, relic KTX2 pages, and procedural planet material-refinement pages.
+
+- [ ] **Step 5: Connect pages to `MeshRelic` and planet material**
+
+`MeshRelic` shows the coarse GLB as soon as its page becomes resident. Geometry pages replace named mesh primitives through a `600ms` deterministic cross-fade; KTX2 pages replace the same PBR material slots without changing material identity. `WebGpuPlanet` submits its KTX2/material pages to the same scheduler. A page becomes visual evidence only after `MeshRelic.applyGeometryPage()` or `WebGpuPlanet.applyMaterialPage()` returns a rendered-frame token containing `pageId`, `frameId`, and manifest hash.
+
+- [ ] **Step 6: Write actual-frame continuity and cancellation tests**
+
+```ts
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { runCandidateBFrameSequence } from '../src/candidates/webgpu/CandidateBFrameProbe.ts'
+
+test('recognizable time comes from the rendered coarse page', async () => {
+  const evidence = await runCandidateBFrameSequence('slow-4g')
+  assert.equal(evidence.firstRecognizableFrame.appliedPages.includes('relic-coarse'), true)
+  assert.ok(evidence.firstRecognizableFrame.pixelCoverage > 0)
+})
+
+test('geometry and material refinements change rendered frames without popping', async () => {
+  const evidence = await runCandidateBFrameSequence('current')
+  assert.ok(evidence.appliedKinds.includes('geometry-refinement'))
+  assert.ok(evidence.appliedKinds.includes('material-refinement'))
+  assert.ok(evidence.maxNormalizedFrameDiscontinuity <= 0.12)
+})
+
+test('retargeting cancels visual page work and stabilizes residency', async () => {
+  const evidence = await runCandidateBFrameSequence('midflight-cancel')
+  assert.ok(evidence.cancelLatencyMs <= 500)
+  assert.ok(evidence.staleBytes <= 1_048_576)
+  assert.equal(evidence.finalResidentBytes <= evidence.gpuBudgetBytes, true)
+})
+```
+
+- [ ] **Step 7: Implement the true WebGPU adapter**
+
+Explicitly request a `GPUAdapter` and `GPUDevice`, pass the device into `THREE.WebGPURenderer`, await initialization, and assert `renderer.backend.isWebGPUBackend === true`. Do not import Spark or allow Three's WebGL fallback. `renderScenarioFrame()` advances the page scheduler, applies decoded visual pages, renders once, and returns applied page IDs and telemetry for that exact frame.
+
+- [ ] **Step 8: Run Candidate B visual streaming gates**
+
+```powershell
+node --test spikes/atlas-renderer-decision/tests/webGpuVisualStreaming.test.ts
+node scripts/run-atlas-candidate-b-continuity.mjs --profiles current,slow-4g,midflight-cancel
+npm --prefix spikes/atlas-renderer-decision run build
+```
+
+Expected: tests and build pass; recognizable time is tied to the coarse rendered frame; geometry and KTX2 pages are visibly applied; requested/decoded/resident/evicted counters are non-zero; continuity, cancellation, and memory thresholds pass.
+
+- [ ] **Step 9: Commit Candidate B visual streaming**
+
+```powershell
+git add spikes/atlas-renderer-decision/src/streaming spikes/atlas-renderer-decision/src/candidates/webgpu spikes/atlas-renderer-decision/tests/webGpuVisualStreaming.test.ts scripts/run-atlas-candidate-b-continuity.mjs
+git commit -m "feat: stream Candidate B mesh and material pages"
+```
+
+### Task 7: Implement Candidate A with one explicit Spark update per frame
+
+**Files:**
+- Create: `spikes/atlas-renderer-decision/src/candidates/webgl/SparkWebGlAdapter.ts`
+- Create: `spikes/atlas-renderer-decision/src/candidates/webgl/SparkRelic.ts`
+- Create: `spikes/atlas-renderer-decision/src/candidates/webgl/WebGlPlanet.ts`
+- Create: `spikes/atlas-renderer-decision/src/candidates/webgl/WebGlPost.ts`
+- Create: `spikes/atlas-renderer-decision/src/candidates/webgl/SparkFrameProbe.ts`
+- Create: `spikes/atlas-renderer-decision/tests/webGlSparkSingleUpdate.test.ts`
+
+- [ ] **Step 1: Write the single-update source and runtime tests**
+
+```ts
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+
+import { runSparkScenarioCounterProbe } from '../src/candidates/webgl/SparkFrameProbe.ts'
+
+const adapterSource = readFileSync(
+  new URL('../src/candidates/webgl/SparkWebGlAdapter.ts', import.meta.url), 'utf8',
+)
+
+test('Candidate A disables automatic Spark updates', () => {
+  assert.match(adapterSource, /autoUpdate:\s*false/)
+})
+
+test('one scenario frame performs one awaited Spark update before one render', () => {
+  assert.equal((adapterSource.match(/await this\.spark\.update\(/g) ?? []).length, 1)
+  assert.equal((adapterSource.match(/this\.renderer\.render\(/g) ?? []).length, 1)
+  assert.ok(adapterSource.indexOf('await this.spark.update') < adapterSource.indexOf('this.renderer.render'))
+})
+
+test('the full scenario records exactly one Spark update per frame', async () => {
+  const evidence = await runSparkScenarioCounterProbe()
+  assert.equal(evidence.scenarioFrames, 4_500)
+  assert.equal(evidence.sparkUpdateCalls, 4_500)
+  assert.equal(evidence.maxUpdatesInOneFrame, 1)
+})
+```
+
+- [ ] **Step 2: Verify the missing-adapter failure**
+
+Run: `node --test spikes/atlas-renderer-decision/tests/webGlSparkSingleUpdate.test.ts`
+
+Expected: FAIL with `ENOENT` for `SparkWebGlAdapter.ts`.
+
+- [ ] **Step 3: Implement the unified WebGL2 + Spark adapter**
+
+```ts
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
+const spark = new SparkRenderer({
+  renderer,
+  autoUpdate: false,
+  lodSplatCount: 2_500_000,
+  maxPagedSplats: 16_777_216,
+  numLodFetchers: 3,
+})
+scene.add(spark)
+
+async function renderScenarioFrame(frame: ScenarioFrame) {
+  applyScenarioFrame(frame)
+  const updateStarted = performance.now()
+  await spark.update({ scene, camera })
+  telemetry.recordSparkSortLatency(frame.id, performance.now() - updateStarted)
+  renderer.render(scene, camera)
+  return telemetry.finishRenderedFrame(frame.id)
+}
+```
+
+No animation callback, `onBeforeRender`, telemetry hook, or post-processing pass may call `spark.update()` again. Sort latency starts immediately before and ends immediately after the explicit awaited call; it excludes `renderer.render()` and post-processing.
+
+- [ ] **Step 4: Load the approved paged RAD visual**
+
+```ts
+const relic = new SplatMesh({
+  url: '/splats/navigation-relic.rad',
+  paged: true,
+  raycastable: false,
+  lodScale: 1,
+})
+scene.add(relic)
+```
+
+Verify its hash against Asset Readiness before adding it. Traditional PBR ship, planet sphere/atmosphere, star field, Bloom, and collider remain in the same scene and depth buffer. All gameplay collision uses `navigation-relic-collider.glb`.
+
+- [ ] **Step 5: Implement context loss, disposal, and reinitialization**
+
+Listen for `webglcontextlost`, call `preventDefault()`, stop the scenario loop, dispose relic and Spark, release renderer/scene/listeners, and create a new adapter instance. Recovery must not reuse disposed Spark or page state.
+
+- [ ] **Step 6: Run Candidate A tests and build**
+
+```powershell
+node --test spikes/atlas-renderer-decision/tests/webGlSparkSingleUpdate.test.ts
 node spikes/atlas-renderer-decision/scripts/verify-rad.mjs
 npm --prefix spikes/atlas-renderer-decision run build
 ```
 
-Expected: tests and build pass; `?candidate=webgl2-spark` shows one canvas with correct mesh/splat bidirectional occlusion.
+Expected: tests pass; scenario count is `4,500/4,500`; `maxUpdatesInOneFrame` is `1`; the unified canvas renders approved mesh and splat content with correct occlusion.
 
-- [ ] **Step 7: Commit Candidate A without the builder cache**
-
-```powershell
-git add spikes/atlas-renderer-decision/public/splats spikes/atlas-renderer-decision/src/candidates/webgl spikes/atlas-renderer-decision/scripts/verify-rad.mjs spikes/atlas-renderer-decision/tests/webGlSparkCandidate.test.ts
-git commit -m "feat: add unified WebGL2 Spark spike candidate"
-```
-
-Expected: `.spark-build/` is ignored by the spike-local `.gitignore` and is absent from `git status --short`.
-
-### Task 5: Probe predictive loading and current Spark API sufficiency
-
-**Files:**
-- Create: `spikes/atlas-renderer-decision/src/prefetch/prefetchScenarios.ts`
-- Create: `spikes/atlas-renderer-decision/src/prefetch/SparkCapabilityProbe.ts`
-- Create: `spikes/atlas-renderer-decision/src/prefetch/MeshCapabilityProbe.ts`
-- Create: `spikes/atlas-renderer-decision/src/prefetch/capabilityTypes.ts`
-- Create: `spikes/atlas-renderer-decision/src/server/requestLedger.ts`
-- Modify: `spikes/atlas-renderer-decision/vite.config.ts`
-- Create: `spikes/atlas-renderer-decision/tests/capabilityProbe.test.ts`
-- Create: `scripts/run-atlas-renderer-capability-probe.mjs`
-
-- [ ] **Step 1: Define the capability report and failing tests**
-
-```ts
-export type LoadingCapability = 'confirmed' | 'unsupported' | 'failed'
-
-export type LoadingCapabilityReport = {
-  cameraViewPriority: LoadingCapability
-  targetHeaderPrefetch: LoadingCapability
-  targetRootPrefetch: LoadingCapability
-  velocityCorridorPrefetch: LoadingCapability
-  requestReprioritization: LoadingCapability
-  requestCancellation: LoadingCapability
-  httpRange: LoadingCapability
-  residentPageTelemetry: LoadingCapability
-  requestedPageTelemetry: LoadingCapability
-  decodedPageTelemetry: LoadingCapability
-  evictedPageTelemetry: LoadingCapability
-  globalBudgetControl: LoadingCapability
-}
-```
-
-```ts
-test('Spark capability report never converts an unobserved feature into support', () => {
-  const report = createEmptyCapabilityReport()
-  assert.equal(report.targetHeaderPrefetch, 'unsupported')
-  assert.equal(report.requestCancellation, 'unsupported')
-  assert.equal(report.residentPageTelemetry, 'unsupported')
-  assert.equal(report.globalBudgetControl, 'unsupported')
-})
-
-test('primary Spark selection requires all Atlas-directed loading capabilities', () => {
-  const report = createEmptyCapabilityReport()
-  assert.equal(isSparkPrimaryEnvironmentCapable(report), false)
-})
-```
-
-- [ ] **Step 2: Implement the five navigation-driven scenarios**
-
-`prefetchScenarios.ts` exports deterministic events for:
-
-1. target selection at rest, expecting header, root chunk, collider, and approach corridor requests;
-2. autopilot acceleration, expecting forward corridor requests based on speed, direction, and ETA;
-3. jump charging, expecting target coarse representation, collider, and first orbital ring before relocation;
-4. free flight, expecting frustum plus velocity-vector look-ahead;
-5. target cancellation and retargeting, expecting old requests to be aborted or demoted before one megabyte of stale transfer.
-
-- [ ] **Step 3: Instrument HTTP Range, abort, bytes, and order at the server**
-
-The Vite server plugin records request ID, URL, `Range`, response status, requested byte interval, bytes written, start/end time, client abort, and connection close. It serves `.rad` with `206`, `Content-Range`, `Accept-Ranges: bytes`, and exact content length. `requestLedger.ts` exposes read-only `/__atlas-spike/requests` and reset-only `/__atlas-spike/reset` endpoints.
-
-- [ ] **Step 4: Implement the Spark black-box capability probe**
-
-The probe may use only exports present in the pinned package and observable browser/server behavior. It verifies official camera/foveation priority first. It then attempts target/velocity prefetch, reprioritization, cancellation, page-state telemetry, and a measurable fixed `maxPagedSplats` grant that can coexist under Atlas's combined mesh/texture/RAD budget through documented `SplatMesh`, `SparkRenderer`, `SplatPager`, progress, initialization, update, and disposal surfaces. A capability is `confirmed` only when both an API invocation and request-ledger/resource evidence pass; absence is `unsupported`, and an exception or contract mismatch is `failed`.
-
-Do not patch Spark, reach into minified private fields, or infer support from type names. If a public `SplatPager` object can be injected through `paged`, the probe must still demonstrate request order, abort behavior, and counters under the scripted target changes.
-
-- [ ] **Step 5: Implement the mesh scheduler capability probe**
-
-Candidate B uses explicit `fetch` with `AbortController`, byte-range requests, Worker messages, and an owned request queue. Confirm all five scenarios through the same request ledger and report schema.
-
-- [ ] **Step 6: Run the API sufficiency tests and browser probe**
-
-Run:
+- [ ] **Step 7: Commit Candidate A**
 
 ```powershell
-node --test spikes/atlas-renderer-decision/tests/capabilityProbe.test.ts
-node scripts/run-atlas-renderer-capability-probe.mjs --port 4317
+git add spikes/atlas-renderer-decision/src/candidates/webgl spikes/atlas-renderer-decision/tests/webGlSparkSingleUpdate.test.ts
+git commit -m "feat: add single-update Atlas Spark candidate"
 ```
 
-`run-atlas-renderer-capability-probe.mjs` starts Vite as a hidden child process, waits for `/__atlas-spike/health`, runs both browser probes, and stops the process in `finally`. Expected: unit tests pass; both capability JSON files are written under `output/atlas-renderer-decision/capabilities/`; no Spark capability is marked confirmed without request-ledger evidence; port `4317` is released after success or failure.
-
-- [ ] **Step 7: Commit capability probes**
-
-```powershell
-git add spikes/atlas-renderer-decision/src/prefetch spikes/atlas-renderer-decision/src/server spikes/atlas-renderer-decision/vite.config.ts spikes/atlas-renderer-decision/tests/capabilityProbe.test.ts scripts/run-atlas-renderer-capability-probe.mjs
-git commit -m "test: probe Atlas predictive streaming capabilities"
-```
-
-### Task 6: Add comparable streaming, rendering, recovery, and lifecycle telemetry
+### Task 8: Add Gate R1 rendering, streaming, recovery, and lifecycle telemetry
 
 **Files:**
 - Create: `spikes/atlas-renderer-decision/src/telemetry/metricTypes.ts`
@@ -703,178 +877,263 @@ git commit -m "test: probe Atlas predictive streaming capabilities"
 - Create: `spikes/atlas-renderer-decision/src/telemetry/StreamingTelemetry.ts`
 - Create: `spikes/atlas-renderer-decision/src/telemetry/VisualTelemetry.ts`
 - Create: `spikes/atlas-renderer-decision/src/telemetry/LifecycleTelemetry.ts`
-- Create: `spikes/atlas-renderer-decision/tests/telemetry.test.ts`
+- Create: `spikes/atlas-renderer-decision/tests/r1Telemetry.test.ts`
 
-- [ ] **Step 1: Write the metric-shape test**
+- [ ] **Step 1: Write the complete metric-contract test**
 
 ```ts
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { REQUIRED_METRICS } from '../src/telemetry/metricTypes.ts'
+import { REQUIRED_R1_METRICS } from '../src/telemetry/metricTypes.ts'
 
-test('evidence records every renderer-decision metric', () => {
-  assert.deepEqual(REQUIRED_METRICS, [
-    'frame.cpuMs', 'frame.gpuMs', 'frame.dropped',
-    'stream.recognizableMs', 'stream.residentPages', 'stream.requestedPages',
-    'stream.decodedPages', 'stream.evictedPages', 'stream.bandwidthBytesPerSecond',
-    'stream.staleBytes', 'splat.sortLatencyMs', 'splat.transparentOverdraw',
-    'visual.refinementDiscontinuity', 'visual.blackEdgeLeak', 'visual.occlusionMismatch',
-    'memory.cpuBytes', 'memory.gpuBytes', 'recovery.elapsedMs',
-    'lifecycle.resourceDelta', 'network.cancelLatencyMs',
+test('Gate R1 records comparable frame, visual-page, network, and lifecycle metrics', () => {
+  assert.deepEqual(REQUIRED_R1_METRICS, [
+    'frame.cpuMs', 'frame.gpuMs', 'frame.dropped', 'stream.recognizableMs',
+    'stream.requestedPages', 'stream.decodedPages', 'stream.residentPages', 'stream.evictedPages',
+    'stream.bandwidthBytesPerSecond', 'stream.staleBytes', 'network.cancelLatencyMs',
+    'render.sparkUpdateLatencyMs', 'render.transparentOverdraw', 'visual.refinementDiscontinuity',
+    'visual.blackEdgeLeak', 'visual.occlusionMismatch', 'memory.cpuBytes', 'memory.gpuBytes',
+    'recovery.elapsedMs', 'lifecycle.resourceDelta',
   ])
 })
 ```
 
-- [ ] **Step 2: Implement frame and memory telemetry**
+- [ ] **Step 2: Implement comparable frame and streaming telemetry**
 
-Record CPU and GPU frame distributions, dropped-frame ratio, renderer resources, JS heap when exposed, decoded CPU bytes, GPU pool bytes, and warm-up/steady-state slopes. Candidate A measures Spark update/sort completion around `SparkRenderer.update()` and transparent overdraw through timer queries plus covered-pixel samples. Candidate B records zero for splat-only metrics and still records total transparent atmosphere/Bloom overdraw separately.
+Record CPU/GPU frame distributions and dropped frames. Candidate A records Spark update latency around only its single awaited update. Candidate B records `0` plus backend identity for that field, while its requested/decoded/resident/evicted counts come from pages actually applied to rendered objects. Missing page telemetry fails rather than being inferred.
 
-- [ ] **Step 3: Implement page and network telemetry**
+- [ ] **Step 3: Implement visual continuity, edge, and occlusion probes**
 
-`StreamingTelemetry` consumes the request ledger and candidate adapters. Every second it records resident, requested, decoded, and evicted page counts, bandwidth, in-flight bytes, stale bytes, cache hits, Range response count, and cancellation latency. If Spark exposes no reliable page counter, the value remains absent and the capability gate fails; it is not fabricated from total download bytes.
+At fixed poses, render object-ID/depth evidence for mesh-before-local-environment and local-environment-before-mesh. During refinement, compare aligned consecutive frames outside ship motion masks. Require maximum normalized discontinuity ≤ `0.12`, black-edge leak ≤ `0.005`, and zero bidirectional occlusion mismatches.
 
-- [ ] **Step 4: Implement visual continuity and occlusion probes**
+- [ ] **Step 4: Implement performance and network hard gates**
 
-At fixed camera poses, render object-ID/depth probes for mesh-before-splat and splat-before-mesh arrangements. Count any wrong ordering. During continuous refinement, compare consecutive aligned frames outside moving ship pixels and record the maximum normalized discontinuity. Sample true-black regions outside declared emissive masks to measure edge leak and halo pollution.
+Reference desktop requires median ≥ `60 FPS`, p95 frame time ≤ `18.2ms`; real supported mobile requires median ≥ `30 FPS`, p95 ≤ `36.7ms`; recognizable environment ≤ `2s` current and `5s` slow; Spark update latency p95 ≤ `50ms`; cancellation ≤ `500ms`; stale bytes ≤ `1,048,576`; recovery ≤ `5s`.
 
-- [ ] **Step 5: Implement recovery and lifecycle loops**
+- [ ] **Step 5: Implement lifecycle and long-flight evidence**
 
-Run five mount/unmount cycles, a forced context/device loss, a slow-network route exit during decode, reentry, and a 20-minute uninterrupted free-flight soak with repeated high-speed rolls and retargeting. Capture baseline, one-second soak samples, and final canvas, listener, worker, request, Rapier body, geometry, texture, target, page, and audio counts. Recovery must recreate a new renderer/runtime and restore a safe anchor; it must not reuse disposed state. The soak fails above `5%` steady-state CPU or GPU memory growth after warm-up.
+Run five mount/unmount cycles, forced context/device loss, slow-network route exit during decode, reentry, and a 20-minute free-flight soak with rolls and retargeting. Capture one-second memory/page/request samples. CPU/GPU memory growth after warm-up must stay ≤ `5%`; final canvas, listener, worker, request, Rapier, geometry, texture, target, page, and audio deltas must be zero.
 
 - [ ] **Step 6: Run telemetry tests and commit**
 
-Run: `node --test spikes/atlas-renderer-decision/tests/telemetry.test.ts`
-
-Expected: PASS and the required metric list is exact.
-
 ```powershell
-git add spikes/atlas-renderer-decision/src/telemetry spikes/atlas-renderer-decision/tests/telemetry.test.ts
-git commit -m "test: instrument Atlas renderer decision evidence"
+node --test spikes/atlas-renderer-decision/tests/r1Telemetry.test.ts
+git add spikes/atlas-renderer-decision/src/telemetry spikes/atlas-renderer-decision/tests/r1Telemetry.test.ts
+git commit -m "test: instrument Atlas Gate R1 evidence"
 ```
 
-### Task 7: Execute the desktop, network, and real-mobile comparison matrix
+Expected: the exact metric contract passes and no metric can be omitted by either candidate.
+
+### Task 9: Execute desktop, network, and explicit real-device evidence
 
 **Files:**
-- Create: `scripts/run-atlas-renderer-matrix.mjs`
-- Create: `scripts/verify-atlas-real-mobile-evidence.mjs`
+- Create: `spikes/atlas-renderer-decision/src/mobile/realDeviceEvidence.ts`
 - Create: `spikes/atlas-renderer-decision/src/mobile/RealDeviceRunner.ts`
 - Create: `spikes/atlas-renderer-decision/src/mobile/realDevicePanel.ts`
+- Create: `spikes/atlas-renderer-decision/src/mobile/ResumableEvidenceUpload.ts`
+- Create: `spikes/atlas-renderer-decision/tests/realDeviceEvidence.test.ts`
+- Create: `spikes/atlas-renderer-decision/tests/fixtures/passing-real-device-evidence.json`
+- Create: `scripts/run-atlas-renderer-r1.mjs`
+- Create: `scripts/verify-atlas-real-mobile-evidence.mjs`
+- Create: `docs/atlas-renderer-decision/gate-r1-summary.schema.json`
+- Create: `docs/atlas-renderer-decision/gate-r1-summary.json`
 - Create: `docs/atlas-renderer-decision/review-matrix.md`
 - Modify: `package.json`
 
-- [ ] **Step 1: Add root commands without adding a production Spark dependency**
+- [ ] **Step 1: Write the explicit-device and integrity tests**
 
-```json
-"spike:atlas-renderers": "node scripts/run-atlas-renderer-matrix.mjs",
-"verify:atlas-renderer-mobile": "node scripts/verify-atlas-real-mobile-evidence.mjs"
+```ts
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+
+const panelSource = readFileSync(new URL('../src/mobile/realDevicePanel.ts', import.meta.url), 'utf8')
+const evidence = JSON.parse(readFileSync(
+  new URL('./fixtures/passing-real-device-evidence.json', import.meta.url), 'utf8',
+))
+
+test('real-device evidence uses an operator-entered stable ID, not a fingerprint', () => {
+  assert.match(panelSource, /data-test-device-id/)
+  assert.doesNotMatch(panelSource, /fingerprint|canvasHash|audioHash|deviceIdFromEntropy/)
+})
+
+test('both candidates require route, soak, recovery, metadata, and integrity evidence', () => {
+  for (const candidate of ['webgl2-spark', 'webgpu-mesh']) {
+    const run = evidence.candidates[candidate]
+    assert.equal(run.testDeviceId, 'atlas-test-phone-01')
+    assert.equal(run.route.durationSeconds, 75)
+    assert.equal(run.soak.durationSeconds, 1_200)
+    assert.equal(run.recovery.passed, true)
+    assert.match(run.integrity.sha256, /^[a-f0-9]{64}$/)
+    assert.equal(run.integrity.localSignatureVerified, true)
+  }
+})
 ```
 
-The root dependency lists remain unchanged. Both commands install/run only the isolated spike package.
+- [ ] **Step 2: Define the complete real-device record**
 
-- [ ] **Step 2: Implement the managed desktop and emulated-mobile runner**
-
-For each candidate and network profile (`current`, `slow-4g`, `midflight-cancel`), start one Vite server, run the exact 75-second recording, capture the seven fixed timestamps, record JSON/trace/video, force recovery, execute five route lifecycle loops, and stop the server independently. On the reference desktop, also run the 20-minute free-flight soak from Task 6. Reject console errors, multiple canvases, missing metrics, different input hashes, different collider hashes, different capture timestamps, or soak memory growth above `5%`.
-
-- [ ] **Step 3: Implement the real-device capture route**
-
-`RealDeviceRunner` presents candidate, device metadata, thermal warm-up countdown, 75-second run, 20-minute free-flight soak, recovery run, and upload status. A real phone on the same network opens:
-
-```text
-http://<host-ip>:4317/?realDevice=1&candidate=webgl2-spark
-http://<host-ip>:4317/?realDevice=1&candidate=webgpu-mesh
+```ts
+export type RealDeviceEvidence = {
+  testDeviceId: string
+  candidate: 'webgl2-spark' | 'webgpu-mesh'
+  browser: { name: string; version: string }
+  gpu: { vendor: string; model: string; source: 'web-api' | 'operator-attestation' }
+  warmup: { durationSeconds: 180; completed: boolean }
+  charging: { source: 'battery-api' | 'operator-attestation'; initial: boolean; final: boolean }
+  visibility: { hiddenSampleCount: number; totalSampleCount: number }
+  route: { durationSeconds: 75; inputSha256: string; metricsSha256: string }
+  soak: { durationSeconds: 1_200; metricsSha256: string }
+  recovery: { passed: boolean; elapsedMs: number }
+  upload: { sessionId: string; receivedChunks: number; totalChunks: number; resumed: boolean }
+  integrity: { sha256: string; localSignature: string; localSignatureVerified: boolean }
+}
 ```
 
-Each completed run posts signed evidence to `/__atlas-spike/real-device`, producing one immutable JSON and capture set per candidate under `output/atlas-renderer-decision/real-mobile/`.
+- [ ] **Step 3: Implement operator-entered device identity and metadata capture**
 
-- [ ] **Step 4: Verify real-device evidence**
+`realDevicePanel` requires a stable ID matching `^[a-z0-9][a-z0-9-]{2,31}$`; the operator uses the same ID for both candidates. It records foreground visibility once per second, a `180s` warm-up, charging state, browser name/version, and GPU vendor/model. It never derives identity from fingerprinting; unavailable GPU or battery APIs require explicit operator attestation in the evidence.
 
-`verify-atlas-real-mobile-evidence.mjs` requires distinct candidate IDs, the same physical device fingerprint, foreground visibility for the full recorded route and 20-minute soak, no charging-state change, route and soak durations, frame distributions, one-second memory/page/network samples, context recovery, and seven route captures. It fails if either candidate is represented only by Playwright emulation or if steady-state mobile CPU/GPU memory grows above `5%`.
+- [ ] **Step 4: Implement resumable upload and local integrity signing**
 
-- [ ] **Step 5: Complete the human review matrix**
+Canonicalize each evidence JSON, compute SHA-256 in the browser, upload fixed numbered chunks under an idempotent `sessionId`, query received chunk indexes after interruption, and resume only missing chunks. The local runner recomputes SHA-256 and signs the canonical digest with its local Ed25519 key; the public key, signature, and verification result are stored beside the evidence. Interrupted upload must resume without rerunning a completed route or soak.
 
-For both candidates, reviewers score ship PBR credibility, station/relic detail, continuous coarse-to-fine refinement, fast-roll stability, black-edge cleanliness, mesh/splat or mesh/mesh occlusion, atmosphere, Bloom, dynamic lighting response, motion feedback, overall scene coherence, and Bruno-level finish. Every hard visual field is pass/fail; comments cite capture filenames and timestamps.
+- [ ] **Step 5: Run both candidates on the same real device**
 
-- [ ] **Step 6: Run the full matrix**
+The device opens each candidate URL with the operator-entered ID. Each candidate independently completes `180s` warm-up, the exact 75-second route, 20-minute soak, forced recovery, and signed resumable upload. Any hidden foreground sample, charging-state change, incomplete upload, missing metadata, failed recovery, or missing candidate fails real-device evidence.
 
-Run:
+- [ ] **Step 6: Implement the managed R1 matrix**
+
+`run-atlas-renderer-r1.mjs` runs both candidates under current, slow-4g, and midflight-cancel profiles; verifies approved asset/input/collider hashes; captures seven fixed frames; runs recovery, five lifecycle cycles, desktop soak, and real-device evidence verification; and stops every server in `finally`.
+
+It writes `gate-r1-summary.json` with `status`, both candidate evidence hashes, approved asset-manifest hash, input/collider hashes, `bothCandidatesHaveVisualStreamingEvidence`, `bothCandidatesHaveRealDeviceEvidence`, hard-gate failures, review-matrix hash, and evidence commit. The schema rejects unrecognized fields and requires both booleans to be `true` when status is `passed`.
+
+- [ ] **Step 7: Complete the human comparison matrix**
+
+`review-matrix.md` records pass/fail for ship PBR, common-source relic parity, actual coarse-to-fine refinement, rapid-roll stability, black edges, mesh/environment occlusion, atmosphere, Bloom, lighting, motion feedback, and Bruno-level finish. Comments cite immutable capture and evidence hashes.
+
+- [ ] **Step 8: Run and commit the full Gate R1 matrix**
 
 ```powershell
-npm run spike:atlas-renderers
-npm run verify:atlas-renderer-mobile
+node --test spikes/atlas-renderer-decision/tests/realDeviceEvidence.test.ts
+node scripts/run-atlas-renderer-r1.mjs
+node scripts/verify-atlas-real-mobile-evidence.mjs
+git add package.json spikes/atlas-renderer-decision/src/mobile spikes/atlas-renderer-decision/tests/realDeviceEvidence.test.ts scripts/run-atlas-renderer-r1.mjs scripts/verify-atlas-real-mobile-evidence.mjs docs/atlas-renderer-decision/gate-r1-summary.schema.json docs/atlas-renderer-decision/gate-r1-summary.json docs/atlas-renderer-decision/review-matrix.md
+git commit -m "test: complete Atlas Gate R1 comparison evidence"
 ```
 
-Expected: both commands exit `0`; each candidate has desktop, network, cancellation, recovery, lifecycle, and real-device evidence; no production source file changed.
+Expected: both candidates have desktop/network/recovery/lifecycle and same-device real-mobile evidence; missing either candidate exits non-zero.
 
-- [ ] **Step 7: Commit runner and review structure**
-
-```powershell
-git add package.json scripts/run-atlas-renderer-matrix.mjs scripts/verify-atlas-real-mobile-evidence.mjs spikes/atlas-renderer-decision/src/mobile docs/atlas-renderer-decision/review-matrix.md
-git commit -m "test: add Atlas renderer comparison matrix"
-```
-
-### Task 8: Record and enforce the renderer lock
+### Task 10: Record user confirmation and enforce the renderer decision
 
 **Files:**
-- Create: `scripts/decide-atlas-renderer.mjs`
-- Create: `scripts/verify-atlas-renderer-decision.mjs`
+- Create: `docs/atlas-renderer-decision/environment-language-recommendation.json`
+- Create: `docs/atlas-renderer-decision/environment-language-confirmation.schema.json`
+- Create: `docs/atlas-renderer-decision/environment-language-confirmation.json`
+- Create: `docs/atlas-renderer-decision/renderer-decision.schema.json`
 - Create: `docs/atlas-renderer-decision/renderer-decision.json`
 - Create: `docs/atlas-renderer-decision/renderer-decision.md`
+- Create: `scripts/record-atlas-environment-confirmation.mjs`
+- Create: `scripts/decide-atlas-renderer.mjs`
+- Create: `scripts/verify-atlas-renderer-decision.mjs`
 - Modify: `docs/superpowers/plans/2026-07-15-atlas-deep-space-roadmap.md`
 
-- [ ] **Step 1: Write the failing decision-verifier test**
+- [ ] **Step 1: Write the recommendation without treating it as confirmation**
 
-The verifier rejects missing evidence, `status: blocked`, an unknown candidate, mismatched input/collider hashes, missing real-mobile evidence, failed hard gates, missing Spark API capabilities for a primary environment decision, a second production backend, or `@sparkjsdev/spark` in the root package when WebGPU is selected.
+```json
+{
+  "version": 1,
+  "recommended": "accent",
+  "reason": "First release uses 3DGS only for sparse local environments; complete planets and gameplay entities remain mesh/shader content.",
+  "mayGenerateDecision": false
+}
+```
+
+- [ ] **Step 2: Request and record explicit user confirmation**
+
+Pause execution and present the recommendation plus R0, Asset Gate, and R1 evidence hashes to the user. After the user explicitly chooses `accent` or `primary`, run the matching command; do not run either command before the user responds:
+
+```powershell
+node scripts/record-atlas-environment-confirmation.mjs --value accent --context output/atlas-renderer-decision/decision-context.json --output docs/atlas-renderer-decision/environment-language-confirmation.json
+```
+
+or:
+
+```powershell
+node scripts/record-atlas-environment-confirmation.mjs --value primary --context output/atlas-renderer-decision/decision-context.json --output docs/atlas-renderer-decision/environment-language-confirmation.json
+```
+
+The recorder validates the enum, hashes the exact displayed context, sets `confirmedBy: 'user'`, and captures `new Date().toISOString()` at invocation. The verifier rejects missing hashes, `confirmedBy: 'agent'`, or a context hash that differs from the evidence shown to the user. The execution agent must not infer confirmation from this plan or the recommendation file.
+
+```js
+import { createHash } from 'node:crypto'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { parseArgs } from 'node:util'
+
+const { values } = parseArgs({
+  options: {
+    value: { type: 'string' }, context: { type: 'string' }, output: { type: 'string' },
+  },
+})
+if (!['accent', 'primary'].includes(values.value ?? '')) throw new Error('environment-language-invalid')
+if (!values.context || !values.output) throw new Error('confirmation-path-missing')
+const context = readFileSync(values.context)
+const confirmation = {
+  version: 1,
+  value: values.value,
+  confirmedBy: 'user',
+  confirmedAt: new Date().toISOString(),
+  decisionContextSha256: createHash('sha256').update(context).digest('hex'),
+}
+writeFileSync(values.output, `${JSON.stringify(confirmation, null, 2)}\n`, 'utf8')
+```
+
+- [ ] **Step 3: Write the failing decision-verifier test**
+
+The verifier rejects: Gate R0 not passed; Asset Readiness not passed; public probe assets in the final set; Gate R1 not passed; either candidate lacking actual visual streaming or real-device evidence; unapproved asset/input/collider hashes; missing or agent-authored environment confirmation; failed hard gates; multiple production backends; dual canvas; or root Spark dependency when `webgpu-mesh` is selected.
 
 Run: `node scripts/verify-atlas-renderer-decision.mjs`
 
-Expected: FAIL because `renderer-decision.json` does not exist.
+Expected: FAIL until the confirmation and decision artifacts exist.
 
-- [ ] **Step 2: Generate the decision from evidence**
-
-Run:
+- [ ] **Step 4: Generate the decision from verified evidence and confirmation**
 
 ```powershell
-node scripts/decide-atlas-renderer.mjs --environment-language accent --evidence output/atlas-renderer-decision
+node scripts/decide-atlas-renderer.mjs --r0 docs/atlas-renderer-decision/gate-r0-capabilities.json --assets docs/atlas-renderer-decision/asset-readiness.json --r1 docs/atlas-renderer-decision/gate-r1-summary.json --confirmation docs/atlas-renderer-decision/environment-language-confirmation.json
 ```
 
-Use `--environment-language primary` only when the approved Atlas art direction makes navigation stations, relics, and future surface worlds the main environmental language. The script calls `evaluateRendererDecision`, validates the schema, writes both decision files, and never changes quality settings.
+For confirmed `accent`, select `webgpu-mesh` only if it passes all hard gates. For confirmed `primary`, select `webgl2-spark` only if it passes all hard gates and every Gate R0 capability. Otherwise write `status: blocked`; do not select a lower-quality scene or an unconfirmed alternative.
 
-- [ ] **Step 3: Apply the explicit convergence rule**
-
-- If the environment language is `accent` and Candidate B passes, select `webgpu-mesh`; Spark remains absent from production dependencies and may be reconsidered only through another evidence gate.
-- If the environment language is `primary`, Candidate A passes every hard gate, and all six Spark API capabilities are confirmed, select `webgl2-spark`; production uses one unified WebGL2 renderer.
-- If the intended candidate fails, write `status: blocked`; do not select the other candidate unless it independently matches the declared environment language and passes its full quality gate.
-
-- [ ] **Step 4: Update the roadmap lock record**
-
-Replace the roadmap's pending-gate marker with the selected candidate, decision artifact link, evidence commit, and date. Do not paste experimental adapter code into the roadmap.
-
-- [ ] **Step 5: Run the final spike gate**
-
-Run:
+- [ ] **Step 5: Verify the final renderer lock**
 
 ```powershell
+node scripts/verify-atlas-renderer-r0.mjs
+node scripts/verify-atlas-renderer-assets.mjs
+node scripts/verify-atlas-real-mobile-evidence.mjs
 node scripts/verify-atlas-renderer-decision.mjs
 npm --prefix spikes/atlas-renderer-decision test
 npm --prefix spikes/atlas-renderer-decision run build
 git diff --check
 ```
 
-Expected: all commands exit `0`; one selected production backend is recorded; the root package does not contain Spark when `webgpu-mesh` is selected. A `webgl2-spark` selection authorizes Plan 01 to add the pinned dependency but does not add it during the spike.
+Expected: all commands exit `0`; exactly one backend is selected; the decision cites R0, Asset Gate, R1, real-device, user-confirmation, and evidence hashes.
 
-- [ ] **Step 6: Commit the evidence-backed renderer decision**
+- [ ] **Step 6: Update the roadmap lock record**
+
+Replace the pending decision marker with the selected backend, decision hash, confirmation hash, evidence commit, and date. Do not copy experimental adapters into production or the roadmap.
+
+- [ ] **Step 7: Commit the evidence-backed decision**
 
 ```powershell
 git add docs/atlas-renderer-decision docs/superpowers/plans/2026-07-15-atlas-deep-space-roadmap.md scripts/decide-atlas-renderer.mjs scripts/verify-atlas-renderer-decision.mjs
-git commit -m "docs: lock Atlas renderer from measured evidence"
+git commit -m "docs: lock Atlas renderer after R0 assets and R1"
 ```
 
 ## Official references
 
-- [World Labs: Streaming 3DGS worlds on the web](https://www.worldlabs.ai/blog/spark-2.0)
-- [Spark repository](https://github.com/sparkjsdev/spark/)
-- [Spark LoD getting started](https://sparkjs.dev/docs/lod-getting-started/)
 - [SparkRenderer API](https://sparkjs.dev/docs/spark-renderer/)
+- [Spark LoD getting started](https://sparkjs.dev/docs/lod-getting-started/)
 - [Spark performance tuning](https://sparkjs.dev/docs/performance/)
-- [World Labs ICARE case study](https://www.worldlabs.ai/case-studies/icare)
+- [Spark repository](https://github.com/sparkjsdev/spark/)
+- [World Labs Spark 2.0 technical deep dive](https://www.worldlabs.ai/blog/spark-2.0)
+- [World Labs ICARE hybrid case study](https://www.worldlabs.ai/case-studies/icare)
