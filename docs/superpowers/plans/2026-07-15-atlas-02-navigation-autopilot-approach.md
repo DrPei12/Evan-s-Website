@@ -4,9 +4,9 @@
 
 **Goal:** Make one representative planet target reachable through manual flight, interruptible autopilot, star-map navigation, safe jump, non-destructive approach protection, and recoverable session state.
 
-**Architecture:** Keep navigation policy renderer-independent and deterministic. `NavigationSystem` translates pure autopilot/approach decisions into FlightSystem commands; React consumes a bounded snapshot and never mutates runtime objects. World-origin shifts and jump relocation happen at explicit safe frame boundaries.
+**Architecture:** Keep navigation and predictive-loading policy renderer-independent and deterministic. `NavigationSystem` translates pure autopilot/approach decisions into FlightSystem commands and prefetch directives into the global `StreamingScheduler`; React consumes a bounded snapshot and never mutates runtime objects. World-origin shifts, request reprioritization, and jump relocation happen at explicit safe frame boundaries.
 
-**Tech Stack:** TypeScript pure state machines, Three.js/Rapier adapters, React HUD, sessionStorage, Node tests, Playwright
+**Tech Stack:** TypeScript pure state machines, renderer-neutral streaming scheduler, Three.js/Rapier adapters, Worker cancellation, React HUD, sessionStorage, Node tests, Playwright
 
 ---
 
@@ -401,7 +401,198 @@ git add src/components/knowledge-space/runtime src/lib/knowledge-space tests/kno
 git commit -m "feat: connect Atlas autopilot and approach safety"
 ```
 
-### Task 5: Add the pull-out star map
+### Task 5: Add target-aware and velocity-aware predictive loading
+
+**Files:**
+- Create: `src/lib/knowledge-space/prefetchPolicy.ts`
+- Create: `tests/knowledgeSpacePrefetchPolicy.test.ts`
+- Modify: `src/components/knowledge-space/runtime/navigation/NavigationSystem.ts`
+- Modify: `src/components/knowledge-space/runtime/streaming/StreamingScheduler.ts`
+- Modify: `src/components/knowledge-space/runtime/SpaceRuntime.ts`
+
+- [ ] **Step 1: Write the failing prefetch-policy tests**
+
+```ts
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { buildPrefetchPlan } from '../src/lib/knowledge-space/prefetchPolicy.ts'
+
+test('target selection immediately requests identity, coarse visual, collider, and approach corridor', () => {
+  const plan = buildPrefetchPlan({
+    generation: 2, mode: 'targeted', targetId: 'ai-research', speed: 0, etaSeconds: 90,
+    velocityAlignment: 0, jumpPhase: 'idle', cameraFrustumIds: ['atlas-navigation-station'], velocityCorridorIds: [],
+  })
+  assert.deepEqual(plan.directives[0], {
+    entityId: 'ai-research', generation: 2, reason: 'selected-target',
+    resources: ['header', 'root', 'coarse-visual', 'collider', 'approach-corridor'], priorityBoost: 3,
+  })
+})
+
+test('autopilot look-ahead grows from speed and ETA while remaining bounded', () => {
+  const plan = buildPrefetchPlan({
+    generation: 3, mode: 'autopilot', targetId: 'ai-research', speed: 120, etaSeconds: 14,
+    velocityAlignment: 0.95, jumpPhase: 'idle', cameraFrustumIds: ['ai-research'], velocityCorridorIds: ['ai-research'],
+  })
+  assert.equal(plan.lookAheadDistance, 1_500)
+  assert.ok(plan.directives.some((directive) => directive.reason === 'velocity-corridor'))
+})
+
+test('jump blocks relocation until coarse visual, collider, and first orbital ring are resident', () => {
+  const plan = buildPrefetchPlan({
+    generation: 4, mode: 'autopilot', targetId: 'rag', speed: 0, etaSeconds: 2,
+    velocityAlignment: 1, jumpPhase: 'charging', cameraFrustumIds: [], velocityCorridorIds: ['rag'],
+  })
+  assert.deepEqual(plan.jumpReadiness, ['coarse-visual', 'collider', 'first-orbit-ring'])
+})
+
+test('free flight combines frustum and velocity prediction without inventing a target', () => {
+  const plan = buildPrefetchPlan({
+    generation: 5, mode: 'free', speed: 80, etaSeconds: Infinity,
+    velocityAlignment: 1, jumpPhase: 'idle', cameraFrustumIds: ['atlas-navigation-station'], velocityCorridorIds: ['ai-agents'],
+  })
+  assert.equal(plan.directives.some((directive) => directive.reason === 'selected-target'), false)
+  assert.ok(plan.directives.some((directive) => directive.reason === 'camera-frustum'))
+  assert.ok(plan.directives.some((directive) => directive.reason === 'velocity-corridor'))
+})
+```
+
+- [ ] **Step 2: Verify the missing policy failure**
+
+Run: `node --test tests/knowledgeSpacePrefetchPolicy.test.ts`
+
+Expected: FAIL with `ERR_MODULE_NOT_FOUND`.
+
+- [ ] **Step 3: Define the renderer-neutral plan types**
+
+```ts
+import type { SpaceEntityId, SpacePlanetId } from './entityDefinitions.ts'
+
+export type PrefetchResource = 'header' | 'root' | 'coarse-visual' | 'collider' | 'approach-corridor' | 'first-orbit-ring' | 'fine-visual'
+export type PrefetchReason = 'selected-target' | 'autopilot-eta' | 'velocity-corridor' | 'jump-readiness' | 'camera-frustum'
+
+export type PrefetchDirective = {
+  entityId: SpaceEntityId
+  generation: number
+  reason: PrefetchReason
+  resources: readonly PrefetchResource[]
+  priorityBoost: number
+}
+
+export type PrefetchContext = {
+  generation: number
+  mode: 'free' | 'targeted' | 'autopilot'
+  targetId?: SpacePlanetId
+  speed: number
+  etaSeconds: number
+  velocityAlignment: number
+  jumpPhase: 'idle' | 'charging' | 'obscured' | 'relocating' | 'cooldown'
+  cameraFrustumIds: readonly SpaceEntityId[]
+  velocityCorridorIds: readonly SpaceEntityId[]
+}
+
+export type PrefetchPlan = {
+  generation: number
+  lookAheadDistance: number
+  directives: readonly PrefetchDirective[]
+  jumpReadiness: readonly PrefetchResource[]
+}
+```
+
+- [ ] **Step 4: Implement the deterministic policy**
+
+`buildPrefetchPlan()` uses the camera/frustum broad phase and velocity-swept corridor IDs supplied by the renderer-neutral spatial index:
+
+```ts
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
+const JUMP_ACTIVE = new Set<PrefetchContext['jumpPhase']>(['charging', 'obscured', 'relocating'])
+
+export function buildPrefetchPlan(context: PrefetchContext): PrefetchPlan {
+  const lookAheadDistance = Number.isFinite(context.etaSeconds)
+    ? clamp(context.speed * Math.min(context.etaSeconds, 15), 100, 1_500)
+    : clamp(context.speed * 8, 100, 1_500)
+  const candidates: PrefetchDirective[] = []
+  const add = (
+    entityId: SpaceEntityId,
+    reason: PrefetchReason,
+    resources: readonly PrefetchResource[],
+    priorityBoost: number,
+  ) => candidates.push({ entityId, generation: context.generation, reason, resources, priorityBoost })
+
+  if (context.targetId) {
+    add(context.targetId, 'selected-target',
+      ['header', 'root', 'coarse-visual', 'collider', 'approach-corridor'], 3)
+  }
+  if (context.mode === 'autopilot' && context.targetId) {
+    add(context.targetId, 'autopilot-eta', ['approach-corridor', 'fine-visual'], 2.5)
+  }
+  for (const entityId of context.velocityCorridorIds) {
+    const alignmentBoost = 1.5 + clamp(context.velocityAlignment, 0, 1) * 0.5
+    add(entityId, 'velocity-corridor', ['root', 'coarse-visual', 'collider'], alignmentBoost)
+  }
+  if (context.targetId && JUMP_ACTIVE.has(context.jumpPhase)) {
+    add(context.targetId, 'jump-readiness', ['coarse-visual', 'collider', 'first-orbit-ring'], 4)
+  }
+  for (const entityId of context.cameraFrustumIds) {
+    add(entityId, 'camera-frustum', ['header', 'root', 'coarse-visual'], 1)
+  }
+
+  const winner = new Map<string, { directive: PrefetchDirective; resource: PrefetchResource }>()
+  for (const directive of candidates) {
+    for (const resource of directive.resources) {
+      const key = `${directive.entityId}:${resource}`
+      const previous = winner.get(key)
+      if (!previous || directive.priorityBoost > previous.directive.priorityBoost) {
+        winner.set(key, { directive, resource })
+      }
+    }
+  }
+  const grouped = new Map<string, PrefetchDirective>()
+  for (const { directive, resource } of winner.values()) {
+    const key = `${directive.entityId}:${directive.reason}:${directive.priorityBoost}`
+    const previous = grouped.get(key)
+    grouped.set(key, previous
+      ? { ...previous, resources: [...previous.resources, resource] }
+      : { ...directive, resources: [resource] })
+  }
+  return {
+    generation: context.generation,
+    lookAheadDistance,
+    directives: [...grouped.values()].sort((a, b) => b.priorityBoost - a.priorityBoost),
+    jumpReadiness: JUMP_ACTIVE.has(context.jumpPhase)
+      ? ['coarse-visual', 'collider', 'first-orbit-ring']
+      : [],
+  }
+}
+```
+
+- [ ] **Step 5: Connect selection, autopilot, jump, and free-flight updates**
+
+`NavigationSystem` increments a monotonic `prefetchGeneration` whenever target or navigation mode changes. It builds a plan on meaningful camera/velocity/ETA changes and calls `StreamingScheduler.applyPrefetchPlan(plan)`. The scheduler reprioritizes queued pages and sends cancel messages for older-generation requests that are neither resident nor shared by the new plan. It never imports Spark; the Gate-R-selected residency adapter performs backend-specific work.
+
+- [ ] **Step 6: Enforce jump readiness**
+
+Before `WorldOriginSystem` accepts relocation, query `StreamingScheduler.areResident(targetId, ['coarse-visual', 'collider', 'first-orbit-ring'])`. While false, remain `charging`, publish progress, and allow cancellation. On cancellation, increment generation and abort/demote the target request group before returning manual control.
+
+- [ ] **Step 7: Run policy and navigation tests**
+
+Run:
+
+```powershell
+node --test tests/knowledgeSpacePrefetchPolicy.test.ts tests/knowledgeSpaceNavigationContracts.test.ts
+npm run lint
+```
+
+Expected: all tests pass and lint reports zero warnings.
+
+- [ ] **Step 8: Commit predictive loading**
+
+```powershell
+git add src/lib/knowledge-space/prefetchPolicy.ts src/components/knowledge-space/runtime/navigation/NavigationSystem.ts src/components/knowledge-space/runtime/streaming/StreamingScheduler.ts src/components/knowledge-space/runtime/SpaceRuntime.ts tests/knowledgeSpacePrefetchPolicy.test.ts
+git commit -m "feat: add navigation-aware Atlas prefetch"
+```
+
+### Task 6: Add the pull-out star map
 
 **Files:**
 - Create: `src/components/knowledge-space/StarMapPanel.tsx`
@@ -458,7 +649,7 @@ git add src/components/knowledge-space tests/knowledgeSpaceStarMap.test.ts
 git commit -m "feat: add the Atlas star map"
 ```
 
-### Task 6: Add safe jump, floating origin, and session recovery
+### Task 7: Add safe jump, floating origin, and session recovery
 
 **Files:**
 - Create: `src/components/knowledge-space/runtime/world/WorldOriginSystem.ts`
@@ -510,7 +701,7 @@ Use sessionStorage key `atlas-space-session-v1`. Validate every ID against `SPAC
 
 - [ ] **Step 4: Implement jump as a guarded state machine**
 
-Jump states are `idle → charging → obscured → relocating → cooldown`. Reject jump without a target, inside a safety radius, or while another transition runs. During `relocating`, place the ship at `target.position + safeApproachOffset`, reset linear/angular velocity, apply the matching origin shift, then restore control after the obscuring effect reaches full opacity.
+Jump states are `idle → charging → obscured → relocating → cooldown`. Reject jump without a target, inside a safety radius, or while another transition runs. `charging` cannot advance until `StreamingScheduler` reports the selected target's coarse visual, collider, and first orbital ring resident. During `relocating`, place the ship at `target.position + safeApproachOffset`, reset linear/angular velocity, apply the matching origin shift, then restore control after the obscuring effect reaches full opacity. Cancellation increments the prefetch generation before clearing jump state.
 
 - [ ] **Step 5: Run tests and commit**
 
@@ -528,7 +719,7 @@ git add src/components/knowledge-space/runtime src/lib/knowledge-space tests/kno
 git commit -m "feat: add Atlas jump and safe session recovery"
 ```
 
-### Task 7: Verify navigation in the browser
+### Task 8: Verify navigation and predictive loading in the browser
 
 **Files:**
 - Create: `scripts/verify-atlas-navigation.mjs`
@@ -551,8 +742,13 @@ Use debug snapshots to verify:
 5. Jump rejects inside a safety radius and succeeds in open space.
 6. High-speed approach reduces closing speed without a respawn.
 7. Refresh restores the latest safe anchor with controlled velocity.
+8. Target selection requests header/root/coarse/collider before fine pages.
+9. Autopilot raises pages along the velocity/ETA corridor above off-route pages.
+10. Jump relocation waits for its three readiness resources.
+11. Free flight combines frustum and velocity-vector prediction.
+12. Retargeting reprioritizes the new destination, cancels stale requests within `500ms`, and transfers no more than `1_048_576` stale bytes.
 
-Fail on console errors and capture `target-lock.png`, `star-map.png`, `approach-braking.png`, and `near-orbit-hold.png`.
+Run request-order scenarios under current network, slow network, and mid-download target cancellation. Read `streamingSnapshot()` for requested/decoded/resident/evicted pages, bandwidth, stale bytes, and cancel latency. Fail on console errors and capture `target-lock.png`, `star-map.png`, `approach-braking.png`, and `near-orbit-hold.png`.
 
 - [ ] **Step 3: Measure nearest-target travel**
 

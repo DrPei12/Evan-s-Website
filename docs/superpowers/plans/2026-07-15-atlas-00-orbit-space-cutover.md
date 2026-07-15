@@ -766,7 +766,17 @@ rg --files src/components/knowledge-worlds src/lib/knowledge-worlds
 
 Expected: first command has no output; second still lists legacy files pending Plan 04.
 
-- [ ] **Step 3: Record the phase checkpoint**
+- [ ] **Step 3: Confirm Orbit Hub is independent of the pending renderer decision**
+
+Run:
+
+```powershell
+rg -n '@sparkjsdev/spark|three/webgpu|knowledge-space/runtime' src/app/knowledge/page.tsx src/components/knowledge-atlas
+```
+
+Expected: no output and exit code `1`. Orbit Hub keeps its own scene, scale, camera, and lifecycle; it passes only semantic launch intent to the black Space route shell.
+
+- [ ] **Step 4: Record the phase checkpoint**
 
 ```powershell
 git status --short

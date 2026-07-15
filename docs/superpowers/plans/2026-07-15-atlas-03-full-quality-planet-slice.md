@@ -4,9 +4,11 @@
 
 **Goal:** Deliver one complete AI Research planet approach from remote pixel through near orbit, with authored geology, atmosphere, lighting, audio, explicit entry handoff, measured performance, and Bruno-level human visual approval.
 
-**Architecture:** Drive visual state from projected size and distance, not route-specific timers. `PlanetRenderer` owns point, sphere, atmosphere/cloud, and near-orbit layers behind a stable entity ID; `LODStreamingSystem` preloads the next layer and releases obsolete heavy assets without switching to a separate low-quality scene.
+**Architecture:** Keep the planet itself as point → sphere mesh → atmosphere/cloud mesh → near-orbit mesh under every renderer decision. Semantic bands follow projected size, while pages inside each band refine continuously from screen contribution, view center, flight direction, target state, ETA, and the shared global budget; local `.RAD` environments never replace the complete planet sphere.
 
-**Tech Stack:** Three.js WebGPURenderer, TSL/node materials, glTF/KTX2, Web Audio, React HUD, Node tests, Playwright screenshots, browser performance telemetry
+**Tech Stack:** Gate-R-selected Three.js renderer, TSL node materials or WebGL shader/material equivalents, glTF/KTX2, shared page scheduler, Web Audio, React HUD, Node tests, Playwright screenshots, browser performance/streaming telemetry
+
+**Scope boundary:** This phase delivers the B-level orbital experience. A later C-level AI Research surface is a separately routed 3DGS world with a mesh gameplay/collision layer and its own evidence gate; it is not implemented here and can never replace this orbital sphere, atmosphere, or near-orbit representation.
 
 ---
 
@@ -25,6 +27,7 @@ import test from 'node:test'
 
 import { selectPlanetLod } from '../src/lib/knowledge-space/planetLod.ts'
 import { PLANET_VISUAL_PROFILES } from '../src/lib/knowledge-space/planetVisualProfiles.ts'
+import { REPRESENTATION_POLICY } from '../src/lib/knowledge-space/representationPolicy.ts'
 
 test('AI Research profile declares every approved visual layer', () => {
   const profile = PLANET_VISUAL_PROFILES['ai-research']!
@@ -45,6 +48,14 @@ test('planet LOD follows projected diameter', () => {
 test('LOD hysteresis prevents boundary flicker', () => {
   assert.equal(selectPlanetLod({ projectedDiameter: 78, previous: 'atmosphere' }), 'atmosphere')
   assert.equal(selectPlanetLod({ projectedDiameter: 78, previous: 'sphere' }), 'sphere')
+})
+
+test('planet profiles remain mesh/material assets under every renderer decision', () => {
+  assert.equal(REPRESENTATION_POLICY.planet, 'planetary-mesh')
+  assert.equal(REPRESENTATION_POLICY.futureCLevelSurface, 'separate-3dgs-world-plus-mesh-gameplay')
+  const profile = PLANET_VISUAL_PROFILES['ai-research']!
+  const urls = [...Object.values(profile.surface), profile.clouds?.alpha, profile.nightEmission].filter(Boolean)
+  assert.equal(urls.some((url) => url!.endsWith('.rad')), false)
 })
 ```
 
@@ -127,7 +138,7 @@ export function selectPlanetLod({
 
 Run: `node --test tests/knowledgeSpacePlanetLod.test.ts`
 
-Expected: PASS, 3 tests.
+Expected: PASS, 4 tests.
 
 ```powershell
 git add src/lib/knowledge-space/planetVisualProfiles.ts src/lib/knowledge-space/planetLod.ts tests/knowledgeSpacePlanetLod.test.ts
@@ -210,15 +221,24 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
+import { SPACE_RENDERER_BACKEND } from '../src/lib/knowledge-space/rendererBackend.ts'
+
 test('planet renderer owns point, surface, atmosphere, cloud, and near layers', () => {
   const source = readFileSync(new URL('../src/components/knowledge-space/runtime/rendering/PlanetRenderer.ts', import.meta.url), 'utf8')
   for (const layer of ['pointLayer', 'surfaceLayer', 'atmosphereLayer', 'cloudLayer', 'nearLayer']) {
     assert.match(source, new RegExp(layer))
   }
-  assert.match(source, /MeshBasicNodeMaterial/)
-  assert.match(source, /normalView/)
-  assert.match(source, /positionViewDirection/)
-  assert.doesNotMatch(source, /ShaderMaterial|onBeforeCompile/)
+  assert.doesNotMatch(source, /SplatMesh|\.rad['"]/)
+  if (SPACE_RENDERER_BACKEND === 'webgpu-mesh') {
+    assert.match(source, /MeshBasicNodeMaterial/)
+    assert.match(source, /normalView/)
+    assert.match(source, /positionViewDirection/)
+    assert.doesNotMatch(source, /ShaderMaterial|onBeforeCompile/)
+  } else {
+    assert.match(source, /MeshStandardMaterial/)
+    assert.match(source, /ShaderMaterial/)
+    assert.doesNotMatch(source, /MeshBasicNodeMaterial|three\/webgpu/)
+  }
 })
 ```
 
@@ -238,7 +258,7 @@ Expected: FAIL with `ENOENT`.
 - a back-sided atmosphere shell at `radius * 1.035`;
 - a near layer with the highest mip residency and increased terrain displacement.
 
-Create the atmosphere node material using TSL:
+When WebGPU is selected, create the atmosphere node material using TSL:
 
 ```ts
 import { color, float, normalView, positionViewDirection } from 'three/tsl'
@@ -258,11 +278,39 @@ atmosphere.opacityNode = fresnel.mul(profile.atmosphere.intensity)
 
 Use node/standard materials imported from `three/webgpu`; do not introduce legacy custom shaders.
 
+When WebGL2 + Spark is selected, keep the planet as traditional mesh and implement the equivalent atmosphere in the same WebGL scene:
+
+```ts
+const atmosphere = new THREE.ShaderMaterial({
+  side: THREE.BackSide,
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  uniforms: {
+    atmosphereColor: { value: new THREE.Color(profile.atmosphere.color) },
+    intensity: { value: profile.atmosphere.intensity },
+    falloff: { value: profile.atmosphere.falloff },
+  },
+  vertexShader: `varying vec3 vNormal; varying vec3 vView; void main(){
+    vec4 world = modelMatrix * vec4(position, 1.0);
+    vNormal = normalize(mat3(modelMatrix) * normal);
+    vView = normalize(cameraPosition - world.xyz);
+    gl_Position = projectionMatrix * viewMatrix * world;
+  }`,
+  fragmentShader: `varying vec3 vNormal; varying vec3 vView;
+    uniform vec3 atmosphereColor; uniform float intensity; uniform float falloff;
+    void main(){ float fresnel = pow(1.0 - abs(dot(normalize(vNormal), normalize(vView))), falloff);
+      gl_FragColor = vec4(atmosphereColor * fresnel * intensity, fresnel * intensity); }`,
+})
+```
+
+Delete the unselected material branch from production source. In both outcomes the planet, atmosphere, clouds, and night side remain mesh/shader layers and share one depth/post pipeline with the local environment.
+
 - [ ] **Step 4: Implement LODStreamingSystem**
 
-Compute projected diameter from radius, camera distance, vertical FOV, and viewport height. Preload the next layer at 80% of its entry threshold, switch only after assets resolve, and apply the hysteretic `selectPlanetLod()` result. Keep the current layer visible on load failure and report the exact failed resource; never substitute an unrelated material.
+Compute projected diameter from radius, camera distance, vertical FOV, and viewport height, then submit page candidates to `StreamingScheduler` with center, target, velocity, and ETA weights. Preload the next semantic band at 80% of its entry threshold, but refine texture/material pages continuously inside the global budget. Transition point/sphere/atmosphere/near bands through a deterministic 600ms opacity/scale blend only after the incoming coarse page is resident; never hard-swap a visible band.
 
-Dispose evicted textures only after no layer references them. The AI Research renderer remains registered even while represented as a point.
+Dispose evicted textures only after no layer references them. Pin current and incoming transition pages until the blend ends, then release the old pages to global LRU. The AI Research renderer remains registered even while represented as a point.
 
 Register the renderer and streaming system through `SpaceRuntime`; do not create a planet-specific loop. Extend the Plan 01 readiness barrier so a targeted launch cannot reveal the Space Scene until the active target's far point representation is registered and visible. Higher LOD assets remain noncritical and stream after reveal.
 
@@ -298,7 +346,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
-test('space lighting uses a stellar key, HDR output, shadows, and node post-processing', () => {
+import { SPACE_RENDERER_BACKEND } from '../src/lib/knowledge-space/rendererBackend.ts'
+
+test('space lighting uses a stellar key, HDR output, shadows, and selected post-processing', () => {
   const renderer = readFileSync(new URL('../src/components/knowledge-space/runtime/rendering/SpaceRenderer.ts', import.meta.url), 'utf8')
   const lighting = readFileSync(new URL('../src/components/knowledge-space/runtime/rendering/LightingSystem.ts', import.meta.url), 'utf8')
   const post = readFileSync(new URL('../src/components/knowledge-space/runtime/rendering/PostProcessingSystem.ts', import.meta.url), 'utf8')
@@ -306,9 +356,16 @@ test('space lighting uses a stellar key, HDR output, shadows, and node post-proc
   assert.match(renderer, /NeutralToneMapping/)
   assert.match(lighting, /DirectionalLight/)
   assert.match(lighting, /castShadow/)
-  assert.match(post, /PostProcessing/)
   assert.match(post, /bloom/)
   assert.doesNotMatch(lighting, /Fog/)
+  if (SPACE_RENDERER_BACKEND === 'webgpu-mesh') {
+    assert.match(post, /PostProcessing/)
+    assert.doesNotMatch(post, /EffectComposer|UnrealBloomPass/)
+  } else {
+    assert.match(post, /EffectComposer/)
+    assert.match(post, /UnrealBloomPass/)
+    assert.doesNotMatch(post, /three\/webgpu/)
+  }
 })
 ```
 
@@ -320,11 +377,11 @@ Expected: FAIL with `ENOENT`.
 
 - [ ] **Step 3: Implement LightingSystem**
 
-Use one directional stellar key aligned with the authored system star, low-intensity hemispheric fill that does not lift the background above black, physically coherent planet phase, station/ship local lights, and shadow cameras sized only to the active near volume. Update shadow maps only when the active shadow-casting volume or key transform changes.
+Use one directional stellar key aligned with the authored system star, low-intensity hemispheric fill that does not lift the background above black, physically coherent planet phase, station/ship local lights, and shadow cameras sized only to the active near volume. Update shadow maps only when the active shadow-casting volume or key transform changes. When Spark is selected, forward the same normalized star direction, color, and exposure into the Gate-R-verified splat relighting path; gameplay mesh lighting remains authoritative for interactive surfaces.
 
-- [ ] **Step 4: Implement node post-processing**
+- [ ] **Step 4: Implement selected-backend post-processing**
 
-Create a WebGPU `PostProcessing` pipeline from a scene pass. Apply neutral tone mapping and restrained bloom only above the emissive threshold so stars, thrusters, station lights, and atmosphere rims glow without turning black space gray. Expose bloom strength/threshold in a typed immutable quality profile; do not create a reduced preset.
+With WebGPU selected, create a node `PostProcessing` pipeline from a scene pass. With WebGL2 + Spark selected, create one `EffectComposer` with render and `UnrealBloomPass` passes over the unified mesh/splat scene. In both outcomes use neutral tone mapping, the same output color space/exposure, and restrained Bloom above the same emissive threshold so stars, thrusters, station lights, splat edges, and atmosphere rims glow without lifting true black. Expose one typed immutable quality profile; delete the unselected post path and do not create a reduced preset.
 
 - [ ] **Step 5: Run tests and commit**
 
@@ -433,28 +490,56 @@ git commit -m "feat: add Atlas approach audio and planet entry handoff"
 - Create: `scripts/verify-atlas-planet-slice.mjs`
 - Modify: `package.json`
 - Create: `docs/atlas-quality/planet-slice-review.md`
+- Create: `tests/knowledgeSpacePerformanceMetrics.test.ts`
 
-- [ ] **Step 1: Implement bounded telemetry**
+- [ ] **Step 1: Write the failing metric-contract test**
 
-Record rolling CPU frame time, GPU frame time when timestamp queries are available, p50/p95/p99 frame time, long frames over 50ms, renderer geometry/texture/program counts, JS heap where available, and cold/warm asset load durations. Publish one aggregate sample per second through debug observability; do not update React per frame.
+```ts
+import assert from 'node:assert/strict'
+import test from 'node:test'
 
-- [ ] **Step 2: Add `verify:atlas-planet-slice`**
+import { REQUIRED_SPACE_METRICS } from '../src/components/knowledge-space/runtime/monitoring/PerformanceMonitor.ts'
+
+test('planet-slice evidence contains render, page, sort, overdraw, network, and memory metrics', () => {
+  assert.deepEqual(REQUIRED_SPACE_METRICS, [
+    'frame.cpuMs', 'frame.gpuMs', 'frame.p50Ms', 'frame.p95Ms', 'frame.p99Ms',
+    'stream.recognizableMs', 'stream.residentPages', 'stream.requestedPages',
+    'stream.decodedPages', 'stream.evictedPages', 'stream.bandwidthBytesPerSecond',
+    'stream.staleBytes', 'stream.cancelLatencyMs', 'stream.decodeMs',
+    'render.sortLatencyMs', 'render.transparentOverdraw', 'render.blackEdgeLeakRatio',
+    'visual.refinementDiscontinuity', 'memory.cpuBytes', 'memory.gpuBytes',
+  ])
+})
+```
+
+- [ ] **Step 2: Verify the missing monitor failure**
+
+Run: `node --test tests/knowledgeSpacePerformanceMetrics.test.ts`
+
+Expected: FAIL with `ERR_MODULE_NOT_FOUND`.
+
+- [ ] **Step 3: Implement bounded telemetry**
+
+Record rolling CPU/GPU frame distributions, long frames, renderer resources, JS heap when available, CPU/GPU residency, current/slow-network recognizable time, requested/decoded/resident/evicted pages, bandwidth, stale bytes, cancellation latency, decode time, refinement discontinuity, transparent overdraw, and black-edge leak. With Spark selected, measure p95 splat sort/update latency; with WebGPU selected, record `0` plus backend identity rather than omitting the field. Publish one aggregate sample per second through debug observability; do not update React per frame.
+
+- [ ] **Step 4: Add `verify:atlas-planet-slice`**
 
 ```json
 "verify:atlas-planet-slice": "node scripts/verify-atlas-planet-slice.mjs"
 ```
 
-The managed Playwright runner captures deterministic states at remote point, sphere, atmosphere, and near orbit; verifies no black/blank capture; records performance JSON to `output/playwright/atlas-planet-slice/metrics.json`; asserts the entry button is absent at unsafe speed and visible at safe observation hold; and fails on console errors or resource growth after reentry.
+The managed Playwright runner captures deterministic states at remote point, sphere, atmosphere, and near orbit under current network, slow network, and midflight cancellation. It verifies no black/blank capture, records performance JSON to `output/playwright/atlas-planet-slice/metrics.json`, asserts the entry button is absent at unsafe speed and visible at safe observation hold, and fails on console errors, resource growth after reentry, first recognizable content over `2_000ms` current/`5_000ms` slow, refinement discontinuity over `0.12`, cancellation over `500ms`, stale transfer over `1_048_576` bytes, page-budget overflow, or the Gate-R sort/black-edge threshold.
 
-- [ ] **Step 3: Create the human review rubric**
+- [ ] **Step 5: Create the human review rubric**
 
-`planet-slice-review.md` contains checkboxes for ship material detail, station finish, force-coupled thrusters, true-black field, stellar variation, planet geological identity, seamless texture projection, atmosphere/cloud separation, night-side behavior, lighting phase, approach scale, collision recovery, audio response, and side-by-side motion comparison with Bruno Simon's current portfolio.
+`planet-slice-review.md` contains checkboxes for ship material detail, station/local-environment finish, force-coupled thrusters, true-black field, transparent-edge cleanliness, mesh/local-environment occlusion, continuous refinement, stellar variation, planet geological identity, seamless texture projection, atmosphere/cloud separation, night-side behavior, lighting phase, approach scale, collision recovery, audio response, and side-by-side motion comparison with Bruno Simon's current portfolio.
 
-- [ ] **Step 4: Run the complete vertical-slice gate**
+- [ ] **Step 6: Run the complete vertical-slice gate**
 
 ```powershell
 npm run verify:atlas-planet-slice
 npm run verify:atlas-navigation
+node --test tests/knowledgeSpacePerformanceMetrics.test.ts
 npm run lint
 npm test
 npm run build
@@ -462,13 +547,13 @@ npm run build
 
 Expected: all commands exit `0`; reference desktop normal flight and approach sustain the design target of 60 FPS; no visible quality compromise is introduced to reach it.
 
-- [ ] **Step 5: Perform and record human approval**
+- [ ] **Step 7: Perform and record human approval**
 
 Open every capture and test the live motion sequence. Record reviewer, date, reference browser/GPU, each rubric result, and links to captured artifacts. Plan 04 must not start until all blocking visual items pass.
 
-- [ ] **Step 6: Commit the quality gate**
+- [ ] **Step 8: Commit the quality gate**
 
 ```powershell
-git add package.json src/components/knowledge-space/runtime/monitoring scripts/verify-atlas-planet-slice.mjs docs/atlas-quality/planet-slice-review.md
+git add package.json src/components/knowledge-space/runtime/monitoring scripts/verify-atlas-planet-slice.mjs docs/atlas-quality/planet-slice-review.md tests/knowledgeSpacePerformanceMetrics.test.ts
 git commit -m "test: gate the full-quality Atlas planet slice"
 ```

@@ -2,11 +2,13 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Expand the approved full-quality slice to all six Atlas planets, complete supported mobile/reduced-motion/recovery behavior, retire the legacy six-world implementation, and ship one verified deep-space product.
+**Goal:** Expand the approved full-quality slice to all six Atlas planets, enforce one Gate-R-selected production renderer and one global streaming budget, complete supported mobile/reduced-motion/recovery behavior, retire the legacy six-world implementation, and ship one verified deep-space product.
 
-**Architecture:** Reuse the proven SpaceRuntime and planet pipeline without per-planet forks. Planet differences live in data and authored assets; route, navigation, flight, physics, streaming, and HUD logic remain shared. Legacy URLs become semantic redirects into Orbit or targeted space, while their world runtimes and release tooling are removed.
+**Architecture:** Reuse the proven `SpaceRuntime`, selected renderer backend, shared page pool, and planet pipeline without per-planet forks. Every complete planet remains a sphere mesh with planetary shader and texture/material LOD; optional `.RAD` content is limited to Gate-R-approved local stations, relics, anomalies, or a future separate C-level surface world. Planet differences live in data and authored assets; route, navigation, flight, physics, streaming, collision, and HUD logic remain shared. Mobile changes resource residency and request concurrency within the same asset/material system, never the scene identity. Legacy URLs become semantic redirects into Orbit or targeted space, while their six world runtimes and Judgment Map release tooling are removed.
 
-**Tech Stack:** Next.js, React, TypeScript, Three.js WebGPURenderer/TSL, Rapier, glTF/KTX2, Web Audio, Node tests, Playwright, production Next build
+**Tech Stack:** Next.js, React, TypeScript, the single renderer selected by Gate R (`THREE.WebGPURenderer` or unified `THREE.WebGLRenderer` + Spark), Rapier proxy colliders, glTF/KTX2, optional local `.RAD`, Web Audio, Worker/Wasm streaming, Node tests, Playwright, production Next build
+
+**Release boundary:** Phase 4 ships six B-level orbital planet experiences. A future C-level planet is a separately routed 3DGS surface world with a mesh gameplay/collision layer; it does not replace the orbital sphere and is not part of this release. Deep space, complete planets, moving ships, satellites, interactive objects, black-hole lensing, dynamic atmosphere, lighting, and gameplay collision never become 3DGS representations.
 
 ---
 
@@ -21,6 +23,7 @@
 ```ts
 import { SPACE_PLANET_IDS } from '../src/lib/knowledge-space/entityDefinitions.ts'
 import { PLANET_VISUAL_PROFILES } from '../src/lib/knowledge-space/planetVisualProfiles.ts'
+import { REPRESENTATION_POLICY } from '../src/lib/knowledge-space/representationPolicy.ts'
 
 test('all six space planets have independent complete visual profiles', () => {
   assert.deepEqual(Object.keys(PLANET_VISUAL_PROFILES).sort(), [...SPACE_PLANET_IDS].sort())
@@ -32,9 +35,12 @@ test('all six space planets have independent complete visual profiles', () => {
     assert.ok(profile.surface.normal.includes(`/planets/${id}/`))
     assert.ok(profile.surface.roughness.includes(`/planets/${id}/`))
     assert.ok(profile.surface.height.includes(`/planets/${id}/`))
+    assert.doesNotMatch(JSON.stringify(profile), /\.rad/i)
     geologyKeys.add(profile.geologyKey)
   }
   assert.equal(geologyKeys.size, 6)
+  assert.equal(REPRESENTATION_POLICY.planet, 'planetary-mesh')
+  assert.equal(REPRESENTATION_POLICY.gameplayCollision, 'rapier-proxy')
 })
 ```
 
@@ -46,7 +52,7 @@ Expected: FAIL because only `ai-research` exists.
 
 - [ ] **Step 3: Add five authored profiles**
 
-Extend `PlanetVisualProfile` with `geologyKey` and replace the partial registry with this complete record:
+Extend `PlanetVisualProfile` with `geologyKey` and replace the partial registry with this complete record. Do not add a `.RAD` URL or renderer-specific field to a planet profile:
 
 ```ts
 const planetMaps = (id: SpacePlanetId) => ({
@@ -151,9 +157,9 @@ git commit -m "feat: define six Atlas planet visual identities"
 
 Iterate `SPACE_PLANET_IDS`, flatten each profile's surface/cloud/emission URLs, assert file existence, KTX2 magic, and no URL reuse between different planets except explicitly shared neutral utility maps.
 
-- [ ] **Step 2: Produce each complete material set**
+- [ ] **Step 2: Produce each complete mesh-planet material set**
 
-For every planet create authored 8192×4096 source maps and final mipmapped KTX2 output for albedo, normal, roughness, height, clouds when declared, and night emission when declared. Apply the same seam, pole, baked-lighting, roughness, and geology review used by the approved AI Research slice.
+For every planet create authored 8192×4096 source maps and final mipmapped KTX2 output for albedo, normal, roughness, height, clouds when declared, and night emission when declared. Apply the same seam, pole, baked-lighting, roughness, and geology review used by the approved AI Research slice. These orbital planet assets stay KTX2-backed mesh materials under both Gate-R outcomes; do not generate `.RAD` substitutes.
 
 Each geology key must remain identifiable in unlit albedo and in near-orbit motion. Reject recolors of another planet, repeated cloud masks, or a universal normal map.
 
@@ -182,6 +188,8 @@ git commit -m "assets: complete the six Atlas planets"
 **Files:**
 - Modify: `src/components/knowledge-space/runtime/entities/EntityRegistry.ts`
 - Modify: `src/components/knowledge-space/runtime/streaming/LODStreamingSystem.ts`
+- Modify: `src/components/knowledge-space/runtime/streaming/StreamingScheduler.ts`
+- Modify: `src/components/knowledge-space/runtime/streaming/ResourcePagePool.ts`
 - Modify: `src/components/knowledge-space/runtime/navigation/NavigationSystem.ts`
 - Modify: `src/components/knowledge-space/runtime/SpaceRuntime.ts`
 - Create: `tests/knowledgeSpaceSixPlanets.test.ts`
@@ -195,12 +203,16 @@ import test from 'node:test'
 
 import { SPACE_PLANET_IDS } from '../src/lib/knowledge-space/entityDefinitions.ts'
 import { PLANET_VISUAL_PROFILES } from '../src/lib/knowledge-space/planetVisualProfiles.ts'
+import { SPACE_RENDERER_BACKEND } from '../src/lib/knowledge-space/rendererBackend.ts'
 
 test('six planets use one renderer and navigation implementation', () => {
   assert.equal(SPACE_PLANET_IDS.length, 6)
   assert.equal(Object.keys(PLANET_VISUAL_PROFILES).length, 6)
+  assert.ok(['webgpu-mesh', 'webgl2-spark'].includes(SPACE_RENDERER_BACKEND))
   const runtime = readFileSync(new URL('../src/components/knowledge-space/runtime/SpaceRuntime.ts', import.meta.url), 'utf8')
   for (const id of SPACE_PLANET_IDS) assert.doesNotMatch(runtime, new RegExp(`if.*${id}|switch.*${id}`))
+  assert.equal((runtime.match(/new SpaceRenderer\(/g) ?? []).length, 1)
+  assert.doesNotMatch(runtime, /secondaryRenderer|overlayCanvas|fallbackRenderer/)
 })
 ```
 
@@ -212,18 +224,20 @@ Expected: FAIL until EntityRegistry instantiates every profile.
 
 - [ ] **Step 3: Instantiate planets from data**
 
-Map `SPACE_PLANET_IDS` to `SPACE_ENTITY_DEFINITIONS[id]` and `PLANET_VISUAL_PROFILES[id]`, create one `PlanetRenderer` per ID, and register navigation/safety/LOD through shared functions. Preload only far representations at launch; load atmosphere/near assets by the existing thresholds.
+Map `SPACE_PLANET_IDS` to `SPACE_ENTITY_DEFINITIONS[id]` and `PLANET_VISUAL_PROFILES[id]`, create one `PlanetRenderer` per ID, and register navigation/safety/LOD through shared functions. Request only the smallest recognizable mesh representation at launch; progressively refine atmosphere, clouds, surface pages, and near detail by projected size, visual contribution, target state, and velocity/ETA priority.
+
+All six planets, the station/local environment, ship, and later entities submit to the same `StreamingScheduler` and fixed `ResourcePagePool`. The scheduler enforces the selected platform's GPU residency, CPU decode, in-flight request, and bandwidth budgets globally; it must not reserve six independent planet budgets. Pin the active target's coarse visual, collider, approach corridor, the player ship, and pages participating in a visible cross-fade. Evict other unpinned pages by LRU.
 
 - [ ] **Step 4: Tune travel bands from evidence**
 
-Run deterministic autopilot captures from station spawn to every target with jump disabled. Keep AI Research within 45–90 seconds. Record remaining manual times and choose jump recommendations from measured time, not arbitrary planet-specific branches. Store tuning in entity definitions.
+Run deterministic autopilot captures from station spawn to every target with jump disabled. Keep AI Research within 45–90 seconds. Record remaining manual times and choose jump recommendations from measured time, not arbitrary planet-specific branches. Store tuning in entity definitions. For each route, verify that target header/root/coarse/collider requests outrank unrelated refinement, and that the forward velocity/ETA corridor moves as the ship turns.
 
 - [ ] **Step 5: Run tests and commit**
 
 Run:
 
 ```powershell
-node --test tests/knowledgeSpaceSixPlanets.test.ts tests/knowledgeSpaceEntities.test.ts tests/knowledgeSpacePlanetLod.test.ts
+node --test tests/knowledgeSpaceSixPlanets.test.ts tests/knowledgeSpaceEntities.test.ts tests/knowledgeSpacePlanetLod.test.ts tests/knowledgeSpaceStreamingCore.test.ts
 npm run lint
 ```
 
@@ -244,6 +258,8 @@ git commit -m "feat: populate the Atlas flight galaxy"
 - Modify: `src/components/knowledge-space/runtime/camera/CameraSystem.ts`
 - Modify: `src/components/knowledge-space/runtime/navigation/NavigationSystem.ts`
 - Modify: `src/components/knowledge-space/knowledgeSpace.module.css`
+- Modify: `src/lib/knowledge-space/resourceBudget.ts`
+- Modify: `src/components/knowledge-space/runtime/streaming/StreamingScheduler.ts`
 - Create: `tests/knowledgeSpaceMobile.test.ts`
 
 - [ ] **Step 1: Write the mobile/reduced-motion source test**
@@ -253,12 +269,18 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
+import { REFERENCE_DESKTOP_BUDGET, SUPPORTED_MOBILE_BUDGET } from '../src/lib/knowledge-space/resourceBudget.ts'
+
 test('mobile adapts input without selecting a reduced scene', () => {
   const page = readFileSync(new URL('../src/components/knowledge-space/KnowledgeSpacePage.tsx', import.meta.url), 'utf8')
   const controls = readFileSync(new URL('../src/components/knowledge-space/MobileFlightControls.tsx', import.meta.url), 'utf8')
   assert.match(page, /MobileFlightControls/)
   assert.match(controls, /data-mobile-flight-controls/)
   assert.doesNotMatch(page, /lowQuality|fallbackScene|reducedAssets/)
+  assert.equal(SUPPORTED_MOBILE_BUDGET.sceneProfile, 'full-quality')
+  assert.equal(REFERENCE_DESKTOP_BUDGET.sceneProfile, 'full-quality')
+  assert.ok(SUPPORTED_MOBILE_BUDGET.gpuBytes < REFERENCE_DESKTOP_BUDGET.gpuBytes)
+  assert.ok(SUPPORTED_MOBILE_BUDGET.maxConcurrentRequests < REFERENCE_DESKTOP_BUDGET.maxConcurrentRequests)
 })
 ```
 
@@ -270,23 +292,25 @@ Provide a left virtual stick for pitch/yaw, right thrust/brake control, roll but
 
 Show touch controls only for coarse-pointer devices. Do not alter entity count, texture manifest, material layers, lighting, shadows, or interactions. Autopilot remains the primary mobile reachability path but manual steering remains available.
 
+Select `SUPPORTED_MOBILE_BUDGET` only from the tested device profile. It keeps `sceneProfile: 'full-quality'` and the same immutable asset manifest, while lowering fixed resident-page bytes, CPU decoded bytes, and concurrent network/decode work. `StreamingScheduler` responds by retaining the highest screen-contribution/central/target/velocity pages and evicting unpinned LRU pages; it never switches to alternate geometry, materials, lights, or a reduced scene.
+
 - [ ] **Step 4: Apply reduced-motion policy**
 
-When `prefers-reduced-motion` is true, set camera shake to zero, clamp FOV change to `44–50`, shorten spring overshoot, replace warp streak translation with opacity/brightness transition, and suppress roll-coupled camera tilt. Keep the 3D scene, physics, materials, and destination access intact.
+When `prefers-reduced-motion` is true, set camera shake to zero, clamp FOV change to `44–50`, shorten spring overshoot, replace warp streak translation with opacity/brightness transition, and suppress roll-coupled camera tilt. Keep the 3D scene, physics, materials, streaming priorities, and destination access intact.
 
 - [ ] **Step 5: Test and commit**
 
 Run:
 
 ```powershell
-node --test tests/knowledgeSpaceMobile.test.ts
+node --test tests/knowledgeSpaceMobile.test.ts tests/knowledgeSpaceStreamingCore.test.ts
 npm run lint
 ```
 
 Expected: PASS and zero warnings.
 
 ```powershell
-git add src/components/knowledge-space tests/knowledgeSpaceMobile.test.ts
+git add src/components/knowledge-space src/lib/knowledge-space/resourceBudget.ts tests/knowledgeSpaceMobile.test.ts
 git commit -m "feat: add full-quality mobile Atlas flight controls"
 ```
 
@@ -297,32 +321,35 @@ git commit -m "feat: add full-quality mobile Atlas flight controls"
 - Create: `src/lib/knowledge-space/runtimeErrors.ts`
 - Modify: `src/components/knowledge-space/KnowledgeSpacePage.tsx`
 - Modify: `src/components/knowledge-space/runtime/assets/SpaceAssetLoader.ts`
+- Modify: `src/components/knowledge-space/runtime/streaming/StreamingScheduler.ts`
+- Modify: `src/components/knowledge-space/runtime/streaming/StreamingWorkerClient.ts`
+- Modify: `src/components/knowledge-space/runtime/streaming/ResourcePagePool.ts`
 - Modify: `src/components/knowledge-space/runtime/SpaceRuntime.ts`
 - Modify: `src/app/knowledge/space/error.tsx`
 - Create: `tests/knowledgeSpaceRecovery.test.ts`
 
-- [ ] **Step 1: Write error-classification tests**
+- [ ] **Step 1: Write error-classification and lifecycle tests**
 
-Test `classifySpaceError()` for `renderer-unsupported`, `critical-asset`, `physics-bootstrap`, `context-lost`, and `unexpected`. Verify only recoverable classes expose retry and every class preserves `/knowledge` return.
+Test `classifySpaceError()` for `renderer-unsupported`, `critical-asset`, `physics-bootstrap`, `context-lost`, and `unexpected`. Verify only recoverable classes expose retry and every class preserves `/knowledge` return. Add a counted fake worker, page pool, asset loader, and renderer adapter; assert one context/device-loss recovery returns requested/decoded/resident pages, in-flight requests, event listeners, animation loops, workers, Rapier worlds, and canvases to the pre-entry baseline after route exit.
 
 - [ ] **Step 2: Implement bounded critical loading**
 
-Track each critical asset explicitly. Retry an individual network/decode failure twice with `250ms` then `750ms` backoff. If still failed, dispose partial resources and return the exact asset path and phase to React. Never swap in an unrelated low-detail asset.
+Track each critical asset explicitly. Retry an individual network/decode failure twice with `250ms` then `750ms` backoff. If still failed, cancel its request generation, dispose partial decoded/resident pages, and return the exact asset path and phase to React. Never swap in an unrelated low-detail asset. A route exit or target change aborts Range fetches and Worker decodes within `500ms`; obsolete bytes received after cancellation stay at or below `1MB` in the release network profile.
 
 - [ ] **Step 3: Implement renderer/context recovery**
 
-Listen for renderer device/context loss. Freeze controls, persist the latest safe anchor, dispose the broken runtime, and allow a single clean reinitialization. If capability creation fails again, render `SpaceCompatibilityError` with detected backend/capability information and a return-to-Orbit action.
+Listen for the selected renderer's device/context loss through `RendererFacade`. Freeze controls, persist the latest safe anchor, cancel scheduler generations, terminate the streaming worker, evict every resident page, dispose the broken runtime, and allow a single clean reinitialization using the same Gate-R-selected backend. If capability creation fails again, render `SpaceCompatibilityError` with detected backend/capability information and a return-to-Orbit action; do not instantiate the other renderer as a fallback.
 
 - [ ] **Step 4: Implement fatal runtime recovery**
 
-Catch frame-pipeline errors at the animation-loop boundary, stop the loop before publishing failure, write safe session state, and expose Retry. Retry creates a new runtime; it must never reuse a disposed renderer, physics world, loader, or listener set.
+Catch frame-pipeline errors at the animation-loop boundary, stop the loop before publishing failure, write safe session state, and expose Retry. Retry creates a new runtime; it must never reuse a disposed renderer, physics world, loader, scheduler, page pool, worker, or listener set. Recovery succeeds only when the same coarse environment, collider proxies, post-processing, color-space configuration, and navigation state are restored within `5s` on the reference network.
 
 - [ ] **Step 5: Run tests and commit**
 
 Run:
 
 ```powershell
-node --test tests/knowledgeSpaceRecovery.test.ts tests/knowledgeSpaceSession.test.ts
+node --test tests/knowledgeSpaceRecovery.test.ts tests/knowledgeSpaceSession.test.ts tests/knowledgeSpaceStreamingCore.test.ts
 npm run lint
 ```
 
@@ -479,16 +506,19 @@ Remove `verify:atlas-worlds`; add:
 "verify:atlas-space": "node scripts/verify-atlas-space.mjs"
 ```
 
-The new managed runner executes desktop, supported mobile, reduced-motion, and forced-WebGL2 scenarios. For every planet it verifies directed launch, target preservation, manual takeover, autopilot resume, LOD stages, safe observation hold, entry request, star-map recovery, refresh recovery, and clean disposal. It captures orbit, station, star map, ship states, and all four LOD bands for every planet.
+The new managed runner first executes `node scripts/verify-atlas-renderer-decision.mjs`, then runs only the Gate-R-selected production backend. It executes reference desktop, every declared real supported mobile device, reduced-motion, current-network, throttled-slow-network, mid-load cancellation, context/device loss, route-exit, and re-entry scenarios. For every planet it verifies directed launch, target preservation, manual takeover, autopilot resume, screen-contribution refinement, safe observation hold, entry request, star-map recovery, refresh recovery, and clean disposal. It captures Orbit Hub separately from the true-black Space Scene, plus station/local environment, star map, ship states, and point/sphere/atmosphere/near stages for every planet.
 
 - [ ] **Step 4: Add measured performance gates**
 
-On the selected reference desktop, fail when median frame time exceeds 16.7ms during normal flight/approach or sustained p95 exceeds the approved evidence threshold. On each supported mobile device, require at least 30 FPS with identical entities/material layers/lighting/interactions. Record metrics rather than changing quality automatically.
+On the selected reference desktop, require a stable median of at least `60 FPS` and frame-time p95 at or below the exact Gate-R-approved threshold. On each real supported mobile device, require at least `30 FPS` and frame-time p95 at or below the approved device threshold, with identical entities, asset manifest, material layers, lighting, and interactions.
+
+Fail the release when any scenario exceeds its global GPU/CPU residency or bandwidth budget; first recognizable environment exceeds `2s` on the reference network or `5s` on the slow profile; refinement discontinuity exceeds `0.12`; cancellation takes over `500ms` or receives over `1MB` stale bytes; long-flight CPU/GPU memory growth exceeds `5%`; renderer/context recovery exceeds `5s`; or route exit/re-entry leaves any page, request, worker, listener, animation loop, physics world, canvas, or GPU resource above baseline. Record requested, decoded, resident, and evicted pages; bandwidth; decode time; transparent overdraw; black-edge contamination; mesh/local-environment bidirectional occlusion; and post/color/light compatibility. When `webgl2-spark` is selected, also enforce the Gate-R p95 splat sort-latency limit during rapid yaw and roll. Record metrics rather than changing quality automatically.
 
 - [ ] **Step 5: Run and commit**
 
 ```powershell
-node --test tests/knowledgeAtlasSeo.test.ts tests/atlasReleaseScreenshotGuard.test.ts
+node --test tests/knowledgeAtlasSeo.test.ts tests/atlasReleaseScreenshotGuard.test.ts tests/knowledgeSpacePerformanceMetrics.test.ts
+node scripts/verify-atlas-renderer-decision.mjs
 npm run verify:atlas-space
 npm run lint
 npm test
@@ -517,7 +547,7 @@ npm run build
 npm run verify:atlas-space
 ```
 
-Expected: all commands exit `0` with no console errors, missing captures, blank canvases, resource growth, or visible low-quality branch.
+Expected: all commands exit `0`; the decision verifier reports exactly one selected backend; there are no console errors, missing captures, blank canvases, budget overruns, resource growth, or alternate low-quality branches.
 
 - [ ] **Step 2: Review every visual and motion artifact**
 
@@ -525,11 +555,11 @@ Reject the release for a low-detail ship/station, unresponsive thrusters, lifted
 
 - [ ] **Step 3: Confirm quality has not been traded away for performance**
 
-Compare asset manifest hashes, entity count, material-layer count, lighting configuration, and interaction scenarios between desktop, mobile, reduced-motion, WebGPU, and WebGL2 runs. Differences are allowed only for input layout and the approved reduced-motion camera/transition parameters.
+Compare asset manifest hashes, entity count, material-layer count, lighting configuration, collider manifest, and interaction scenarios between desktop, every supported real mobile device, reduced-motion, current/slow network, and recovery runs on the selected backend. Differences are allowed only for resident-page count, request concurrency, input layout, and the approved reduced-motion camera/transition parameters. Review the archived Gate-R A/B evidence separately; do not keep both renderer implementations in production for release comparison.
 
 - [ ] **Step 4: Record final sign-off**
 
-The review file records commit SHA, browser/GPU/device matrix, metrics artifact paths, screenshot/video artifact paths, reviewer/date, each blocking criterion, and explicit approval. Do not mark complete while any criterion is unresolved.
+The review file records commit SHA, renderer-decision artifact/hash, browser/GPU/real-device matrix, current/slow/cancel network profiles, page-residency and memory artifacts, sort/overdraw/edge/occlusion metrics, screenshot/video artifact paths, reviewer/date, each blocking criterion, and explicit approval. It separately confirms that all six orbital planets remain mesh spheres, every gameplay collision comes from Rapier proxies, and any selected `.RAD` content is confined to approved local environments. Do not mark complete while any criterion is unresolved.
 
 - [ ] **Step 5: Commit the release evidence**
 
