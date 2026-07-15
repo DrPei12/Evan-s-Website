@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1100" viewBox="0 0 760 1100" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
+  <title id="title">一条好 prompt 的协作闭环</title>
+  <desc id="desc">从结果、边界、证据与工具到完成标准的四步流程。若仍缺少关键事实，只追问最小必要信息；若结果已经达标，就停止继续循环并交付。</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#f7fbff"/>
+      <stop offset="0.5" stop-color="#fffdf8"/>
+      <stop offset="1" stop-color="#f5fbf7"/>
+    </linearGradient>
+    <linearGradient id="complete" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#24528a"/>
+      <stop offset="1" stop-color="#277d79"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="155%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#27496b" flood-opacity="0.12"/>
+    </filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#66839e"/>
+    </marker>
+    <style><![CDATA[
+      text{font-family:"Microsoft YaHei","Noto Sans SC",Arial,sans-serif;fill:#183552}
+      .title{font-size:44px;font-weight:800}
+      .subtitle{font-size:23px;fill:#5b748c}
+      .step{font-size:20px;font-weight:800;letter-spacing:1.2px;fill:#28788a}
+      .card-title{font-size:32px;font-weight:800}
+      .card-copy{font-size:23px;fill:#526d85}
+      .light{fill:#f5fbff}
+      .light-copy{fill:#d8eef2}
+      .pill{font-size:21px;font-weight:800}
+      .note{font-size:20px;fill:#60788e}
+      .flow{fill:none;stroke:#66839e;stroke-width:4;stroke-linecap:round;marker-end:url(#arrow);pathLength:1;stroke-dasharray:1;stroke-dashoffset:1}
+      .accent{opacity:.2}
+      .accent-1{animation:focus 1s ease-out .15s forwards}
+      .flow-1{animation:draw .55s ease-out 1.05s forwards}
+      .accent-2{animation:focus 1s ease-out 1.55s forwards}
+      .flow-2{animation:draw .55s ease-out 2.45s forwards}
+      .accent-3{animation:focus 1s ease-out 2.95s forwards}
+      .flow-3{animation:draw .55s ease-out 3.85s forwards}
+      .accent-4{animation:focus 1s ease-out 4.35s forwards}
+      @keyframes focus{0%{opacity:.2}45%{opacity:1}100%{opacity:.45}}
+      @keyframes draw{to{stroke-dashoffset:0}}
+      @media(prefers-reduced-motion:reduce){.flow{stroke-dashoffset:0}.accent{opacity:.45}.accent-1,.accent-2,.accent-3,.accent-4,.flow-1,.flow-2,.flow-3{animation:none}}
+    ]]></style>
+  </defs>
+
+  <rect width="760" height="1100" rx="34" fill="url(#background)"/>
+  <text x="54" y="70" class="title">一条好 prompt 的协作闭环</text>
+  <text x="54" y="108" class="subtitle">先说清“什么算完成”，再把路径交给模型。</text>
+
+  <g transform="translate(54 154)" filter="url(#softShadow)">
+    <rect width="652" height="166" rx="28" fill="#e6f0ff" stroke="#b8d2ef" stroke-width="2"/>
+    <rect class="accent accent-1" x="0" y="0" width="12" height="166" rx="6" fill="#4c86c6"/>
+    <text x="30" y="44" class="step">01 · 结果</text>
+    <text x="30" y="91" class="card-title">最后想拿到什么</text>
+    <text x="30" y="132" class="card-copy">先写用户真正需要的结果，别急着编排每一步。</text>
+  </g>
+
+  <path class="flow flow-1" d="M380 320 V354"/>
+
+  <g transform="translate(54 354)" filter="url(#softShadow)">
+    <rect width="652" height="166" rx="28" fill="#fff4e9" stroke="#efc8ad" stroke-width="2"/>
+    <rect class="accent accent-2" x="0" y="0" width="12" height="166" rx="6" fill="#d9794d"/>
+    <text x="30" y="44" class="step" fill="#b9653f">02 · 边界</text>
+    <text x="30" y="91" class="card-title">哪些条件不能越过</text>
+    <text x="30" y="132" class="card-copy">事实、预算、安全、权限和审批，只保留真约束。</text>
+  </g>
+
+  <path class="flow flow-2" d="M380 520 V554"/>
+
+  <g transform="translate(54 554)" filter="url(#softShadow)">
+    <rect width="652" height="166" rx="28" fill="#e5f7f0" stroke="#b5dfd3" stroke-width="2"/>
+    <rect class="accent accent-3" x="0" y="0" width="12" height="166" rx="6" fill="#3d9e87"/>
+    <text x="30" y="44" class="step">03 · 证据与工具</text>
+    <text x="30" y="91" class="card-title">依据什么来判断</text>
+    <text x="30" y="132" class="card-copy">给出资料、检索规则，以及何时计算或执行动作。</text>
+  </g>
+
+  <path class="flow flow-3" d="M380 720 V754"/>
+
+  <g transform="translate(54 754)" filter="url(#softShadow)">
+    <rect width="652" height="246" rx="30" fill="url(#complete)"/>
+    <rect class="accent accent-4" x="0" y="0" width="12" height="246" rx="6" fill="#82d5ce"/>
+    <text x="30" y="46" class="step light">04 · 完成标准</text>
+    <text x="30" y="94" class="card-title light">怎样才算做完</text>
+    <text x="30" y="136" class="card-copy light-copy">写清输出、验证方式，以及什么时候应该停。</text>
+    <rect x="30" y="169" width="278" height="52" rx="26" fill="#ffffff" fill-opacity="0.14" stroke="#c9ecef"/>
+    <circle cx="58" cy="195" r="8" fill="#f6aa7c"/>
+    <text x="78" y="203" class="pill light">缺信息：只问最小项</text>
+    <rect x="330" y="169" width="292" height="52" rx="26" fill="#ffffff" fill-opacity="0.14" stroke="#c9ecef"/>
+    <circle cx="358" cy="195" r="8" fill="#8be0c5"/>
+    <text x="378" y="203" class="pill light">已达标：停止并交付</text>
+  </g>
+
+  <text x="54" y="1056" class="note">四步不必每次写成长模板；只留下会改变模型行为的内容。</text>
+</svg>
