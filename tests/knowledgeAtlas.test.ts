@@ -424,9 +424,11 @@ test('atlas search, recent updates, and index mode expose non-3D paths', () => {
   )
 })
 
-test('Atlas root is an orbit-only hub with six unique world routes', () => {
+test('Atlas root is an orbit-only hub while legacy world routes remain for migration', () => {
   const source = readFileSync(new URL('../src/components/knowledge-atlas/KnowledgeAtlasPage.tsx', import.meta.url), 'utf8')
-  assert.match(source, /getKnowledgeWorldPath/)
+  assert.match(source, /OrbitStage/)
+  assert.doesNotMatch(source, /getKnowledgeWorldPath/)
+  assert.doesNotMatch(source, /AtlasSearch|AtlasIndexMode|RecentAtlasUpdates|MiniPlanetNav/)
   assert.doesNotMatch(source, new RegExp(['Planet', 'Surface'].join('')))
   assert.doesNotMatch(source, /parseAtlasRouteState|parseAtlasClientState/)
   const paths = Object.values(KNOWLEDGE_WORLD_PATHS)

@@ -1,8 +1,5 @@
 import type { BlogPostSummary } from '@/lib/blog'
 import type {
-  AtlasRecentUpdate,
-  AtlasIndexPlanetGroup,
-  AtlasEntry,
   AtlasLabelMap,
   AtlasMergedClaim,
   AtlasPlanet,
@@ -68,18 +65,15 @@ export type AtlasRouteState =
 
 export type KnowledgeAtlasPageProps = {
   initialWarning?: string
-  planets: AtlasPlanet[]
-  entries: AtlasEntry[]
   visualSystem: AtlasVisualDatum[]
   connections: AtlasCrossDomainConnection[]
-  recentUpdates: AtlasRecentUpdate[]
-  indexGroups: AtlasIndexPlanetGroup[]
+}
+
+export type JudgmentAtlasPageProps = {
+  planets: AtlasPlanet[]
   labels: AtlasLabels
   posts: BlogPostSummary[]
   projects: ProjectSummary[]
-  // v2 claim layer (published, already merged with entry-derived evidence on the
-  // server). The client never imports atlasClaims (it links to fs); it receives
-  // these and uses pure helpers in atlasClientUtils to gate/filter.
   claims: AtlasMergedClaim[]
   questions: AtlasQuestion[]
 }
