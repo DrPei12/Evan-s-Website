@@ -3,7 +3,7 @@
 import { useCallback } from 'react'
 
 import { useLanguage } from '@/components/LanguageProvider'
-import type { AtlasPlanetSlug } from '@/lib/knowledgeAtlasTypes'
+import type { LaunchRequest } from '@/lib/knowledge-space/launchIntent'
 
 import { OrbitStage } from './OrbitStage'
 import type { KnowledgeAtlasPageProps } from './types'
@@ -14,7 +14,7 @@ export default function KnowledgeAtlasPage({
   connections,
 }: KnowledgeAtlasPageProps) {
   const { language } = useLanguage()
-  const ignoreLegacyEntry = useCallback((_planetSlug: AtlasPlanetSlug) => {}, [])
+  const beginLaunch = useCallback((request: LaunchRequest) => void request, [])
 
   return (
     <main
@@ -33,7 +33,7 @@ export default function KnowledgeAtlasPage({
         visualSystem={visualSystem}
         connections={connections}
         language={language}
-        onSelectPlanet={ignoreLegacyEntry}
+        onLaunch={beginLaunch}
       />
     </main>
   )

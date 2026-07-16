@@ -1,11 +1,13 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 
-import type { AtlasPlanetSlug } from '@/lib/knowledgeAtlasTypes'
+import type { SpacePlanetId } from '@/lib/knowledge-space/entityDefinitions'
+import type { LaunchRequest } from '@/lib/knowledge-space/launchIntent'
 
-import { AtlasOrbitFallback } from './AtlasOrbitFallback'
+import { OrbitCompatibilityError } from './OrbitCompatibilityError'
+import { OrbitLaunchPanel } from './OrbitLaunchPanel'
 import { usePrefersReducedMotion } from './usePrefersReducedMotion'
 import type { AtlasCrossDomainConnection, AtlasVisualDatum } from './types'
 
@@ -29,33 +31,24 @@ export function OrbitStage({
   visualSystem,
   connections,
   language,
-  onSelectPlanet,
+  onLaunch,
+  launchDisabled = false,
 }: {
   visualSystem: AtlasVisualDatum[]
   connections: AtlasCrossDomainConnection[]
   language: 'en' | 'zh'
-  onSelectPlanet: (planetSlug: AtlasPlanetSlug) => void
+  onLaunch: (request: LaunchRequest) => void
+  launchDisabled?: boolean
 }) {
   const prefersReducedMotion = usePrefersReducedMotion()
-  const [fallbackPreviewSlug, setFallbackPreviewSlug] = useState<
-    AtlasPlanetSlug | undefined
+  const [selectedPlanetSlug, setSelectedPlanetSlug] = useState<
+    SpacePlanetId | undefined
   >()
   const [isWebGLUnavailable, setIsWebGLUnavailable] = useState(false)
-  const [isCompactViewport, setIsCompactViewport] = useState(false)
   const handleWebGLUnavailable = useCallback(() => {
     setIsWebGLUnavailable(true)
   }, [])
-  const shouldUseFallback = prefersReducedMotion || isWebGLUnavailable || isCompactViewport
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(max-width: 767px)')
-    const syncViewport = () => setIsCompactViewport(mediaQuery.matches)
-
-    syncViewport()
-    mediaQuery.addEventListener('change', syncViewport)
-
-    return () => mediaQuery.removeEventListener('change', syncViewport)
-  }, [])
+  const clearSelection = useCallback(() => setSelectedPlanetSlug(undefined), [])
 
   return (
     <section
@@ -64,22 +57,19 @@ export function OrbitStage({
     >
       <AtlasManuscriptBackground />
 
-      {!shouldUseFallback ? (
+      {!isWebGLUnavailable ? (
         <AtlasOrbit3D
           visualSystem={visualSystem}
           connections={connections}
           language={language}
-          onEnterPlanet={onSelectPlanet}
+          selectedPlanetSlug={selectedPlanetSlug}
+          onSelectPlanet={setSelectedPlanetSlug}
+          onClearSelection={clearSelection}
+          prefersReducedMotion={prefersReducedMotion}
           onWebGLUnavailable={handleWebGLUnavailable}
         />
       ) : (
-        <AtlasOrbitFallback
-          visualSystem={visualSystem}
-          activeSlug={fallbackPreviewSlug}
-          language={language}
-          onSelectPlanet={onSelectPlanet}
-          onPreviewPlanet={setFallbackPreviewSlug}
-        />
+        <OrbitCompatibilityError language={language} />
       )}
 
       <div className="pointer-events-none absolute left-4 top-5 max-w-[18rem] sm:left-8 sm:top-8">
@@ -93,6 +83,15 @@ export function OrbitStage({
           {language === 'zh' ? '我的认知星轨' : 'Six Knowledge Planets'}
         </h1>
       </div>
+
+      {!isWebGLUnavailable && (
+        <OrbitLaunchPanel
+          selectedPlanetId={selectedPlanetSlug}
+          language={language}
+          disabled={launchDisabled}
+          onLaunch={onLaunch}
+        />
+      )}
     </section>
   )
 }

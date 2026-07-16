@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowUpRight, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 
@@ -294,60 +294,32 @@ export default function AtlasOrbit3D({
   visualSystem,
   connections,
   language,
-  onEnterPlanet,
+  selectedPlanetSlug,
+  onSelectPlanet,
+  onClearSelection,
+  prefersReducedMotion,
   onWebGLUnavailable,
 }: {
   visualSystem: AtlasVisualDatum[]
   connections: AtlasCrossDomainConnection[]
   language: AtlasLocale
-  onEnterPlanet: (planetSlug: AtlasPlanetSlug) => void
+  selectedPlanetSlug?: AtlasPlanetSlug
+  onSelectPlanet: (planetSlug: AtlasPlanetSlug) => void
+  onClearSelection: () => void
+  prefersReducedMotion: boolean
   onWebGLUnavailable: () => void
 }) {
   const hostRef = useRef<HTMLDivElement>(null)
   const selectedSlugRef = useRef<AtlasPlanetSlug | undefined>(undefined)
   const hoveredSlugRef = useRef<AtlasPlanetSlug | undefined>(undefined)
-  const enteringSlugRef = useRef<AtlasPlanetSlug | undefined>(undefined)
-  const enterTimerRef = useRef<number | undefined>(undefined)
   const labelRefs = useRef(new Map<AtlasPlanetSlug, HTMLButtonElement>())
-  const [selectedPlanetSlug, setSelectedPlanetSlug] = useState<AtlasPlanetSlug | undefined>()
   const [hoveredPlanetSlug, setHoveredPlanetSlug] = useState<AtlasPlanetSlug | undefined>()
-  const [enteringPlanetSlug, setEnteringPlanetSlug] = useState<AtlasPlanetSlug | undefined>()
 
   const datumBySlug = useMemo(
     () => new Map(visualSystem.map((datum) => [datum.planet.slug, datum])),
     [visualSystem]
   )
   const selectedDatum = selectedPlanetSlug ? datumBySlug.get(selectedPlanetSlug) : undefined
-
-  const selectPlanet = useCallback((planetSlug: AtlasPlanetSlug) => {
-    setSelectedPlanetSlug(planetSlug)
-  }, [])
-
-  const closeFocus = useCallback(() => {
-    if (enterTimerRef.current !== undefined) {
-      window.clearTimeout(enterTimerRef.current)
-      enterTimerRef.current = undefined
-    }
-
-    setEnteringPlanetSlug(undefined)
-    setSelectedPlanetSlug(undefined)
-  }, [])
-
-  const beginEnterPlanet = useCallback(
-    (planetSlug: AtlasPlanetSlug) => {
-      setSelectedPlanetSlug(planetSlug)
-      setEnteringPlanetSlug(planetSlug)
-
-      if (enterTimerRef.current !== undefined) {
-        window.clearTimeout(enterTimerRef.current)
-      }
-
-      enterTimerRef.current = window.setTimeout(() => {
-        onEnterPlanet(planetSlug)
-      }, 760)
-    },
-    [onEnterPlanet]
-  )
 
   const setPlanetLabelRef = useCallback(
     (planetSlug: AtlasPlanetSlug, element: HTMLButtonElement | null) => {
@@ -370,33 +342,20 @@ export default function AtlasOrbit3D({
   }, [hoveredPlanetSlug])
 
   useEffect(() => {
-    enteringSlugRef.current = enteringPlanetSlug
-  }, [enteringPlanetSlug])
-
-  useEffect(
-    () => () => {
-      if (enterTimerRef.current !== undefined) {
-        window.clearTimeout(enterTimerRef.current)
-      }
-    },
-    []
-  )
-
-  useEffect(() => {
     if (!selectedPlanetSlug) {
       return
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        closeFocus()
+        onClearSelection()
       }
     }
 
     window.addEventListener('keydown', handleKeyDown)
 
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [closeFocus, selectedPlanetSlug])
+  }, [onClearSelection, selectedPlanetSlug])
 
   useEffect(() => {
     const host = hostRef.current
@@ -689,20 +648,12 @@ export default function AtlasOrbit3D({
       const slug = pickPlanet(event)
 
       if (slug) {
-        setSelectedPlanetSlug(slug)
+        onSelectPlanet(slug)
         return
       }
 
       if (selectedSlugRef.current) {
-        setSelectedPlanetSlug(undefined)
-      }
-    }
-
-    const handleDoubleClick = (event: MouseEvent) => {
-      const slug = pickPlanet(event)
-
-      if (slug) {
-        beginEnterPlanet(slug)
+        onClearSelection()
       }
     }
 
@@ -725,11 +676,11 @@ export default function AtlasOrbit3D({
       if (!hidden) {
         const selectedSlug = selectedSlugRef.current
         const hoveredSlug = hoveredSlugRef.current
-        const enteringSlug = enteringSlugRef.current
         const selectedRuntime = selectedSlug
           ? runtimes.find((runtime) => runtime.slug === selectedSlug)
           : undefined
-        const motionScale = selectedRuntime ? (enteringSlug ? 0.42 : 0.72) : 1
+        const motionScale =
+          (selectedRuntime ? 0.72 : 1) * (prefersReducedMotion ? 0.22 : 1)
         core.rotation.y += delta * 0.16 * motionScale
         coreHalo.rotation.y -= delta * 0.08 * motionScale
 
@@ -810,9 +761,7 @@ export default function AtlasOrbit3D({
             .add(
               focusViewDirection
                 .clone()
-                .multiplyScalar(
-                  enteringSlug ? 3.7 + selectedRuntime.baseRadius * 0.75 : 5.2 + selectedRuntime.baseRadius * 1.2
-                )
+                .multiplyScalar(5.2 + selectedRuntime.baseRadius * 1.2)
             )
             .add(new THREE.Vector3(0, 0.72 + selectedRuntime.baseRadius * 0.32, 0))
         } else {
@@ -820,7 +769,9 @@ export default function AtlasOrbit3D({
           desiredCameraPosition.copy(overviewCameraPosition)
         }
 
-        const cameraEase = 1 - Math.exp(-delta * (enteringSlug ? 5.8 : 3.15))
+        const cameraEase =
+          1 -
+          Math.exp(-delta * 3.15 * (prefersReducedMotion ? 0.42 : 1))
         camera.position.lerp(desiredCameraPosition, cameraEase)
         cameraTarget.lerp(desiredTarget, cameraEase)
         camera.lookAt(cameraTarget)
@@ -862,7 +813,6 @@ export default function AtlasOrbit3D({
 
     resize()
     renderer.domElement.addEventListener('click', handleClick)
-    renderer.domElement.addEventListener('dblclick', handleDoubleClick)
     renderer.domElement.addEventListener('pointermove', handlePointerMove)
     renderer.domElement.addEventListener('pointerleave', handlePointerLeave)
     document.addEventListener('visibilitychange', handleVisibility)
@@ -872,7 +822,6 @@ export default function AtlasOrbit3D({
     return () => {
       window.cancelAnimationFrame(frameId)
       renderer.domElement.removeEventListener('click', handleClick)
-      renderer.domElement.removeEventListener('dblclick', handleDoubleClick)
       renderer.domElement.removeEventListener('pointermove', handlePointerMove)
       renderer.domElement.removeEventListener('pointerleave', handlePointerLeave)
       document.removeEventListener('visibilitychange', handleVisibility)
@@ -881,7 +830,14 @@ export default function AtlasOrbit3D({
       renderer.dispose()
       renderer.domElement.remove()
     }
-  }, [beginEnterPlanet, connections, onWebGLUnavailable, visualSystem])
+  }, [
+    connections,
+    onClearSelection,
+    onSelectPlanet,
+    onWebGLUnavailable,
+    prefersReducedMotion,
+    visualSystem,
+  ])
 
   return (
     <div className="absolute inset-0">
@@ -904,8 +860,7 @@ export default function AtlasOrbit3D({
               aria-label={`${text(datum.planet.title, language)}. ${
                 language === 'zh' ? '聚焦星球' : 'Focus planet'
               }`}
-              onClick={() => selectPlanet(datum.planet.slug)}
-              onDoubleClick={() => beginEnterPlanet(datum.planet.slug)}
+              onClick={() => onSelectPlanet(datum.planet.slug)}
               onMouseEnter={() => setHoveredPlanetSlug(datum.planet.slug)}
               onMouseLeave={() => setHoveredPlanetSlug(undefined)}
               onFocus={() => setHoveredPlanetSlug(datum.planet.slug)}
@@ -945,7 +900,7 @@ export default function AtlasOrbit3D({
             </div>
             <button
               type="button"
-              onClick={closeFocus}
+              onClick={onClearSelection}
               className="rounded-md border border-neutral-200 p-2 text-neutral-500 transition hover:border-neutral-400 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9c6b3f] dark:border-white/10 dark:text-neutral-300 dark:hover:border-white/30 dark:hover:text-white"
               aria-label={language === 'zh' ? '关闭星球信息' : 'Close planet focus'}
             >
@@ -984,21 +939,6 @@ export default function AtlasOrbit3D({
             </div>
           </dl>
 
-          <button
-            type="button"
-            onClick={() => beginEnterPlanet(selectedDatum.planet.slug)}
-            disabled={enteringPlanetSlug === selectedDatum.planet.slug}
-            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-md bg-neutral-950 px-4 py-3 text-base font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-progress disabled:bg-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9c6b3f] focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 dark:disabled:bg-neutral-400 dark:focus-visible:ring-offset-neutral-950"
-          >
-            {enteringPlanetSlug === selectedDatum.planet.slug
-              ? language === 'zh'
-                ? '进入中'
-                : 'Entering'
-              : language === 'zh'
-                ? '进入星球'
-                : 'Enter Planet'}
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </button>
         </aside>
       )}
 

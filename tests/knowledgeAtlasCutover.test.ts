@@ -29,3 +29,13 @@ test('Orbit Hub no longer exposes the revoked six-world discovery UI', () => {
   assert.match(clientPage, /OrbitStage/)
   assert.match(serverPage, /getAtlasPlanets/)
 })
+
+test('Orbit Hub exposes free and targeted launch without entering a legacy world', () => {
+  const stage = read('../src/components/knowledge-atlas/OrbitStage.tsx')
+  const panel = read('../src/components/knowledge-atlas/OrbitLaunchPanel.tsx')
+  assert.match(stage, /selectedPlanetSlug/)
+  assert.match(stage, /onLaunch/)
+  assert.match(panel, /data-enter-galaxy/)
+  assert.match(panel, /data-launch-target/)
+  assert.doesNotMatch(panel, /getKnowledgeWorldPath/)
+})
