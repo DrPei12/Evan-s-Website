@@ -1,16 +1,16 @@
-# Atlas Six-Planet Space Release Implementation Plan
+# Atlas Six-Planet Space Release Implementation Plan 05
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For implementation agents:** Execute this plan task by task in checkbox order. Do not use Superpowers skills for Atlas work.
 
-**Goal:** Expand the approved full-quality slice to all six Atlas planets, enforce one final-decision-selected production renderer and one global streaming budget, complete supported mobile/reduced-motion/recovery behavior, retire the legacy six-world implementation, and ship one verified deep-space product.
+**Goal:** Expand the approved full-quality orbital slice to all six Atlas planets after the flagship AI Research 3DGS surface passes Plan 04, enforce the evidence-approved unified WebGL2 + Spark backend and one global streaming budget per active runtime, complete supported mobile/reduced-motion/recovery behavior, retire the legacy six-world implementation, and ship one verified Atlas product.
 
-**Architecture:** Reuse the proven `SpaceRuntime`, selected renderer backend, shared page pool, and planet pipeline without per-planet forks. Every complete planet remains a sphere mesh with planetary shader and texture/material LOD; optional `.RAD` content is limited to Asset-Readiness-approved and Gate R1-verified local stations, relics, anomalies, or a future separate C-level surface world. Planet differences live in data and authored assets; route, navigation, flight, physics, streaming, collision, and HUD logic remain shared. Mobile changes resource residency and request concurrency within the same asset/material system, never the scene identity. Legacy URLs become semantic redirects into Orbit or targeted space, while their six world runtimes and Judgment Map release tooling are removed.
+**Architecture:** Reuse the proven `SpaceRuntime`, `PlanetSurfaceRuntime`, unified WebGL2 + Spark backend, shared policy contracts, and planet pipeline without per-planet forks. Every complete orbital planet remains a sphere mesh with planetary shader and texture/material LOD. The AI Research C-level surface remains an independent route-scoped `.RAD` environment with mesh gameplay/collision layers; the other five planets ship as B-level orbital experiences until separately approved surface assets exist. Planet differences live in data and authored assets; route, navigation, flight, physics, streaming, collision, and HUD logic remain shared. Mobile changes residency and request concurrency within the same asset/material system, never scene identity. Legacy URLs become semantic redirects into Orbit or targeted Space/Surface routes, while their six old world runtimes and Judgment Map release tooling are removed.
 
-**Tech Stack:** Next.js, React, TypeScript, the single renderer selected after Gate R0 → Asset Readiness → Gate R1 and user confirmation (`THREE.WebGPURenderer` or unified `THREE.WebGLRenderer` + Spark), Rapier proxy colliders, glTF/KTX2, optional local `.RAD`, Web Audio, Worker/Wasm streaming, Node tests, Playwright, production Next build
+**Tech Stack:** Next.js, React, TypeScript, evidence-approved `THREE.WebGLRenderer` + Spark, Rapier proxy colliders, glTF/KTX2, `.RAD` local environments and flagship surface, Web Audio, Worker/Wasm streaming, Node tests, Playwright, production Next build
 
-**Release boundary:** Phase 4 ships six B-level orbital planet experiences. A future C-level planet is a separately routed 3DGS surface world with a mesh gameplay/collision layer; it does not replace the orbital sphere and is not part of this release. Deep space, complete planets, moving ships, satellites, interactive objects, black-hole lensing, dynamic atmosphere, lighting, and gameplay collision never become 3DGS representations.
+**Release boundary:** Phase 5 ships six B-level orbital planet experiences plus the one Plan-04-approved AI Research C-level 3DGS surface. It does not generate five rushed or lower-quality surface worlds. Deep space, complete orbital planets, moving ships, satellites, interactive objects, black-hole lensing, dynamic atmosphere, lighting, and gameplay collision never become 3DGS representations.
 
-**Prerequisite gate:** Start only after Plan 03 and its Bruno-level human approval pass on the single backend and final asset set named by `renderer-decision.json`. The release runner must revalidate Gate R0, Asset Readiness, both-candidate real-device Gate R1 evidence, user confirmation, and the final decision before testing production; it may never restore the discarded backend or substitute reduced assets.
+**Prerequisite gate:** Start only after Plan 04 proves the AI Research SurfaceRuntime, Space → Surface → Space lifecycle, Bruno-level human approval, and evidence-approved unified backend. The release runner must revalidate Gate R0, the flagship-surface records in Asset Readiness, both-candidate Gate R1 evidence, the user's `primary` direction, and the final decision before testing production; it may never restore Candidate B as an automatic fallback or substitute reduced assets.
 
 ---
 
@@ -210,7 +210,7 @@ import { SPACE_RENDERER_BACKEND } from '../src/lib/knowledge-space/rendererBacke
 test('six planets use one renderer and navigation implementation', () => {
   assert.equal(SPACE_PLANET_IDS.length, 6)
   assert.equal(Object.keys(PLANET_VISUAL_PROFILES).length, 6)
-  assert.ok(['webgpu-mesh', 'webgl2-spark'].includes(SPACE_RENDERER_BACKEND))
+  assert.equal(SPACE_RENDERER_BACKEND, 'webgl2-spark')
   const runtime = readFileSync(new URL('../src/components/knowledge-space/runtime/SpaceRuntime.ts', import.meta.url), 'utf8')
   for (const id of SPACE_PLANET_IDS) assert.doesNotMatch(runtime, new RegExp(`if.*${id}|switch.*${id}`))
   assert.equal((runtime.match(/new SpaceRenderer\(/g) ?? []).length, 1)
@@ -340,7 +340,7 @@ Track each critical asset explicitly. Retry an individual network/decode failure
 
 - [ ] **Step 3: Implement renderer/context recovery**
 
-Listen for the selected renderer's device/context loss through `RendererFacade`. Freeze controls, persist the latest safe anchor, cancel scheduler generations, terminate the streaming worker, evict every resident page, dispose the broken runtime, and allow a single clean reinitialization using the same final-decision-selected backend. If capability creation fails again, render `SpaceCompatibilityError` with detected backend/capability information and a return-to-Orbit action; do not instantiate the other renderer as a fallback.
+Listen for WebGL context loss through each route's renderer facade. Freeze controls, persist the latest safe anchor, cancel scheduler generations, terminate streaming workers, evict every resident page, dispose the broken runtime, and allow a single clean reinitialization using WebGL2 + Spark. If capability creation fails again, render the route-specific compatibility error with detected capability information and a return-to-Orbit action; do not instantiate Candidate B.
 
 - [ ] **Step 4: Implement fatal runtime recovery**
 
@@ -481,10 +481,10 @@ git commit -m "refactor: retire the six-world Atlas implementation"
 - [ ] **Step 1: Rewrite the SEO test**
 
 ```ts
-test('sitemap and llms publish Orbit Hub and Space Scene as the active Atlas', () => {
+test('sitemap and llms publish Orbit, Space, and the one approved Surface route', () => {
   const sitemap = readFileSync(new URL('../src/app/sitemap.ts', import.meta.url), 'utf8')
   const llms = readFileSync(new URL('../src/app/llms.txt/route.ts', import.meta.url), 'utf8')
-  for (const path of ['/knowledge', '/knowledge/space']) {
+  for (const path of ['/knowledge', '/knowledge/space', '/knowledge/space/ai-research/surface']) {
     assert.match(sitemap, new RegExp(path.replaceAll('/', '\\/')))
     assert.match(llms, new RegExp(path.replaceAll('/', '\\/')))
   }
@@ -493,12 +493,13 @@ test('sitemap and llms publish Orbit Hub and Space Scene as the active Atlas', (
   }
   assert.match(llms, /free flight/i)
   assert.match(llms, /autopilot/i)
+  assert.match(llms, /first-person 3DGS surface/i)
 })
 ```
 
 - [ ] **Step 2: Update published route descriptions**
 
-Sitemap publishes only `/knowledge` and `/knowledge/space` for Atlas. llms.txt describes Orbit Hub as macro selection and Space Scene as free flight/autopilot/planet approach; it explicitly says planet interiors are separate and does not advertise old worlds or Judgment Map.
+Sitemap publishes `/knowledge`, `/knowledge/space`, and `/knowledge/space/ai-research/surface` for Atlas. llms.txt describes Orbit Hub as macro selection, Space Scene as free flight/autopilot/planet approach, and the AI Research Surface as a separately loaded first-person 3DGS region; it does not advertise the other five surfaces, old worlds, or Judgment Map.
 
 - [ ] **Step 3: Replace the release runner and package script**
 
@@ -508,13 +509,13 @@ Remove `verify:atlas-worlds`; add:
 "verify:atlas-space": "node scripts/verify-atlas-space.mjs"
 ```
 
-The new managed runner first executes, in order, `node scripts/verify-atlas-renderer-r0.mjs`, `node scripts/verify-atlas-renderer-assets.mjs`, `node scripts/verify-atlas-real-mobile-evidence.mjs`, and `node scripts/verify-atlas-renderer-decision.mjs`, then runs only the final-decision-selected production backend. It executes reference desktop, every declared real supported mobile device, reduced-motion, current-network, throttled-slow-network, mid-load cancellation, context/device loss, route-exit, and re-entry scenarios. For every planet it verifies directed launch, target preservation, manual takeover, autopilot resume, screen-contribution refinement, safe observation hold, entry request, star-map recovery, refresh recovery, and clean disposal. It captures Orbit Hub separately from the true-black Space Scene, plus station/local environment, star map, ship states, and point/sphere/atmosphere/near stages for every planet.
+The new managed runner first executes, in order, `node scripts/verify-atlas-renderer-r0.mjs`, `node scripts/verify-atlas-renderer-assets.mjs`, `node scripts/verify-atlas-real-mobile-evidence.mjs`, `node scripts/verify-atlas-renderer-decision.mjs`, `node scripts/verify-atlas-surface-assets.mjs`, and `npm run verify:atlas-surface-slice`, then runs only the approved production architecture. It executes reference desktop, every declared real supported mobile device, reduced-motion, current-network, throttled-slow-network, mid-load cancellation, WebGL context loss, route-exit, and re-entry scenarios. For every planet it verifies directed launch, target preservation, manual takeover, autopilot resume, screen-contribution refinement, safe observation hold, entry eligibility, star-map recovery, refresh recovery, and clean disposal. For AI Research it additionally performs Space → Surface → Space, the fixed first-person path, collision, beacon interaction, return-anchor restoration, maximum one canvas, and zero GPU-runtime overlap. It captures Orbit Hub separately from the true-black Space Scene, plus station/local environment, star map, ship states, all planet point/sphere/atmosphere/near stages, atmospheric transition, and the flagship surface.
 
 - [ ] **Step 4: Add measured performance gates**
 
-On the selected reference desktop, require a stable median of at least `60 FPS` and frame-time p95 at or below the exact Gate R1-approved threshold. On each real supported mobile device, require at least `30 FPS` and frame-time p95 at or below the Gate R1-approved device threshold, with identical entities, asset manifest, material layers, lighting, and interactions.
+On the reference desktop, require a stable median of at least `60 FPS` and frame-time p95 at or below the exact Gate R1-approved threshold in Space and Surface. On each real supported mobile device, require at least `30 FPS` and frame-time p95 at or below the Gate R1-approved device threshold, with identical entities, asset manifests, material layers, lighting, and interactions.
 
-Fail the release when any scenario exceeds its global GPU/CPU residency or bandwidth budget; first recognizable environment exceeds `2s` on the reference network or `5s` on the slow profile; refinement discontinuity exceeds `0.12`; cancellation takes over `500ms` or receives over `1MB` stale bytes; long-flight CPU/GPU memory growth exceeds `5%`; renderer/context recovery exceeds `5s`; or route exit/re-entry leaves any page, request, worker, listener, animation loop, physics world, canvas, or GPU resource above baseline. Record requested, decoded, resident, and evicted pages; bandwidth; decode time; transparent overdraw; black-edge contamination; mesh/local-environment bidirectional occlusion; and post/color/light compatibility. When `webgl2-spark` is selected, also enforce the Gate R1 p95 splat sort-latency limit during rapid yaw and roll. Record metrics rather than changing quality automatically.
+Fail the release when any scenario exceeds its active-runtime GPU/CPU residency or bandwidth budget; first recognizable Space or Surface environment exceeds `2s` on the reference network or `5s` on the slow profile; refinement discontinuity exceeds `0.12`; cancellation takes over `500ms` or receives over `1MB` stale bytes; long-flight/walk CPU/GPU memory growth exceeds `5%`; context recovery exceeds `5s`; maximum canvas count exceeds `1`; GPU-runtime overlap is nonzero; or route exit/re-entry leaves any page, request, worker, listener, animation loop, physics world, canvas, or GPU resource above baseline. Record requested, decoded, resident, and evicted pages; bandwidth; decode time; transparent overdraw; black-edge contamination; mesh/local-environment bidirectional occlusion; transition timing; and post/color/light compatibility. Enforce the Gate R1 p95 splat sort-latency limit during rapid yaw, roll, and surface turns. Record metrics rather than changing quality automatically.
 
 - [ ] **Step 5: Run and commit**
 
@@ -524,6 +525,8 @@ node scripts/verify-atlas-renderer-r0.mjs
 node scripts/verify-atlas-renderer-assets.mjs
 node scripts/verify-atlas-real-mobile-evidence.mjs
 node scripts/verify-atlas-renderer-decision.mjs
+node scripts/verify-atlas-surface-assets.mjs
+npm run verify:atlas-surface-slice
 npm run verify:atlas-space
 npm run lint
 npm test
@@ -556,19 +559,19 @@ npm run build
 npm run verify:atlas-space
 ```
 
-Expected: all commands exit `0`; the decision verifier reports exactly one selected backend; there are no console errors, missing captures, blank canvases, budget overruns, resource growth, or alternate low-quality branches.
+Expected: all commands exit `0`; the decision verifier reports `unified-webgl2-spark`; there are no console errors, missing captures, blank canvases, runtime overlaps, budget overruns, resource growth, or alternate low-quality branches.
 
 - [ ] **Step 2: Review every visual and motion artifact**
 
-Reject the release for a low-detail ship/station, unresponsive thrusters, lifted black background, indistinguishable planet geology, visible LOD pop, flat atmosphere, broken night side, texture seam, unsafe approach, camera discomfort, unreadable HUD, or a scene materially below the approved Bruno-level slice.
+Reject the release for a low-detail ship/station, unresponsive thrusters, lifted black background, indistinguishable planet geology, visible LOD pop, flat atmosphere, broken night side, texture seam, unsafe approach, camera discomfort, unreadable HUD, unstable surface splats, splat/gameplay misalignment, implausible first-person scale, broken Space-to-Surface transition, or a scene materially below the approved Bruno-level slices.
 
 - [ ] **Step 3: Confirm quality has not been traded away for performance**
 
-Compare asset manifest hashes, entity count, material-layer count, lighting configuration, collider manifest, and interaction scenarios between desktop, every supported real mobile device, reduced-motion, current/slow network, and recovery runs on the selected backend. Differences are allowed only for resident-page count, request concurrency, input layout, and the approved reduced-motion camera/transition parameters. Review the archived Gate R1 A/B evidence separately; do not keep both renderer implementations in production for release comparison.
+Compare Space and Surface asset manifest hashes, entity count, material-layer count, lighting configuration, collider/navmesh manifests, and interaction scenarios between desktop, every supported real mobile device, reduced-motion, current/slow network, and recovery runs on WebGL2 + Spark. Differences are allowed only for resident-page count, request concurrency, input layout, and the approved reduced-motion camera/transition parameters. Review the archived Gate R1 A/B evidence separately; do not keep Candidate B in production for release comparison.
 
 - [ ] **Step 4: Record final sign-off**
 
-The review file records commit SHA, Gate R0/Asset Readiness/Gate R1/user-confirmation/renderer-decision artifact hashes, browser/GPU/real-device matrix, current/slow/cancel network profiles, page-residency and memory artifacts, sort/overdraw/edge/occlusion metrics, screenshot/video artifact paths, reviewer/date, each blocking criterion, and explicit approval. It separately confirms that all six orbital planets remain mesh spheres, every gameplay collision comes from Rapier proxies, and any selected `.RAD` content is confined to approved local environments. Do not mark complete while any criterion is unresolved.
+The review file records commit SHA, Gate R0/Asset Readiness/Gate R1/user-confirmation/renderer-decision artifact hashes, Surface Asset and Plan 04 evidence hashes, browser/GPU/real-device matrix, current/slow/cancel network profiles, page-residency and memory artifacts, sort/overdraw/edge/occlusion/transition metrics, screenshot/video artifact paths, reviewer/date, each blocking criterion, and explicit approval. It separately confirms that all six orbital planets remain mesh spheres, every gameplay collision comes from Rapier proxies, `.RAD` content is confined to approved local environments and the flagship surface, and no lander/rover or unapproved extra surface was smuggled into release. Do not mark complete while any criterion is unresolved.
 
 - [ ] **Step 5: Commit the release evidence**
 

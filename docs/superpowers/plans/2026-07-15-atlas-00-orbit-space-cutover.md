@@ -1,12 +1,12 @@
 # Atlas Orbit-to-Space Cutover Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For implementation agents:** Execute this plan task by task in checkbox order. Do not use Superpowers skills for Atlas work.
 
 **Goal:** Turn the retained Orbit Hub into a target-lock and launch surface that hands semantic intent to a technically separate `/knowledge/space` scene shell.
 
 **Architecture:** Keep the current Three.js orbit renderer, hoist planet selection to `OrbitStage`, and route both free and directed launch through a versioned `LaunchIntent`. Remove all six-world discovery UI from the Orbit Hub, but defer deleting legacy route code until the replacement release is complete.
 
-**Completion handoff:** Finishing this plan unlocks Gate R0 in `2026-07-15-atlas-renderer-decision-spike.md`; it does not unlock Plan 01 directly. The required order is Plan 00 → Gate R0 → Asset Readiness → Gate R1 → user confirmation → `renderer-decision.json` → Plan 01.
+**Completion handoff:** Finishing this plan unlocks Gate R0 in `2026-07-15-atlas-renderer-decision-spike.md`; it does not unlock Plan 01 directly. The required order is Plan 00 → Gate R0 → Asset Readiness → Gate R1 → user confirmation of the primary direction against completed evidence → `renderer-decision.json` → Plan 01.
 
 **Tech Stack:** Next.js App Router, React, TypeScript, Three.js, Node test runner, Playwright
 
@@ -766,7 +766,7 @@ rg -n 'AtlasSearch|AtlasIndexMode|RecentAtlasUpdates|/knowledge/judgments|getKno
 rg --files src/components/knowledge-worlds src/lib/knowledge-worlds
 ```
 
-Expected: first command has no output; second still lists legacy files pending Plan 04.
+Expected: first command has no output; second still lists legacy files pending Plan 05.
 
 - [ ] **Step 3: Confirm Orbit Hub is independent of the pending renderer decision**
 

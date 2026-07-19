@@ -1,12 +1,12 @@
 # Atlas SpaceRuntime Flight Slice Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For implementation agents:** Execute this plan task by task in checkbox order. Do not use Superpowers skills for Atlas work.
 
 **Goal:** Replace the black Space Scene shell with a route-scoped runtime in which the approved ship can fly around a high-quality navigation station using assisted six-degree-of-freedom Rapier physics and a third-person camera.
 
-**Architecture:** Keep React at the host/HUD boundary, run all per-frame work through an ordered `FramePipeline`, and require Gate R0, Asset Readiness, Gate R1, explicit user environment-language confirmation, and the final renderer decision before adding renderer-specific production code. `SpaceRuntime` depends on renderer-neutral lifecycle and residency contracts; after the decision it contains exactly one backend, one canvas, one scene/depth pipeline, and one globally budgeted streaming system.
+**Architecture:** Keep React at the host/HUD boundary, run all per-frame work through an ordered `FramePipeline`, and require Gate R0, Asset Readiness, Gate R1, explicit user confirmation of the primary 3DGS environment direction, and approval of `unified-webgl2-spark` before adding renderer-specific production code. `SpaceRuntime` keeps renderer-neutral lifecycle and residency contracts but implements exactly one WebGL2 + Spark backend, one canvas, one scene/depth pipeline, and one globally budgeted streaming system. Candidate B remains in the isolated spike and never enters production.
 
-**Tech Stack:** Three.js 0.184, final-decision-selected WebGPU or unified WebGL2 + Spark 2.1.0, `@dimforge/rapier3d`, glTF 2.0, KTX2, optional `.RAD` local environments, Worker/Wasm, React, TypeScript, Node tests, Playwright
+**Tech Stack:** Three.js 0.184, evidence-approved `THREE.WebGLRenderer + Spark 2.1.0`, `@dimforge/rapier3d`, glTF 2.0, KTX2, `.RAD` local environments, Worker/Wasm, React, TypeScript, Node tests, Playwright
 
 ---
 
@@ -46,15 +46,19 @@ test('production renderer matches the selected evidence artifact', () => {
   assert.equal(r1.bothCandidatesHaveVisualStreamingEvidence, true)
   assert.equal(r1.bothCandidatesHaveRealDeviceEvidence, true)
   assert.equal(confirmation.confirmedBy, 'user')
+  assert.equal(confirmation.value, 'primary')
   assert.equal(decision.status, 'selected')
-  assert.ok(['webgpu-mesh', 'webgl2-spark'].includes(decision.selected))
-  assert.match(backend, new RegExp(`SPACE_RENDERER_BACKEND = '${decision.selected}'`))
-  assert.equal(Boolean(pkg.dependencies?.['@sparkjsdev/spark']), decision.selected === 'webgl2-spark')
+  assert.equal(decision.selectedArchitecture, 'unified-webgl2-spark')
+  assert.equal(decision.spaceBackend, 'webgl2-spark')
+  assert.equal(decision.surfaceBackend, 'webgl2-spark')
+  assert.match(backend, /ATLAS_RENDERER_ARCHITECTURE = 'unified-webgl2-spark'/)
+  assert.match(backend, /SPACE_RENDERER_BACKEND = 'webgl2-spark'/)
+  assert.equal(pkg.dependencies?.['@sparkjsdev/spark'], '2.1.0')
 })
 
 test('production source exposes one backend literal, not a runtime renderer switch', () => {
   assert.equal((backend.match(/SPACE_RENDERER_BACKEND\s*=/g) ?? []).length, 1)
-  assert.doesNotMatch(backend, /navigator\.gpu|tryWebGpu|fallbackBackend|secondaryCanvas/)
+  assert.doesNotMatch(backend, /navigator\.gpu|WebGPURenderer|tryWebGpu|fallbackBackend|secondaryCanvas/)
 })
 ```
 
@@ -72,39 +76,25 @@ node --test tests/knowledgeSpaceRendererDecision.test.ts
 
 Expected: all four verifiers exit `0`; the test fails with `ENOENT` for `rendererBackend.ts`.
 
-- [ ] **Step 3: Apply the selected WebGPU lock when the decision says `webgpu-mesh`**
-
-Run: `npm uninstall @sparkjsdev/spark`
-
-Create exactly:
-
-```ts
-export const SPACE_RENDERER_BACKEND = 'webgpu-mesh' as const
-export type SpaceRendererBackend = typeof SPACE_RENDERER_BACKEND
-```
-
-Do not execute this step when the selected value is `webgl2-spark`.
-
-- [ ] **Step 4: Apply the selected WebGL2 lock when the decision says `webgl2-spark`**
+- [ ] **Step 3: Apply the approved unified WebGL2 + Spark lock**
 
 Run: `npm install @sparkjsdev/spark@2.1.0`
 
 Create exactly:
 
 ```ts
+export const ATLAS_RENDERER_ARCHITECTURE = 'unified-webgl2-spark' as const
 export const SPACE_RENDERER_BACKEND = 'webgl2-spark' as const
 export type SpaceRendererBackend = typeof SPACE_RENDERER_BACKEND
 ```
 
-Do not execute this step when the selected value is `webgpu-mesh`. This is the first point at which Spark may enter the root package.
+This is the first point at which Spark may enter the root package. If the decision does not match all three literals, stop before dependency mutation. Do not copy Candidate B, `three/webgpu`, TSL-only materials, or a runtime backend switch from the spike.
 
-Exactly one of Steps 3–4 is executed. In the phase log, mark the other checkbox `N/A — renderer-decision.json selected the other backend` and attach the R0, Asset Readiness, R1, user-confirmation, and decision hashes; never run both dependency mutations.
-
-- [ ] **Step 5: Run the renderer-lock test and commit**
+- [ ] **Step 4: Run the renderer-lock test and commit**
 
 Run: `node --test tests/knowledgeSpaceRendererDecision.test.ts`
 
-Expected: PASS, 2 tests, with dependency state matching the selected literal.
+Expected: PASS, 2 tests; the root package contains Spark 2.1.0 and no production WebGPU backend.
 
 ```powershell
 git add package.json package-lock.json src/lib/knowledge-space/rendererBackend.ts tests/knowledgeSpaceRendererDecision.test.ts
@@ -442,7 +432,7 @@ export interface ResidencyAdapter {
 }
 ```
 
-It registers `mesh-texture` in both renderer outcomes and `spark-rad` only after Gate R0 confirmed public budget/telemetry control and the final decision selected WebGL2 + Spark. `rebalance()` distributes one fixed ceiling from current screen/target/velocity demand, never below pinned coarse/collider minima, then calls each adapter's own LRU eviction. The Spark grant is converted to `maxPagedSplats` using the measured bytes-per-resident-splat; all `.RAD` entities share Spark's single pager pool. The mesh grant sizes `ResourcePagePool`. The sum of both grants and measured resident bytes must remain within the platform ceiling; a capability gap blocks the decision and never permits budget overflow or quality reduction.
+It registers `mesh-texture` for glTF/KTX2 resources and `spark-rad` for local environments after Gate R0 and the final unified decision confirm public budget/telemetry control. `rebalance()` distributes one fixed ceiling from current screen/target/velocity demand, never below pinned coarse/collider minima, then calls each adapter's own LRU eviction. The Spark grant is converted to `maxPagedSplats` using the measured bytes-per-resident-splat; all active Space `.RAD` entities share Spark's single pager pool. The mesh grant sizes `ResourcePagePool`. The sum of both grants and measured resident bytes must remain within the platform ceiling; a capability gap blocks production and never permits budget overflow or quality reduction.
 
 - [ ] **Step 5: Implement Worker/Wasm request and cancellation boundaries**
 
@@ -458,7 +448,7 @@ export type StreamingWorkerResponse =
   | { type: 'failed'; requestId: string; message: string }
 ```
 
-`spaceStreaming.worker.ts` owns `AbortController`s, Range fetches, and selected decoder Wasm. With WebGPU selected it owns glTF/KTX2 decode. With WebGL2 + Spark selected, Spark's verified Worker/Wasm pager owns `.RAD` traversal/decode while this worker owns mesh/KTX2 resources; both report through `StreamingScheduler`.
+`spaceStreaming.worker.ts` owns `AbortController`s, Range fetches, and glTF/KTX2 decoder Wasm. Spark's Gate-R0-verified Worker/Wasm pager owns `.RAD` traversal/decode while this worker owns mesh/KTX2 resources; both report through `StreamingScheduler`.
 
 - [ ] **Step 6: Implement the global scheduler**
 
@@ -577,7 +567,7 @@ git add src/lib/knowledge-space/vectorMath.ts src/lib/knowledge-space/flightMode
 git commit -m "feat: define assisted six-axis flight forces"
 ```
 
-### Task 6: Add the selected renderer, input, physics, and camera systems
+### Task 6: Add the approved renderer, input, physics, and camera systems
 
 **Files:**
 - Create: `src/components/knowledge-space/runtime/renderer/RendererContracts.ts`
@@ -599,27 +589,18 @@ import { SPACE_RENDERER_BACKEND } from '../src/lib/knowledge-space/rendererBacke
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
-test('space renderer implements only the final-decision-selected backend and explicit disposal', () => {
+test('space renderer implements only the approved WebGL2 Spark backend and explicit disposal', () => {
   const source = read('../src/components/knowledge-space/runtime/rendering/SpaceRenderer.ts')
   assert.match(source, /renderer\.dispose\(\)/)
   assert.equal((source.match(/document\.createElement\('canvas'\)/g) ?? []).length, 1)
   assert.doesNotMatch(source, /secondaryCanvas|overlayCanvas|fallbackScene/)
-  if (SPACE_RENDERER_BACKEND === 'webgpu-mesh') {
-    assert.match(source, /three\/webgpu/)
-    assert.match(source, /new THREE\.WebGPURenderer/)
-    assert.match(source, /navigator\.gpu/)
-    assert.match(source, /requestDevice/)
-    assert.match(source, /isWebGPUBackend/)
-    assert.match(source, /await renderer\.init\(\)/)
-    assert.doesNotMatch(source, /@sparkjsdev\/spark|new THREE\.WebGLRenderer/)
-  } else {
-    assert.match(source, /new THREE\.WebGLRenderer/)
-    assert.match(source, /new SparkRenderer/)
-    assert.match(source, /autoUpdate:\s*false/)
-    assert.equal(source.match(/spark\.update/g)?.length, 1)
-    assert.match(source, /await spark\.update\(\{ scene, camera \}\)/)
-    assert.doesNotMatch(source, /WebGPURenderer|three\/webgpu/)
-  }
+  assert.equal(SPACE_RENDERER_BACKEND, 'webgl2-spark')
+  assert.match(source, /new THREE\.WebGLRenderer/)
+  assert.match(source, /new SparkRenderer/)
+  assert.match(source, /autoUpdate:\s*false/)
+  assert.equal(source.match(/spark\.update/g)?.length, 1)
+  assert.match(source, /await spark\.update\(\{ scene, camera \}\)/)
+  assert.doesNotMatch(source, /navigator\.gpu|WebGPURenderer|three\/webgpu/)
 })
 
 test('physics owns zero-gravity Rapier world and fixed timestep', () => {
@@ -658,41 +639,14 @@ export interface RendererFacade {
 }
 
 export type RendererLoss = {
-  api: 'WebGPU' | 'WebGL2'
+  api: 'WebGL2'
   reason: string
 }
 ```
 
-No React, Spark, WebGPU, WebGL, or Rapier type crosses this file.
+No React, Spark, WebGL, or Rapier implementation type crosses this file.
 
-- [ ] **Step 4: Implement the selected `SpaceRenderer` only**
-
-When `SPACE_RENDERER_BACKEND` is `webgpu-mesh`, implement:
-
-
-```ts
-import * as THREE from 'three/webgpu'
-
-const canvas = document.createElement('canvas')
-const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' })
-if (!adapter) throw new SpaceCompatibilityError('renderer-unsupported', 'WebGPU adapter unavailable')
-const device = await adapter.requestDevice()
-const renderer = new THREE.WebGPURenderer({ canvas, antialias: true, device })
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-renderer.setSize(host.clientWidth, host.clientHeight, false)
-renderer.setClearColor(0x000000, 1)
-renderer.shadowMap.enabled = true
-await renderer.init()
-if (renderer.backend.isWebGPUBackend !== true) {
-  renderer.dispose()
-  throw new SpaceCompatibilityError('renderer-unsupported', 'WebGPU backend did not initialize')
-}
-host.appendChild(renderer.domElement)
-```
-
-Do not import Spark or create a second renderer. Explicit adapter/device creation ensures capability failure is surfaced instead of silently exercising Three's WebGL fallback. Register `device.lost` with the facade's loss handler before rendering; recovery creates a new device and runtime, while `dispose()` destroys only the device owned by this runtime.
-
-When `SPACE_RENDERER_BACKEND` is `webgl2-spark`, implement instead:
+- [ ] **Step 4: Implement the approved `SpaceRenderer`**
 
 ```ts
 import * as THREE from 'three'
@@ -723,11 +677,11 @@ async function render(): Promise<void> {
 }
 ```
 
-No `onBeforeRender`, animation callback, telemetry hook, or post-processing pass may update Spark. Measure sort latency around only the awaited `spark.update` call. The WebGPU facade implements the same `Promise<void>` contract but calls its renderer exactly once without Spark.
+No `onBeforeRender`, animation callback, telemetry hook, or post-processing pass may update Spark. Measure sort latency around only the awaited `spark.update` call.
 
-Spark and all mesh/shader content render in this scene, canvas, color pipeline, and depth buffer. Register `webglcontextlost` with the facade's loss handler and call `preventDefault()` so Plan 04 can perform controlled full-runtime recovery. `dispose()` removes the listener and releases Spark before the WebGL renderer. Do not retain the unselected code branch in the repository.
+Spark and all mesh/shader content render in this scene, canvas, color pipeline, and depth buffer. Register `webglcontextlost` with the facade's loss handler and call `preventDefault()` so Plans 04–05 can perform controlled full-runtime recovery. `dispose()` removes the listener and releases Spark before the WebGL renderer. Do not retain Candidate B or a runtime backend branch in the repository.
 
-Both outcomes use `ResizeObserver`, a `THREE.PerspectiveCamera`, true-black clear, the common telemetry facade, and complete observer/scene/renderer/canvas disposal. Backend creation failure throws typed `SpaceCompatibilityError`; it does not create another production backend.
+The renderer uses `ResizeObserver`, a `THREE.PerspectiveCamera`, true-black clear, the common telemetry facade, and complete observer/scene/renderer/canvas disposal. Backend creation failure throws typed `SpaceCompatibilityError`; it does not create Candidate B or another production backend.
 
 - [ ] **Step 5: Implement InputSystem and PhysicsSystem**
 
@@ -775,14 +729,7 @@ git commit -m "feat: add Atlas flight runtime systems"
 - Create: `public/models/knowledge-space/atlas-scout.glb`
 - Create: `public/models/knowledge-space/navigation-station.glb`
 - Create: `public/models/knowledge-space/navigation-station-collider.glb`
-- Create when `webgpu-mesh` is selected: `public/streaming/knowledge-space/navigation-station/page-manifest.json`
-- Create when `webgpu-mesh` is selected: `public/streaming/knowledge-space/navigation-station/coarse.glb`
-- Create when `webgpu-mesh` is selected: `public/streaming/knowledge-space/navigation-station/geometry-1.glb`
-- Create when `webgpu-mesh` is selected: `public/streaming/knowledge-space/navigation-station/geometry-2.glb`
-- Create when `webgpu-mesh` is selected: `public/streaming/knowledge-space/navigation-station/material-coarse.ktx2`
-- Create when `webgpu-mesh` is selected: `public/streaming/knowledge-space/navigation-station/material-medium.ktx2`
-- Create when `webgpu-mesh` is selected: `public/streaming/knowledge-space/navigation-station/material-fine.ktx2`
-- Create when `webgl2-spark` is selected: `public/splats/knowledge-space/navigation-station-environment.rad`
+- Create: `public/splats/knowledge-space/navigation-station-environment.rad`
 - Create: `public/basis/basis_transcoder.js`
 - Create: `public/basis/basis_transcoder.wasm`
 - Create: `src/lib/knowledge-space/representationPolicy.ts`
@@ -801,7 +748,6 @@ import { existsSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import { SPACE_ASSETS } from '../src/components/knowledge-space/runtime/assets/spaceAssetManifest.ts'
-import { SPACE_RENDERER_BACKEND } from '../src/lib/knowledge-space/rendererBackend.ts'
 import { REPRESENTATION_POLICY } from '../src/lib/knowledge-space/representationPolicy.ts'
 
 const approved = JSON.parse(readFileSync(
@@ -811,14 +757,9 @@ const approved = JSON.parse(readFileSync(
 test('flight slice declares ship, local environment, and independent collider assets', () => {
   assert.equal(SPACE_ASSETS.ship.url, '/models/knowledge-space/atlas-scout.glb')
   assert.equal(SPACE_ASSETS.station.colliderUrl, '/models/knowledge-space/navigation-station-collider.glb')
-  if (SPACE_RENDERER_BACKEND === 'webgl2-spark') {
-    assert.equal(SPACE_ASSETS.station.kind, 'rad-local')
-    assert.equal(SPACE_ASSETS.station.visualUrl, '/splats/knowledge-space/navigation-station-environment.rad')
-    assert.equal(SPACE_ASSETS.station.gameplayUrl, '/models/knowledge-space/navigation-station.glb')
-  } else {
-    assert.equal(SPACE_ASSETS.station.kind, 'paged-mesh-local')
-    assert.equal(SPACE_ASSETS.station.manifestUrl, '/streaming/knowledge-space/navigation-station/page-manifest.json')
-  }
+  assert.equal(SPACE_ASSETS.station.kind, 'rad-local')
+  assert.equal(SPACE_ASSETS.station.visualUrl, '/splats/knowledge-space/navigation-station-environment.rad')
+  assert.equal(SPACE_ASSETS.station.gameplayUrl, '/models/knowledge-space/navigation-station.glb')
   for (const url of SPACE_ASSETS.requiredUrls) assert.equal(existsSync(new URL(`../public${url}`, import.meta.url)), true)
 })
 
@@ -827,7 +768,7 @@ test('representation policy keeps planets and collision outside 3DGS', () => {
   assert.equal(REPRESENTATION_POLICY.gameplayCollision, 'rapier-proxy')
   assert.equal(REPRESENTATION_POLICY.blackHole, 'shader-mesh')
   assert.equal(REPRESENTATION_POLICY.atmosphereLighting, 'shader-mesh')
-  assert.equal(REPRESENTATION_POLICY.futureCLevelSurface, 'separate-3dgs-world-plus-mesh-gameplay')
+  assert.equal(REPRESENTATION_POLICY.flagshipSurface, 'separate-3dgs-world-plus-mesh-gameplay')
 })
 
 test('selected asset files carry the expected binary signatures', () => {
@@ -842,31 +783,13 @@ test('selected asset files carry the expected binary signatures', () => {
 
 - [ ] **Step 2: Import the Asset-Readiness-approved files without reauthoring them**
 
-Run the selected branch of these exact copy operations, then verify destination hashes against `asset-readiness.json`:
+Run these exact copy operations, then verify destination hashes against `asset-readiness.json`:
 
 ```powershell
 New-Item -ItemType Directory -Force public/models/knowledge-space | Out-Null
 Copy-Item -LiteralPath spikes/atlas-renderer-decision/public/models/atlas-spike-scout.glb -Destination public/models/knowledge-space/atlas-scout.glb
 Copy-Item -LiteralPath spikes/atlas-renderer-decision/public/models/navigation-relic-collider.glb -Destination public/models/knowledge-space/navigation-station-collider.glb
 Copy-Item -LiteralPath spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/coarse.glb -Destination public/models/knowledge-space/navigation-station.glb
-```
-
-When `webgpu-mesh` is selected, run:
-
-```powershell
-New-Item -ItemType Directory -Force public/streaming/knowledge-space/navigation-station | Out-Null
-Copy-Item -LiteralPath spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/page-manifest.json -Destination public/streaming/knowledge-space/navigation-station/page-manifest.json
-Copy-Item -LiteralPath spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/coarse.glb -Destination public/streaming/knowledge-space/navigation-station/coarse.glb
-Copy-Item -LiteralPath spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/geometry-1.glb -Destination public/streaming/knowledge-space/navigation-station/geometry-1.glb
-Copy-Item -LiteralPath spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/geometry-2.glb -Destination public/streaming/knowledge-space/navigation-station/geometry-2.glb
-Copy-Item -LiteralPath spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/material-coarse.ktx2 -Destination public/streaming/knowledge-space/navigation-station/material-coarse.ktx2
-Copy-Item -LiteralPath spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/material-medium.ktx2 -Destination public/streaming/knowledge-space/navigation-station/material-medium.ktx2
-Copy-Item -LiteralPath spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/material-fine.ktx2 -Destination public/streaming/knowledge-space/navigation-station/material-fine.ktx2
-```
-
-When `webgl2-spark` is selected, run:
-
-```powershell
 New-Item -ItemType Directory -Force public/splats/knowledge-space | Out-Null
 Copy-Item -LiteralPath spikes/atlas-renderer-decision/public/splats/navigation-relic.rad -Destination public/splats/knowledge-space/navigation-station-environment.rad
 ```
@@ -906,7 +829,7 @@ Navigation.SpawnAnchor
 
 The approved `navigation-station-collider.glb` is a closed low-poly proxy with `Collision.Station`, `Safety.Approach`, and `Navigation.Docking`. It is never rendered. Gameplay collision, docking, and safety do not use splat raycasting.
 
-Require PBR metal/rough materials, authored UVs, normal/roughness/metalness/emissive maps, no missing texture references, and exact approved hashes. If selected, the `.RAD` asset uses the Gate R0/R1-proven format, page configuration, coordinate precision, and single-update lifecycle. Asset Readiness already supplies the Bruno-level approval; a missing or changed hash blocks this task.
+Require PBR metal/rough materials, authored UVs, normal/roughness/metalness/emissive maps, no missing texture references, and exact approved hashes. The `.RAD` asset uses the Gate R0/R1-proven format, page configuration, coordinate precision, and single-update lifecycle. Asset Readiness already supplies the Bruno-level approval; a missing or changed hash blocks this task.
 
 - [ ] **Step 3: Implement manifest and loader**
 
@@ -920,26 +843,12 @@ export const REPRESENTATION_POLICY = {
   gameplayCollision: 'rapier-proxy',
   blackHole: 'shader-mesh',
   atmosphereLighting: 'shader-mesh',
-  localEnvironment: 'final-decision-selected',
-  futureCLevelSurface: 'separate-3dgs-world-plus-mesh-gameplay',
+  localEnvironment: 'spark-rad-plus-mesh-gameplay',
+  flagshipSurface: 'separate-3dgs-world-plus-mesh-gameplay',
 } as const
 ```
 
-`SPACE_ASSETS` also exports `approvedAssetSetSha256` copied verbatim from `asset-readiness.json`; `verify-space-assets.mjs` recomputes every selected destination hash and rejects a manifest whose aggregate hash or any individual file hash differs from the approved set.
-
-When WebGPU is selected, `SPACE_ASSETS.station` is:
-
-```ts
-{
-  kind: 'paged-mesh-local',
-  manifestUrl: '/streaming/knowledge-space/navigation-station/page-manifest.json',
-  gameplayUrl: '/models/knowledge-space/navigation-station.glb',
-  colliderUrl: '/models/knowledge-space/navigation-station-collider.glb',
-  critical: true,
-}
-```
-
-When WebGL2 + Spark is selected, it is:
+`SPACE_ASSETS` also exports `approvedAssetSetSha256` copied verbatim from `asset-readiness.json`; `verify-space-assets.mjs` recomputes every destination hash and rejects a manifest whose aggregate hash or any individual file hash differs from the approved set.
 
 ```ts
 {
@@ -951,9 +860,9 @@ When WebGL2 + Spark is selected, it is:
 }
 ```
 
-Export `requiredUrls` as the exact flattened URLs for the selected object plus the ship.
+Export `requiredUrls` as the exact flattened URLs for the station object plus the ship.
 
-`SpaceAssetLoader` always creates one `THREE.LoadingManager`, `GLTFLoader`, and `KTX2Loader`; configures Basis, validates named mesh nodes and approved hashes, and loads the collider separately. With WebGPU selected, it feeds the approved renderer-neutral page manifest into `StreamingScheduler`, applies coarse/geometry/KTX2 pages to the station through the Gate R1-proven visual path, and never loads a complete visual GLB outside that path. With WebGL2 + Spark selected, it creates the Gate R1-verified paged `SplatMesh` inside the single renderer and connects public page telemetry to `StreamingScheduler`. The WebGPU implementation contains no Spark import. Both outcomes own complete cancellation and disposal.
+`SpaceAssetLoader` creates one `THREE.LoadingManager`, `GLTFLoader`, and `KTX2Loader`; configures Basis, validates named mesh nodes and approved hashes, and loads the collider separately. It creates the Gate R1-verified paged `SplatMesh` inside the single renderer and connects public page telemetry to `StreamingScheduler`. It owns complete cancellation and disposal; no WebGPU or paged-mesh Candidate B adapter is copied into production.
 
 Copy the official Three.js Basis transcoder runtime into `public/basis/basis_transcoder.js` and `public/basis/basis_transcoder.wasm`, and add both paths to `verify-space-assets.mjs`.
 
@@ -965,7 +874,7 @@ The selection animation computes the target direction from the selected planet's
 
 - [ ] **Step 5: Implement the asset verification script**
 
-`verify-space-assets.mjs` checks required file existence, GLB magic/version/declared length, `.RAD` header/chunk offsets when selected, KTX2 magic, collider node names, file-size ceilings, and duplicate missing paths. It exits nonzero with the exact file path on failure.
+`verify-space-assets.mjs` checks required file existence, GLB magic/version/declared length, `.RAD` header/chunk offsets and HTTP Range behavior, KTX2 magic, collider node names, file-size ceilings, and duplicate missing paths. It exits nonzero with the exact file path on failure.
 
 - [ ] **Step 6: Run the asset gates and commit**
 
@@ -976,12 +885,11 @@ node --test tests/knowledgeSpaceAssets.test.ts
 node scripts/verify-space-assets.mjs
 ```
 
-Expected: PASS; every required node and texture resolves, every production hash matches Asset Readiness, and the selected visual streaming representation matches Gate R1.
+Expected: PASS; every required node and texture resolves, every production hash matches Asset Readiness, and the WebGL2 + Spark visual streaming representation matches Gate R1.
 
 ```powershell
 git add public/models/knowledge-space public/textures/knowledge-space public/basis src/lib/knowledge-space/representationPolicy.ts src/components/knowledge-space/runtime/assets src/components/knowledge-atlas/AtlasOrbit3D.tsx src/components/knowledge-atlas/OrbitStage.tsx scripts/verify-space-assets.mjs tests/knowledgeSpaceAssets.test.ts
 if (Test-Path public/splats/knowledge-space) { git add public/splats/knowledge-space }
-if (Test-Path public/streaming/knowledge-space) { git add public/streaming/knowledge-space }
 git commit -m "feat: add Atlas ship and navigation station assets"
 ```
 
@@ -1057,7 +965,7 @@ export type SpaceRuntimeCommands = {
 }
 ```
 
-- [ ] **Step 2: Create the deterministic star field and load the selected local-environment representation**
+- [ ] **Step 2: Create the deterministic star field and load the approved RAD local environment**
 
 `StarField` uses deterministic seeded point positions, true-black clear color, per-star color temperature, and no fog. `EntityRegistry` instantiates the ship, the selected station visual representation, its mesh gameplay layer when present, and the independent collider proxy. It resolves named gameplay anchors, attaches engine/RCS effects, creates Rapier bodies/colliders, registers streaming pages, and owns disposal. It never asks 3DGS for collision or docking geometry.
 
@@ -1088,7 +996,7 @@ const stationEffects = new StationEffectsSystem({ station: entities.station, shi
 
 `StationEffectsSystem` counter-rotates the authored inner/outer rings at separate deterministic rates, pulses operating lights from frame time, and changes docking-light direction/intensity from ship proximity and docking-bay alignment. It must use the named GLB nodes, not add generic geometry around the station.
 
-Register input, flight, physics, streaming, camera, effects, and the selected renderer in `FramePipeline`. Use `renderer.setAnimationLoop()` with one `frameInFlight` guard: await `pipeline.update(...)`, skip a callback that arrives while the preceding frame is still resolving, and clear the guard in `finally`. This prevents overlapping Spark sorts and guarantees at most one explicit Spark update and one render for each accepted scenario frame. Clamp visual delta to `1 / 30`, accumulate physics at fixed `1 / 60`, publish HUD/streaming snapshots no more than 10 times per second, and stop the loop before reverse-order disposal. Dispose waits for the accepted frame, cancels requests and workers, then releases pages and the renderer in reverse order.
+Register input, flight, physics, streaming, camera, effects, and the approved renderer in `FramePipeline`. Use `renderer.setAnimationLoop()` with one `frameInFlight` guard: await `pipeline.update(...)`, skip a callback that arrives while the preceding frame is still resolving, and clear the guard in `finally`. This prevents overlapping Spark sorts and guarantees at most one explicit Spark update and one render for each accepted scenario frame. Clamp visual delta to `1 / 30`, accumulate physics at fixed `1 / 60`, publish HUD/streaming snapshots no more than 10 times per second, and stop the loop before reverse-order disposal. Dispose waits for the accepted frame, cancels requests and workers, then releases pages and the renderer in reverse order.
 
 Treat `status: 'ready'` as a hard readiness barrier. Publish it only after renderer initialization/compile, the deterministic star field, critical ship, station/local-environment coarse representation, independent collider, Rapier bootstrap, ship spawn, input binding, and first safe HUD snapshot all succeed. Fine pages continue progressively after reveal. A partial runtime stays `loading` and is fully disposed on failure.
 
@@ -1130,7 +1038,7 @@ git commit -m "feat: assemble the Atlas free-flight runtime"
 
 - [ ] **Step 2: Extend the runtime with test-only observability**
 
-In non-production builds expose `window.__atlasSpaceDebug` with read-only `snapshot()`, `resourceCounts()`, `streamingSnapshot()`, and `forceFatalError()` methods. `streamingSnapshot()` contains resident/requested/decoded/evicted pages, CPU/GPU bytes, bandwidth, stale bytes, and selected backend. Do not expose mutable Three.js, Spark, page-buffer, or Rapier objects.
+In non-production builds expose `window.__atlasSpaceDebug` with read-only `snapshot()`, `resourceCounts()`, `streamingSnapshot()`, and `forceFatalError()` methods. `streamingSnapshot()` contains resident/requested/decoded/evicted pages, CPU/GPU bytes, bandwidth, stale bytes, and backend identity `webgl2-spark`. Do not expose mutable Three.js, Spark, page-buffer, or Rapier objects.
 
 - [ ] **Step 3: Implement the managed Playwright runner**
 
@@ -1147,7 +1055,7 @@ const end = await page.evaluate(() => window.__atlasSpaceDebug.snapshot().shipPo
 if (JSON.stringify(start) === JSON.stringify(end)) throw new Error('Ship did not move')
 ```
 
-Also assert the camera trails the ship, the station remains registered, the selected backend is the final-decision literal, exactly one canvas exists, coarse-to-fine requests occur through the approved representation, no console errors occur, and three enter/leave cycles return canvas/listener/worker/request/page/body/resource counts to baseline.
+Also assert the camera trails the ship, the station remains registered, the backend is `webgl2-spark`, exactly one canvas exists, coarse-to-fine requests occur through the approved representation, no console errors occur, and three enter/leave cycles return canvas/listener/worker/request/page/body/resource counts to baseline.
 
 - [ ] **Step 4: Run full Plan 01 gates**
 

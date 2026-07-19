@@ -1,16 +1,16 @@
 # Atlas Full-Quality Planet Slice Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For implementation agents:** Execute this plan task by task in checkbox order. Do not use Superpowers skills for Atlas work.
 
 **Goal:** Deliver one complete AI Research planet approach from remote pixel through near orbit, with authored geology, atmosphere, lighting, audio, explicit entry handoff, measured performance, and Bruno-level human visual approval.
 
-**Architecture:** Keep the planet itself as point → sphere mesh → atmosphere/cloud mesh → near-orbit mesh under every renderer decision. Semantic bands follow projected size, while pages inside each band refine continuously from screen contribution, view center, flight direction, target state, ETA, and the shared global budget; local `.RAD` environments never replace the complete planet sphere.
+**Architecture:** Keep the planet itself as point → sphere mesh → atmosphere/cloud mesh → near-orbit mesh inside the approved WebGL2 + Spark SpaceRuntime. Semantic bands follow projected size, while pages inside each band refine continuously from screen contribution, view center, flight direction, target state, ETA, and the shared global budget; local `.RAD` environments never replace the complete planet sphere.
 
-**Tech Stack:** final-decision-selected Three.js renderer, TSL node materials or WebGL shader/material equivalents, glTF/KTX2, shared page scheduler, Web Audio, React HUD, Node tests, Playwright screenshots, browser performance/streaming telemetry
+**Tech Stack:** evidence-approved `THREE.WebGLRenderer + Spark`, Three `ShaderMaterial`/PBR meshes, glTF/KTX2, shared page scheduler, Web Audio, React HUD, Node tests, Playwright screenshots, browser performance/streaming telemetry
 
-**Scope boundary:** This phase delivers the B-level orbital experience. A later C-level AI Research surface is a separately routed 3DGS world with a mesh gameplay/collision layer and its own evidence gate; it is not implemented here and can never replace this orbital sphere, atmosphere, or near-orbit representation.
+**Scope boundary:** This phase delivers the B-level orbital experience and the verified semantic entry/return contract consumed by Plan 04. The C-level AI Research surface remains a separately routed 3DGS world with mesh gameplay, navigation, and collision layers; it is not implemented in this file and can never replace the orbital sphere, atmosphere, or near-orbit representation.
 
-**Prerequisite gate:** Start only after Plan 02 passes on the one production backend locked by `renderer-decision.json`. Asset paths and hashes remain those approved by Asset Readiness; renderer behavior and thresholds remain those proved by Gate R1. This phase does not rerun the A/B spike, change `environmentLanguage`, or introduce a second backend.
+**Prerequisite gate:** Start only after Plan 02 passes on `renderer-decision.json` approving `unified-webgl2-spark`. Asset paths and hashes remain those approved by Asset Readiness; renderer behavior and thresholds remain those proved by Gate R1. This phase does not rerun the A/B spike, change `environmentLanguage`, introduce Candidate B, or start SurfaceRuntime.
 
 ---
 
@@ -54,7 +54,7 @@ test('LOD hysteresis prevents boundary flicker', () => {
 
 test('planet profiles remain mesh/material assets under every renderer decision', () => {
   assert.equal(REPRESENTATION_POLICY.planet, 'planetary-mesh')
-  assert.equal(REPRESENTATION_POLICY.futureCLevelSurface, 'separate-3dgs-world-plus-mesh-gameplay')
+  assert.equal(REPRESENTATION_POLICY.flagshipSurface, 'separate-3dgs-world-plus-mesh-gameplay')
   const profile = PLANET_VISUAL_PROFILES['ai-research']!
   const urls = [...Object.values(profile.surface), profile.clouds?.alpha, profile.nightEmission].filter(Boolean)
   assert.equal(urls.some((url) => url!.endsWith('.rad')), false)
@@ -223,24 +223,15 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
-import { SPACE_RENDERER_BACKEND } from '../src/lib/knowledge-space/rendererBackend.ts'
-
 test('planet renderer owns point, surface, atmosphere, cloud, and near layers', () => {
   const source = readFileSync(new URL('../src/components/knowledge-space/runtime/rendering/PlanetRenderer.ts', import.meta.url), 'utf8')
   for (const layer of ['pointLayer', 'surfaceLayer', 'atmosphereLayer', 'cloudLayer', 'nearLayer']) {
     assert.match(source, new RegExp(layer))
   }
   assert.doesNotMatch(source, /SplatMesh|\.rad['"]/)
-  if (SPACE_RENDERER_BACKEND === 'webgpu-mesh') {
-    assert.match(source, /MeshBasicNodeMaterial/)
-    assert.match(source, /normalView/)
-    assert.match(source, /positionViewDirection/)
-    assert.doesNotMatch(source, /ShaderMaterial|onBeforeCompile/)
-  } else {
-    assert.match(source, /MeshStandardMaterial/)
-    assert.match(source, /ShaderMaterial/)
-    assert.doesNotMatch(source, /MeshBasicNodeMaterial|three\/webgpu/)
-  }
+  assert.match(source, /MeshStandardMaterial/)
+  assert.match(source, /ShaderMaterial/)
+  assert.doesNotMatch(source, /MeshBasicNodeMaterial|three\/webgpu|WebGPURenderer/)
 })
 ```
 
@@ -260,27 +251,7 @@ Expected: FAIL with `ENOENT`.
 - a back-sided atmosphere shell at `radius * 1.035`;
 - a near layer with the highest mip residency and increased terrain displacement.
 
-When WebGPU is selected, create the atmosphere node material using TSL:
-
-```ts
-import { color, float, normalView, positionViewDirection } from 'three/tsl'
-
-const fresnel = float(1)
-  .sub(normalView.dot(positionViewDirection).abs())
-  .pow(profile.atmosphere.falloff)
-const atmosphere = new THREE.MeshBasicNodeMaterial({
-  side: THREE.BackSide,
-  transparent: true,
-  depthWrite: false,
-  blending: THREE.AdditiveBlending,
-})
-atmosphere.colorNode = color(profile.atmosphere.color).mul(fresnel)
-atmosphere.opacityNode = fresnel.mul(profile.atmosphere.intensity)
-```
-
-Use node/standard materials imported from `three/webgpu`; do not introduce legacy custom shaders.
-
-When WebGL2 + Spark is selected, keep the planet as traditional mesh and implement the equivalent atmosphere in the same WebGL scene:
+Keep the planet as traditional mesh and implement the atmosphere in the same WebGL2 scene:
 
 ```ts
 const atmosphere = new THREE.ShaderMaterial({
@@ -306,7 +277,7 @@ const atmosphere = new THREE.ShaderMaterial({
 })
 ```
 
-Delete the unselected material branch from production source. In both outcomes the planet, atmosphere, clouds, and night side remain mesh/shader layers and share one depth/post pipeline with the local environment.
+The planet, atmosphere, clouds, and night side remain mesh/shader layers and share one depth/post pipeline with the local environment. No TSL/WebGPU branch or planet-sized splat representation enters production.
 
 - [ ] **Step 4: Implement LODStreamingSystem**
 
@@ -348,9 +319,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
-import { SPACE_RENDERER_BACKEND } from '../src/lib/knowledge-space/rendererBackend.ts'
-
-test('space lighting uses a stellar key, HDR output, shadows, and selected post-processing', () => {
+test('space lighting uses a stellar key, HDR output, shadows, and WebGL2 post-processing', () => {
   const renderer = readFileSync(new URL('../src/components/knowledge-space/runtime/rendering/SpaceRenderer.ts', import.meta.url), 'utf8')
   const lighting = readFileSync(new URL('../src/components/knowledge-space/runtime/rendering/LightingSystem.ts', import.meta.url), 'utf8')
   const post = readFileSync(new URL('../src/components/knowledge-space/runtime/rendering/PostProcessingSystem.ts', import.meta.url), 'utf8')
@@ -360,14 +329,9 @@ test('space lighting uses a stellar key, HDR output, shadows, and selected post-
   assert.match(lighting, /castShadow/)
   assert.match(post, /bloom/)
   assert.doesNotMatch(lighting, /Fog/)
-  if (SPACE_RENDERER_BACKEND === 'webgpu-mesh') {
-    assert.match(post, /PostProcessing/)
-    assert.doesNotMatch(post, /EffectComposer|UnrealBloomPass/)
-  } else {
-    assert.match(post, /EffectComposer/)
-    assert.match(post, /UnrealBloomPass/)
-    assert.doesNotMatch(post, /three\/webgpu/)
-  }
+  assert.match(post, /EffectComposer/)
+  assert.match(post, /UnrealBloomPass/)
+  assert.doesNotMatch(post, /three\/webgpu|WebGPURenderer/)
 })
 ```
 
@@ -381,9 +345,9 @@ Expected: FAIL with `ENOENT`.
 
 Use one directional stellar key aligned with the authored system star, low-intensity hemispheric fill that does not lift the background above black, physically coherent planet phase, station/ship local lights, and shadow cameras sized only to the active near volume. Update shadow maps only when the active shadow-casting volume or key transform changes. When Spark is selected, forward the same normalized star direction, color, and exposure into the Gate R1-verified splat relighting path; gameplay mesh lighting remains authoritative for interactive surfaces.
 
-- [ ] **Step 4: Implement selected-backend post-processing**
+- [ ] **Step 4: Implement WebGL2 + Spark post-processing**
 
-With WebGPU selected, create a node `PostProcessing` pipeline from a scene pass. With WebGL2 + Spark selected, create one `EffectComposer` with render and `UnrealBloomPass` passes over the unified mesh/splat scene. In both outcomes use neutral tone mapping, the same output color space/exposure, and restrained Bloom above the same emissive threshold so stars, thrusters, station lights, splat edges, and atmosphere rims glow without lifting true black. Expose one typed immutable quality profile; delete the unselected post path and do not create a reduced preset.
+Create one `EffectComposer` with render and `UnrealBloomPass` passes over the unified mesh/splat scene. Use neutral tone mapping, the Gate-R1-approved output color space/exposure, and restrained Bloom above the same emissive threshold so stars, thrusters, station lights, splat edges, and atmosphere rims glow without lifting true black. Expose one typed immutable quality profile; do not add a WebGPU path or reduced preset.
 
 - [ ] **Step 5: Run tests and commit**
 
@@ -465,9 +429,9 @@ Create one Three `AudioListener` on the camera, a looping main-engine source who
 1. asks SpaceRuntime for the safe observation anchor;
 2. stores the versioned request in sessionStorage key `atlas-planet-entry-v1`;
 3. dispatches `window.dispatchEvent(new CustomEvent('atlas:planet-entry-requested', { detail: request }))`;
-4. changes HUD state to `entry-requested` without navigating to a legacy planet page.
+4. changes HUD state to `entry-requested` without navigating until Plan 04's no-overlap transition consumer is installed.
 
-The later planet-interior project owns the event consumer and route. This phase delivers the approved explicit handoff contract without reviving a revoked interior.
+Plan 04 owns the consumer, atmospheric cover, SpaceRuntime disposal, and `/knowledge/space/ai-research/surface` route. This phase delivers the tested producer contract without creating a second runtime, touching the legacy planet page, or claiming the surface is already available.
 
 - [ ] **Step 4: Run tests and commit**
 
@@ -522,7 +486,7 @@ Expected: FAIL with `ERR_MODULE_NOT_FOUND`.
 
 - [ ] **Step 3: Implement bounded telemetry**
 
-Record rolling CPU/GPU frame distributions, long frames, renderer resources, JS heap when available, CPU/GPU residency, current/slow-network recognizable time, requested/decoded/resident/evicted pages, bandwidth, stale bytes, cancellation latency, decode time, refinement discontinuity, transparent overdraw, and black-edge leak. With Spark selected, measure p95 splat sort/update latency; with WebGPU selected, record `0` plus backend identity rather than omitting the field. Publish one aggregate sample per second through debug observability; do not update React per frame.
+Record rolling CPU/GPU frame distributions, long frames, renderer resources, JS heap when available, CPU/GPU residency, current/slow-network recognizable time, requested/decoded/resident/evicted pages, bandwidth, stale bytes, cancellation latency, decode time, refinement discontinuity, transparent overdraw, and black-edge leak. Measure p95 splat sort/update latency around only the explicit awaited Spark update and record backend identity as `webgl2-spark`. Publish one aggregate sample per second through debug observability; do not update React per frame.
 
 - [ ] **Step 4: Add `verify:atlas-planet-slice`**
 

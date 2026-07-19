@@ -1,6 +1,6 @@
 # Atlas Navigation, Autopilot, and Approach Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For implementation agents:** Execute this plan task by task in checkbox order. Do not use Superpowers skills for Atlas work.
 
 **Goal:** Make one representative planet target reachable through manual flight, interruptible autopilot, star-map navigation, safe jump, non-destructive approach protection, and recoverable session state.
 
@@ -8,7 +8,7 @@
 
 **Tech Stack:** TypeScript pure state machines, renderer-neutral streaming scheduler, Three.js/Rapier adapters, Worker cancellation, React HUD, sessionStorage, Node tests, Playwright
 
-**Prerequisite gate:** Start only after Plan 01 passes with the committed Gate R0 capability evidence, Asset Readiness evidence, Gate R1 comparison, user-authored environment-language confirmation, and final renderer decision. This plan consumes the one selected backend and the R0-proven reprioritization/cancellation contract; it does not reopen the renderer comparison or import either spike candidate.
+**Prerequisite gate:** Start only after Plan 01 passes with the committed Gate R0 capability evidence, Asset Readiness evidence, Gate R1 comparison, user-authored primary environment-language confirmation, and `unified-webgl2-spark` decision. This plan consumes the approved WebGL2 + Spark backend and the R0-proven reprioritization/cancellation contract; it does not reopen the renderer comparison or import Candidate B.
 
 ---
 
@@ -65,7 +65,7 @@ export const SPACE_ENTITY_DEFINITIONS: Record<SpaceEntityId, SpaceEntityDefiniti
 }
 ```
 
-These coordinates are tuning inputs, not astronomical truth. Plan 04 may tune them from measured 45–90 second travel evidence without changing system code.
+These coordinates are tuning inputs, not astronomical truth. Plan 05 may tune them from measured 45–90 second travel evidence without changing system code.
 
 Keep planets kinematic scene entities rather than dynamic Rapier bodies; the release does not run n-body simulation. The optional gravity capability is the extension point for future celestial entities, including stronger custom fields, without changing FlightSystem.
 
@@ -570,7 +570,7 @@ export function buildPrefetchPlan(context: PrefetchContext): PrefetchPlan {
 
 - [ ] **Step 5: Connect selection, autopilot, jump, and free-flight updates**
 
-`NavigationSystem` increments a monotonic `prefetchGeneration` whenever target or navigation mode changes. It builds a plan on meaningful camera/velocity/ETA changes and calls `StreamingScheduler.applyPrefetchPlan(plan)`. The scheduler reprioritizes queued pages and sends cancel messages for older-generation requests that are neither resident nor shared by the new plan. It never imports Spark; the final-decision-selected residency adapter performs backend-specific work through the public capability contract proved by Gate R0 and the visual path proved by Gate R1.
+`NavigationSystem` increments a monotonic `prefetchGeneration` whenever target or navigation mode changes. It builds a plan on meaningful camera/velocity/ETA changes and calls `StreamingScheduler.applyPrefetchPlan(plan)`. The scheduler reprioritizes queued pages and sends cancel messages for older-generation requests that are neither resident nor shared by the new plan. It never imports Spark; the approved WebGL2 + Spark residency adapter performs implementation-specific work through the public capability contract proved by Gate R0 and the visual path proved by Gate R1.
 
 - [ ] **Step 6: Enforce jump readiness**
 
