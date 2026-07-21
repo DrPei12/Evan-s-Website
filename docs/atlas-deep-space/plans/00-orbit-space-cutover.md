@@ -1,12 +1,23 @@
 # Atlas Orbit-to-Space Cutover Implementation Plan
 
-> **For implementation agents:** Execute this plan task by task in checkbox order. Do not use Superpowers skills for Atlas work.
+> **For implementation agents:** Execute this plan task by task in checkbox order.
 
 **Goal:** Turn the retained Orbit Hub into a target-lock and launch surface that hands semantic intent to a technically separate `/knowledge/space` scene shell.
 
 **Architecture:** Keep the current Three.js orbit renderer, hoist planet selection to `OrbitStage`, and route both free and directed launch through a versioned `LaunchIntent`. Remove all six-world discovery UI from the Orbit Hub, but defer deleting legacy route code until the replacement release is complete.
 
-**Completion handoff:** Finishing this plan unlocks Gate R0 in `2026-07-15-atlas-renderer-decision-spike.md`; it does not unlock Plan 01 directly. The required order is Plan 00 → Gate R0 → Asset Readiness → Gate R1 → user confirmation of the primary direction against completed evidence → `renderer-decision.json` → Plan 01.
+**Completion handoff:** Finishing this plan starts R0 in
+`docs/atlas-deep-space/plans/renderer-decision-spike.md`; it does not unlock Plan 01
+directly. The required order is Plan 00 → Gate R0 capability facts → Space and
+Surface Asset Readiness → ordinary Bruno-level human visual approval → Gate R1
+playtest/performance/mobile/lifecycle/visual evidence → plain user renderer
+decision → Plan 01.
+
+Run `npm ci` and `npm --prefix spikes/atlas-renderer-decision ci` in a clean
+checkout before the applicable renderer checks. Keep raw traces and captures
+for diagnosis. The accepted Surface product scope is recorded in
+`docs/atlas-deep-space/evidence/renderer-decision/asset-readiness.json#surfaceProductScope`; it
+informs R1 and the renderer decision without acting as another user gate.
 
 **Tech Stack:** Next.js App Router, React, TypeScript, Three.js, Node test runner, Playwright
 

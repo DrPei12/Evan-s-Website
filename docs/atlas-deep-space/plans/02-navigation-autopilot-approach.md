@@ -1,6 +1,6 @@
 # Atlas Navigation, Autopilot, and Approach Implementation Plan
 
-> **For implementation agents:** Execute this plan task by task in checkbox order. Do not use Superpowers skills for Atlas work.
+> **For implementation agents:** Execute this plan task by task in checkbox order.
 
 **Goal:** Make one representative planet target reachable through manual flight, interruptible autopilot, star-map navigation, safe jump, non-destructive approach protection, and recoverable session state.
 
@@ -8,7 +8,21 @@
 
 **Tech Stack:** TypeScript pure state machines, renderer-neutral streaming scheduler, Three.js/Rapier adapters, Worker cancellation, React HUD, sessionStorage, Node tests, Playwright
 
-**Prerequisite gate:** Start only after Plan 01 passes with the committed Gate R0 capability evidence, Asset Readiness evidence, Gate R1 comparison, user-authored primary environment-language confirmation, and `unified-webgl2-spark` decision. This plan consumes the approved WebGL2 + Spark backend and the R0-proven reprioritization/cancellation contract; it does not reopen the renderer comparison or import Candidate B.
+**Prerequisite gate:** Start only after Plan 01 passes under the plain user
+renderer decision selecting `split-webgpu-space-webgl2-spark-surface` with
+`spaceBackend: "webgpu-mesh"`. The supporting R0 capability facts, approved
+Space/Surface assets, Gate R1 desktop/mobile/playtest/performance/visual
+results, and accepted Surface product scope must remain available for
+inspection. This plan consumes the Atlas-owned WebGPU scheduler,
+reprioritization, cancellation, and exact page telemetry proved in R1. It does
+not reopen the renderer decision or import Spark into Space.
+
+On a clean checkout or in CI, run `npm ci` and then
+`npm --prefix spikes/atlas-renderer-decision ci` before the R1 or decision
+verifier. Keep the referenced raw desktop, mobile, network, transition,
+soak/recovery, frame, and visual artifacts available so a failed metric remains
+diagnosable. A matching summary alone is not a substitute for the actual run
+or ordinary Bruno-level human review.
 
 ---
 
@@ -570,7 +584,7 @@ export function buildPrefetchPlan(context: PrefetchContext): PrefetchPlan {
 
 - [ ] **Step 5: Connect selection, autopilot, jump, and free-flight updates**
 
-`NavigationSystem` increments a monotonic `prefetchGeneration` whenever target or navigation mode changes. It builds a plan on meaningful camera/velocity/ETA changes and calls `StreamingScheduler.applyPrefetchPlan(plan)`. The scheduler reprioritizes queued pages and sends cancel messages for older-generation requests that are neither resident nor shared by the new plan. It never imports Spark; the approved WebGL2 + Spark residency adapter performs implementation-specific work through the public capability contract proved by Gate R0 and the visual path proved by Gate R1.
+`NavigationSystem` increments a monotonic `prefetchGeneration` whenever target or navigation mode changes. It builds a plan on meaningful camera/velocity/ETA changes and calls `StreamingScheduler.applyPrefetchPlan(plan)`. The scheduler reprioritizes queued pages and sends cancel messages for older-generation requests that are neither resident nor shared by the new plan. It never imports Spark; the selected WebGPU residency adapter uses the owned scheduler/cancellation path proved by Gate R1.
 
 - [ ] **Step 6: Enforce jump readiness**
 
@@ -758,7 +772,12 @@ Run the `ai-research` route from station spawn under normal autopilot with jump 
 
 - [ ] **Step 4: Run Plan 02 gates**
 
+**Verifier phase:** `post-decision`. **Execution environment:** `clean checkout / CI`.
+
 ```powershell
+npm ci
+npm --prefix spikes/atlas-renderer-decision ci
+node scripts/verify-atlas-renderer-r1.mjs
 node scripts/verify-atlas-renderer-decision.mjs
 npm run verify:atlas-navigation
 npm run lint
@@ -766,7 +785,9 @@ npm test
 npm run build
 ```
 
-Expected: every command exits `0`; the renderer decision remains valid, and no scenario reports respawn or target loss.
+Expected: every command exits `0`; the renderer decision remains consistent
+with Asset Readiness, R1 results, the accepted Surface scope, and the selected
+production architecture, and no scenario reports respawn or target loss.
 
 - [ ] **Step 5: Commit the navigation gate**
 

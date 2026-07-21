@@ -2,7 +2,7 @@
 
 - **Date:** 2026-07-15
 - **Status:** Approved design; active Atlas source of truth
-- **Scope:** Orbit Hub → launch transition → free-flight galaxy → celestial-body approach → explicit entry handoff
+- **Scope:** Orbit Hub → launch transition → free-flight galaxy → celestial-body approach → explicit entry handoff → bounded flagship 3DGS Surface
 
 ## 1. Authority and supersession
 
@@ -17,7 +17,7 @@ The only product concept retained from the existing Atlas is the interactive orb
 
 The six existing planet identities may be reused as celestial entities in the new space scene. Their old interiors, navigation structures, and content projections are not retained. Existing code may be mined for useful data or visual assets, but it must not silently reintroduce the revoked product model.
 
-Planet interiors are deliberately outside this specification. A later design cycle will define what happens after a visitor chooses to enter a planet. This specification defines only the handoff contract and the return anchor.
+The former page-style planet interiors remain revoked. A later approved amendment now defines the first post-entry experience as an independent, bounded first-person 3DGS Surface for one flagship AI Research planet. It does not restore the old six-world information architecture.
 
 ## 2. Product objective
 
@@ -32,17 +32,17 @@ The design must be able to add stations, satellites, ships, black holes, debris,
 
 ## 3. Non-goals
 
-This phase does not design or implement:
+The first release does not design or implement:
 
-- planet interiors, atmospheric flight, landing, or surface navigation;
+- atmospheric flight, controllable ship landing, surface vehicles, adjacent Surface regions, or whole-planet ground traversal;
 - a replacement Judgment Map, knowledge taxonomy, CMS, or search experience;
 - real astronomical distances or a scientifically exact n-body simulation;
 - combat, ship damage, inventory, progression, resource collection, or multiplayer;
 - a low-fidelity fallback version of the space scene.
 
-Selected high-priority planets may later receive atmospheric entry and landing, but that is a separate approved scope.
+The first Surface slice is one bounded landing-basin region with first-person walking and running. Ship landing, vehicles, larger connected regions, and whole-planet traversal require a later scope decision and fresh practical performance/experience testing.
 
-## 4. Two independent scenes
+## 4. Three independent scenes
 
 ### 4.1 Orbit Hub
 
@@ -65,7 +65,13 @@ Planets in this scene use flight-scale positions, progressive LOD, close-range m
 
 The Orbit Hub and Space Scene share semantic entity IDs, names, and selected-target state. They do not share Three.js objects, world transforms, camera coordinates, or physical scale.
 
-### 4.3 Launch transition
+### 4.3 Flagship Planet Surface
+
+The first flagship planet opens an independent Surface route and runtime after the user explicitly chooses **Enter Planet**. Its first scope is `ai-research-landing-basin-first-person-v1`: one bounded AI Research landing-basin region with first-person walking and running.
+
+The Surface uses WebGL2 plus pinned Spark 2.1.0 for the 3DGS environment. Spark supplies visual environment detail only. Gameplay movement, collision, navigation, spawn/return anchors, beacons, and interactive overlays use aligned mesh, navmesh, and Rapier proxies. The Surface does not render a complete planet and does not run concurrently with the Space renderer.
+
+### 4.4 Launch transition
 
 The transition creates visual continuity while hiding a real scene and route handoff:
 
@@ -104,6 +110,9 @@ Orbit idle
 → approach protection
 → near-orbit observation
 → explicit planet entry
+→ destroy Space runtime and mount Surface runtime
+→ first-person Surface exploration
+→ destroy Surface runtime and restore near-orbit anchor
 ```
 
 ## 6. SpaceRuntime architecture
@@ -147,6 +156,8 @@ input
 ```
 
 React owns routes, buttons, the star-map sidebar, status prompts, and HUD. It does not own per-frame transforms or physics state. Runtime snapshots update UI at a bounded rate; discrete events communicate target changes, autopilot transitions, arrival, errors, and entry readiness.
+
+The Space renderer is the WebGPU half of `split-webgpu-space-webgl2-spark-surface`. It owns renderer-neutral mesh/geometry/KTX2 page streaming, HTTP Range requests, AbortController cancellation, Worker/Wasm decoding, global residency budgets, LRU eviction, and exact app-owned requested/decoded/resident/evicted telemetry. Spark never enters Orbit, Space, or Space-shared modules.
 
 This architecture adopts the useful part of Bruno Simon's current portfolio structure—a single continuous runtime with explicit subsystems and ordered update phases—without copying its globally coupled `Game` singleton. ECS is not required for the first release. If later scenes contain large populations of homogeneous dynamic entities, those populations may move into an ECS while navigation, camera, streaming, rendering coordination, and React UI remain services.
 
@@ -298,7 +309,7 @@ Critical resources are the player ship, deep-space field, navigation station anc
 - A fatal runtime failure freezes control, records the latest safe anchor, disposes the broken runtime, and offers reinitialization.
 - Audio permission failure does not block flight and provides an explicit enable control.
 
-WebGPU is preferred. A WebGL2 path is supported only when it preserves the same scene content and a comparable visual result. A device without the required capability receives a clear compatibility explanation rather than a silent non-3D or low-fidelity replacement.
+Space uses one WebGPU renderer. The flagship Surface uses one separate WebGL2/Spark renderer. A transition fully disposes the current GPU runtime and canvas before creating the next; `maxCanvasCount` remains 1 and `gpuRuntimeOverlapCount` remains 0. A device without the selected runtime capability receives a clear compatibility explanation rather than a silent non-3D or low-fidelity replacement.
 
 A lightweight `SpaceSession` stores:
 
@@ -373,6 +384,8 @@ This scope is complete only when:
 - unsafe approaches recover without a destructive crash loop;
 - planet appearance progresses from remote point to high-quality near-orbit body;
 - entry is always explicit and stores a return anchor;
+- the flagship entry opens an independent bounded first-person 3DGS Surface and returns to the stored near-orbit anchor;
+- 3DGS remains visual environment rendering only while gameplay collision and navigation use aligned independent proxies;
 - entity, material, lighting, motion, and interaction quality passes the approved Bruno-level human review;
 - no silent low-quality scene or device downgrade exists;
 - runtime resources are released deterministically;
