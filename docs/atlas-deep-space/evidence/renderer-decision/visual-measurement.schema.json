@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evan.example/schemas/atlas/visual-measurement.schema.json",
+  "title": "Atlas Gate R1 visual measurement bound to decoded captures",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "kind", "evidenceId", "candidate", "architectureTarget", "scenario", "capturedAt", "gateR1ContextSha256", "runSessionId", "testDeviceId", "rawMeasurements", "colorPipeline", "captureSetPath", "captureSetSha256"],
+  "properties": {
+    "version": { "const": 1 },
+    "kind": { "const": "visual-measurement" },
+    "evidenceId": { "$ref": "#/$defs/id" },
+    "candidate": { "$ref": "#/$defs/architecture" },
+    "architectureTarget": { "$ref": "#/$defs/architecture" },
+    "scenario": { "const": "candidate-s-cross-runtime-visual" },
+    "capturedAt": { "type": "string", "format": "date-time" },
+    "gateR1ContextSha256": { "$ref": "#/$defs/sha256" },
+    "runSessionId": { "$ref": "#/$defs/id" },
+    "testDeviceId": { "type": "string", "minLength": 1 },
+    "rawMeasurements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trueBlackSamples", "splatBlackEdgeSamples", "transparentOverdrawSamples", "meshSplatOcclusionSamples", "bloomSamples", "dynamicLightingSamples"],
+      "properties": {
+        "trueBlackSamples": { "$ref": "#/$defs/rateSamples" },
+        "splatBlackEdgeSamples": { "$ref": "#/$defs/rateSamples" },
+        "transparentOverdrawSamples": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "number", "minimum": 0 }
+        },
+        "meshSplatOcclusionSamples": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["expectedOccluded", "observedOccluded"],
+            "properties": {
+              "expectedOccluded": { "type": "boolean" },
+              "observedOccluded": { "type": "boolean" }
+            }
+          }
+        },
+        "bloomSamples": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["disabledLuminance", "enabledLuminance"],
+            "properties": {
+              "disabledLuminance": { "type": "number", "minimum": 0 },
+              "enabledLuminance": { "type": "number", "minimum": 0 }
+            }
+          }
+        },
+        "dynamicLightingSamples": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["lightIntensity", "measuredLuminance"],
+            "properties": {
+              "lightIntensity": { "type": "number", "minimum": 0 },
+              "measuredLuminance": { "type": "number", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "colorPipeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["spaceRenderer", "surfaceRenderer", "textureMaterialAnnotations", "postProcessingOutput"],
+      "properties": {
+        "spaceRenderer": { "$ref": "#/$defs/colorBackend" },
+        "surfaceRenderer": { "$ref": "#/$defs/colorBackend" },
+        "textureMaterialAnnotations": { "const": true },
+        "postProcessingOutput": { "const": true }
+      }
+    },
+    "captureSetPath": { "$ref": "#/$defs/safeRelativePath" },
+    "captureSetSha256": { "$ref": "#/$defs/sha256" }
+  },
+  "$defs": {
+    "architecture": { "const": "split-webgpu-space-webgl2-spark-surface" },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$" },
+    "safeRelativePath": { "type": "string", "minLength": 1, "pattern": "^(?![A-Za-z]:)(?!/)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$)).+$" },
+    "rateSamples": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "number", "minimum": 0, "maximum": 1 }
+    },
+    "colorBackend": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["workingColorSpace", "outputColorSpace", "toneMapping"],
+      "properties": {
+        "workingColorSpace": { "const": "linear-srgb" },
+        "outputColorSpace": { "const": "srgb" },
+        "toneMapping": { "const": "neutral" }
+      }
+    }
+  }
+}

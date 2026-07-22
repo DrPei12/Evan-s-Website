@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evan.example/schemas/atlas/surface-movement-ledger.schema.json",
+  "title": "Atlas Surface first-person-v2 raw movement ledger",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "kind", "evidenceId", "candidate", "architectureTarget", "scenario", "capturedAt", "gateR1ContextSha256", "runSessionId", "testDeviceId", "expectedDurationMs", "samples"],
+  "properties": {
+    "version": { "const": 1 },
+    "kind": { "const": "surface-movement-ledger" },
+    "evidenceId": { "$ref": "#/$defs/id" },
+    "candidate": { "$ref": "#/$defs/architecture" },
+    "architectureTarget": { "$ref": "#/$defs/architecture" },
+    "scenario": { "const": "candidate-s-surface-first-person-movement" },
+    "capturedAt": { "type": "string", "format": "date-time" },
+    "gateR1ContextSha256": { "$ref": "#/$defs/sha256" },
+    "runSessionId": { "$ref": "#/$defs/id" },
+    "testDeviceId": { "type": "string", "minLength": 1 },
+    "expectedDurationMs": { "const": 90000 },
+    "samples": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/sample" } }
+  },
+  "$defs": {
+    "architecture": { "const": "split-webgpu-space-webgl2-spark-surface" },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$" },
+    "vector": { "type": "object", "additionalProperties": false, "required": ["x", "y", "z"], "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" } } },
+    "sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sampleIndex", "atMs", "position", "grounded", "fallThrough", "boundaryEscape", "hardStuckDurationMs", "positionJumpM", "positionJumpClassification", "rapidTurnBlankFrame"],
+      "properties": {
+        "sampleIndex": { "type": "integer", "minimum": 0 },
+        "atMs": { "type": "number", "minimum": 0, "maximum": 90000 },
+        "position": { "$ref": "#/$defs/vector" },
+        "grounded": { "type": "boolean" },
+        "fallThrough": { "type": "boolean" },
+        "boundaryEscape": { "type": "boolean" },
+        "hardStuckDurationMs": { "type": "number", "minimum": 0 },
+        "positionJumpM": { "type": "number", "minimum": 0 },
+        "positionJumpClassification": { "enum": ["none", "spawn", "recovery", "unexplained"] },
+        "rapidTurnBlankFrame": { "type": "boolean" }
+      }
+    }
+  }
+}

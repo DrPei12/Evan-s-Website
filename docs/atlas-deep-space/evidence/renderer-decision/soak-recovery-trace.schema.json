@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evan.example/schemas/atlas/soak-recovery-trace.schema.json",
+  "title": "Atlas Gate R1 raw compound soak and recovery trace",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "kind", "evidenceId", "candidate", "architectureTarget", "scenario", "capturedAt", "gateR1ContextSha256", "runSessionId", "testDeviceId", "samples", "events", "baseline"],
+  "properties": {
+    "version": { "const": 1 },
+    "kind": { "const": "soak-recovery-trace" },
+    "evidenceId": { "$ref": "#/$defs/id" },
+    "candidate": { "$ref": "#/$defs/architecture" },
+    "architectureTarget": { "$ref": "#/$defs/architecture" },
+    "scenario": { "const": "candidate-s-compound-soak-recovery" },
+    "capturedAt": { "type": "string", "format": "date-time" },
+    "gateR1ContextSha256": { "$ref": "#/$defs/sha256" },
+    "runSessionId": { "$ref": "#/$defs/id" },
+    "testDeviceId": { "type": "string", "minLength": 1 },
+    "samples": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["atMs", "cpuMemoryBytes", "gpuMemoryBytes", "workerCount", "requestCount", "listenerCount", "physicsWorldCount", "residentPageCount", "canvasCount", "gpuRuntimeCount"],
+        "properties": {
+          "atMs": { "type": "number", "minimum": 0 },
+          "cpuMemoryBytes": { "type": "number", "exclusiveMinimum": 0 },
+          "gpuMemoryBytes": { "type": "number", "exclusiveMinimum": 0 },
+          "workerCount": { "type": "integer", "minimum": 0 },
+          "requestCount": { "type": "integer", "minimum": 0 },
+          "listenerCount": { "type": "integer", "minimum": 0 },
+          "physicsWorldCount": { "type": "integer", "minimum": 0 },
+          "residentPageCount": { "type": "integer", "minimum": 0 },
+          "canvasCount": { "type": "integer", "minimum": 0 },
+          "gpuRuntimeCount": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "events": { "type": "array", "minItems": 8, "uniqueItems": true, "items": { "type": "object", "additionalProperties": false, "required": ["type", "atMs"], "properties": { "type": { "type": "string", "minLength": 1 }, "atMs": { "type": "number", "minimum": 0 } } } },
+    "baseline": { "$ref": "#/$defs/resourceCounts" }
+  },
+  "$defs": {
+    "architecture": { "const": "split-webgpu-space-webgl2-spark-surface" },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$" },
+    "resourceCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["workerCount", "requestCount", "listenerCount", "physicsWorldCount", "residentPageCount", "canvasCount", "gpuRuntimeCount"],
+      "properties": {
+        "workerCount": { "type": "integer", "minimum": 0 },
+        "requestCount": { "type": "integer", "minimum": 0 },
+        "listenerCount": { "type": "integer", "minimum": 0 },
+        "physicsWorldCount": { "type": "integer", "minimum": 0 },
+        "residentPageCount": { "type": "integer", "minimum": 0 },
+        "canvasCount": { "type": "integer", "minimum": 0 },
+        "gpuRuntimeCount": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

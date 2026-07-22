@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "requests": [
+    {
+      "id": "r0-request-1",
+      "sequence": 1,
+      "url": "/r0-assets/probe-source-lod.rad",
+      "method": "GET",
+      "range": "bytes=0-65535",
+      "requestedInterval": [
+        0,
+        65535
+      ],
+      "statusCode": 206,
+      "bytesWritten": 65536,
+      "startedAt": "2026-07-22T02:57:43.947Z",
+      "closedAt": "2026-07-22T02:57:43.949Z",
+      "clientAborted": false
+    },
+    {
+      "id": "r0-request-2",
+      "sequence": 2,
+      "url": "/r0-assets/probe-source-lod.rad",
+      "method": "GET",
+      "range": "bytes=1776-965639",
+      "requestedInterval": [
+        1776,
+        965639
+      ],
+      "statusCode": 206,
+      "bytesWritten": 963864,
+      "startedAt": "2026-07-22T02:57:44.073Z",
+      "closedAt": "2026-07-22T02:57:44.080Z",
+      "clientAborted": false
+    },
+    {
+      "id": "r0-request-3",
+      "sequence": 3,
+      "url": "/r0-assets/probe-source-lod.rad",
+      "method": "GET",
+      "range": "bytes=965640-1590695",
+      "requestedInterval": [
+        965640,
+        1590695
+      ],
+      "statusCode": 206,
+      "bytesWritten": 625056,
+      "startedAt": "2026-07-22T02:57:44.190Z",
+      "closedAt": "2026-07-22T02:57:44.192Z",
+      "clientAborted": false
+    },
+    {
+      "id": "r0-request-4",
+      "sequence": 4,
+      "url": "/r0-assets/probe-source-lod.rad",
+      "method": "GET",
+      "range": "bytes=2838640-3445935",
+      "requestedInterval": [
+        2838640,
+        3445935
+      ],
+      "statusCode": 206,
+      "bytesWritten": 607296,
+      "startedAt": "2026-07-22T02:57:46.625Z",
+      "closedAt": "2026-07-22T02:57:46.744Z",
+      "clientAborted": false
+    },
+    {
+      "id": "r0-request-5",
+      "sequence": 5,
+      "url": "/r0-assets/probe-source-lod.rad",
+      "method": "GET",
+      "range": "bytes=0-65535",
+      "requestedInterval": [
+        0,
+        65535
+      ],
+      "statusCode": 206,
+      "bytesWritten": 65536,
+      "startedAt": "2026-07-22T02:57:53.520Z",
+      "closedAt": "2026-07-22T02:57:53.521Z",
+      "clientAborted": false
+    },
+    {
+      "id": "r0-request-6",
+      "sequence": 6,
+      "url": "/r0-assets/probe-source-lod.rad",
+      "method": "GET",
+      "range": "bytes=1776-965639",
+      "requestedInterval": [
+        1776,
+        965639
+      ],
+      "statusCode": 206,
+      "bytesWritten": 963864,
+      "startedAt": "2026-07-22T02:57:53.621Z",
+      "closedAt": "2026-07-22T02:57:53.625Z",
+      "clientAborted": false
+    },
+    {
+      "id": "r0-request-7",
+      "sequence": 7,
+      "url": "/r0-assets/probe-source-lod.rad",
+      "method": "GET",
+      "range": "bytes=965640-1590695",
+      "requestedInterval": [
+        965640,
+        1590695
+      ],
+      "statusCode": 206,
+      "bytesWritten": 625056,
+      "startedAt": "2026-07-22T02:57:53.754Z",
+      "closedAt": "2026-07-22T02:57:53.757Z",
+      "clientAborted": false
+    }
+  ]
+}

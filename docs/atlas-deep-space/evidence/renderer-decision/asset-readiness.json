@@ -1,0 +1,658 @@
+{
+  "version": 2,
+  "status": "blocked",
+  "architectureTarget": "split-webgpu-space-webgl2-spark-surface",
+  "productionSelectionStatus": "not-selected",
+  "gateR0ReportSha256": "636f61ee6f709a4602779389222bd5817ed8d61412e54e2468dc6bd7dae6b99f",
+  "space": {
+    "backend": "webgpu-mesh",
+    "automatedStatus": "passed",
+    "assetSet": "atlas-first-release-webgpu-mesh",
+    "assets": [
+      {
+        "id": "atlas-scout-final",
+        "purpose": "atlas-first-release-r1",
+        "candidate": "webgpu-mesh",
+        "kind": "pbr-ship",
+        "sourcePath": "spikes/atlas-renderer-decision/assets/source/atlas-scout.blend",
+        "sourceSha256": "9f07a73ba1d384f564a078cff1d468d2b6d4a2ec30f4300911f8619f5b9a873d",
+        "outputPath": "spikes/atlas-renderer-decision/public/models/atlas-spike-scout.glb",
+        "sha256": "51abdbe12a709839c8396618b2ebd6389a4e43f88e3db2b89476ade4bac43c61",
+        "bytes": 792060,
+        "maxBytes": 31457280,
+        "boundsMeters": [
+          17.8,
+          4.94705,
+          14.73445
+        ],
+        "requiredNodes": [
+          "Ship.Root",
+          "Hull",
+          "Canopy",
+          "Engine.Main.Left",
+          "Engine.Main.Right",
+          "RCS.Pitch.Up",
+          "RCS.Pitch.Down",
+          "RCS.Yaw.Left",
+          "RCS.Yaw.Right",
+          "RCS.Roll.Left",
+          "RCS.Roll.Right",
+          "Collision.Hull",
+          "Camera.ChaseAnchor",
+          "Camera.LookAnchor"
+        ],
+        "materialLayers": [
+          "baseColor",
+          "normal",
+          "metalness",
+          "roughness",
+          "emissive"
+        ],
+        "license": {
+          "id": "Atlas-Project-Owned-1.0",
+          "source": "project-owned original asset",
+          "author": "Atlas project"
+        },
+        "toolchain": [
+          {
+            "name": "Blender",
+            "version": "4.5.11 LTS",
+            "command": "blender -b assets/source/atlas-scout.blend -P scripts/export-ship-assets.py -- --output public/models/atlas-spike-scout.glb"
+          }
+        ]
+      },
+      {
+        "id": "navigation-relic-final",
+        "purpose": "atlas-first-release-r1",
+        "candidate": "webgpu-mesh",
+        "kind": "final-relic-mesh",
+        "sourcePath": "spikes/atlas-renderer-decision/assets/source/navigation-relic.blend",
+        "sourceSha256": "077e0ac8293e4c74b8e163a9eba9dbaf57c4b2c2f4f856cb5dfc227da9a3d4d0",
+        "outputPath": "spikes/atlas-renderer-decision/public/models/navigation-relic-final.glb",
+        "sha256": "45343041838f770e1dba023a0ef7679672f2ef4705be8a9bd4c2ae56788ca48a",
+        "bytes": 2891160,
+        "maxBytes": 67108864,
+        "boundsMeters": [
+          193.65813,
+          103.24988,
+          179.61786
+        ],
+        "requiredNodes": [
+          "Station.Root",
+          "Station.Hub",
+          "Station.Ring.Inner",
+          "Station.Ring.Outer",
+          "Station.DockingLights",
+          "Station.DockingBay",
+          "Safety.Approach",
+          "Navigation.Docking"
+        ],
+        "materialLayers": [
+          "baseColor",
+          "normal",
+          "metalness",
+          "roughness",
+          "emissive"
+        ],
+        "license": {
+          "id": "Atlas-Project-Owned-1.0",
+          "source": "project-owned original asset",
+          "author": "Atlas project"
+        },
+        "toolchain": [
+          {
+            "name": "Blender",
+            "version": "4.5.11 LTS",
+            "command": "blender -b assets/source/navigation-relic.blend -P scripts/export-relic-assets.py -- --final-mesh public/models/navigation-relic-final.glb --pages public/mesh-pages/navigation-relic --collider public/models/navigation-relic-collider.glb"
+          }
+        ]
+      },
+      {
+        "id": "navigation-relic-coarse",
+        "purpose": "atlas-first-release-r1",
+        "candidate": "webgpu-mesh",
+        "kind": "coarse-mesh-page",
+        "sourcePath": "spikes/atlas-renderer-decision/assets/source/navigation-relic.blend",
+        "sourceSha256": "077e0ac8293e4c74b8e163a9eba9dbaf57c4b2c2f4f856cb5dfc227da9a3d4d0",
+        "outputPath": "spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/coarse.glb",
+        "sha256": "d978be963caf0a69fc7bb3ceba268126528c8f6479869b56bd21ba5af877c28a",
+        "bytes": 1608608,
+        "maxBytes": 2097152,
+        "boundsMeters": [
+          193.65813,
+          103.24988,
+          179.61786
+        ],
+        "requiredNodes": [
+          "Station.Root",
+          "Station.Hub",
+          "Station.Ring.Inner",
+          "Station.Ring.Outer",
+          "Station.DockingLights",
+          "Station.DockingBay",
+          "Safety.Approach",
+          "Navigation.Docking"
+        ],
+        "materialLayers": [
+          "baseColor",
+          "normal",
+          "metalness",
+          "roughness",
+          "emissive"
+        ],
+        "license": {
+          "id": "Atlas-Project-Owned-1.0",
+          "source": "project-owned original asset",
+          "author": "Atlas project"
+        },
+        "toolchain": [
+          {
+            "name": "Blender",
+            "version": "4.5.11 LTS",
+            "command": "blender -b assets/source/navigation-relic.blend -P scripts/export-relic-assets.py -- --final-mesh public/models/navigation-relic-final.glb --pages public/mesh-pages/navigation-relic --collider public/models/navigation-relic-collider.glb"
+          }
+        ]
+      },
+      {
+        "id": "navigation-relic-geometry-1",
+        "purpose": "atlas-first-release-r1",
+        "candidate": "webgpu-mesh",
+        "kind": "geometry-refinement-page",
+        "sourcePath": "spikes/atlas-renderer-decision/assets/source/navigation-relic.blend",
+        "sourceSha256": "077e0ac8293e4c74b8e163a9eba9dbaf57c4b2c2f4f856cb5dfc227da9a3d4d0",
+        "outputPath": "spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/geometry-1.glb",
+        "sha256": "97974a55b989254b7e50f2ee1756eda8243f4e335e0dd5dcb9eb1e700c2e4181",
+        "bytes": 1221032,
+        "maxBytes": 16777216,
+        "boundsMeters": [
+          193.65813,
+          103.24988,
+          179.61786
+        ],
+        "requiredNodes": [],
+        "materialLayers": [
+          "baseColor",
+          "normal",
+          "metalness",
+          "roughness",
+          "emissive"
+        ],
+        "license": {
+          "id": "Atlas-Project-Owned-1.0",
+          "source": "project-owned original asset",
+          "author": "Atlas project"
+        },
+        "toolchain": [
+          {
+            "name": "Blender",
+            "version": "4.5.11 LTS",
+            "command": "blender -b assets/source/navigation-relic.blend -P scripts/export-relic-assets.py -- --final-mesh public/models/navigation-relic-final.glb --pages public/mesh-pages/navigation-relic --collider public/models/navigation-relic-collider.glb"
+          }
+        ]
+      },
+      {
+        "id": "navigation-relic-geometry-2",
+        "purpose": "atlas-first-release-r1",
+        "candidate": "webgpu-mesh",
+        "kind": "geometry-refinement-page",
+        "sourcePath": "spikes/atlas-renderer-decision/assets/source/navigation-relic.blend",
+        "sourceSha256": "077e0ac8293e4c74b8e163a9eba9dbaf57c4b2c2f4f856cb5dfc227da9a3d4d0",
+        "outputPath": "spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/geometry-2.glb",
+        "sha256": "4714e4681255621d1669526efa549f4d09c92dc2639700b36db5ad36d44879a8",
+        "bytes": 1546720,
+        "maxBytes": 16777216,
+        "boundsMeters": [
+          193.65813,
+          103.24988,
+          179.61786
+        ],
+        "requiredNodes": [],
+        "materialLayers": [
+          "baseColor",
+          "normal",
+          "metalness",
+          "roughness",
+          "emissive"
+        ],
+        "license": {
+          "id": "Atlas-Project-Owned-1.0",
+          "source": "project-owned original asset",
+          "author": "Atlas project"
+        },
+        "toolchain": [
+          {
+            "name": "Blender",
+            "version": "4.5.11 LTS",
+            "command": "blender -b assets/source/navigation-relic.blend -P scripts/export-relic-assets.py -- --final-mesh public/models/navigation-relic-final.glb --pages public/mesh-pages/navigation-relic --collider public/models/navigation-relic-collider.glb"
+          }
+        ]
+      },
+      {
+        "id": "navigation-relic-material-coarse",
+        "purpose": "atlas-first-release-r1",
+        "candidate": "webgpu-mesh",
+        "kind": "material-refinement-page",
+        "sourcePath": "spikes/atlas-renderer-decision/assets/source/navigation-relic-material-coarse.png",
+        "sourceSha256": "d27d511c658079d7584ec228a2b0d7043caf282606cec8ef7e4130f5fb550d71",
+        "outputPath": "spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/material-coarse.ktx2",
+        "sha256": "2b538ebf2da99ddbc8f1e7461122c4a4556882b928a19d0e8da0c5120f1077a9",
+        "bytes": 1398688,
+        "maxBytes": 50331648,
+        "boundsMeters": [
+          193.65813,
+          103.24988,
+          179.61786
+        ],
+        "requiredNodes": [],
+        "materialLayers": [
+          "baseColor",
+          "normal",
+          "metalness",
+          "roughness",
+          "emissive"
+        ],
+        "license": {
+          "id": "Atlas-Project-Owned-1.0",
+          "source": "project-owned original asset",
+          "author": "Atlas project"
+        },
+        "toolchain": [
+          {
+            "name": "Khronos KTX-Software toktx",
+            "version": "4.4.2",
+            "command": "toktx --t2 --encode uastc --threads 1 --genmipmap public/mesh-pages/navigation-relic/material-coarse.ktx2 assets/source/navigation-relic-material-coarse.png"
+          }
+        ]
+      },
+      {
+        "id": "navigation-relic-material-medium",
+        "purpose": "atlas-first-release-r1",
+        "candidate": "webgpu-mesh",
+        "kind": "material-refinement-page",
+        "sourcePath": "spikes/atlas-renderer-decision/assets/source/navigation-relic-material-medium.png",
+        "sourceSha256": "a54272e7720ad1b816cbf6501fec1c44204b9b095380cba9479815354f6450e5",
+        "outputPath": "spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/material-medium.ktx2",
+        "sha256": "7224f1715d568ebde51034c83e67acdb7e7e38820b6044ed5fcca06eb05f60c2",
+        "bytes": 5593008,
+        "maxBytes": 50331648,
+        "boundsMeters": [
+          193.65813,
+          103.24988,
+          179.61786
+        ],
+        "requiredNodes": [],
+        "materialLayers": [
+          "baseColor",
+          "normal",
+          "metalness",
+          "roughness",
+          "emissive"
+        ],
+        "license": {
+          "id": "Atlas-Project-Owned-1.0",
+          "source": "project-owned original asset",
+          "author": "Atlas project"
+        },
+        "toolchain": [
+          {
+            "name": "Khronos KTX-Software toktx",
+            "version": "4.4.2",
+            "command": "toktx --t2 --encode uastc --threads 1 --genmipmap public/mesh-pages/navigation-relic/material-medium.ktx2 assets/source/navigation-relic-material-medium.png"
+          }
+        ]
+      },
+      {
+        "id": "navigation-relic-material-fine",
+        "purpose": "atlas-first-release-r1",
+        "candidate": "webgpu-mesh",
+        "kind": "material-refinement-page",
+        "sourcePath": "spikes/atlas-renderer-decision/assets/source/navigation-relic-material-fine.png",
+        "sourceSha256": "e01d5f82d1f7b6b4a4b97e47ebd81a3b82261ad416483cbc5cc49847fcb1b25e",
+        "outputPath": "spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/material-fine.ktx2",
+        "sha256": "cd9854b5783053928b2b09a124c7855281207699d99206a3e0f3973fccf43ba7",
+        "bytes": 22370256,
+        "maxBytes": 50331648,
+        "boundsMeters": [
+          193.65813,
+          103.24988,
+          179.61786
+        ],
+        "requiredNodes": [],
+        "materialLayers": [
+          "baseColor",
+          "normal",
+          "metalness",
+          "roughness",
+          "emissive"
+        ],
+        "license": {
+          "id": "Atlas-Project-Owned-1.0",
+          "source": "project-owned original asset",
+          "author": "Atlas project"
+        },
+        "toolchain": [
+          {
+            "name": "Khronos KTX-Software toktx",
+            "version": "4.4.2",
+            "command": "toktx --t2 --encode uastc --threads 1 --genmipmap public/mesh-pages/navigation-relic/material-fine.ktx2 assets/source/navigation-relic-material-fine.png"
+          }
+        ]
+      },
+      {
+        "id": "navigation-relic-page-manifest",
+        "purpose": "atlas-first-release-r1",
+        "candidate": "webgpu-mesh",
+        "kind": "renderer-neutral-page-manifest",
+        "sourcePath": "spikes/atlas-renderer-decision/assets/source/navigation-relic.blend",
+        "sourceSha256": "077e0ac8293e4c74b8e163a9eba9dbaf57c4b2c2f4f856cb5dfc227da9a3d4d0",
+        "outputPath": "spikes/atlas-renderer-decision/public/mesh-pages/navigation-relic/page-manifest.json",
+        "sha256": "a386650da5cdaccf47d707ef5db798156168a0b210e199af05678b780ac80dec",
+        "bytes": 16785,
+        "maxBytes": 1048576,
+        "boundsMeters": [
+          193.65813,
+          103.24988,
+          179.61786
+        ],
+        "requiredNodes": [
+          "Station.Root",
+          "Station.Hub",
+          "Station.Ring.Inner",
+          "Station.Ring.Outer",
+          "Station.DockingLights",
+          "Station.DockingBay",
+          "Safety.Approach",
+          "Navigation.Docking"
+        ],
+        "materialLayers": [
+          "baseColor",
+          "normal",
+          "metalness",
+          "roughness",
+          "emissive"
+        ],
+        "license": {
+          "id": "Atlas-Project-Owned-1.0",
+          "source": "project-owned original asset",
+          "author": "Atlas project"
+        },
+        "toolchain": [
+          {
+            "name": "Node.js",
+            "version": "v24.14.0",
+            "command": "node scripts/build-page-manifest.mjs --root public/mesh-pages/navigation-relic --final-mesh public/models/navigation-relic-final.glb"
+          }
+        ]
+      },
+      {
+        "id": "navigation-relic-collider",
+        "purpose": "atlas-first-release-r1",
+        "candidate": "webgpu-mesh",
+        "kind": "rapier-collider",
+        "sourcePath": "spikes/atlas-renderer-decision/assets/source/navigation-relic.blend",
+        "sourceSha256": "077e0ac8293e4c74b8e163a9eba9dbaf57c4b2c2f4f856cb5dfc227da9a3d4d0",
+        "outputPath": "spikes/atlas-renderer-decision/public/models/navigation-relic-collider.glb",
+        "sha256": "59976ac32250fd67c381afd061cb14593362d666f2c4830cdbbeb6de51de2e0d",
+        "bytes": 58152,
+        "maxBytes": 2097152,
+        "boundsMeters": [
+          252.9249,
+          105.95908,
+          182.06756
+        ],
+        "requiredNodes": [
+          "Station.Hub",
+          "Station.Ring.Inner",
+          "Station.Ring.Outer",
+          "Station.DockingBay",
+          "Safety.Approach",
+          "Navigation.Docking"
+        ],
+        "materialLayers": [],
+        "license": {
+          "id": "Atlas-Project-Owned-1.0",
+          "source": "project-owned original asset",
+          "author": "Atlas project"
+        },
+        "toolchain": [
+          {
+            "name": "Blender",
+            "version": "4.5.11 LTS",
+            "command": "blender -b assets/source/navigation-relic.blend -P scripts/export-relic-assets.py -- --final-mesh public/models/navigation-relic-final.glb --pages public/mesh-pages/navigation-relic --collider public/models/navigation-relic-collider.glb"
+          }
+        ]
+      }
+    ],
+    "assetSetSha256": "75b10ccaa9b30be25c975a45bee24814702a3cf42edc538ac6613c0303365cea",
+    "humanApproval": {
+      "approved": false,
+      "reviewer": "",
+      "reviewedAt": "",
+      "reviewSha256": "ebda09f84874d08b6f5831c6093ec829e416785416ef4a386ba539e57eaa319f"
+    }
+  },
+  "unifiedComparisonReference": {
+    "candidate": "unified-webgl2-spark",
+    "backend": "webgl2-spark",
+    "automatedStatus": "blocked",
+    "productionEligible": false,
+    "gateBlocking": false,
+    "sourceDesignPath": "spikes/atlas-renderer-decision/assets/source/navigation-relic.blend",
+    "sourceDesignSha256": "077e0ac8293e4c74b8e163a9eba9dbaf57c4b2c2f4f856cb5dfc227da9a3d4d0",
+    "artifacts": [],
+    "missing": [
+      "final-quality source capture from the navigation relic design",
+      "source SPZ with coordinate and scale parity evidence",
+      "official-builder paged RAD with tag, commit, command, size, and SHA-256",
+      "mesh and RAD side-by-side comparison captures",
+      "comparison-only 75/90-second wall-clock lifecycle trace"
+    ]
+  },
+  "surface": {
+    "backend": "webgl2-spark",
+    "automatedStatus": "blocked",
+    "assetSet": "atlas-ai-research-landing-basin",
+    "radBuilder": {
+      "repository": "https://github.com/sparkjsdev/spark",
+      "tag": "v2.1.0",
+      "commit": "f22236f95fdd8078f0c12e3aab479523d401daf6",
+      "checkoutPath": "spikes/atlas-renderer-decision/.spark-build",
+      "cargoManifestPath": "spikes/atlas-renderer-decision/.spark-build/rust/build-lod/Cargo.toml",
+      "cargoLockSha256": "2573bc2125a8afc4df6fca7bb243340be0135c054ae3539d00cec027405121f9",
+      "rustToolchain": "1.88.0-x86_64-pc-windows-msvc",
+      "command": "cargo +1.88.0 run --release --locked --manifest-path spikes/atlas-renderer-decision/.spark-build/rust/build-lod/Cargo.toml -- spikes/atlas-renderer-decision/assets/source/surfaces/ai-research/landing-basin-source.ply --quality"
+    },
+    "assets": [],
+    "missing": [
+      {
+        "id": "landing-basin-design-source",
+        "requiredPath": "spikes/atlas-renderer-decision/assets/source/surfaces/ai-research/ai-research-landing-basin.blend",
+        "buildCommand": "blender --background --python spikes/atlas-renderer-decision/scripts/author-ai-research-landing-basin.py -- --output spikes/atlas-renderer-decision/assets/source/surfaces/ai-research/ai-research-landing-basin.blend",
+        "producerStatus": "not-implemented"
+      },
+      {
+        "id": "landing-basin-capture-source",
+        "requiredPath": "spikes/atlas-renderer-decision/assets/source/surfaces/ai-research/ai-research-landing-basin-capture/capture-manifest.json",
+        "buildCommand": "node spikes/atlas-renderer-decision/scripts/capture-atlas-surface-source.mjs --scene spikes/atlas-renderer-decision/assets/source/surfaces/ai-research/ai-research-landing-basin.blend --output spikes/atlas-renderer-decision/assets/source/surfaces/ai-research/ai-research-landing-basin-capture",
+        "producerStatus": "not-implemented"
+      },
+      {
+        "id": "landing-basin-source-ply",
+        "requiredPath": "spikes/atlas-renderer-decision/assets/source/surfaces/ai-research/landing-basin-source.ply",
+        "buildCommand": "node spikes/atlas-renderer-decision/scripts/build-atlas-surface-source.mjs --capture spikes/atlas-renderer-decision/assets/source/surfaces/ai-research/ai-research-landing-basin-capture --format ply --output spikes/atlas-renderer-decision/assets/source/surfaces/ai-research/landing-basin-source.ply",
+        "producerStatus": "not-implemented"
+      },
+      {
+        "id": "landing-basin-spz",
+        "requiredPath": "spikes/atlas-renderer-decision/public/surfaces/ai-research/landing-basin.spz",
+        "buildCommand": "node spikes/atlas-renderer-decision/scripts/build-atlas-surface-source.mjs --capture spikes/atlas-renderer-decision/assets/source/surfaces/ai-research/ai-research-landing-basin-capture --format spz --output spikes/atlas-renderer-decision/public/surfaces/ai-research/landing-basin.spz",
+        "producerStatus": "not-implemented"
+      },
+      {
+        "id": "landing-basin-rad",
+        "requiredPath": "spikes/atlas-renderer-decision/public/surfaces/ai-research/landing-basin.rad",
+        "buildCommand": "powershell -NoProfile -ExecutionPolicy Bypass -File spikes/atlas-renderer-decision/scripts/build-atlas-surface-rad.ps1 -Source spikes/atlas-renderer-decision/assets/source/surfaces/ai-research/landing-basin-source.ply -Output spikes/atlas-renderer-decision/public/surfaces/ai-research/landing-basin.rad",
+        "producerStatus": "not-implemented"
+      },
+      {
+        "id": "landing-basin-gameplay",
+        "requiredPath": "spikes/atlas-renderer-decision/public/surfaces/ai-research/landing-basin-gameplay.glb",
+        "buildCommand": "blender --background spikes/atlas-renderer-decision/assets/source/surfaces/ai-research/ai-research-landing-basin.blend --python spikes/atlas-renderer-decision/scripts/export-atlas-surface-assets.py -- --kind gameplay --output spikes/atlas-renderer-decision/public/surfaces/ai-research/landing-basin-gameplay.glb",
+        "producerStatus": "not-implemented"
+      },
+      {
+        "id": "landing-basin-collider",
+        "requiredPath": "spikes/atlas-renderer-decision/public/surfaces/ai-research/landing-basin-collider.glb",
+        "buildCommand": "blender --background spikes/atlas-renderer-decision/assets/source/surfaces/ai-research/ai-research-landing-basin.blend --python spikes/atlas-renderer-decision/scripts/export-atlas-surface-assets.py -- --kind collider --output spikes/atlas-renderer-decision/public/surfaces/ai-research/landing-basin-collider.glb",
+        "producerStatus": "not-implemented"
+      },
+      {
+        "id": "landing-basin-navmesh",
+        "requiredPath": "spikes/atlas-renderer-decision/public/surfaces/ai-research/landing-basin-navmesh.glb",
+        "buildCommand": "blender --background spikes/atlas-renderer-decision/assets/source/surfaces/ai-research/ai-research-landing-basin.blend --python spikes/atlas-renderer-decision/scripts/export-atlas-surface-assets.py -- --kind navmesh --output spikes/atlas-renderer-decision/public/surfaces/ai-research/landing-basin-navmesh.glb",
+        "producerStatus": "not-implemented"
+      },
+      {
+        "id": "landing-basin-gameplay-materials",
+        "requiredPath": "spikes/atlas-renderer-decision/public/surfaces/ai-research/gameplay-materials.ktx2",
+        "buildCommand": "toktx --t2 --encode uastc --threads 1 --genmipmap spikes/atlas-renderer-decision/public/surfaces/ai-research/gameplay-materials.ktx2 spikes/atlas-renderer-decision/assets/source/surfaces/ai-research/landing-basin-gameplay-materials.png",
+        "producerStatus": "not-implemented"
+      },
+      {
+        "id": "landing-basin-region-manifest",
+        "requiredPath": "spikes/atlas-renderer-decision/public/surfaces/ai-research/region-manifest.json",
+        "buildCommand": "node spikes/atlas-renderer-decision/scripts/build-atlas-surface-manifest.mjs --root spikes/atlas-renderer-decision/public/surfaces/ai-research --output spikes/atlas-renderer-decision/public/surfaces/ai-research/region-manifest.json",
+        "producerStatus": "not-implemented"
+      },
+      {
+        "id": "landing-basin-coordinate-frame-and-anchors",
+        "requiredPath": "spikes/atlas-renderer-decision/public/surfaces/ai-research/coordinate-frame-and-anchors.json",
+        "buildCommand": "node spikes/atlas-renderer-decision/scripts/export-atlas-surface-coordinate-frame.mjs --source spikes/atlas-renderer-decision/assets/source/surfaces/ai-research/ai-research-landing-basin.blend --output spikes/atlas-renderer-decision/public/surfaces/ai-research/coordinate-frame-and-anchors.json",
+        "producerStatus": "not-implemented"
+      },
+      {
+        "id": "landing-basin-interaction-proxy",
+        "requiredPath": "spikes/atlas-renderer-decision/public/surfaces/ai-research/landing-basin-interaction-proxy.glb",
+        "buildCommand": "blender --background spikes/atlas-renderer-decision/assets/source/surfaces/ai-research/ai-research-landing-basin.blend --python spikes/atlas-renderer-decision/scripts/export-atlas-surface-assets.py -- --kind interaction-proxy --output spikes/atlas-renderer-decision/public/surfaces/ai-research/landing-basin-interaction-proxy.glb",
+        "producerStatus": "not-implemented"
+      },
+      {
+        "id": "landing-basin-world-state-mechanism",
+        "requiredPath": "spikes/atlas-renderer-decision/public/surfaces/ai-research/landing-basin-access-gate.glb",
+        "buildCommand": "blender --background spikes/atlas-renderer-decision/assets/source/surfaces/ai-research/ai-research-landing-basin.blend --python spikes/atlas-renderer-decision/scripts/export-atlas-surface-assets.py -- --kind access-gate --output spikes/atlas-renderer-decision/public/surfaces/ai-research/landing-basin-access-gate.glb",
+        "producerStatus": "not-implemented"
+      },
+      {
+        "id": "landing-basin-blocked-open-route",
+        "requiredPath": "spikes/atlas-renderer-decision/public/surfaces/ai-research/blocked-open-route.json",
+        "buildCommand": "node spikes/atlas-renderer-decision/scripts/record-atlas-surface-route.mjs --manifest spikes/atlas-renderer-decision/public/surfaces/ai-research/region-manifest.json --output spikes/atlas-renderer-decision/public/surfaces/ai-research/blocked-open-route.json",
+        "producerStatus": "not-implemented"
+      },
+      {
+        "id": "landing-basin-alignment-checkpoints",
+        "requiredPath": "spikes/atlas-renderer-decision/public/surfaces/ai-research/alignment-checkpoints.json",
+        "buildCommand": "node spikes/atlas-renderer-decision/scripts/record-atlas-surface-alignment.mjs --source spikes/atlas-renderer-decision/assets/source/surfaces/ai-research/ai-research-landing-basin.blend --output spikes/atlas-renderer-decision/public/surfaces/ai-research/alignment-checkpoints.json",
+        "producerStatus": "not-implemented"
+      },
+      {
+        "id": "landing-basin-offline-review-captures",
+        "requiredPath": "spikes/atlas-renderer-decision/assets/review/surfaces/ai-research/captures.json",
+        "buildCommand": "node spikes/atlas-renderer-decision/scripts/render-atlas-surface-review.mjs --manifest spikes/atlas-renderer-decision/public/surfaces/ai-research/region-manifest.json --output spikes/atlas-renderer-decision/assets/review/surfaces/ai-research/captures.json",
+        "producerStatus": "not-implemented"
+      }
+    ],
+    "humanApproval": {
+      "approved": false,
+      "reviewer": "",
+      "reviewedAt": "",
+      "reviewSha256": "15fa287cb23da48f3321befa891c7db974f73760f2468e413721e74bbbdb42bc"
+    }
+  },
+  "surfaceProductScope": {
+    "scopeVersion": "ai-research-landing-basin-first-person-v2",
+    "status": "accepted",
+    "movement": "first-person-walk-run",
+    "boundary": "authored-visible-capture-complete-region",
+    "interactionAuthority": "independent-gameplay-proxy",
+    "worldStateMechanism": "persistent-mesh-mechanism",
+    "routeState": "blocked-before-activation-open-after-activation",
+    "lifecycle": "space-surface-space",
+    "requirements": {
+      "boundedFreeWalking": true,
+      "running": true,
+      "authoredVisibleBoundary": true,
+      "gameplayMesh": true,
+      "collider": true,
+      "navmesh": true,
+      "interactionProxy": true,
+      "proximityCue": true,
+      "focus": true,
+      "explicitActivate": true,
+      "persistentMeshWorldState": true,
+      "routeBlockedBeforeActivation": true,
+      "routeTraversableAfterActivation": true,
+      "returnBeacon": true,
+      "alignmentCheckpoints": true,
+      "movementLedger": true,
+      "interactionLedger": true,
+      "activatedStateRecovery": true,
+      "deliberateSurfaceExitReset": true,
+      "spaceSurfaceSpaceLifecycle": true
+    },
+    "exclusions": [
+      "shooting",
+      "projectiles",
+      "explosions",
+      "terrain-destruction",
+      "splat-native-rigid-body-physics",
+      "frame-critical-splat-raycasts",
+      "vehicles",
+      "npcs",
+      "missions",
+      "knowledge-presentation"
+    ],
+    "constraints": [
+      "one bounded first-person landing-basin region",
+      "Spark renders visual surface detail only",
+      "gameplay collision and navigation use independent mesh proxies",
+      "no promise of Spark internal page telemetry or app-directed paging"
+    ],
+    "retestTriggers": [
+      "vehicle or high-speed surface traversal",
+      "adjacent or substantially larger surface regions",
+      "flight-to-ground streaming without a runtime transition",
+      "Spark paging API or asset format changes"
+    ],
+    "publicApiConfirmed": [
+      "camera-foveation-priority",
+      "global-max-paged-splats-budget",
+      "disposal",
+      "reinitialization"
+    ],
+    "publicApiUnsupported": [
+      "target-header-prefetch",
+      "target-root-prefetch",
+      "velocity-corridor-prefetch",
+      "request-reprioritization",
+      "stale-request-cancellation",
+      "exact-requested-page-telemetry",
+      "exact-decoded-page-telemetry",
+      "exact-resident-page-telemetry",
+      "exact-evicted-page-telemetry"
+    ],
+    "substituteEvidence": [
+      "http-range-ledger",
+      "requested-ranges-and-network-bytes",
+      "app-owned-prefetch-with-reuse-proof",
+      "app-owned-prefetch-abort-controller",
+      "configured-max-paged-splats",
+      "gpu-and-cpu-memory-trend",
+      "active-splat-mesh-count",
+      "recognizable-time-and-refinement-continuity",
+      "spark-update-latency",
+      "overdraw-and-black-edge-contamination",
+      "context-and-route-recovery",
+      "twenty-minute-memory-stability"
+    ]
+  }
+}

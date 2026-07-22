@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evan.example/schemas/atlas/renderer-decision.schema.json",
+  "title": "Atlas renderer decision",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/selected"
+    },
+    {
+      "$ref": "#/$defs/blocked"
+    }
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "selected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "selectedArchitecture",
+        "spaceBackend",
+        "surfaceBackend",
+        "environmentLanguage",
+        "maxCanvasCount",
+        "gpuRuntimeOverlapCount",
+        "decidedBy",
+        "decidedAt",
+        "rationale",
+        "acceptedSurfaceScopeVersion",
+        "acceptedConstraints",
+        "gateR0ReportSha256",
+        "assetReadinessDocumentSha256",
+        "spaceAssetSetSha256",
+        "surfaceAssetSetSha256",
+        "gateR1SummarySha256",
+        "failures"
+      ],
+      "properties": {
+        "status": {
+          "const": "selected"
+        },
+        "selectedArchitecture": {
+          "const": "split-webgpu-space-webgl2-spark-surface"
+        },
+        "spaceBackend": {
+          "const": "webgpu-mesh"
+        },
+        "surfaceBackend": {
+          "const": "webgl2-spark"
+        },
+        "environmentLanguage": {
+          "const": "primary"
+        },
+        "maxCanvasCount": {
+          "const": 1
+        },
+        "gpuRuntimeOverlapCount": {
+          "const": 0
+        },
+        "decidedBy": {
+          "const": "user"
+        },
+        "decidedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        },
+        "acceptedSurfaceScopeVersion": {
+          "const": "ai-research-landing-basin-first-person-v2"
+        },
+        "acceptedConstraints": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "gateR0ReportSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "assetReadinessDocumentSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "spaceAssetSetSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "surfaceAssetSetSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "gateR1SummarySha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "failures": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "blocked": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "failures"],
+      "properties": {
+        "status": {
+          "const": "blocked"
+        },
+        "failures": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

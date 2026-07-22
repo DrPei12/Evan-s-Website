@@ -1,0 +1,36 @@
+Atlas Gate R0 deterministic probe-only asset
+
+Copyright (c) 2026 Evan's Website project.
+
+This generated fixture is project-owned test data. It may be used only for the
+Atlas renderer capability probe. It is not a final visual asset and does not
+satisfy Asset Readiness or human visual-quality approval.
+
+Source PLY:
+- File: probe-source.ply
+- Splats: 262,144
+- Bytes: 17,826,261
+- SHA-256: fdbd29f484df6af8fc1465cb8ff7a4de7894acacce532b1b263d866bf8cbfed6
+- Generator: scripts/generate-r0-probe.mjs
+
+Probe RAD:
+- File: probe-source-lod.rad
+- Magic: RAD0
+- Bytes: 4,767,616
+- SHA-256: fa551741b687c9ec96f63450ffb57d8a7ed9a8f45d14930618fbb1a5c369c92c
+- LoD payload SHA-256: eb042b2992283b43c54422801f70692fea4114ae1b88dab730e24142e6177799
+
+Official builder:
+- Project: @sparkjsdev/spark
+- Tag: v2.1.0
+- Commit: f22236f95fdd8078f0c12e3aab479523d401daf6
+- Cargo.lock SHA-256: 2573bc2125a8afc4df6fca7bb243340be0135c054ae3539d00cec027405121f9
+- Rust: 1.88.0-x86_64-pc-windows-msvc, invoked only with +1.88.0
+- Command: cargo +1.88.0 run --release --locked --manifest-path
+  spikes/atlas-renderer-decision/.spark-build/rust/build-lod/Cargo.toml --
+  spikes/atlas-renderer-decision/public/r0-assets/probe-source.ply --quality
+
+Repeatability:
+- Two locked runs produced identical RAD structure and LoD payload bytes.
+- The complete file SHA-256 differs between runs only because the official
+  builder records chunk_duration and lod_duration in the RAD comment.

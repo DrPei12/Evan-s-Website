@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evan.example/schemas/atlas/gate-r1-evidence-bundle.schema.json",
+  "title": "Atlas Candidate S typed Gate R1 evidence bundle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "candidate",
+    "architectureTarget",
+    "context",
+    "gateR1ContextSha256",
+    "files"
+  ],
+  "properties": {
+    "version": { "const": 1 },
+    "candidate": { "$ref": "#/$defs/architecture" },
+    "architectureTarget": { "$ref": "#/$defs/architecture" },
+    "context": {
+      "$ref": "#/$defs/context"
+    },
+    "gateR1ContextSha256": { "$ref": "#/$defs/sha256" },
+    "files": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+        "$ref": "#/$defs/evidenceDescriptor"
+      }
+    }
+  },
+  "$defs": {
+    "architecture": {
+      "const": "split-webgpu-space-webgl2-spark-surface"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "safeRelativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?![A-Za-z]:)(?!/)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+    },
+    "evidenceId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$"
+    },
+    "kind": {
+      "enum": [
+        "desktop-performance-trace",
+        "space-streaming-network-trace",
+        "surface-streaming-network-trace",
+        "transition-lifecycle-trace",
+        "soak-recovery-trace",
+        "spark-frame-ledger",
+        "surface-movement-ledger",
+        "surface-interaction-ledger",
+        "surface-alignment-checkpoints",
+        "visual-measurement"
+      ]
+    },
+    "evidenceDescriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidenceId",
+        "kind",
+        "path",
+        "sha256",
+        "schemaVersion",
+        "candidate",
+        "architectureTarget",
+        "scenario",
+        "capturedAt",
+        "gateR1ContextSha256",
+        "runSessionId",
+        "testDeviceId"
+      ],
+      "properties": {
+        "evidenceId": { "$ref": "#/$defs/evidenceId" },
+        "kind": { "$ref": "#/$defs/kind" },
+        "path": { "$ref": "#/$defs/safeRelativePath" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "schemaVersion": { "const": 1 },
+        "candidate": { "$ref": "#/$defs/architecture" },
+        "architectureTarget": { "$ref": "#/$defs/architecture" },
+        "scenario": { "type": "string", "minLength": 1 },
+        "capturedAt": { "type": "string", "format": "date-time" },
+        "gateR1ContextSha256": { "$ref": "#/$defs/sha256" },
+        "runSessionId": { "$ref": "#/$defs/evidenceId" },
+        "testDeviceId": { "type": "string", "minLength": 1 }
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "createdAt",
+        "candidate",
+        "architectureTarget",
+        "gateR0ReportSha256",
+        "assetReadinessDocumentSha256",
+        "r1TimingThresholdContractSha256",
+        "surfaceProductScope",
+        "referencePc"
+      ],
+      "properties": {
+        "version": { "const": 1 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "candidate": { "$ref": "#/$defs/architecture" },
+        "architectureTarget": { "$ref": "#/$defs/architecture" },
+        "gateR0ReportSha256": { "$ref": "#/$defs/sha256" },
+        "assetReadinessDocumentSha256": { "$ref": "#/$defs/sha256" },
+        "r1TimingThresholdContractSha256": { "$ref": "#/$defs/sha256" },
+        "surfaceProductScope": { "$ref": "#/$defs/surfaceProductScope" },
+        "referencePc": { "$ref": "#/$defs/referencePc" }
+      }
+    },
+    "referencePc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["deviceId", "os", "cpu", "gpu", "ramGiB", "display", "powerMode", "browser", "capabilities", "inputProfile", "runTimestamp", "scenario", "sessionId"],
+      "properties": {
+        "deviceId": { "type": "string", "minLength": 1 },
+        "os": { "type": "object", "additionalProperties": false, "required": ["name", "version"], "properties": { "name": { "type": "string", "minLength": 1 }, "version": { "type": "string", "minLength": 1 } } },
+        "cpu": { "type": "string", "minLength": 1 },
+        "gpu": { "type": "object", "additionalProperties": false, "required": ["adapter", "driver"], "properties": { "adapter": { "type": "string", "minLength": 1 }, "driver": { "type": "string", "minLength": 1 } } },
+        "ramGiB": { "type": "number", "exclusiveMinimum": 0 },
+        "display": { "type": "object", "additionalProperties": false, "required": ["widthPx", "heightPx", "devicePixelRatio"], "properties": { "widthPx": { "type": "integer", "minimum": 1 }, "heightPx": { "type": "integer", "minimum": 1 }, "devicePixelRatio": { "type": "number", "exclusiveMinimum": 0 } } },
+        "powerMode": { "type": "string", "minLength": 1 },
+        "browser": { "type": "object", "additionalProperties": false, "required": ["name", "version"], "properties": { "name": { "type": "string", "minLength": 1 }, "version": { "type": "string", "minLength": 1 } } },
+        "capabilities": { "type": "object", "additionalProperties": false, "required": ["webgpu", "webgl2"], "properties": { "webgpu": { "const": "passed" }, "webgl2": { "const": "passed" } } },
+        "inputProfile": { "const": "keyboard-mouse-pointer-lock" },
+        "runTimestamp": { "type": "string", "format": "date-time" },
+        "scenario": { "const": "candidate-s-reference-pc-full-route" },
+        "sessionId": { "$ref": "#/$defs/evidenceId" }
+      }
+    },
+    "surfaceProductScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scopeVersion",
+        "status",
+        "movement",
+        "boundary",
+        "interactionAuthority",
+        "worldStateMechanism",
+        "routeState",
+        "lifecycle",
+        "requirements",
+        "exclusions",
+        "constraints",
+        "retestTriggers",
+        "publicApiConfirmed",
+        "publicApiUnsupported",
+        "substituteEvidence"
+      ],
+      "properties": {
+        "scopeVersion": {
+          "const": "ai-research-landing-basin-first-person-v2"
+        },
+        "status": { "const": "accepted" },
+        "movement": { "const": "first-person-walk-run" },
+        "boundary": { "const": "authored-visible-capture-complete-region" },
+        "interactionAuthority": { "const": "independent-gameplay-proxy" },
+        "worldStateMechanism": { "const": "persistent-mesh-mechanism" },
+        "routeState": { "const": "blocked-before-activation-open-after-activation" },
+        "lifecycle": { "const": "space-surface-space" },
+        "requirements": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["boundedFreeWalking", "running", "authoredVisibleBoundary", "gameplayMesh", "collider", "navmesh", "interactionProxy", "proximityCue", "focus", "explicitActivate", "persistentMeshWorldState", "routeBlockedBeforeActivation", "routeTraversableAfterActivation", "returnBeacon", "alignmentCheckpoints", "movementLedger", "interactionLedger", "activatedStateRecovery", "deliberateSurfaceExitReset", "spaceSurfaceSpaceLifecycle"],
+          "properties": {
+            "boundedFreeWalking": { "const": true }, "running": { "const": true }, "authoredVisibleBoundary": { "const": true }, "gameplayMesh": { "const": true }, "collider": { "const": true }, "navmesh": { "const": true }, "interactionProxy": { "const": true }, "proximityCue": { "const": true }, "focus": { "const": true }, "explicitActivate": { "const": true }, "persistentMeshWorldState": { "const": true }, "routeBlockedBeforeActivation": { "const": true }, "routeTraversableAfterActivation": { "const": true }, "returnBeacon": { "const": true }, "alignmentCheckpoints": { "const": true }, "movementLedger": { "const": true }, "interactionLedger": { "const": true }, "activatedStateRecovery": { "const": true }, "deliberateSurfaceExitReset": { "const": true }, "spaceSurfaceSpaceLifecycle": { "const": true }
+          }
+        },
+        "exclusions": {
+          "const": ["shooting", "projectiles", "explosions", "terrain-destruction", "splat-native-rigid-body-physics", "frame-critical-splat-raycasts", "vehicles", "npcs", "missions", "knowledge-presentation"]
+        },
+        "constraints": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "retestTriggers": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "publicApiConfirmed": { "type": "array", "minItems": 4, "maxItems": 4, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "publicApiUnsupported": { "type": "array", "minItems": 9, "maxItems": 9, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "substituteEvidence": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+      }
+    }
+  }
+}

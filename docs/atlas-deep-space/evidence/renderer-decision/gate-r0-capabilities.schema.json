@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evan.example/schemas/atlas/gate-r0-capabilities.schema.json",
+  "title": "Atlas Gate R0 Spark capability evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "sparkVersion",
+    "threeVersion",
+    "publicProbeAssetSha256",
+    "capabilities",
+    "allRequiredCapabilitiesConfirmed",
+    "requestLedgerSha256",
+    "browserEvidenceSha256",
+    "integrity",
+    "cleanup"
+  ],
+  "properties": {
+    "status": {
+      "enum": ["evaluated", "blocked"]
+    },
+    "sparkVersion": {
+      "const": "2.1.0"
+    },
+    "threeVersion": {
+      "const": "0.184.0"
+    },
+    "publicProbeAssetSha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cameraFoveationPriority",
+        "targetHeaderPrefetch",
+        "targetRootPrefetch",
+        "velocityCorridorPrefetch",
+        "requestReprioritization",
+        "requestCancellation",
+        "requestedPageTelemetry",
+        "decodedPageTelemetry",
+        "residentPageTelemetry",
+        "evictedPageTelemetry",
+        "globalBudgetControl",
+        "disposal",
+        "reinitialization"
+      ],
+      "properties": {
+        "cameraFoveationPriority": {
+          "$ref": "#/$defs/capability"
+        },
+        "targetHeaderPrefetch": {
+          "$ref": "#/$defs/capability"
+        },
+        "targetRootPrefetch": {
+          "$ref": "#/$defs/capability"
+        },
+        "velocityCorridorPrefetch": {
+          "$ref": "#/$defs/capability"
+        },
+        "requestReprioritization": {
+          "$ref": "#/$defs/capability"
+        },
+        "requestCancellation": {
+          "$ref": "#/$defs/capability"
+        },
+        "requestedPageTelemetry": {
+          "$ref": "#/$defs/capability"
+        },
+        "decodedPageTelemetry": {
+          "$ref": "#/$defs/capability"
+        },
+        "residentPageTelemetry": {
+          "$ref": "#/$defs/capability"
+        },
+        "evictedPageTelemetry": {
+          "$ref": "#/$defs/capability"
+        },
+        "globalBudgetControl": {
+          "$ref": "#/$defs/capability"
+        },
+        "disposal": {
+          "$ref": "#/$defs/capability"
+        },
+        "reinitialization": {
+          "$ref": "#/$defs/capability"
+        }
+      }
+    },
+    "allRequiredCapabilitiesConfirmed": {
+      "type": "boolean"
+    },
+    "requestLedgerSha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "browserEvidenceSha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "publicApiOnly",
+        "sparkSourceUnmodified",
+        "inferredTelemetryUsed"
+      ],
+      "properties": {
+        "publicApiOnly": {
+          "type": "boolean"
+        },
+        "sparkSourceUnmodified": {
+          "type": "boolean"
+        },
+        "inferredTelemetryUsed": {
+          "const": false
+        }
+      }
+    },
+    "cleanup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "browserClosed",
+        "serverStopped",
+        "workersAtBaseline",
+        "requestsAtBaseline",
+        "canvasesAtBaseline",
+        "portReleased"
+      ],
+      "properties": {
+        "browserClosed": {
+          "type": "boolean"
+        },
+        "serverStopped": {
+          "type": "boolean"
+        },
+        "workersAtBaseline": {
+          "type": "boolean"
+        },
+        "requestsAtBaseline": {
+          "type": "boolean"
+        },
+        "canvasesAtBaseline": {
+          "type": "boolean"
+        },
+        "portReleased": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason", "evidenceRefs", "basis"],
+      "properties": {
+        "status": {
+          "enum": ["confirmed", "unsupported", "failed"]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "basis": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "public-api",
+              "browser-observation",
+              "request-ledger"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

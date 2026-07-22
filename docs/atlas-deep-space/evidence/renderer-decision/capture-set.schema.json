@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evan.example/schemas/atlas/capture-set.schema.json",
+  "title": "Atlas Gate R1 decoded capture set",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "captureSetId",
+    "runSessionId",
+    "gateR1ContextSha256",
+    "captures"
+  ],
+  "properties": {
+    "version": { "const": 1 },
+    "captureSetId": { "$ref": "#/$defs/id" },
+    "runSessionId": { "$ref": "#/$defs/id" },
+    "gateR1ContextSha256": { "$ref": "#/$defs/sha256" },
+    "captures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "captureId",
+          "path",
+          "sha256",
+          "width",
+          "height",
+          "scenario",
+          "testDeviceId",
+          "sourceEvidenceId",
+          "runSessionId",
+          "gateR1ContextSha256",
+          "frameIndex",
+          "routeElapsedMs"
+        ],
+        "properties": {
+          "captureId": { "$ref": "#/$defs/id" },
+          "path": { "$ref": "#/$defs/safeRelativePath" },
+          "sha256": { "$ref": "#/$defs/sha256" },
+          "width": { "type": "integer", "minimum": 1 },
+          "height": { "type": "integer", "minimum": 1 },
+          "scenario": { "type": "string", "minLength": 1 },
+          "testDeviceId": { "$ref": "#/$defs/id" },
+          "sourceEvidenceId": { "$ref": "#/$defs/id" },
+          "runSessionId": { "$ref": "#/$defs/id" },
+          "gateR1ContextSha256": { "$ref": "#/$defs/sha256" },
+          "frameIndex": { "type": "integer", "minimum": 0 },
+          "routeElapsedMs": { "type": "number", "minimum": 0 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "safeRelativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?![A-Za-z]:)(?!/)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+    }
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "baseUrl": "http://127.0.0.1:4317",
+  "requiredScenarios": [
+    "camera-rotation",
+    "target-selection",
+    "velocity-corridor",
+    "retarget",
+    "cancel-and-reinitialize"
+  ],
+  "initial": {
+    "mode": "initial",
+    "scenarios": [
+      "camera-rotation",
+      "target-selection",
+      "velocity-corridor",
+      "retarget",
+      "cancel-and-reinitialize"
+    ],
+    "cameraRotation": {
+      "requestsBefore": 3,
+      "requestsAfter": 4,
+      "newRangeRequests": [
+        {
+          "sequence": 4,
+          "range": "bytes=2838640-3445935",
+          "requestedInterval": [
+            2838640,
+            3445935
+          ]
+        }
+      ]
+    },
+    "globalBudget": {
+      "configuredMaxPagedSplats": 131072,
+      "sparkMaxPagedSplats": 131072,
+      "pagerExportObserved": true,
+      "pagerMaxSplats": 131072
+    },
+    "render": {
+      "canvasDataUrlLength": 90210,
+      "canvasCountBeforeDispose": 0
+    },
+    "disposal": {
+      "before": {
+        "canvases": 1,
+        "listeners": 1,
+        "contextLost": false
+      },
+      "after": {
+        "canvases": 0,
+        "listeners": 0,
+        "contextLost": true
+      },
+      "disposedWithoutError": true
+    },
+    "capabilities": {
+      "cameraFoveationPriority": {
+        "status": "confirmed",
+        "reason": "Camera rotation caused 1 additional paged Range request(s).",
+        "evidenceRefs": [
+          "browser-evidence:initial.cameraRotation",
+          "request-ledger:camera-rotation",
+          "public-api:SparkRenderer.foveation-options"
+        ],
+        "basis": [
+          "public-api",
+          "browser-observation",
+          "request-ledger"
+        ]
+      },
+      "globalBudgetControl": {
+        "status": "confirmed",
+        "reason": "Spark retained the configured 131072-splat global page-pool ceiling.",
+        "evidenceRefs": [
+          "browser-evidence:initial.globalBudget",
+          "public-api:SparkRenderer.maxPagedSplats",
+          "public-api:SplatPager.maxSplats"
+        ],
+        "basis": [
+          "public-api",
+          "browser-observation"
+        ]
+      },
+      "disposal": {
+        "status": "confirmed",
+        "reason": "SplatMesh, SparkRenderer, WebGL renderer, canvas, and probe listener disposal completed without error.",
+        "evidenceRefs": [
+          "browser-evidence:initial.disposal"
+        ],
+        "basis": [
+          "public-api",
+          "browser-observation"
+        ]
+      }
+    }
+  },
+  "reinitialization": {
+    "mode": "reinitialization",
+    "loaded": true,
+    "canvasDataUrlLength": 74754,
+    "requestCount": 7,
+    "disposal": {
+      "before": {
+        "canvases": 1,
+        "listeners": 1,
+        "contextLost": false
+      },
+      "after": {
+        "canvases": 0,
+        "listeners": 0,
+        "contextLost": true
+      },
+      "disposedWithoutError": true
+    },
+    "capability": {
+      "status": "confirmed",
+      "reason": "A fresh renderer loaded and rendered the same probe asset after route exit, then returned to baseline.",
+      "evidenceRefs": [
+        "browser-evidence:reinitialization"
+      ],
+      "basis": [
+        "public-api",
+        "browser-observation",
+        "request-ledger"
+      ]
+    }
+  },
+  "lifecycle": [
+    {
+      "label": "browser-baseline",
+      "canvases": 0,
+      "probeCanvases": 0,
+      "workers": 0,
+      "windowListeners": 0,
+      "documentListeners": 0
+    },
+    {
+      "label": "initial-after-dispose",
+      "canvases": 0,
+      "probeCanvases": 0,
+      "workers": 1,
+      "windowListeners": 14,
+      "documentListeners": 0
+    },
+    {
+      "label": "initial-route-exit",
+      "canvases": 0,
+      "probeCanvases": 0,
+      "workers": 0,
+      "windowListeners": 0,
+      "documentListeners": 0
+    },
+    {
+      "label": "reinitialization-after-dispose",
+      "canvases": 0,
+      "probeCanvases": 0,
+      "workers": 1,
+      "windowListeners": 14,
+      "documentListeners": 0
+    },
+    {
+      "label": "final-route-exit",
+      "canvases": 0,
+      "probeCanvases": 0,
+      "workers": 0,
+      "windowListeners": 0,
+      "documentListeners": 0
+    }
+  ],
+  "disconnectedCanvasListeners": {
+    "initial": 0,
+    "reinitialization": 0
+  },
+  "errors": {
+    "pageErrors": [],
+    "consoleErrors": [],
+    "responseErrors": []
+  },
+  "injectedFailure": "",
+  "cleanup": {
+    "browserClosed": true,
+    "serverStopped": true,
+    "workersAtBaseline": true,
+    "requestsAtBaseline": true,
+    "canvasesAtBaseline": true,
+    "portReleased": true
+  },
+  "failure": null
+}

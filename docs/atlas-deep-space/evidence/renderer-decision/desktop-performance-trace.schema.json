@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evan.example/schemas/atlas/desktop-performance-trace.schema.json",
+  "title": "Atlas Gate R1 raw desktop performance trace",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "kind", "evidenceId", "candidate", "architectureTarget", "scenario", "capturedAt", "gateR1ContextSha256", "runSessionId", "testDeviceId", "surfaceSparkFrameLedgerEvidenceId", "referencePc", "environment", "routes"],
+  "properties": {
+    "version": { "const": 1 },
+    "kind": { "const": "desktop-performance-trace" },
+    "evidenceId": { "$ref": "#/$defs/id" },
+    "candidate": { "$ref": "#/$defs/architecture" },
+    "architectureTarget": { "$ref": "#/$defs/architecture" },
+    "scenario": { "const": "candidate-s-reference-desktop-routes" },
+    "capturedAt": { "type": "string", "format": "date-time" },
+    "gateR1ContextSha256": { "$ref": "#/$defs/sha256" },
+    "runSessionId": { "$ref": "#/$defs/id" },
+    "testDeviceId": { "type": "string", "minLength": 1 },
+    "surfaceSparkFrameLedgerEvidenceId": { "$ref": "#/$defs/id" },
+    "referencePc": { "$ref": "#/$defs/referencePc" },
+    "environment": {
+      "type": "object",
+      "required": ["testDeviceId", "deviceIdSource", "platform", "osVersion", "browser", "gpu", "capabilities"],
+      "properties": {
+        "testDeviceId": { "type": "string", "minLength": 1 },
+        "deviceIdSource": { "const": "user-input" },
+        "platform": { "type": "string", "minLength": 1 },
+        "osVersion": { "type": "string", "minLength": 1 },
+        "browser": { "type": "object", "required": ["name", "version"], "properties": { "name": { "type": "string", "minLength": 1 }, "version": { "type": "string", "minLength": 1 } } },
+        "gpu": { "type": "object", "required": ["adapter", "vendor", "device"], "properties": { "adapter": { "type": "string", "minLength": 1 }, "vendor": { "type": "string", "minLength": 1 }, "device": { "type": "string", "minLength": 1 } } },
+        "capabilities": { "type": "object", "required": ["webgpu", "webgl2"], "properties": { "webgpu": { "const": true }, "webgl2": { "const": true } } }
+      }
+    },
+    "routes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["space", "surface"],
+      "properties": {
+        "space": { "$ref": "#/$defs/spaceRoute" },
+        "surface": { "$ref": "#/$defs/surfaceRoute" }
+      }
+    }
+  },
+  "$defs": {
+    "architecture": { "const": "split-webgpu-space-webgl2-spark-surface" },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$" },
+    "referencePc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["deviceId", "os", "cpu", "gpu", "ramGiB", "display", "powerMode", "browser", "capabilities", "inputProfile", "runTimestamp", "scenario", "sessionId"],
+      "properties": {
+        "deviceId": { "type": "string", "minLength": 1 },
+        "os": { "type": "object", "additionalProperties": false, "required": ["name", "version"], "properties": { "name": { "type": "string", "minLength": 1 }, "version": { "type": "string", "minLength": 1 } } },
+        "cpu": { "type": "string", "minLength": 1 },
+        "gpu": { "type": "object", "additionalProperties": false, "required": ["adapter", "driver"], "properties": { "adapter": { "type": "string", "minLength": 1 }, "driver": { "type": "string", "minLength": 1 } } },
+        "ramGiB": { "type": "number", "exclusiveMinimum": 0 },
+        "display": { "type": "object", "additionalProperties": false, "required": ["widthPx", "heightPx", "devicePixelRatio"], "properties": { "widthPx": { "type": "integer", "minimum": 1 }, "heightPx": { "type": "integer", "minimum": 1 }, "devicePixelRatio": { "type": "number", "exclusiveMinimum": 0 } } },
+        "powerMode": { "type": "string", "minLength": 1 },
+        "browser": { "type": "object", "additionalProperties": false, "required": ["name", "version"], "properties": { "name": { "type": "string", "minLength": 1 }, "version": { "type": "string", "minLength": 1 } } },
+        "capabilities": { "type": "object", "additionalProperties": false, "required": ["webgpu", "webgl2"], "properties": { "webgpu": { "const": "passed" }, "webgl2": { "const": "passed" } } },
+        "inputProfile": { "const": "keyboard-mouse-pointer-lock" },
+        "runTimestamp": { "type": "string", "format": "date-time" },
+        "scenario": { "const": "candidate-s-reference-pc-full-route" },
+        "sessionId": { "$ref": "#/$defs/id" }
+      }
+    },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["acceptedFrameIndex", "frameStartMs", "frameEndMs", "frameDurationMs", "routeElapsedMs", "visibilityState", "controlSampleCount", "physicsStepCount"],
+      "properties": {
+        "acceptedFrameIndex": { "type": "integer", "minimum": 0 },
+        "frameStartMs": { "type": "number", "minimum": 0 },
+        "frameEndMs": { "type": "number", "minimum": 0 },
+        "frameDurationMs": { "type": "number", "exclusiveMinimum": 0 },
+        "routeElapsedMs": { "type": "number", "minimum": 0 },
+        "visibilityState": { "const": "visible" },
+        "controlSampleCount": { "type": "integer", "minimum": 0 },
+        "physicsStepCount": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expectedDurationMs", "expectedControlKeyframes", "fixedPhysicsHz", "transitionExcluded", "frames"],
+      "properties": {
+        "expectedDurationMs": { "type": "number" },
+        "expectedControlKeyframes": { "type": "integer" },
+        "fixedPhysicsHz": { "const": 60 },
+        "transitionExcluded": { "const": true },
+        "frames": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/frame" } }
+      }
+    },
+    "spaceRoute": { "allOf": [{ "$ref": "#/$defs/route" }, { "type": "object", "properties": { "expectedDurationMs": { "const": 75000 }, "expectedControlKeyframes": { "const": 4500 } } }] },
+    "surfaceRoute": { "allOf": [{ "$ref": "#/$defs/route" }, { "type": "object", "properties": { "expectedDurationMs": { "const": 90000 }, "expectedControlKeyframes": { "const": 5400 } } }] }
+  }
+}

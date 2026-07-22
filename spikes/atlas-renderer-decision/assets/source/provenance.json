@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "author": "Atlas project",
+  "ownership": "project-owned original asset",
+  "license": {
+    "id": "Atlas-Project-Owned-1.0",
+    "source": "project-owned original asset",
+    "repositoryAndDeploymentAllowed": true
+  },
+  "generation": {
+    "command": "blender -b --factory-startup -P spikes/atlas-renderer-decision/scripts/author-atlas-assets.py -- --output-root spikes/atlas-renderer-decision/assets/source",
+    "script": "spikes/atlas-renderer-decision/scripts/author-atlas-assets.py",
+    "deterministicInputs": true
+  },
+  "sources": [
+    {
+      "path": "spikes/atlas-renderer-decision/assets/source/atlas-scout.blend",
+      "bytes": 1319151,
+      "sha256": "9f07a73ba1d384f564a078cff1d468d2b6d4a2ec30f4300911f8619f5b9a873d"
+    },
+    {
+      "path": "spikes/atlas-renderer-decision/assets/source/navigation-relic.blend",
+      "bytes": 4109910,
+      "sha256": "077e0ac8293e4c74b8e163a9eba9dbaf57c4b2c2f4f856cb5dfc227da9a3d4d0"
+    },
+    {
+      "path": "spikes/atlas-renderer-decision/assets/source/atlas-scout-basecolor.png",
+      "bytes": 55115,
+      "sha256": "2fb3c43748ed8758b8ac78c4f69b60c8b3c9d3550fe8afbebd6a9b3f928a4d93"
+    },
+    {
+      "path": "spikes/atlas-renderer-decision/assets/source/atlas-scout-normal.png",
+      "bytes": 132498,
+      "sha256": "103527cc2e1c6348f65951291a7f4a85f30ef0eb3c8a49d9157ae27d1e6da56a"
+    },
+    {
+      "path": "spikes/atlas-renderer-decision/assets/source/atlas-scout-orm.png",
+      "bytes": 37162,
+      "sha256": "55747f06e860cc27797d0960240beea25e61882c0e8d1fff682273f67ef41148"
+    },
+    {
+      "path": "spikes/atlas-renderer-decision/assets/source/atlas-scout-emissive.png",
+      "bytes": 58376,
+      "sha256": "cf54db2aeb317ccad44c76f5c87b3c0d85ce522c1910386bb51849e487c2c558"
+    },
+    {
+      "path": "spikes/atlas-renderer-decision/assets/source/navigation-relic-material-coarse.png",
+      "bytes": 28575,
+      "sha256": "d27d511c658079d7584ec228a2b0d7043caf282606cec8ef7e4130f5fb550d71"
+    },
+    {
+      "path": "spikes/atlas-renderer-decision/assets/source/navigation-relic-coarse-pbr-normal.png",
+      "bytes": 75280,
+      "sha256": "fb1d339e58d5a48958dfac461ec439056b44274ae5118a617b90238ab6f90edb"
+    },
+    {
+      "path": "spikes/atlas-renderer-decision/assets/source/navigation-relic-coarse-pbr-orm.png",
+      "bytes": 19300,
+      "sha256": "088a9bbca623a7c53dc7f7167ec3491e5d7528094e9c5817ef671dfb7c4ede0b"
+    },
+    {
+      "path": "spikes/atlas-renderer-decision/assets/source/navigation-relic-coarse-pbr-emissive.png",
+      "bytes": 16069,
+      "sha256": "c883294da9f8b6e06d875c00bf202322988a6f1b97343c98f9cecb2e7d23514f"
+    },
+    {
+      "path": "spikes/atlas-renderer-decision/assets/source/navigation-relic-material-medium.png",
+      "bytes": 74549,
+      "sha256": "a54272e7720ad1b816cbf6501fec1c44204b9b095380cba9479815354f6450e5"
+    },
+    {
+      "path": "spikes/atlas-renderer-decision/assets/source/navigation-relic-medium-pbr-normal.png",
+      "bytes": 162547,
+      "sha256": "9909497d2249a671e37cb91ad766a51498d71882ce8cae35d432734f29c04f0e"
+    },
+    {
+      "path": "spikes/atlas-renderer-decision/assets/source/navigation-relic-medium-pbr-orm.png",
+      "bytes": 47718,
+      "sha256": "ca12c0c59818ca44028f3163998245fb8a911d30872773d53eb5c5ca63b5af18"
+    },
+    {
+      "path": "spikes/atlas-renderer-decision/assets/source/navigation-relic-medium-pbr-emissive.png",
+      "bytes": 49848,
+      "sha256": "28dc65d73e305cf53476638ede0cd903edbd8252de5e6c0cfd44b5e947cbce4e"
+    },
+    {
+      "path": "spikes/atlas-renderer-decision/assets/source/navigation-relic-material-fine.png",
+      "bytes": 161028,
+      "sha256": "e01d5f82d1f7b6b4a4b97e47ebd81a3b82261ad416483cbc5cc49847fcb1b25e"
+    },
+    {
+      "path": "spikes/atlas-renderer-decision/assets/source/navigation-relic-fine-pbr-normal.png",
+      "bytes": 306121,
+      "sha256": "2a9d16317048d01713105ba548798f5e0af865de1b2eb2b4c3bea56e20f7928a"
+    },
+    {
+      "path": "spikes/atlas-renderer-decision/assets/source/navigation-relic-fine-pbr-orm.png",
+      "bytes": 120892,
+      "sha256": "e472cc1794c86feb4717512819eb3b811199dfede7e84a38080c5980ede33e34"
+    },
+    {
+      "path": "spikes/atlas-renderer-decision/assets/source/navigation-relic-fine-pbr-emissive.png",
+      "bytes": 151426,
+      "sha256": "2281560eeb62b070cd11af5306e86f39954034979ba9160be491a88c5e1284dd"
+    }
+  ]
+}

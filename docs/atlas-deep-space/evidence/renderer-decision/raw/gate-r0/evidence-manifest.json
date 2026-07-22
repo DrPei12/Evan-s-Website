@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "status": "evaluated",
+  "paths": {
+    "report": "docs/atlas-deep-space/evidence/renderer-decision/gate-r0-capabilities.json",
+    "schema": "docs/atlas-deep-space/evidence/renderer-decision/gate-r0-capabilities.schema.json",
+    "requestLedger": "docs/atlas-deep-space/evidence/renderer-decision/raw/gate-r0/request-ledger.json",
+    "browserEvidence": "docs/atlas-deep-space/evidence/renderer-decision/raw/gate-r0/browser-evidence.json",
+    "publicApiEvidence": "docs/atlas-deep-space/evidence/renderer-decision/raw/gate-r0/public-api-evidence.json"
+  },
+  "hashes": {
+    "reportSha256": "636f61ee6f709a4602779389222bd5817ed8d61412e54e2468dc6bd7dae6b99f",
+    "schemaSha256": "3ff036d783e18e6e85ca3170150c26f3ec42d1ae2b49fe0880be181eb6fce38c",
+    "requestLedgerSha256": "db125a5c991f228575fe2ed9e3bf6d8b1f31674dcde9c80d1425763fb46ac37a",
+    "browserEvidenceSha256": "7fe78d6bec7482af5150503a34b1cf242debf2936a58b9745db587a1d80ad40f",
+    "publicApiEvidenceSha256": "7db2406f512d66f7ba4e6095b684c080521760338453a646fe69803bc513b066"
+  },
+  "cleanup": {
+    "browserClosed": true,
+    "serverStopped": true,
+    "workersAtBaseline": true,
+    "requestsAtBaseline": true,
+    "canvasesAtBaseline": true,
+    "portReleased": true
+  }
+}

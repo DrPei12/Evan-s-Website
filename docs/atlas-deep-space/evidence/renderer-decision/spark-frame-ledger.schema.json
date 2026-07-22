@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evan.example/schemas/atlas/spark-frame-ledger.schema.json",
+  "title": "Atlas Gate R1 Spark accepted-frame ledger",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "kind", "evidenceId", "candidate", "architectureTarget", "scenario", "capturedAt", "gateR1ContextSha256", "runSessionId", "testDeviceId", "frames"],
+  "properties": {
+    "version": { "const": 1 },
+    "kind": { "const": "spark-frame-ledger" },
+    "evidenceId": { "$ref": "#/$defs/id" },
+    "candidate": { "$ref": "#/$defs/architecture" },
+    "architectureTarget": { "$ref": "#/$defs/architecture" },
+    "scenario": { "const": "candidate-s-surface-spark-frames" },
+    "capturedAt": { "type": "string", "format": "date-time" },
+    "gateR1ContextSha256": { "$ref": "#/$defs/sha256" },
+    "runSessionId": { "$ref": "#/$defs/id" },
+    "testDeviceId": { "type": "string", "minLength": 1 },
+    "frames": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["acceptedFrameIndex", "routeElapsedMs", "sparkUpdateCalls", "updateStartedMs", "updateCompletedMs", "renderStartedMs"],
+        "properties": {
+          "acceptedFrameIndex": { "type": "integer", "minimum": 0 },
+          "routeElapsedMs": { "type": "number", "minimum": 0 },
+          "sparkUpdateCalls": { "const": 1 },
+          "updateStartedMs": { "type": "number", "minimum": 0 },
+          "updateCompletedMs": { "type": "number", "minimum": 0 },
+          "renderStartedMs": { "type": "number", "minimum": 0 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "architecture": { "const": "split-webgpu-space-webgl2-spark-surface" },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$" }
+  }
+}

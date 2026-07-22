@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evan.example/schemas/atlas/space-streaming-network-trace.schema.json",
+  "title": "Atlas Gate R1 raw Space streaming trace",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "kind", "evidenceId", "candidate", "architectureTarget", "scenario", "capturedAt", "gateR1ContextSha256", "runSessionId", "testDeviceId", "network", "pageTelemetry"],
+  "properties": {
+    "version": { "const": 1 },
+    "kind": { "const": "space-streaming-network-trace" },
+    "evidenceId": { "$ref": "#/$defs/id" },
+    "candidate": { "$ref": "#/$defs/architecture" },
+    "architectureTarget": { "$ref": "#/$defs/architecture" },
+    "scenario": { "const": "candidate-s-space-streaming-network" },
+    "capturedAt": { "type": "string", "format": "date-time" },
+    "gateR1ContextSha256": { "$ref": "#/$defs/sha256" },
+    "runSessionId": { "$ref": "#/$defs/id" },
+    "testDeviceId": { "type": "string", "minLength": 1 },
+    "network": { "$ref": "#/$defs/networkSet" },
+    "pageTelemetry": { "$ref": "#/$defs/pageTelemetry" }
+  },
+  "$defs": {
+    "architecture": { "const": "split-webgpu-space-webgl2-spark-surface" },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$" },
+    "request": {
+      "type": "object",
+      "required": ["requestId", "resourceId", "url", "range", "generationId", "targetId", "priority", "requestedAtMs", "firstByteAtMs", "completedAtMs", "abortedAtMs", "bytesReceived", "abortSignalAborted", "cancellationReason", "classification", "reprioritizationEvents"],
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1 },
+        "resourceId": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "minLength": 1 },
+        "range": { "type": ["string", "null"] },
+        "generationId": { "type": "string", "minLength": 1 },
+        "targetId": { "type": "string", "minLength": 1 },
+        "priority": { "type": "number", "minimum": 0 },
+        "requestedAtMs": { "type": "number", "minimum": 0 },
+        "firstByteAtMs": { "type": ["number", "null"], "minimum": 0 },
+        "completedAtMs": { "type": ["number", "null"], "minimum": 0 },
+        "abortedAtMs": { "type": ["number", "null"], "minimum": 0 },
+        "bytesReceived": { "type": "number", "minimum": 0 },
+        "abortSignalAborted": { "type": "boolean" },
+        "cancellationReason": { "type": ["string", "null"] },
+        "classification": { "enum": ["active", "stale"] },
+        "reprioritizationEvents": { "type": "array" }
+      }
+    },
+    "networkRun": {
+      "type": "object",
+      "required": ["startedAtMs", "recognizableAtMs", "completedAtMs", "abruptPoppingEvents", "refinementSamples", "requests", "cancellationRequestedAtMs"],
+      "properties": {
+        "startedAtMs": { "type": "number", "minimum": 0 },
+        "recognizableAtMs": { "type": "number", "minimum": 0 },
+        "completedAtMs": { "type": "number", "minimum": 0 },
+        "abruptPoppingEvents": { "const": 0 },
+        "refinementSamples": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["atMs", "discontinuity"], "properties": { "atMs": { "type": "number", "minimum": 0 }, "discontinuity": { "type": "number", "minimum": 0, "maximum": 1 } } } },
+        "requests": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/request" } },
+        "cancellationRequestedAtMs": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "networkSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["current", "slow", "cancellation"],
+      "properties": {
+        "current": { "$ref": "#/$defs/networkRun" },
+        "slow": { "$ref": "#/$defs/networkRun" },
+        "cancellation": { "$ref": "#/$defs/networkRun" }
+      }
+    },
+    "pageTelemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["owner", "poolCapacityBytes", "events"],
+      "properties": {
+        "owner": { "const": "atlas" },
+        "poolCapacityBytes": { "type": "number", "exclusiveMinimum": 0 },
+        "events": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["pageId", "assetId", "eventType", "atMs", "residentBytes", "poolOccupancyBytes", "evictionReason", "priority", "generationId"], "properties": { "pageId": { "type": "string", "minLength": 1 }, "assetId": { "type": "string", "minLength": 1 }, "eventType": { "enum": ["requested", "decoded", "resident", "evicted"] }, "atMs": { "type": "number", "minimum": 0 }, "residentBytes": { "type": "number", "minimum": 0 }, "poolOccupancyBytes": { "type": "number", "minimum": 0 }, "evictionReason": { "type": ["string", "null"] }, "priority": { "type": "number", "minimum": 0 }, "generationId": { "type": "string", "minLength": 1 } } } }
+      }
+    }
+  }
+}

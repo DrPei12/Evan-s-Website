@@ -1,0 +1,1036 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evan.example/schemas/atlas/asset-readiness.schema.json",
+  "title": "Atlas split Space and flagship Surface Asset Readiness",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "status",
+    "architectureTarget",
+    "productionSelectionStatus",
+    "gateR0ReportSha256",
+    "space",
+    "unifiedComparisonReference",
+    "surface",
+    "surfaceProductScope"
+  ],
+  "properties": {
+    "version": {
+      "const": 2
+    },
+    "status": {
+      "enum": ["passed", "blocked"]
+    },
+    "architectureTarget": {
+      "const": "split-webgpu-space-webgl2-spark-surface"
+    },
+    "productionSelectionStatus": {
+      "const": "not-selected"
+    },
+    "gateR0ReportSha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "space": {
+      "$ref": "#/$defs/space"
+    },
+    "unifiedComparisonReference": {
+      "$ref": "#/$defs/comparison"
+    },
+    "surface": {
+      "$ref": "#/$defs/surface"
+    },
+    "surfaceProductScope": {
+      "$ref": "#/$defs/surfaceProductScope"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "passed"
+          }
+        },
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "space": {
+            "type": "object",
+            "properties": {
+              "automatedStatus": {
+                "const": "passed"
+              },
+              "humanApproval": {
+                "$ref": "#/$defs/approvedReview"
+              }
+            }
+          },
+          "surface": {
+            "type": "object",
+            "required": ["assetSetSha256"],
+            "properties": {
+              "assetSetSha256": {
+                "$ref": "#/$defs/sha256"
+              },
+              "automatedStatus": {
+                "const": "passed"
+              },
+              "assets": {
+                "type": "array",
+                "minItems": 9
+              },
+              "missing": {
+                "type": "array",
+                "maxItems": 0
+              },
+              "humanApproval": {
+                "$ref": "#/$defs/approvedReview"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approved", "reviewer", "reviewedAt", "reviewSha256"],
+      "properties": {
+        "approved": {
+          "type": "boolean"
+        },
+        "reviewer": {
+          "type": "string"
+        },
+        "reviewedAt": {
+          "type": "string"
+        },
+        "reviewSha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "approved": {
+                "const": true
+              }
+            },
+            "required": ["approved"]
+          },
+          "then": {
+            "properties": {
+              "reviewer": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reviewedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "approvedReview": {
+      "type": "object",
+      "properties": {
+        "approved": {
+          "const": true
+        },
+        "reviewer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "source", "author"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "author": {
+          "const": "Atlas project"
+        }
+      }
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "command"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!.*<[^>]+>).+$"
+        }
+      }
+    },
+    "bounds": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      ],
+      "items": false,
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "spaceAsset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "purpose",
+        "candidate",
+        "kind",
+        "sourcePath",
+        "sourceSha256",
+        "outputPath",
+        "sha256",
+        "bytes",
+        "maxBytes",
+        "boundsMeters",
+        "requiredNodes",
+        "materialLayers",
+        "license",
+        "toolchain"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purpose": {
+          "const": "atlas-first-release-r1"
+        },
+        "candidate": {
+          "const": "webgpu-mesh"
+        },
+        "kind": {
+          "enum": [
+            "pbr-ship",
+            "final-relic-mesh",
+            "coarse-mesh-page",
+            "geometry-refinement-page",
+            "material-refinement-page",
+            "renderer-neutral-page-manifest",
+            "rapier-collider"
+          ]
+        },
+        "sourcePath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "outputPath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxBytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "boundsMeters": {
+          "$ref": "#/$defs/bounds"
+        },
+        "requiredNodes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "materialLayers": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "license": {
+          "$ref": "#/$defs/license"
+        },
+        "toolchain": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/tool"
+          }
+        }
+      }
+    },
+    "space": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "backend",
+        "automatedStatus",
+        "assetSet",
+        "assets",
+        "assetSetSha256",
+        "humanApproval"
+      ],
+      "properties": {
+        "backend": {
+          "const": "webgpu-mesh"
+        },
+        "automatedStatus": {
+          "enum": ["passed", "blocked"]
+        },
+        "assetSet": {
+          "const": "atlas-first-release-webgpu-mesh"
+        },
+        "assets": {
+          "type": "array",
+          "minItems": 7,
+          "items": {
+            "$ref": "#/$defs/spaceAsset"
+          }
+        },
+        "assetSetSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "humanApproval": {
+          "$ref": "#/$defs/review"
+        }
+      }
+    },
+    "comparisonArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "path", "sha256", "bytes", "provenance"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "provenance": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate",
+        "backend",
+        "automatedStatus",
+        "productionEligible",
+        "gateBlocking",
+        "sourceDesignPath",
+        "sourceDesignSha256",
+        "artifacts",
+        "missing"
+      ],
+      "properties": {
+        "candidate": {
+          "const": "unified-webgl2-spark"
+        },
+        "backend": {
+          "const": "webgl2-spark"
+        },
+        "automatedStatus": {
+          "enum": ["passed", "blocked"]
+        },
+        "productionEligible": {
+          "const": false
+        },
+        "gateBlocking": {
+          "const": false
+        },
+        "sourceDesignPath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceDesignSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/comparisonArtifact"
+          }
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "automatedStatus": {
+                "const": "passed"
+              }
+            },
+            "required": ["automatedStatus"]
+          },
+          "then": {
+            "properties": {
+              "artifacts": {
+                "type": "array",
+                "minItems": 3
+              },
+              "missing": {
+                "type": "array",
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "missingAsset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "requiredPath",
+        "producerStatus",
+        "buildCommand"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requiredPath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "producerStatus": {
+          "const": "not-implemented"
+        },
+        "buildCommand": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!.*<[^>]+>).+$"
+        }
+      }
+    },
+    "surfaceAsset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "sourcePath",
+        "sourceSha256",
+        "outputPath",
+        "sha256",
+        "bytes",
+        "maxBytes",
+        "boundsMeters",
+        "requiredNodes",
+        "license",
+        "toolchain"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "design-source",
+            "source-ply",
+            "source-spz",
+            "paged-rad",
+            "gameplay-glb",
+            "rapier-collider",
+            "navigation-mesh",
+            "gameplay-ktx2",
+            "region-manifest",
+            "capture-source-manifest",
+            "coordinate-frame-and-anchors",
+            "interaction-proxy",
+            "mesh-world-state-mechanism",
+            "blocked-open-route",
+            "alignment-checkpoints",
+            "offline-review-captures"
+          ]
+        },
+        "sourcePath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "outputPath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxBytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "boundsMeters": {
+          "$ref": "#/$defs/bounds"
+        },
+        "requiredNodes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "license": {
+          "$ref": "#/$defs/license"
+        },
+        "toolchain": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/tool"
+          }
+        }
+      }
+    },
+    "surface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "backend",
+        "automatedStatus",
+        "assetSet",
+        "radBuilder",
+        "assets",
+        "missing",
+        "humanApproval"
+      ],
+      "properties": {
+        "backend": {
+          "const": "webgl2-spark"
+        },
+        "automatedStatus": {
+          "enum": ["passed", "blocked"]
+        },
+        "assetSet": {
+          "const": "atlas-ai-research-landing-basin"
+        },
+        "assetSetSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "radBuilder": {
+          "$ref": "#/$defs/radBuilder"
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/surfaceAsset"
+          }
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/missingAsset"
+          }
+        },
+        "humanApproval": {
+          "$ref": "#/$defs/review"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "automatedStatus": {
+                "const": "passed"
+              }
+            },
+            "required": ["automatedStatus"]
+          },
+          "then": {
+            "required": ["assetSetSha256"],
+            "properties": {
+              "assets": {
+                "type": "array",
+                "minItems": 16
+              },
+              "assetSetSha256": {
+                "$ref": "#/$defs/sha256"
+              },
+              "missing": {
+                "type": "array",
+                "maxItems": 0
+              }
+            },
+            "allOf": [
+              {
+                "properties": {
+                  "assets": {
+                    "type": "array",
+                    "contains": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "design-source"
+                        }
+                      },
+                      "required": ["kind"]
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "assets": {
+                    "type": "array",
+                    "contains": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "source-ply"
+                        }
+                      },
+                      "required": ["kind"]
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "assets": {
+                    "type": "array",
+                    "contains": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "source-spz"
+                        }
+                      },
+                      "required": ["kind"]
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "assets": {
+                    "type": "array",
+                    "contains": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "paged-rad"
+                        }
+                      },
+                      "required": ["kind"]
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "assets": {
+                    "type": "array",
+                    "contains": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "gameplay-glb"
+                        }
+                      },
+                      "required": ["kind"]
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "assets": {
+                    "type": "array",
+                    "contains": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "rapier-collider"
+                        }
+                      },
+                      "required": ["kind"]
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "assets": {
+                    "type": "array",
+                    "contains": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "navigation-mesh"
+                        }
+                      },
+                      "required": ["kind"]
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "assets": {
+                    "type": "array",
+                    "contains": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "gameplay-ktx2"
+                        }
+                      },
+                      "required": ["kind"]
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "assets": {
+                    "type": "array",
+                    "contains": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "region-manifest"
+                        }
+                      },
+                      "required": ["kind"]
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "assets": {
+                    "type": "array",
+                    "contains": {
+                      "type": "object",
+                      "properties": { "kind": { "const": "capture-source-manifest" } },
+                      "required": ["kind"]
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "assets": {
+                    "type": "array",
+                    "contains": {
+                      "type": "object",
+                      "properties": { "kind": { "const": "coordinate-frame-and-anchors" } },
+                      "required": ["kind"]
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "assets": {
+                    "type": "array",
+                    "contains": {
+                      "type": "object",
+                      "properties": { "kind": { "const": "interaction-proxy" } },
+                      "required": ["kind"]
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "assets": {
+                    "type": "array",
+                    "contains": {
+                      "type": "object",
+                      "properties": { "kind": { "const": "mesh-world-state-mechanism" } },
+                      "required": ["kind"]
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "assets": {
+                    "type": "array",
+                    "contains": {
+                      "type": "object",
+                      "properties": { "kind": { "const": "blocked-open-route" } },
+                      "required": ["kind"]
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "assets": {
+                    "type": "array",
+                    "contains": {
+                      "type": "object",
+                      "properties": { "kind": { "const": "alignment-checkpoints" } },
+                      "required": ["kind"]
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "assets": {
+                    "type": "array",
+                    "contains": {
+                      "type": "object",
+                      "properties": { "kind": { "const": "offline-review-captures" } },
+                      "required": ["kind"]
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "surfaceProductScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scopeVersion",
+        "status",
+        "movement",
+        "boundary",
+        "interactionAuthority",
+        "worldStateMechanism",
+        "routeState",
+        "lifecycle",
+        "requirements",
+        "exclusions",
+        "constraints",
+        "retestTriggers",
+        "publicApiConfirmed",
+        "publicApiUnsupported",
+        "substituteEvidence"
+      ],
+      "properties": {
+        "scopeVersion": {
+          "const": "ai-research-landing-basin-first-person-v2"
+        },
+        "status": {
+          "const": "accepted"
+        },
+        "movement": {
+          "const": "first-person-walk-run"
+        },
+        "boundary": { "const": "authored-visible-capture-complete-region" },
+        "interactionAuthority": { "const": "independent-gameplay-proxy" },
+        "worldStateMechanism": { "const": "persistent-mesh-mechanism" },
+        "routeState": { "const": "blocked-before-activation-open-after-activation" },
+        "lifecycle": { "const": "space-surface-space" },
+        "requirements": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["boundedFreeWalking", "running", "authoredVisibleBoundary", "gameplayMesh", "collider", "navmesh", "interactionProxy", "proximityCue", "focus", "explicitActivate", "persistentMeshWorldState", "routeBlockedBeforeActivation", "routeTraversableAfterActivation", "returnBeacon", "alignmentCheckpoints", "movementLedger", "interactionLedger", "activatedStateRecovery", "deliberateSurfaceExitReset", "spaceSurfaceSpaceLifecycle"],
+          "properties": {
+            "boundedFreeWalking": { "const": true }, "running": { "const": true }, "authoredVisibleBoundary": { "const": true }, "gameplayMesh": { "const": true }, "collider": { "const": true }, "navmesh": { "const": true }, "interactionProxy": { "const": true }, "proximityCue": { "const": true }, "focus": { "const": true }, "explicitActivate": { "const": true }, "persistentMeshWorldState": { "const": true }, "routeBlockedBeforeActivation": { "const": true }, "routeTraversableAfterActivation": { "const": true }, "returnBeacon": { "const": true }, "alignmentCheckpoints": { "const": true }, "movementLedger": { "const": true }, "interactionLedger": { "const": true }, "activatedStateRecovery": { "const": true }, "deliberateSurfaceExitReset": { "const": true }, "spaceSurfaceSpaceLifecycle": { "const": true }
+          }
+        },
+        "exclusions": {
+          "const": ["shooting", "projectiles", "explosions", "terrain-destruction", "splat-native-rigid-body-physics", "frame-critical-splat-raycasts", "vehicles", "npcs", "missions", "knowledge-presentation"]
+        },
+        "constraints": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "retestTriggers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "publicApiConfirmed": {
+          "type": "array",
+          "minItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "publicApiUnsupported": {
+          "type": "array",
+          "minItems": 9,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "substituteEvidence": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "radBuilder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "tag",
+        "commit",
+        "checkoutPath",
+        "cargoManifestPath",
+        "cargoLockSha256",
+        "rustToolchain",
+        "command"
+      ],
+      "properties": {
+        "repository": {
+          "const": "https://github.com/sparkjsdev/spark"
+        },
+        "tag": {
+          "const": "v2.1.0"
+        },
+        "commit": {
+          "const": "f22236f95fdd8078f0c12e3aab479523d401daf6"
+        },
+        "checkoutPath": {
+          "const": "spikes/atlas-renderer-decision/.spark-build"
+        },
+        "cargoManifestPath": {
+          "const": "spikes/atlas-renderer-decision/.spark-build/rust/build-lod/Cargo.toml"
+        },
+        "cargoLockSha256": {
+          "const": "2573bc2125a8afc4df6fca7bb243340be0135c054ae3539d00cec027405121f9"
+        },
+        "rustToolchain": {
+          "const": "1.88.0-x86_64-pc-windows-msvc"
+        },
+        "command": {
+          "const": "cargo +1.88.0 run --release --locked --manifest-path spikes/atlas-renderer-decision/.spark-build/rust/build-lod/Cargo.toml -- spikes/atlas-renderer-decision/assets/source/surfaces/ai-research/landing-basin-source.ply --quality"
+        }
+      }
+    }
+  }
+}

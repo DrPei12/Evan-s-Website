@@ -15,6 +15,9 @@ const eslintConfig = defineConfig([
     "**/node_modules/**",
     "output/**",
     "skills/**",
+    "spikes/atlas-renderer-decision/.asset-tools/**",
+    "spikes/atlas-renderer-decision/.spark-build/**",
+    "spikes/atlas-renderer-decision/dist/**",
     // Claude Code worktrees / session build artifacts living under the repo root:
     ".claude/**",
   ]),
