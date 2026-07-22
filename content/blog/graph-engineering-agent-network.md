@@ -45,9 +45,10 @@ llmReadableUrl: "https://evanpayne.space/blog/graph-engineering-agent-network.md
 
 > Are we still talking loops or did we shift to graphs yet?
 
-![Peter Steinberger 在 X 上询问讨论是否已经从 loops 转向 graphs](/images/blog/graph-engineering-agent-network/peter-graph-question.webp)
+> **原文 · [Peter Steinberger / X](https://x.com/steipete/status/2078277297791189132) · 2026-07-18**
+> “Are we still talking loops or did we shift to graphs yet?”
 
-*Peter 的问题更像一句圈内玩笑，却准确点出了注意力的迁移：大家开始把目光从单个循环，移向多个工作单元之间的关系。*
+这不是技术结论，只是一句准确捕捉到话题迁移的圈内提问。
 
 我刚把 [Loop Engineering](/blog/loop-engineering-agent-feedback-loops) 消化成一套可执行的反馈闭环，新的词又来了。第一反应难免是：Agent 圈是不是又在给旧东西换名字？第二反应更直接：这不就是 n8n 那种节点连线吗？
 
@@ -98,9 +99,10 @@ Graph 不会替你写好 Prompt，也不会自动提供高质量 Context。每�
 
 这也是一些 X 长文最有启发、同时最容易被夸大的地方。它们把大量串行步骤视为浪费，主张按依赖关系并行。但并行并非越多越好。只有当两个节点没有数据依赖、不会争写同一状态、失败可以分别处理时，并行才会缩短关键路径。
 
-![Codez 的 Graph Engineering 长文讨论串行步骤与图式协作](/images/blog/graph-engineering-agent-network/codez-graph-roadmap.webp)
+> **原文 · [Codez / X](https://x.com/0xCodez/status/2079165300625330317) · 2026-07-20**
+> “Step one, step two, step three — each waiting politely for the last to finish before it starts.”
 
-*Codez 的切入点是串行浪费：很多步骤被写在后面，却不依赖上一步的输出。能否并行要看数据依赖，箭头数量说明不了这一点。*
+作者批评的是“步骤被直线排队”。是否能并行仍要由数据依赖、状态写入和失败语义决定，不能只凭这段观点下结论。
 
 ### 3. 共享状态
 
@@ -167,11 +169,12 @@ Anthropic 的工程建议更保守：先找最简单的方案，只有在复杂�
 
 反过来，线性、短时、低风险的任务通常不需要 Graph。一个 Agent 加两三个工具能稳定完成，就没有理由为了术语完整性拆成六个角色。
 
-这也是近期公开讨论里最值得保留的克制。leopardracer 在相关文章开头就承认，大多数任务永远不需要这种结构，对“又一个 buzzword”的批评并非毫无道理。
+leopardracer 对这个词的定义则把适用范围收得更窄：它服务于“单个 Agent 跑一个 loop 已经不够”的场景。这是作者的 framing，不是统一标准；但它至少避免了把 Graph 当成所有任务的默认答案。
 
-![leopardracer 的文章提醒大多数任务并不需要 Graph Engineering](/images/blog/graph-engineering-agent-network/leopardracer-graph-definition.webp)
+> **原文 · [leopardracer / X](https://x.com/leopardracer/status/2079491296557781155) · 2026-07-21**
+> “...for when a single agent running one loop isn't enough.”
 
-*这句克制比“下一个范式”更有用：大多数任务根本不需要 Graph。术语可以流行，复杂度仍要靠结果证明。*
+它的前提是单一 Agent 的单个 loop 已无法覆盖任务。
 
 ## 要不要直接用 LangGraph 或 AutoGen
 
@@ -179,9 +182,11 @@ Anthropic 的工程建议更保守：先找最简单的方案，只有在复杂�
 
 LangGraph 的 State、Nodes、Edges 模型适合需要持久状态、条件路由和循环的场景。AutoGen 的 GraphFlow 则明确提供顺序、并行、条件与循环执行；同一份官方文档也写明它目前是实验性功能，API、行为和能力都可能变化。
 
-![AutoGen 官方 GraphFlow 文档中的能力说明与实验性警告](/images/blog/graph-engineering-agent-network/autogen-graphflow-docs.webp)
+> **官方原文 · [Microsoft AutoGen Docs：GraphFlow](https://microsoft.github.io/autogen/stable/user-guide/agentchat-user-guide/graph-flow.html)**
+> “A team that follows a DiGraph to control the execution flow between agents.”
+> “Supports sequential, parallel, conditional, and looping behaviors.”
 
-*AutoGen 官方把 GraphFlow 定义为有向图执行，支持顺序、并行、条件和循环；同一页面也明确标注它仍是实验性功能。*
+这页也明确标注它仍是 experimental feature，因此它证明的是现有图式执行能力，不是成熟度保证。
 
 如果系统只有三四个固定步骤，用普通函数、队列或状态机通常更透明。框架值得引入的时刻，是你已经明确需要持久化、恢复、复杂路由、可观察性或运行时调度。白板上的第一条箭头还构不成理由。
 
