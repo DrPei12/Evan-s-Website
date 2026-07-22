@@ -43,6 +43,8 @@ test('seam runner measures canvas, listener, timer, and cleanup invariants', () 
     'activeTimeouts',
     'activeIntervals',
     'activeAnimationFrames',
+    'atlasTransitionTimeouts',
+    'allowFrameworkTimeoutInitialization',
     'assertNoGrowth',
     'waitForTimerBaseline',
     'within 2000ms',

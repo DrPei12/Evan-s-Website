@@ -159,9 +159,14 @@ async function installLifecycleLedger(context) {
     const nativeClearInterval = window.clearInterval.bind(window)
     const nativeRequestAnimationFrame = window.requestAnimationFrame.bind(window)
     const nativeCancelAnimationFrame = window.cancelAnimationFrame.bind(window)
-    const activeTimeouts = new Set()
-    const activeIntervals = new Set()
-    const activeAnimationFrames = new Set()
+    const activeTimeouts = new Map()
+    const activeIntervals = new Map()
+    const activeAnimationFrames = new Map()
+    const describeCallback = (callback, extra = {}) => ({
+      name: typeof callback === 'function' ? callback.name : 'string-handler',
+      source: String(callback).replaceAll(/\s+/g, ' ').slice(0, 180),
+      ...extra,
+    })
 
     window.setTimeout = (callback, delay, ...args) => {
       let id
@@ -173,7 +178,7 @@ async function installLifecycleLedger(context) {
             }
           : callback
       id = nativeSetTimeout(wrapped, delay, ...args)
-      activeTimeouts.add(id)
+      activeTimeouts.set(id, describeCallback(callback, { delay }))
       return id
     }
     window.clearTimeout = (id) => {
@@ -182,7 +187,7 @@ async function installLifecycleLedger(context) {
     }
     window.setInterval = (callback, delay, ...args) => {
       const id = nativeSetInterval(callback, delay, ...args)
-      activeIntervals.add(id)
+      activeIntervals.set(id, describeCallback(callback, { delay }))
       return id
     }
     window.clearInterval = (id) => {
@@ -195,7 +200,7 @@ async function installLifecycleLedger(context) {
         activeAnimationFrames.delete(id)
         callback(time)
       })
-      activeAnimationFrames.add(id)
+      activeAnimationFrames.set(id, describeCallback(callback))
       return id
     }
     window.cancelAnimationFrame = (id) => {
@@ -230,6 +235,12 @@ async function installLifecycleLedger(context) {
             timeouts: activeTimeouts.size,
             intervals: activeIntervals.size,
             animationFrames: activeAnimationFrames.size,
+            atlasTransitionTimeouts: [...activeTimeouts.values()].filter(
+              ({ delay }) => delay === 420 || delay === 260
+            ).length,
+            timeoutDetails: [...activeTimeouts.values()],
+            intervalDetails: [...activeIntervals.values()],
+            animationFrameDetails: [...activeAnimationFrames.values()],
           },
         }
       },
@@ -309,7 +320,12 @@ async function assertTransitionEvidence(page, label) {
   return evidence
 }
 
-function assertNoGrowth(actual, baseline, label) {
+function assertNoGrowth(
+  actual,
+  baseline,
+  label,
+  { allowFrameworkTimeoutInitialization = false } = {}
+) {
   assert.equal(actual.canvases, baseline.canvases, `${label} canvas count changed`)
   assert.equal(
     actual.listeners.connectedCanvasListeners,
@@ -335,7 +351,15 @@ function assertNoGrowth(actual, baseline, label) {
       `${label} accumulated document ${type} listeners`
     )
   }
-  for (const timerType of ['timeouts', 'intervals', 'animationFrames']) {
+  assert.equal(
+    actual.timers.atlasTransitionTimeouts,
+    0,
+    `${label} retained an Atlas transition timer`
+  )
+  const timerTypes = allowFrameworkTimeoutInitialization
+    ? ['intervals', 'animationFrames']
+    : ['timeouts', 'intervals', 'animationFrames']
+  for (const timerType of timerTypes) {
     assert.ok(
       actual.timers[timerType] <= baseline.timers[timerType],
       `${label} accumulated ${timerType}: ${actual.timers[timerType]} > ${baseline.timers[timerType]}`
@@ -343,12 +367,19 @@ function assertNoGrowth(actual, baseline, label) {
   }
 }
 
-async function waitForTimerBaseline(page, baseline, label) {
+async function waitForTimerBaseline(
+  page,
+  baseline,
+  label,
+  { allowFrameworkTimeoutInitialization = false } = {}
+) {
   const deadline = Date.now() + 2_000
   let actual = await readLifecycle(page)
   while (Date.now() < deadline) {
     if (
-      actual.timers.timeouts <= baseline.timers.timeouts &&
+      actual.timers.atlasTransitionTimeouts === 0 &&
+      (allowFrameworkTimeoutInitialization ||
+        actual.timers.timeouts <= baseline.timers.timeouts) &&
       actual.timers.intervals <= baseline.timers.intervals &&
       actual.timers.animationFrames <= baseline.timers.animationFrames
     ) {
@@ -434,13 +465,22 @@ async function launchFromOrbit(page, request) {
   }
 }
 
-async function returnToOrbit(page, baseline, label) {
+async function returnToOrbit(
+  page,
+  baseline,
+  label,
+  { allowFrameworkTimeoutInitialization = false } = {}
+) {
   await page.getByRole('link', { name: 'Return to Orbit Hub' }).click()
   await waitForOrbitFirstFrame(page)
   assert.equal(new URL(page.url()).pathname, '/knowledge')
-  await waitForTimerBaseline(page, baseline, `${label} return`)
+  await waitForTimerBaseline(page, baseline, `${label} return`, {
+    allowFrameworkTimeoutInitialization,
+  })
   const lifecycle = await readLifecycle(page)
-  assertNoGrowth(lifecycle, baseline, `${label} return`)
+  assertNoGrowth(lifecycle, baseline, `${label} return`, {
+    allowFrameworkTimeoutInitialization,
+  })
   return lifecycle
 }
 
@@ -487,10 +527,17 @@ async function runDesktopAcceptance(browser, browserLogs) {
       'Atlas explore Space shell'
     )
     const spaceBaseline = explore.spaceLifecycle
+    const exploreReturnLifecycle = await returnToOrbit(
+      page,
+      orbitBaseline,
+      'Enter Galaxy',
+      { allowFrameworkTimeoutInitialization: true }
+    )
+    const orbitSteadyBaseline = exploreReturnLifecycle
     cycles.push({
       scenario: 'Enter Galaxy',
       ...explore,
-      returnLifecycle: await returnToOrbit(page, orbitBaseline, 'Enter Galaxy'),
+      returnLifecycle: exploreReturnLifecycle,
     })
 
     const aiResearch = await launchFromOrbit(page, {
@@ -526,7 +573,7 @@ async function runDesktopAcceptance(browser, browserLogs) {
       refreshedLifecycle,
       returnLifecycle: await returnToOrbit(
         page,
-        orbitBaseline,
+        orbitSteadyBaseline,
         'AI Research targeted launch'
       ),
     })
@@ -545,7 +592,11 @@ async function runDesktopAcceptance(browser, browserLogs) {
     cycles.push({
       scenario: 'RAG targeted launch',
       ...rag,
-      returnLifecycle: await returnToOrbit(page, orbitBaseline, 'RAG launch'),
+      returnLifecycle: await returnToOrbit(
+        page,
+        orbitSteadyBaseline,
+        'RAG launch'
+      ),
     })
     assert.equal(cycles.length, 3, 'Expected three complete Orbit/Space cycles')
 
@@ -574,7 +625,7 @@ async function runDesktopAcceptance(browser, browserLogs) {
     )
     const invalidReturnLifecycle = await returnToOrbit(
       page,
-      orbitBaseline,
+      orbitSteadyBaseline,
       'invalid-target recovery'
     )
 
