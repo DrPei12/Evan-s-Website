@@ -344,29 +344,25 @@ function assertNoGrowth(actual, baseline, label) {
 }
 
 async function waitForTimerBaseline(page, baseline, label) {
-  try {
-    await page.waitForFunction(
-      (expected) => {
-        const actual = window.__atlasLifecycleLedger.snapshot().timers
-        return (
-          actual.timeouts <= expected.timeouts &&
-          actual.intervals <= expected.intervals &&
-          actual.animationFrames <= expected.animationFrames
-        )
-      },
-      baseline.timers,
-      { timeout: 2_000 }
-    )
-  } catch (error) {
-    const actual = await readLifecycle(page)
-    throw new Error(
-      `${label} timers did not return to baseline within 2000ms: ${JSON.stringify({
-        actual: actual.timers,
-        baseline: baseline.timers,
-      })}`,
-      { cause: error }
-    )
+  const deadline = Date.now() + 2_000
+  let actual = await readLifecycle(page)
+  while (Date.now() < deadline) {
+    if (
+      actual.timers.timeouts <= baseline.timers.timeouts &&
+      actual.timers.intervals <= baseline.timers.intervals &&
+      actual.timers.animationFrames <= baseline.timers.animationFrames
+    ) {
+      return
+    }
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    actual = await readLifecycle(page)
   }
+  throw new Error(
+    `${label} timers did not return to baseline within 2000ms: ${JSON.stringify({
+      actual: actual.timers,
+      baseline: baseline.timers,
+    })}`
+  )
 }
 
 async function launchFromOrbit(page, request) {
