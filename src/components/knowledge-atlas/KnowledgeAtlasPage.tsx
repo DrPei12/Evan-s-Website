@@ -1,10 +1,18 @@
 'use client'
 
-import { useCallback } from 'react'
+import { useRouter } from 'next/navigation'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useLanguage } from '@/components/LanguageProvider'
-import type { LaunchRequest } from '@/lib/knowledge-space/launchIntent'
+import {
+  buildSpaceHref,
+  type LaunchRequest,
+} from '@/lib/knowledge-space/launchIntent'
 
+import {
+  LaunchTransitionOverlay,
+  type LaunchTransitionState,
+} from './LaunchTransitionOverlay'
 import { OrbitStage } from './OrbitStage'
 import type { KnowledgeAtlasPageProps } from './types'
 
@@ -14,11 +22,102 @@ export default function KnowledgeAtlasPage({
   connections,
 }: KnowledgeAtlasPageProps) {
   const { language } = useLanguage()
-  const beginLaunch = useCallback((request: LaunchRequest) => void request, [])
+  const router = useRouter()
+  const [transitionState, setTransitionState] =
+    useState<LaunchTransitionState>({ phase: 'idle' })
+  const transitionTimersRef = useRef<number[]>([])
+  const launchOperationRef = useRef(0)
+  const launchInProgressRef = useRef(false)
+  const navigationCommittedRef = useRef(false)
+
+  const clearTransitionTimers = useCallback(() => {
+    for (const timer of transitionTimersRef.current) {
+      window.clearTimeout(timer)
+    }
+    transitionTimersRef.current = []
+  }, [])
+
+  const beginLaunch = useCallback(
+    (request: LaunchRequest) => {
+      if (launchInProgressRef.current) return
+
+      clearTransitionTimers()
+      launchInProgressRef.current = true
+      navigationCommittedRef.current = false
+      launchOperationRef.current += 1
+      setTransitionState({ phase: 'charging', request })
+    },
+    [clearTransitionTimers]
+  )
+
+  useEffect(() => {
+    if (transitionState.phase !== 'charging') return
+
+    const { request } = transitionState
+    const operationId = launchOperationRef.current
+    let handoffScheduled = false
+
+    const scheduleHandoffAfterOrbitRelease = () => {
+      if (handoffScheduled) return true
+      const orbitRoot = document.querySelector('[data-atlas-orbit]')
+      if (orbitRoot?.querySelector('canvas')) return false
+
+      handoffScheduled = true
+      const timer = window.setTimeout(() => {
+        if (launchOperationRef.current !== operationId) return
+        setTransitionState({ phase: 'handoff', request })
+      }, 420)
+      transitionTimersRef.current.push(timer)
+      return true
+    }
+
+    if (scheduleHandoffAfterOrbitRelease()) return
+
+    const observer = new MutationObserver(() => {
+      if (scheduleHandoffAfterOrbitRelease()) observer.disconnect()
+    })
+    const orbitRoot = document.querySelector('[data-atlas-orbit]')
+    if (orbitRoot) observer.observe(orbitRoot, { childList: true, subtree: true })
+
+    return () => observer.disconnect()
+  }, [transitionState])
+
+  useEffect(() => {
+    if (transitionState.phase !== 'handoff') return
+
+    const { request } = transitionState
+    const operationId = launchOperationRef.current
+    const orbitRoot = document.querySelector('[data-atlas-orbit]')
+    if (orbitRoot?.querySelector('canvas')) {
+      throw new Error('Orbit canvas remained mounted at the route handoff')
+    }
+
+    const timer = window.setTimeout(() => {
+      if (
+        launchOperationRef.current !== operationId ||
+        navigationCommittedRef.current
+      ) {
+        return
+      }
+      navigationCommittedRef.current = true
+      router.push(buildSpaceHref(request))
+    }, 260)
+    transitionTimersRef.current.push(timer)
+  }, [router, transitionState])
+
+  useEffect(
+    () => () => {
+      launchOperationRef.current += 1
+      launchInProgressRef.current = false
+      clearTransitionTimers()
+    },
+    [clearTransitionTimers]
+  )
 
   return (
     <main
       data-atlas-orbit
+      data-orbit-runtime-active={transitionState.phase === 'idle'}
       className="knowledge-atlas-root min-h-screen bg-[#faf8f1] pt-16 text-neutral-950 dark:bg-[#0f0f0d] dark:text-white"
     >
       {initialWarning && (
@@ -34,7 +133,10 @@ export default function KnowledgeAtlasPage({
         connections={connections}
         language={language}
         onLaunch={beginLaunch}
+        launchDisabled={transitionState.phase !== 'idle'}
+        runtimeEnabled={transitionState.phase === 'idle'}
       />
+      <LaunchTransitionOverlay state={transitionState} />
     </main>
   )
 }

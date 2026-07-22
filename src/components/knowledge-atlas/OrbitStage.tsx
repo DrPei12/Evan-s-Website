@@ -33,12 +33,14 @@ export function OrbitStage({
   language,
   onLaunch,
   launchDisabled = false,
+  runtimeEnabled = true,
 }: {
   visualSystem: AtlasVisualDatum[]
   connections: AtlasCrossDomainConnection[]
   language: 'en' | 'zh'
   onLaunch: (request: LaunchRequest) => void
   launchDisabled?: boolean
+  runtimeEnabled?: boolean
 }) {
   const prefersReducedMotion = usePrefersReducedMotion()
   const [selectedPlanetSlug, setSelectedPlanetSlug] = useState<
@@ -57,7 +59,7 @@ export function OrbitStage({
     >
       <AtlasManuscriptBackground />
 
-      {!isWebGLUnavailable ? (
+      {runtimeEnabled && !isWebGLUnavailable ? (
         <AtlasOrbit3D
           visualSystem={visualSystem}
           connections={connections}
@@ -68,9 +70,9 @@ export function OrbitStage({
           prefersReducedMotion={prefersReducedMotion}
           onWebGLUnavailable={handleWebGLUnavailable}
         />
-      ) : (
+      ) : runtimeEnabled ? (
         <OrbitCompatibilityError language={language} />
-      )}
+      ) : null}
 
       <div className="pointer-events-none absolute left-4 top-5 max-w-[18rem] sm:left-8 sm:top-8">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9c6b3f]">
@@ -84,7 +86,7 @@ export function OrbitStage({
         </h1>
       </div>
 
-      {!isWebGLUnavailable && (
+      {runtimeEnabled && !isWebGLUnavailable && (
         <OrbitLaunchPanel
           selectedPlanetId={selectedPlanetSlug}
           language={language}
