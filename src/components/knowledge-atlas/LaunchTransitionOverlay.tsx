@@ -24,11 +24,13 @@ export function LaunchTransitionOverlay({
       } motion-reduce:duration-200`}
     >
       <div
+        data-launch-glow
         className={`absolute inset-x-[-20%] bottom-[-35%] h-[70%] rounded-[50%] bg-cyan-100/80 blur-3xl transition duration-700 ${
           isHandoff ? '-translate-y-[22%] scale-125 opacity-100' : 'opacity-75'
         } motion-reduce:translate-y-0 motion-reduce:scale-100 motion-reduce:opacity-70 motion-reduce:transition-opacity`}
       />
       <div
+        data-launch-streaks
         className={`absolute inset-0 bg-[repeating-linear-gradient(90deg,transparent_0_7%,rgba(255,255,255,0.16)_7.2%,transparent_7.5%_14%)] transition-opacity duration-500 [transform:perspective(400px)_rotateX(70deg)_scale(2)] ${
           isHandoff ? 'opacity-80' : 'opacity-35'
         } motion-reduce:bg-none motion-reduce:opacity-0`}
