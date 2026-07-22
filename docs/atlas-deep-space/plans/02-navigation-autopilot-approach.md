@@ -11,7 +11,7 @@
 **Prerequisite gate:** Start only after Plan 01 passes under the plain user
 renderer decision selecting `split-webgpu-space-webgl2-spark-surface` with
 `spaceBackend: "webgpu-mesh"`. The supporting R0 capability facts, approved
-Space/Surface assets, Gate R1 desktop/mobile/playtest/performance/visual
+Space/Surface assets, Gate R1 reference-PC/playtest/performance/visual
 results, and accepted Surface product scope must remain available for
 inspection. This plan consumes the Atlas-owned WebGPU scheduler,
 reprioritization, cancellation, and exact page telemetry proved in R1. It does
@@ -19,7 +19,7 @@ not reopen the renderer decision or import Spark into Space.
 
 On a clean checkout or in CI, run `npm ci` and then
 `npm --prefix spikes/atlas-renderer-decision ci` before the R1 or decision
-verifier. Keep the referenced raw desktop, mobile, network, transition,
+verifier. Keep the referenced raw reference-PC, network, transition,
 soak/recovery, frame, and visual artifacts available so a failed metric remains
 diagnosable. A matching summary alone is not a substitute for the actual run
 or ordinary Bruno-level human review.

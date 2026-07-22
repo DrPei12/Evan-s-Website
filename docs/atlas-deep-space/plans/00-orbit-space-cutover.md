@@ -10,7 +10,7 @@
 `docs/atlas-deep-space/plans/renderer-decision-spike.md`; it does not unlock Plan 01
 directly. The required order is Plan 00 → Gate R0 capability facts → Space and
 Surface Asset Readiness → ordinary Bruno-level human visual approval → Gate R1
-playtest/performance/mobile/lifecycle/visual evidence → plain user renderer
+PC playtest/performance/lifecycle/visual evidence → plain user renderer
 decision → Plan 01.
 
 Run `npm ci` and `npm --prefix spikes/atlas-renderer-decision ci` in a clean

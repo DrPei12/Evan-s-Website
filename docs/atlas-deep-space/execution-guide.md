@@ -10,7 +10,7 @@ This guide turns the approved Atlas product direction into a practical delivery 
 Plan 00
   → R0 capability facts
   → Space and Surface Asset Readiness
-  → R1 real playtest, performance, mobile, lifecycle, and visual review
+  → PC-only R1 playtest, performance, lifecycle, and visual review
   → one plain user renderer decision
   → Plans 01, 02, 03, 04, 05
 ```
@@ -22,6 +22,9 @@ R0 and R1 retain their names only as engineering checkpoints. They are not crypt
 - Orbit Hub, Space Scene, and Planet Surface have independent routes, coordinate systems, scales, cameras, scenes, renderers, physics worlds, assets, and lifecycles.
 - Only semantic intent, stable entity IDs, and explicit recovery/return anchors cross scene boundaries.
 - At most one GPU runtime and one canvas may be active at a time.
+- The current release target is PC only. Validate one named reference PC with a
+  primary Chromium desktop browser and keyboard/mouse input. Mobile/touch is a
+  deferred product phase, not an active compatibility promise.
 - Space uses WebGPU plus Atlas-owned mesh/geometry/KTX2 streaming. Spark must not enter Orbit, Space, or Space-shared modules.
 - Surface uses WebGL2 plus pinned Spark for the bounded 3DGS environment. `three/webgpu` must not enter Surface.
 - Complete planets remain mesh, planetary shader, and texture/material LOD content.
@@ -34,10 +37,40 @@ R0 and R1 retain their names only as engineering checkpoints. They are not crypt
 - Asset Readiness records real source, license, toolchain, file hash, bounds, node/material contracts, size, alignment, and ordinary Bruno-level visual review.
 - Space streaming must visibly connect coarse geometry, geometry refinement, and KTX2/material refinement to rendered frames.
 - Surface must visibly connect RAD refinement to the actual first-person route while gameplay remains aligned to independent mesh/collider/navmesh proxies.
+- The Surface `first-person-v2` route must prove bounded free movement,
+  proximity, proxy-authoritative focus and activation, one persistent
+  non-combat mesh world-state change, newly opened traversal, and return. It
+  does not test combat, destruction, splat-native physics, or knowledge
+  presentation.
+- Movement, interaction, and authored proxy-to-source alignment use raw ledgers
+  with explicit thresholds. Human overlay review remains required because
+  rendered splats do not provide exact surface topology.
 - Spark uses `autoUpdate: false` and exactly one awaited `spark.update({ scene, camera })` before render for each accepted Surface frame.
-- R1 measures real desktop/mobile frame behavior, streaming, cancellation, recognizable time, refinement continuity, memory, recovery, route re-entry, one-canvas lifecycle, and a 20-minute soak.
+- R1 measures real reference-PC frame behavior, streaming, cancellation,
+  recognizable time, refinement continuity, memory, recovery, route re-entry,
+  one-canvas lifecycle, and a 20-minute soak.
 - The fixed 75-second Space route and 90-second Surface route are repeatable test courses, not limits on ordinary play time.
 - Ordinary SHA-256 checks may identify exact files. They do not authorize or approve a decision.
+
+## PC acceptance profile
+
+Before R1, record the reference PC's OS, CPU, GPU/adapter, driver, RAM, display
+resolution, device-pixel ratio, power mode, browser name/version, WebGPU result,
+WebGL2 result, and input profile. The primary path requires keyboard, mouse,
+pointer lock, WebGPU for Space, and WebGL2 for Surface. Unsupported hardware or
+browsers receive a readable compatibility state; they do not receive a hidden
+low-quality scene.
+
+The reference-PC evidence proves the chosen PC target, not universal desktop
+support. A second PC or Chromium/browser configuration may be run as a
+compatibility smoke before making broader support claims, but it does not block
+the first PC vertical slice unless the roadmap is explicitly amended.
+
+Mobile returns to the roadmap only through a later explicit scope decision.
+That re-entry must restore touch interaction design, device selection, real
+device runs, mobile resource budgets, thermal/soak checks, and a separately
+approved performance threshold. The old 30 FPS requirement is inactive until
+that decision is made.
 
 ## Plain decision ownership
 

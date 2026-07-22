@@ -4,8 +4,8 @@
 > selected split architecture and one approved flagship Surface.
 
 **Goal:** Release six B-level orbital planets, the navigation station, and one
-C-level AI Research Surface with desktop/mobile controls, recovery, lifecycle,
-and measured performance evidence.
+C-level AI Research Surface with PC keyboard/mouse controls, recovery,
+lifecycle, and measured reference-PC performance evidence.
 
 **Architecture:** Space remains the single WebGPU mesh-streaming runtime.
 Surface remains the separately loaded WebGL2 + Spark runtime. The release runner
@@ -17,7 +17,7 @@ user renderer decision selects
 `split-webgpu-space-webgl2-spark-surface`, records
 `environmentLanguage: "primary"`, `spaceBackend: "webgpu-mesh"`,
 `surfaceBackend: "webgl2-spark"`, one canvas, and zero GPU overlap. The R0,
-approved Asset Readiness, Gate R1 desktop/mobile/playtest/performance/visual
+approved Asset Readiness, Gate R1 reference-PC/playtest/performance/visual
 results, and accepted Surface product scope remain available for inspection.
 
 **Release boundary:** Six orbital planets receive complete mesh-sphere visual
@@ -150,33 +150,38 @@ git add src/components/knowledge-space tests/knowledgeSpaceReleaseFeedback.test.
 git commit -m "feat: finish Atlas flight feedback"
 ```
 
-### Task 4: Add supported mobile controls and fixed quality
+### Task 4: Lock the PC input and support contract
 
 **Files:**
 
-- Create: `src/components/knowledge-space/MobileFlightControls.tsx`
-- Create: `src/components/knowledge-space/runtime/input/TouchInputAdapter.ts`
+- Create: `src/components/knowledge-space/PcControlsGuide.tsx`
+- Create: `src/lib/knowledge-space/pcSupportProfile.ts`
+- Modify: `src/components/knowledge-space/runtime/input/InputSystem.ts`
+- Modify: `src/components/knowledge-surface/runtime/input/SurfaceInputSystem.ts`
 - Modify: `src/lib/knowledge-space/resourceBudget.ts`
-- Modify: `src/components/knowledge-space/runtime/streaming/StreamingScheduler.ts`
 - Modify: `src/components/knowledge-space/KnowledgeSpacePage.tsx`
-- Create: `tests/knowledgeSpaceMobile.test.ts`
+- Create: `tests/knowledgeSpacePcSupport.test.ts`
 
-- [ ] **Step 1: Write mobile quality tests**
+- [ ] **Step 1: Write the PC support-profile tests**
 
-Require the same entities, asset manifests, material layers, lighting, and
-interactions as desktop. Allow only tested budget, residency, concurrency,
-input-layout, and reduced-motion parameter changes.
+Require a recorded reference-PC profile, WebGPU for Space, WebGL2 for Surface,
+pointer-lock capability, keyboard/mouse control mappings, and a readable
+compatibility state before a launch that cannot be completed. Define support
+from capabilities and the recorded test profile, not a broad claim about every
+desktop browser.
 
-- [ ] **Step 2: Implement touch flight**
+- [ ] **Step 2: Finish the keyboard/mouse control guide**
 
-Add pitch/yaw stick, thrust/brake, roll, star map, and autopilot controls using
-the same normalized `FlightInput`.
+Expose pitch/yaw, thrust/brake, translation, roll, pointer-lock exit, star map,
+autopilot takeover/resume, Surface walk/sprint/activate, pause, and return
+controls as accessible DOM help. Runtime input continues to use the normalized
+`FlightInput` and Surface input contracts from Plans 01 and 04.
 
-- [ ] **Step 3: Tune residency without alternate scenes**
+- [ ] **Step 3: Keep one full-quality PC resource profile**
 
-Use lower fixed page budgets and concurrency on supported mobile profiles.
-Never choose alternate geometry, omitted materials, fewer lights, or a reduced
-planet set.
+Keep the reference-PC residency budget measured in R1. Do not add a mobile
+budget, touch adapter, alternate geometry, omitted materials, fewer lights, or
+a reduced planet set in the current release.
 
 - [ ] **Step 4: Apply reduced motion**
 
@@ -186,11 +191,11 @@ preserve the full 3D scene, controls, physics, assets, and destinations.
 - [ ] **Step 5: Run and commit**
 
 ```powershell
-node --test tests/knowledgeSpaceMobile.test.ts
+node --test tests/knowledgeSpacePcSupport.test.ts
 npm run lint
 git diff --check
-git add src/components/knowledge-space src/lib/knowledge-space/resourceBudget.ts tests/knowledgeSpaceMobile.test.ts
-git commit -m "feat: add full-quality Atlas mobile controls"
+git add src/components/knowledge-space src/components/knowledge-surface src/lib/knowledge-space tests/knowledgeSpacePcSupport.test.ts
+git commit -m "feat: lock the Atlas PC support contract"
 ```
 
 ### Task 5: Complete compatibility and recovery
@@ -299,9 +304,9 @@ Map, or five absent surfaces.
 
 Run the R0 report check, R1 result check, plain renderer decision, Surface, and
 six-planet release-asset verifiers, then Orbit, Space routes, one full Surface
-round trip, network profiles, recovery, desktop/mobile, reduced motion, and
-soak. The R1 verifier derives metrics from the referenced desktop, real-mobile,
-network, transition, soak/recovery, frame, visual, and human-review files.
+round trip, network profiles, recovery, reference PC, reduced motion, and soak.
+The R1 verifier derives metrics from the referenced PC, network, transition,
+soak/recovery, frame, visual, and human-review files.
 Close browsers and servers in `finally`.
 
 - [ ] **Step 3: Enforce split lifecycle**
@@ -345,7 +350,6 @@ git commit -m "test: verify Atlas split-runtime release"
 npm ci
 npm --prefix spikes/atlas-renderer-decision ci
 node scripts/verify-atlas-renderer-r0.mjs --mode evidence
-node scripts/verify-atlas-real-mobile-evidence.mjs
 node scripts/verify-atlas-renderer-r1.mjs
 node scripts/verify-atlas-renderer-decision.mjs
 node scripts/verify-atlas-six-planet-assets.mjs
@@ -355,7 +359,7 @@ npm run build
 npm run verify:atlas-space
 ```
 
-Expected: R0, approved assets, real R1 desktop/mobile/performance/lifecycle/
+Expected: R0, approved assets, real R1 reference-PC/performance/lifecycle/
 visual results, the accepted Surface scope, and the plain user renderer
 decision are consistent with the production tree. The release run then proves
 the selected Space/Surface lifecycle and final six-planet experience directly.
@@ -369,7 +373,7 @@ first-person scale, lifted black, weak controls, or broken handoff.
 - [ ] **Step 3: Confirm quality parity**
 
 Compare assets, entities, materials, lights, interactions, collider/navmesh,
-and hashes across desktop, mobile, reduced motion, network, and recovery.
+and hashes across the reference PC, reduced motion, network, and recovery.
 
 - [ ] **Step 4: Confirm release scope**
 

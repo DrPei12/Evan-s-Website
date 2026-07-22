@@ -13,7 +13,7 @@
 **Prerequisite gate:** Start only after Plan 02 passes on the plain user
 renderer decision with `spaceBackend: "webgpu-mesh"`,
 `surfaceBackend: "webgl2-spark"`, and `environmentLanguage: "primary"`.
-The approved Asset Readiness and Gate R1 desktop/mobile/performance/visual
+The approved Asset Readiness and Gate R1 reference-PC/performance/visual
 results remain the quality baseline. This phase does not reopen the renderer
 decision, change `environmentLanguage`, introduce Spark into Space, or create
 SurfaceRuntime.
@@ -21,7 +21,7 @@ SurfaceRuntime.
 On a clean checkout or in CI, install both dependency locks with `npm ci` and
 `npm --prefix spikes/atlas-renderer-decision ci` before the R1 or decision
 verifier. Keep the referenced raw route, performance, streaming, transition,
-recovery, lifecycle, mobile, Spark-accounting, capture, and human-review files
+recovery, lifecycle, Spark-accounting, capture, and human-review files
 available. The verifier derives metrics from those files; ordinary Bruno-level
 human review remains a separate quality judgment.
 
@@ -529,7 +529,7 @@ npm test
 npm run build
 ```
 
-Expected: all commands exit `0`; the locked renderer and approved asset hashes remain valid, reference desktop normal flight and approach sustain the design target of 60 FPS, and no visible quality compromise is introduced to reach it.
+Expected: all commands exit `0`; the locked renderer and approved asset hashes remain valid, reference-PC normal flight and approach sustain the design target of 60 FPS, and no visible quality compromise is introduced to reach it.
 
 - [ ] **Step 7: Perform and record human approval**
 

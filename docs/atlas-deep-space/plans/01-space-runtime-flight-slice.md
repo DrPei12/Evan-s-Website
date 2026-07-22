@@ -6,7 +6,7 @@
 
 **Architecture:** Keep React at the host/HUD boundary, run all per-frame work
 through an ordered `FramePipeline`, and begin only after Gate R0, Asset
-Readiness, Gate R1 playtest/performance/mobile/visual review, and the plain
+Readiness, PC-only Gate R1 playtest/performance/visual review, and the plain
 user renderer decision are complete. `SpaceRuntime` implements only the Space
 half of `split-webgpu-space-webgl2-spark-surface`: one WebGPU backend, one
 canvas, one scene/depth pipeline, and one Atlas-owned globally budgeted
@@ -44,7 +44,7 @@ Write a small test that asserts:
 
 - R0 is evaluated;
 - both Asset reviews are approved;
-- R1 passed desktop, supported mobile, lifecycle, cleanup, and Bruno visual
+- R1 passed reference-PC, lifecycle, cleanup, and Bruno visual
   checks;
 - `surfaceProductScope.status === "accepted"`;
 - the user decision selects
@@ -69,7 +69,6 @@ Run:
 npm ci
 npm --prefix spikes/atlas-renderer-decision ci
 node scripts/verify-atlas-renderer-r0.mjs --mode evidence
-node scripts/verify-atlas-real-mobile-evidence.mjs
 node scripts/verify-atlas-renderer-r1.mjs
 node scripts/verify-atlas-renderer-decision.mjs
 node --test tests/knowledgeSpaceRendererDecision.test.ts
@@ -328,15 +327,15 @@ git commit -m "feat: add ordered Atlas space runtime core"
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { REFERENCE_DESKTOP_BUDGET, SUPPORTED_MOBILE_BUDGET } from '../src/lib/knowledge-space/resourceBudget.ts'
+import { REFERENCE_PC_BUDGET } from '../src/lib/knowledge-space/resourceBudget.ts'
 import { scoreStreamingPage } from '../src/lib/knowledge-space/streamingPriority.ts'
 import { GlobalResidencyController } from '../src/components/knowledge-space/runtime/streaming/GlobalResidencyController.ts'
 import { ResourcePagePool } from '../src/components/knowledge-space/runtime/streaming/ResourcePagePool.ts'
 
-test('platform budgets change residency limits without changing scene identity', () => {
-  assert.equal(REFERENCE_DESKTOP_BUDGET.sceneProfile, 'full-quality')
-  assert.equal(SUPPORTED_MOBILE_BUDGET.sceneProfile, 'full-quality')
-  assert.ok(REFERENCE_DESKTOP_BUDGET.gpuBytes > SUPPORTED_MOBILE_BUDGET.gpuBytes)
+test('the reference PC budget bounds the full-quality scene', () => {
+  assert.equal(REFERENCE_PC_BUDGET.sceneProfile, 'full-quality')
+  assert.ok(REFERENCE_PC_BUDGET.gpuBytes > 0)
+  assert.ok(REFERENCE_PC_BUDGET.maxConcurrentRequests > 0)
 })
 
 test('screen contribution, target, center, velocity, and ETA all raise priority', () => {
@@ -381,14 +380,9 @@ export type GlobalResourceBudget = {
   maxConcurrentRequests: number
 }
 
-export const REFERENCE_DESKTOP_BUDGET: GlobalResourceBudget = {
+export const REFERENCE_PC_BUDGET: GlobalResourceBudget = {
   sceneProfile: 'full-quality', gpuBytes: 536_870_912, decodedCpuBytes: 805_306_368,
   inFlightBytes: 67_108_864, maxConcurrentRequests: 6,
-}
-
-export const SUPPORTED_MOBILE_BUDGET: GlobalResourceBudget = {
-  sceneProfile: 'full-quality', gpuBytes: 201_326_592, decodedCpuBytes: 268_435_456,
-  inFlightBytes: 16_777_216, maxConcurrentRequests: 3,
 }
 ```
 
@@ -1074,7 +1068,6 @@ Also assert the camera trails the ship, the station remains registered, the sele
 
 ```powershell
 node scripts/verify-atlas-renderer-r0.mjs --mode evidence
-node scripts/verify-atlas-real-mobile-evidence.mjs
 node scripts/verify-atlas-renderer-r1.mjs
 node scripts/verify-atlas-renderer-decision.mjs
 npm run verify:atlas-flight-slice

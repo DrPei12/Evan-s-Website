@@ -35,12 +35,17 @@ The design must be able to add stations, satellites, ships, black holes, debris,
 The first release does not design or implement:
 
 - atmospheric flight, controllable ship landing, surface vehicles, adjacent Surface regions, or whole-planet ground traversal;
+- shooting, projectiles, explosions, destructible terrain, splat-native rigid-body physics, or a physics-object sandbox;
+- NPCs, scripted missions, or a general-purpose gameplay framework;
+- a knowledge-presentation or knowledge-comprehension model inside the Surface technical validation;
+- mobile/touch controls, phone or tablet layout, real-device mobile evidence,
+  and mobile performance qualification in the current PC release;
 - a replacement Judgment Map, knowledge taxonomy, CMS, or search experience;
 - real astronomical distances or a scientifically exact n-body simulation;
 - combat, ship damage, inventory, progression, resource collection, or multiplayer;
 - a low-fidelity fallback version of the space scene.
 
-The first Surface slice is one bounded landing-basin region with first-person walking and running. Ship landing, vehicles, larger connected regions, and whole-planet traversal require a later scope decision and fresh practical performance/experience testing.
+The first Surface slice is one bounded landing-basin region with first-person walking and running, proxy-authoritative interaction, and one visible non-combat world-state change. Ship landing, vehicles, larger connected regions, whole-planet traversal, and destructive interaction require a later scope decision and fresh practical performance/experience testing.
 
 ## 4. Three independent scenes
 
@@ -67,9 +72,40 @@ The Orbit Hub and Space Scene share semantic entity IDs, names, and selected-tar
 
 ### 4.3 Flagship Planet Surface
 
-The first flagship planet opens an independent Surface route and runtime after the user explicitly chooses **Enter Planet**. Its first scope is `ai-research-landing-basin-first-person-v1`: one bounded AI Research landing-basin region with first-person walking and running.
+The first flagship planet opens an independent Surface route and runtime after the user explicitly chooses **Enter Planet**. Its first scope is `ai-research-landing-basin-first-person-v2`: one bounded AI Research landing-basin region with first-person walking and running.
 
 The Surface uses WebGL2 plus pinned Spark 2.1.0 for the 3DGS environment. Spark supplies visual environment detail only. Gameplay movement, collision, navigation, spawn/return anchors, beacons, and interactive overlays use aligned mesh, navmesh, and Rapier proxies. The Surface does not render a complete planet and does not run concurrently with the Space renderer.
+
+The `v2` technical-validation hypothesis is:
+
+> A browser 3DGS environment can serve as the primary visual world for a
+> responsive first-person game loop when independent gameplay proxies own
+> movement, collision, interaction authority, and world state.
+
+The minimum loop is:
+
+```text
+spawn in recognizable 3DGS terrain
+→ walk and run across authored slopes, steps, and constrained boundaries
+→ receive one proximity cue
+→ focus and explicitly activate one aligned interaction proxy
+→ observe one persistent in-world state change
+→ traverse the newly available path
+→ activate the return beacon
+→ restore the saved near-orbit anchor
+```
+
+The state change uses an aligned mesh mechanism plus animation, emissive, audio,
+or particle feedback. It must be legible inside the 3DGS environment but does
+not require splat mutation, splat-native physics, or physically correct dynamic
+relighting of the captured splats. Frame-critical picking never depends on
+iterating splats; gameplay interaction proxies remain authoritative.
+
+"Free movement" means unconstrained first-person control inside the authored
+capture-complete region. It does not mean walking beyond the verified capture
+coverage. The playable boundary must be communicated by terrain, architecture,
+or another visible in-world constraint rather than an unexplained invisible
+wall.
 
 ### 4.4 Launch transition
 
@@ -130,7 +166,8 @@ dispose()
 The initial subsystem boundaries are:
 
 - **EntityRegistry:** stable definitions for planets, stations, the player ship, and later space entities.
-- **InputSystem:** keyboard, mouse, pointer, touch, and later gamepad input normalization.
+- **InputSystem:** keyboard, mouse, and pointer input normalization. Touch and
+  gamepad adapters require later explicit scope decisions.
 - **FlightSystem:** thrust, six-degree-of-freedom control, mass response, attitude stabilization, and inertial damping.
 - **PhysicsSystem:** rigid-body integration, collision volumes, safety fields, and bounded gravity effects.
 - **NavigationSystem:** target selection, route calculation, autopilot, cruise, jump, and return-to-station behavior.
@@ -193,9 +230,16 @@ The flight model is semi-Newtonian and six degrees of freedom:
 - releasing input does not stop the ship immediately and does not allow indefinite accidental acceleration;
 - advanced assistance controls may be exposed later, but the first-run behavior is safe and learnable.
 
-Desktop interaction provides full steering, translation, roll, thrust, and braking. The third-person chase camera uses restrained spring delay, pulls back and widens its field of view under acceleration, and returns gradually under braking. Camera shake and roll must communicate mass without causing persistent motion sickness.
+The current PC interaction provides full steering, translation, roll, thrust,
+and braking through keyboard, mouse, and pointer lock. The third-person chase
+camera uses restrained spring delay, pulls back and widens its field of view
+under acceleration, and returns gradually under braking. Camera shake and roll
+must communicate mass without causing persistent motion sickness.
 
-Mobile uses a touch-appropriate control layout and places greater emphasis on autopilot. This is an input adaptation only: it does not pre-authorize reduced entities, materials, lighting, or interaction quality.
+Mobile and touch input are deferred. No mobile control layout, device promise,
+performance threshold, or mobile-specific quality route belongs to the current
+release. A later mobile amendment must define those requirements from fresh
+real-device evidence rather than inheriting this PC contract.
 
 Reduced-motion preferences reduce warp streak intensity, camera shake, FOV pumping, and abrupt rotational effects. They do not replace the Space Scene with a non-3D page or remove scene content.
 
@@ -257,7 +301,7 @@ The release must not contain:
 - generic materials shared across visually distinct planets;
 - broad colored fog used to conceal missing deep-space detail;
 - static engine or thruster effects disconnected from actual forces;
-- a pre-planned low-quality desktop or mobile scene.
+- a pre-planned low-quality PC scene.
 
 The player ship requires high-quality PBR materials, readable structural detail, surface variation, emissive systems, and force-coupled feedback. Main engines respond to thrust; attitude jets correspond to rotation and translation; braking, autopilot, collision, and loss-of-control states each produce coherent visual and audio feedback.
 
@@ -298,7 +342,17 @@ Optimization begins with methods intended to preserve perceived quality:
 - spatial partitioning, resource pooling, and deterministic disposal;
 - floating-origin precision management.
 
-The reference desktop target is stable 60 FPS during normal flight and approach. A supported mobile device must sustain at least 30 FPS with the same entities, material layers, lighting model, and interactions. Device support is determined from the full-quality prototype. If evidence shows that a visible compromise is unavoidable, it requires a new explicit product decision; implementation may not silently add a reduced-quality route.
+The current target is stable 60 FPS during normal flight, approach, and bounded
+Surface traversal on one named reference PC. R1 records the exact OS, CPU, GPU,
+driver, RAM, display resolution, device-pixel ratio, power mode, and primary
+Chromium browser/version used to support that claim. This does not imply that
+every PC or desktop browser is supported. If evidence shows that a visible
+compromise is unavoidable on the reference PC, it requires a new explicit
+product decision; implementation may not silently add a reduced-quality route.
+
+The former supported-mobile 30 FPS requirement is inactive. Mobile-specific
+performance, memory, thermal, and visual parity become acceptance criteria only
+after a later explicit mobile scope decision.
 
 ## 15. Loading, compatibility, and recovery
 
@@ -308,6 +362,9 @@ Critical resources are the player ship, deep-space field, navigation station anc
 - A critical launch failure stops the transition, preserves target selection, returns safely to the Orbit Hub, and exposes retry.
 - A fatal runtime failure freezes control, records the latest safe anchor, disposes the broken runtime, and offers reinitialization.
 - Audio permission failure does not block flight and provides an explicit enable control.
+- A device or browser that lacks the current PC input/capability contract sees
+  a readable compatibility state. It does not receive a hidden fallback scene
+  and is not counted as a supported PC result.
 
 Space uses one WebGPU renderer. The flagship Surface uses one separate WebGL2/Spark renderer. A transition fully disposes the current GPU runtime and canvas before creating the next; `maxCanvasCount` remains 1 and `gpuRuntimeOverlapCount` remains 0. A device without the selected runtime capability receives a clear compatibility explanation rather than a silent non-3D or low-fidelity replacement.
 
@@ -352,7 +409,8 @@ Playwright scenarios cover:
 - near-orbit arrival and explicit entry readiness;
 - refresh and fatal-recovery paths;
 - repeated enter/exit cycles without accumulating canvases, listeners, physics bodies, or GPU resources;
-- desktop, supported mobile, keyboard, pointer, touch, and reduced-motion behavior.
+- reference-PC keyboard, mouse, pointer-lock, capability failure, and
+  reduced-motion behavior.
 
 ### 16.3 Visual quality review
 
@@ -369,7 +427,10 @@ Automated image comparison detects regressions. Human review remains mandatory f
 
 ### 16.4 Performance review
 
-The full-quality vertical slice is profiled before any optimization decision. Release evidence records frame-time distributions, worst spikes, memory growth, GPU resources, payload sizes, decode time, and warm/cold transition duration on the selected reference desktop and supported mobile devices.
+The full-quality vertical slice is profiled before any optimization decision.
+Release evidence records frame-time distributions, worst spikes, memory growth,
+GPU resources, payload sizes, decode time, and warm/cold transition duration on
+the named reference PC and primary Chromium desktop browser.
 
 ## 17. Completion criteria
 
@@ -386,10 +447,14 @@ This scope is complete only when:
 - entry is always explicit and stores a return anchor;
 - the flagship entry opens an independent bounded first-person 3DGS Surface and returns to the stored near-orbit anchor;
 - 3DGS remains visual environment rendering only while gameplay collision and navigation use aligned independent proxies;
+- the Surface completes the `first-person-v2` loop with proximity, focus-and-activate, one persistent non-combat world-state change, and a newly traversable path;
+- deterministic movement and interaction checks pass without fall-through, unintended out-of-bounds movement, false activation, duplicate state transitions, or frame-critical splat raycasts;
+- authored gameplay and interaction proxies remain within the approved alignment tolerance of the shared Surface source, while human overlay review confirms visible splat/proxy contact credibility;
 - entity, material, lighting, motion, and interaction quality passes the approved Bruno-level human review;
-- no silent low-quality scene or device downgrade exists;
+- no silent low-quality scene or PC compatibility downgrade exists;
 - runtime resources are released deterministically;
-- tests, visual captures, and measured performance evidence pass on the supported device set.
+- tests, visual captures, and measured performance evidence pass on the named
+  reference PC; broader device support is not claimed without separate evidence.
 
 ## 18. Reference implementation benchmark
 

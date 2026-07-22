@@ -18,11 +18,13 @@ This directory is the independent, version-controlled documentation system for t
 - The specification is authoritative for product boundaries unless a later roadmap decision explicitly says what it supersedes.
 - The roadmap is authoritative for delivery order and gate prerequisites.
 - A plan may be implemented only after all prerequisites in the roadmap and that plan are satisfied.
-- Renderer selection uses real capability, asset, playtest, performance, lifecycle, mobile, and visual evidence followed by one ordinary user decision recorded in `renderer-decision.json`.
+- Renderer selection uses real PC capability, asset, playtest, performance,
+  lifecycle, and visual evidence followed by one ordinary user decision
+  recorded in `renderer-decision.json`.
 
 ## Scope boundary
 
-The retained product asset is the Orbit Hub at `/knowledge`. The replacement adds an independent `/knowledge/space` runtime with semantic handoff, free exploration, target-directed launch, star-map navigation, and an explicit planet-entry contract. The first flagship planet then opens a third, independent first-person 3DGS Surface runtime. The legacy six worlds, Judgment Map, and old information architecture are migration inputs only and must not be restored as product requirements.
+The retained product asset is the Orbit Hub at `/knowledge`. The replacement adds an independent `/knowledge/space` runtime with semantic handoff, free exploration, target-directed launch, star-map navigation, and an explicit planet-entry contract. The first flagship planet then opens a third, independent first-person 3DGS Surface runtime. Its `ai-research-landing-basin-first-person-v2` validation is limited to bounded free walking/running, proxy-authoritative collision and interaction, one visible non-combat world-state change, newly opened traversal, and return to orbit. The current delivery and acceptance target is PC only: one named reference PC, a primary Chromium desktop browser, and keyboard/mouse input. Mobile and touch implementation, real-device mobile evidence, and mobile performance qualification are deferred and do not block the PC critical path. The legacy six worlds, Judgment Map, and old information architecture are migration inputs only and must not be restored as product requirements.
 
 ## Anti-overengineering rule
 

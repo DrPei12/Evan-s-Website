@@ -8,7 +8,7 @@
 Plan 00
 → Gate R0 capability facts
 → Space and Surface Asset Readiness
-→ Gate R1 playtest, performance, mobile, lifecycle, and visual review
+→ PC-only Gate R1 playtest, performance, lifecycle, and visual review
 → plain user renderer decision
 → Plans 01–05
 ```
@@ -18,12 +18,18 @@ Plan 00
 - Space: Atlas-owned WebGPU mesh/KTX2 renderer;
 - Surface: independent WebGL2 + `@sparkjsdev/spark@2.1.0`;
 - lifecycle: one canvas and one active renderer at a time;
-- scope: `ai-research-landing-basin-first-person-v1`.
+- scope: `ai-research-landing-basin-first-person-v2`.
 
 The Surface scope and its practical limitations are recorded in
 `docs/atlas-deep-space/evidence/renderer-decision/asset-readiness.json` under
 `surfaceProductScope`, whose status must be `accepted`. This is a product
 constraint, not a separate user gate.
+
+The `v2` scope validates a minimal non-combat game loop: bounded free walking
+and running, one proximity cue, one proxy-authoritative focus-and-activate
+interaction, one persistent mesh world-state change that opens a traversable
+path, and return to orbit. It does not test shooting, explosions, destruction,
+vehicles, NPCs, missions, splat-native physics, or knowledge presentation.
 
 ## Working principles
 
@@ -31,7 +37,7 @@ constraint, not a separate user gate.
 - Use real final-quality assets before making visual or performance claims.
 - Derive metrics from actual browser traces.
 - Keep screenshots, videos, and raw traces so failures are diagnosable.
-- Test real desktop and supported mobile environments.
+- Test the named reference PC and primary Chromium desktop browser.
 - Require ordinary Bruno-level human visual review.
 - Ask the user for one renderer decision only after R1 is complete.
 - Keep Spark out of Space and never mount Space and Surface renderers together.
@@ -62,8 +68,7 @@ npm --prefix spikes/atlas-renderer-decision ci
 
 ### Step 2: Run the real probe
 
-Run the probe on the reference desktop environment and the supported mobile
-environment. Record:
+Run the probe on the named reference PC. Record:
 
 - browser and version;
 - adapter/device label entered by the tester;
@@ -118,6 +123,10 @@ Produce and verify:
 - collider and navmesh;
 - region manifest and planet-local coordinate frame;
 - spawn, research beacon, and return beacon;
+- one interaction proxy, one mesh world-state mechanism, and one route that is
+  blocked before activation and traversable afterward;
+- authored proxy-to-source alignment checkpoints for representative ground,
+  slope, step, wall, beacon, and mechanism contacts;
 - source and license records;
 - bounds, file sizes, and checksums;
 - offline review captures.
@@ -145,7 +154,9 @@ true-black edges, emissive response, and collider alignment.
 
 Surface review covers recognizable basin identity, splat/gameplay alignment,
 first-person scale, refinement continuity, atmosphere/black edge, beacons,
-collider/navmesh overlays, and visual parity after recovery.
+collider/navmesh overlays, visible authored boundaries, proximity/focus cues,
+mesh state-change acknowledgement, newly opened traversal, and visual parity
+after activated-state recovery.
 
 ## Task 3: Implement the Candidate S spike
 
@@ -185,6 +196,16 @@ Use only public Spark APIs. Measure observable behavior:
 - route exit/re-entry resource delta;
 - 20-minute stability.
 
+Run the complete `first-person-v2` route. Collision, ground contact, focus,
+activation, and state authority come from independent gameplay proxies. The
+activated state survives Surface context recovery and resets only after a
+deliberate Surface exit. Do not require splat mutation, splat-native physics,
+or frame-critical splat raycasts.
+
+Interaction acknowledgement time begins at the accepted activate input and
+ends at the first presented mesh-motion, emissive, audio, or particle response;
+it does not wait for the full mechanism animation to finish.
+
 Do not describe app-owned header/root fetches as reused by Spark unless browser
 requests and timing actually show reuse.
 
@@ -208,9 +229,9 @@ R1 is a real experience test, not a paperwork gate.
 
 ### Required scenarios
 
-- reference desktop Space route;
-- supported real-mobile Space route;
-- reference desktop Surface route;
+- reference-PC Space route;
+- reference-PC Surface route;
+- complete `first-person-v2` interaction route on the reference PC;
 - Space → Surface → Space round trip;
 - normal and constrained network;
 - cancellation during refinement;
@@ -246,16 +267,29 @@ The reviewer checks:
 - LoD transitions and visible popping;
 - Surface identity and first-person scale;
 - splat/gameplay/collider/navmesh alignment;
-- beacon legibility and return flow;
-- desktop/mobile quality;
+- proximity cue, focus acquisition, activation feedback, state persistence,
+  newly opened traversal, beacon legibility, and return flow;
+- reference-PC quality;
 - recovery and re-entry parity.
 
 Record observations and the result in a normal Markdown review.
 
+The R1 summary must also derive these `first-person-v2` thresholds from raw
+movement, interaction, and alignment ledgers:
+
+- `proxyToSourceAlignmentErrorMax <= 0.10m` at every authored checkpoint;
+- `intendedActivationSuccessRate = 100%` for the deterministic route;
+- `falseActivationCount = 0` and `duplicateStateTransitionCount = 0`;
+- interaction acknowledgement p95 at most `100ms` on the reference PC;
+- zero fall-through, zero unintended boundary escape, zero hard-stuck interval
+  over `500ms`, and zero unexplained position jump over `0.75m` outside
+  declared spawn/recovery transitions;
+- zero blank rendered frame during the scripted rapid-turn scenario, followed
+  by human review of any visible refinement gap or splat/proxy mismatch.
+
 ### Commands
 
 ```powershell
-node scripts/verify-atlas-real-mobile-evidence.mjs
 node scripts/verify-atlas-renderer-r1.mjs
 ```
 
@@ -272,7 +306,7 @@ Only after R0, both asset reviews, and R1 are complete:
 
 1. show the user a concise evidence table;
 2. state the known Spark Surface limitations;
-3. show desktop/mobile performance and lifecycle results;
+3. show reference-PC performance and lifecycle results;
 4. show the Bruno-level visual findings;
 5. ask the user to select the split architecture, a fallback, or `blocked`.
 
@@ -315,7 +349,12 @@ After a passing plain renderer decision:
 - Plan 04 installs Spark and builds the bounded Surface;
 - Plan 05 completes the six-planet release.
 
-Each plan keeps normal implementation checks: targeted tests, browser tests,
-lint, build, real-device coverage where relevant, resource cleanup, and human
-visual review. They consume the selected architecture but do not reconstruct
-the old evidence ceremony.
+Each plan keeps normal implementation checks: targeted tests, reference-PC
+browser tests, lint, build, resource cleanup, and human visual review. They
+consume the selected architecture but do not reconstruct the old evidence
+ceremony.
+
+The candidate's former mobile schemas and
+`verify-atlas-real-mobile-evidence.mjs` may remain dormant for a future mobile
+amendment, but R1 and the renderer-decision verifier must not require them in
+the current PC-only path.
