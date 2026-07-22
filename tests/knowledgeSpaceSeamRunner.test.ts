@@ -44,6 +44,8 @@ test('seam runner measures canvas, listener, timer, and cleanup invariants', () 
     'activeIntervals',
     'activeAnimationFrames',
     'assertNoGrowth',
+    'waitForTimerBaseline',
+    'within 2000ms',
     'canvasCount: document.querySelectorAll(\'canvas\').length',
     'browser.close',
     'stopServer',

@@ -343,6 +343,32 @@ function assertNoGrowth(actual, baseline, label) {
   }
 }
 
+async function waitForTimerBaseline(page, baseline, label) {
+  try {
+    await page.waitForFunction(
+      (expected) => {
+        const actual = window.__atlasLifecycleLedger.snapshot().timers
+        return (
+          actual.timeouts <= expected.timeouts &&
+          actual.intervals <= expected.intervals &&
+          actual.animationFrames <= expected.animationFrames
+        )
+      },
+      baseline.timers,
+      { timeout: 2_000 }
+    )
+  } catch (error) {
+    const actual = await readLifecycle(page)
+    throw new Error(
+      `${label} timers did not return to baseline within 2000ms: ${JSON.stringify({
+        actual: actual.timers,
+        baseline: baseline.timers,
+      })}`,
+      { cause: error }
+    )
+  }
+}
+
 async function launchFromOrbit(page, request) {
   await resetTransitionEvidence(page)
   if (request.mode === 'targeted') {
@@ -416,6 +442,7 @@ async function returnToOrbit(page, baseline, label) {
   await page.getByRole('link', { name: 'Return to Orbit Hub' }).click()
   await waitForOrbitFirstFrame(page)
   assert.equal(new URL(page.url()).pathname, '/knowledge')
+  await waitForTimerBaseline(page, baseline, `${label} return`)
   const lifecycle = await readLifecycle(page)
   assertNoGrowth(lifecycle, baseline, `${label} return`)
   return lifecycle
