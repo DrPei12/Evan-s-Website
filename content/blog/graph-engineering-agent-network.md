@@ -43,7 +43,7 @@ llmReadableUrl: "https://evanpayne.space/blog/graph-engineering-agent-network.md
 
 最近刷 X，我连续看到几篇标题里带着 **Graph Engineering** 的长文。最抓人的是 Peter Steinberger 在 2026 年 7 月 18 日丢出的那句玩笑：
 
-![Peter Steinberger 提出“我们还在谈 loops，还是已经转向 graphs”的原文证据卡](/images/blog/graph-engineering-agent-network/peter-question-evidence.png)
+![Peter Steinberger 原帖中关于 loops 与 graphs 的局部截图](/images/blog/graph-engineering-agent-network/peter-question-source-crop.png)
 
 这不是技术结论，只是一句准确捕捉到话题迁移的圈内提问。
 
@@ -112,7 +112,7 @@ Graph 不会替你写好 Prompt，也不会自动提供高质量 Context。每�
 
 这也是一些 X 长文最有启发、同时最容易被夸大的地方。它们把大量串行步骤视为浪费，主张按依赖关系并行。但并行并非越多越好。只有当两个节点没有数据依赖、不会争写同一状态、失败可以分别处理时，并行才会缩短关键路径。
 
-![Codez 对多步骤 Agent 被直线排队的原文证据卡](/images/blog/graph-engineering-agent-network/codez-serial-dependency-evidence.png)
+![Codez 原帖中关于直线排队和无需等待步骤的局部截图](/images/blog/graph-engineering-agent-network/codez-serial-dependency-source-crop.png)
 
 作者批评的是“步骤被直线排队”。是否能并行仍要由数据依赖、状态写入和失败语义决定，不能只凭这段观点下结论。
 
@@ -205,7 +205,7 @@ Anthropic 的工程建议更保守：先找最简单的方案，只有在复杂�
 
 leopardracer 对这个词的定义则把适用范围收得更窄：它服务于“单个 Agent 跑一个 loop 已经不够”的场景。这是作者的 framing，不是统一标准；但它至少避免了把 Graph 当成所有任务的默认答案。
 
-![leopardracer 对 Graph Engineering 适用范围的原文证据卡](/images/blog/graph-engineering-agent-network/leopardracer-scope-evidence.png)
+![leopardracer 原帖中对 Graph Engineering 和单一 loop 边界的局部截图](/images/blog/graph-engineering-agent-network/leopardracer-scope-source-crop.png)
 
 它的前提是单一 Agent 的单个 loop 已无法覆盖任务。
 
@@ -215,7 +215,7 @@ leopardracer 对这个词的定义则把适用范围收得更窄：它服务于�
 
 LangGraph 的 State、Nodes、Edges 模型适合需要持久状态、条件路由和循环的场景。AutoGen 的 GraphFlow 则明确提供顺序、并行、条件与循环执行；同一份官方文档也写明它目前是实验性功能，API、行为和能力都可能变化。
 
-![AutoGen GraphFlow 官方文档对有向图执行、执行模式与 experimental 状态的证据卡](/images/blog/graph-engineering-agent-network/autogen-graphflow-evidence.png)
+![AutoGen GraphFlow 官方文档关于有向图执行和执行模式的局部截图](/images/blog/graph-engineering-agent-network/autogen-graphflow-source-crop.png)
 
 这页也明确标注它仍是 experimental feature，因此它证明的是现有图式执行能力，不是成熟度保证。
 
