@@ -15,7 +15,7 @@ test('Atlas space seam runner covers the complete Phase A browser matrix', () =>
   for (const marker of [
     'data-enter-galaxy',
     'data-launch-transition="charging"',
-    'data-launch-transition="handoff"',
+    '__atlasHandoffSeen === true',
     'data-knowledge-space',
     'targetId: \'ai-research\'',
     'targetId: \'rag\'',

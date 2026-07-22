@@ -368,9 +368,7 @@ async function launchFromOrbit(page, request) {
         ?.getAttribute('data-orbit-runtime-active') === 'false'
   )
   const chargingLifecycle = await readLifecycle(page)
-  await page
-    .locator('[data-launch-transition="handoff"]')
-    .waitFor({ state: 'visible' })
+  await page.waitForFunction(() => window.__atlasHandoffSeen === true)
   const handoffLifecycle = await readLifecycle(page)
   await waitForSpace(page)
 
@@ -631,9 +629,7 @@ async function runReducedMotionAcceptance(browser, browserLogs) {
       .locator('[data-launch-streaks]')
       .evaluate((element) => getComputedStyle(element).backgroundImage)
     assert.equal(streakBackground, 'none')
-    await page
-      .locator('[data-launch-transition="handoff"]')
-      .waitFor({ state: 'visible' })
+    await page.waitForFunction(() => window.__atlasHandoffSeen === true)
     await waitForSpace(page)
     const transition = await assertTransitionEvidence(page, 'Reduced-motion launch')
     const spaceLifecycle = await readLifecycle(page)
