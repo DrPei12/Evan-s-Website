@@ -152,7 +152,7 @@
     }
   },
   "allRequiredCapabilitiesConfirmed": false,
-  "requestLedgerSha256": "db125a5c991f228575fe2ed9e3bf6d8b1f31674dcde9c80d1425763fb46ac37a",
+  "requestLedgerSha256": "6a89c07c745b82163af5e6f70ca3dc755c8eca8a735416ca6405a956748fa95b",
   "browserEvidenceSha256": "7fe78d6bec7482af5150503a34b1cf242debf2936a58b9745db587a1d80ad40f",
   "integrity": {
     "publicApiOnly": true,

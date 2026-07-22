@@ -2,89 +2,134 @@
 
 **Repository state rechecked:** 2026-07-22
 
-**Last code verification:** 2026-07-21
+**Last integrated verification:** 2026-07-22
 
 ## Current integrated reality
 
-- Active branch: `codex/atlas-space-flight-design`. Its product implementation baseline remains `50ed17c13b3a713c801933fca73b1d6dff4b4106`; this documentation synchronization changes documentation only.
-- This active worktree still ships the legacy Orbit Hub and does not yet contain the new `/knowledge/space` runtime.
-- Current active-worktree verification after the documentation synchronization: `npm test` passed **160/160**. The existing `MODULE_TYPELESS_PACKAGE_JSON` messages remain warnings, not failures.
-- The legacy six worlds, Judgment Map, search/index rail, recent updates, and old planet routes remain in code temporarily. They are migration legacy, not the approved product direction.
-- Parallel worktrees contain newer implementation and renderer-validation work. They are verified development candidates, not integrated release state.
+- Active integration branch: `codex/atlas-phase-ab-integration`, created from
+  `f6e70abc3ae0015f70aaa1e79fc65775f458e38f` in the independent worktree
+  `D:\Desktop\Evans-Website-atlas-phase-ab-integration`.
+- Phase A was merged from
+  `8750f3e180742ec630bdbac45a96e17afaf9d094`; the three Phase B commits were
+  then cherry-picked in their original order. The deprecated
+  `codex/atlas-gate-r0` branch was not merged.
+- Final integrated regression before the status/report commit: root tests
+  **215/215**, renderer targeted tests **41/41**, spike tests **33/33**, root
+  lint **0 warnings / 0 errors**, root build **254/254 generated pages**, spike
+  build passed, and the production Chromium Orbit-to-Space seam passed.
+- The single renderer evidence root is
+  `docs/atlas-deep-space/evidence/renderer-decision/`. No current verifier
+  depends on the deprecated `docs/atlas-renderer-decision/` path.
 
-## Confirmed product scope
+## Plan 00 — integrated
 
-- Preserve the `/knowledge` Orbit Hub as an abstract macro-scale selection scene.
-- Add an independent true-black `/knowledge/space` scene with free 6DOF flight, roll, assisted stabilization/braking, third-person camera, star map, target autopilot, jump travel, safe approach, and explicit planet entry.
-- Preserve two entry modes: **Enter Galaxy** for free exploration and planet selection plus **Launch** for target-directed travel.
-- Render complete planets as sphere mesh plus planetary shader and texture/material LOD. Complete planets are not 3DGS.
-- Use a third, independent WebGL2/Spark Surface runtime for the first flagship planet. Scope `ai-research-landing-basin-first-person-v2` contains one bounded AI Research landing-basin region, first-person walking/running, 3DGS as the primary visual environment, independent mesh/navmesh/Rapier gameplay proxies, one proximity cue, one focus-and-activate interaction, and one persistent mesh world-state change that opens a traversable path.
-- Deliver and validate the current Deep Space release on PC only. The acceptance
-  environment is one named reference PC, a primary Chromium desktop browser,
-  keyboard/mouse input, and capability-based WebGPU/WebGL2 checks. This is not
-  a claim that every PC/browser combination is supported.
-- Defer mobile/touch controls, real-device mobile evidence, the former mobile
-  30 FPS threshold, and mobile-specific resource profiles. They are not current
-  prerequisites for R1, the renderer decision, Plans 01–05, or the PC release.
-- Ship landing, vehicles, adjacent Surface regions, whole-planet ground traversal, shooting, explosions, destructible terrain, splat-native physics, NPCs, missions, and knowledge-presentation experiments are outside the first Surface slice.
-- Keep the Bruno-level quality target for models, materials, lighting, motion, effects, and interaction. Do not pre-emptively replace the intended scene with a lower-quality fallback.
+- Phase A status: **COMPLETE and integrated**.
+- `/knowledge` now emits versioned explore and targeted `LaunchIntent` URLs,
+  releases the Orbit canvas before navigation, and mounts an independent
+  `/knowledge/space` route.
+- Real Chromium desktop verification passed Enter Galaxy, AI Research targeted
+  launch, a second targeted launch (`rag`), invalid-target recovery, return to
+  Orbit, reduced motion, three repeated enter/exit cycles, canvas/listener/timer
+  cleanup, and zero console errors.
+- `/knowledge/space` is still a true-black route shell. It is **not** the
+  production flight, physics, navigation, streaming, or renderer runtime.
 
-## Parallel implementation worktrees
+## Renderer proof ledger
 
-| Worktree / branch | Verified state | Integration state |
-| --- | --- | --- |
-| `D:\Desktop\Evans-Website-atlas-plan00` / `codex/atlas-plan00-implementation` at `29a3bc8` | Implements stable Atlas entity IDs, `LaunchIntent` explore/targeted URL contract, Orbit target selection, two launch controls, launch transition, independent `/knowledge/space` black route shell, invalid-target recovery, and browser seam verification. Last recorded root test result: **169 passed, 0 failed**. | Clean worktree; not merged into the active documentation branch. The Space route remains a shell without production flight, physics, navigation, or renderer runtime. |
-| `D:\Desktop\Evans-Website-atlas-gate-r0` / `codex/atlas-gate-r0` at `ec5a4d9` | R0 probe completed; Space Asset Readiness automation passed; excessive cryptographic Gate machinery removed. Root tests **208/208**, spike tests **33/33**, lint, root build, spike build, document checks, and `git diff --check` passed. | Clean worktree; not merged. No product `src`, root dependency, or production asset change was introduced by the cleanup commit. |
+### R0 — integrated and verified
 
-## Renderer and asset findings
+- Status: `evaluated`.
+- Result: **4 confirmed / 9 unsupported**.
+- Confirmed: camera/foveation priority, global `maxPagedSplats`, disposal, and
+  reinitialization.
+- Unsupported Spark facts remain unsupported: target/velocity prefetch,
+  reprioritization, stale-request cancellation, and exact requested/decoded/
+  resident/evicted page telemetry. Integration does not promote them into
+  supported capabilities.
+- The integration run regenerated the raw request ledger and rebound the R0
+  and Asset Readiness hashes; the evidence verifier passed with every cleanup
+  flag true.
 
-- Target architecture pending the final ordinary decision: `split-webgpu-space-webgl2-spark-surface`.
-- Space target: Three.js WebGPU renderer, Atlas-owned mesh/geometry/KTX2 pages, Worker/Wasm decode, HTTP Range, AbortController, global page budget/LRU, exact app-owned page telemetry, and Rapier.
-- Surface target: Three.js WebGL2 renderer plus pinned Spark 2.1.0 paged RAD, independent gameplay mesh/collider/navmesh, and Rapier.
-- Orbit, Space, and Surface never overlap GPU runtimes. The invariant is one canvas and one active GPU runtime.
-- Spark R0 confirmed camera/foveation priority, global `maxPagedSplats` budget, disposal, and reinitialization.
-- Spark R0 could not confirm target/velocity prefetch, reprioritization, stale-request cancellation, or exact requested/decoded/resident/evicted page telemetry through public APIs. The unified WebGL2/Spark candidate is therefore comparison-only; Space owns these controls itself.
-- Space automated assets exist in the renderer candidate: project-owned PBR scout ship, final navigation relic, coarse and geometry refinement pages, KTX2 material pages, renderer-neutral manifest, independent collider, and recorded source/license/hash/bounds/node/material/toolchain data.
-- Final Surface production assets do not exist yet: design/capture source, PLY/SPZ/RAD, gameplay GLB/KTX2, collider, navmesh, and region manifest remain `not-implemented`.
-- The renderer candidate currently records the earlier
-  `ai-research-landing-basin-first-person-v1` Surface scope. Before Asset
-  Readiness or R1 can pass, that candidate evidence and its schemas/verifiers
-  must be refreshed to `first-person-v2`, including the interaction proxy,
-  state-change mechanism, opened route, alignment checkpoints, and movement /
-  interaction acceptance ledgers. This is planned work, not integrated evidence.
+### PC scope contract — integrated and verified
 
-## Delivery ledger
+- The active dependency graph is PC only: one named reference PC, primary
+  Chromium desktop, keyboard/mouse/pointer lock, WebGPU Space, WebGL2/Spark
+  Surface, and reduced motion.
+- Mobile/touch, real-device mobile evidence, mobile 30 FPS, mobile resource
+  budgets, and desktop/mobile parity do not block R1 or the renderer decision.
+- `verify-atlas-real-mobile-evidence.mjs` remains a dormant standalone future
+  re-entry tool and is not an R1 or decision dependency.
 
-| Stage | State | Next real condition |
-| --- | --- | --- |
-| Documentation migration | Complete in this change | Keep this directory as the single Atlas documentation root. |
-| Plan 00 | Implemented candidate, unmerged | Review and integrate `29a3bc8`, then run its full exit checks. |
-| R0 capability facts | Complete in renderer candidate | Preserve the 4 confirmed and 9 unsupported results; do not invent missing Spark APIs. |
-| Asset Readiness | Partially complete | Complete ordinary Space visual approval; refresh the candidate to `first-person-v2`; create the final Surface, interaction, mechanism, collider, navmesh, and alignment assets; then complete ordinary Surface visual/playability approval. |
-| PC scope contract | Not refreshed in renderer candidate | Remove mobile-required fields and the real-mobile verifier from the active R1/decision path while retaining them as dormant future work. Record the reference PC and primary browser explicitly. |
-| R1 real playtest | Not run | Run Candidate S on the named reference PC after judgeable assets exist. Missing `gate-r1-summary.json` is expected until then. |
-| Renderer decision | Not recorded | After R1, the user records one plain `renderer-decision.json`. No separate confirmation or signing workflow. |
-| Plans 01–05 | Not started in production | Begin after the ordinary renderer decision and execute the PC-only plan variants. |
+### Space Asset Readiness — automated passed; human review pending
 
-The current pre-R1 blockers are `pc-scope-contract-refresh`,
-`space-human-approval`, `surface-v2-contract-refresh`, `surface-final-assets`, and
-`surface-human-approval`. Candidate S is no longer blocked by a Capability
-Exception. R1 and renderer-decision verifiers currently report missing output
-because those stages have not run, not because the validation system is broken.
+- Automated verifier: **323 checks passed**.
+- Real Space asset set: **10 assets**.
+- Reproducibility: **10/10 whole-file hashes stable** across rebuild A,
+  rebuild B, and committed outputs.
+- Offline review inputs: **33 regenerated captures**.
+- Human Bruno-level review has not been performed. Space is not finally
+  approved and combined Asset Readiness remains blocked.
+
+### Surface Asset Readiness — BLOCKED
+
+- All **16** required final Surface items remain honestly missing, including
+  the real design/capture source, PLY/SPZ/RAD, gameplay GLB/KTX2, collider,
+  navmesh, coordinate anchors, interaction proxy, access-gate mechanism,
+  blocked/open route proof, alignment checkpoints, and review captures.
+- No placeholder, probe asset, empty file, fake Surface asset, or fabricated
+  human approval was created.
+- The active Surface contract is
+  `ai-research-landing-basin-first-person-v2`.
+
+### Candidate S — INCOMPLETE
+
+- Candidate S contracts, schemas, PC metadata validation, raw evidence
+  derivation, movement/interaction/alignment rules, lifecycle checks, and
+  verifiers are integrated and tested.
+- A complete runnable Space + Surface Candidate S runtime does not exist.
+- No real Candidate S reference-PC route, recovery run, repeated lifecycle,
+  reduced-motion run, or 20-minute soak has been run.
+
+### R1 — BLOCKED
+
+- Verifier result: exit `1`, exact blocker `gate-r1-summary-missing`.
+- This is the expected honest state because the real Surface assets and
+  Candidate S run do not exist. No fake `gate-r1-summary.json` was created.
+
+### Renderer decision — NOT READY
+
+- Verifier result: exit `1`, exact blocker `renderer-decision-missing`.
+- No renderer has been selected, and the user should not be asked to make the
+  renderer decision until Asset Readiness, both human reviews, and real R1 pass.
+- After those prerequisites pass, one ordinary user decision in
+  `renderer-decision.json` is sufficient; no signing or approval ceremony is
+  allowed.
+
+## Plans 01–05
+
+- Status: **not started**.
+- Plan 01 remains blocked by the renderer decision. Completing Plan 00 does
+  not authorize starting Plan 01.
+- Plans 02–05 remain sequentially downstream of Plan 01 and their documented
+  prerequisites.
 
 ## Current next action
 
-Review and integrate the Plan 00 candidate. In parallel, review the existing
-Space assets at the Bruno-level quality bar, refresh the renderer candidate to
-the PC-only and `first-person-v2` contracts, and produce the final bounded
-Surface asset set. Then execute the real Candidate S R1 playtest on the named
-reference PC, including movement, interaction, alignment, state-change,
-recovery, and lifecycle metrics, before making one ordinary renderer decision.
+1. The user reviews the 33 Space asset screenshots and records an ordinary
+   visual result.
+2. Provide or approve the real AI Research landing-basin capture/design source.
+3. Produce the 16 real Surface asset/evidence items from that source.
+4. Complete ordinary Surface human visual/playability review.
+5. Implement and run the complete Candidate S runtime.
+6. Run reference-PC R1, including the fixed routes, lifecycle/recovery checks,
+   raw movement/interaction/alignment ledgers, and 20-minute soak.
+7. Only after R1 passes, request one ordinary renderer decision from the user.
 
 ## Permanent process boundary
 
-Do not reintroduce passwords, key pairs, Ed25519, signed receipts, nonce/challenge protocols, trust roots, fingerprints, replay ledgers, cryptographic provenance, Capability Exception approval chains, cascaded context hashes, or multiple approval artifacts. Atlas is a personal playable knowledge base. Performance and quality checks must stay tied to observable product behavior.
-
-## Working-tree note
-
-The unrelated untracked directory `.tmp-atlas-asset-closure-review/` remains outside this documentation scope and must not be included in an Atlas documentation commit.
+Atlas is a personal playable knowledge base. Do not add passwords, key pairs,
+Ed25519, signed receipts, nonce/challenge flows, trust roots, fingerprints,
+replay ledgers, cryptographic provenance, Capability Exception approval
+chains, cascaded context hashes, or multiple approval artifacts. Ordinary file
+hashes, schemas, raw traces, screenshots, tests, and direct human review remain
+appropriate because they verify observable product behavior.
