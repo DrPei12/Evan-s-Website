@@ -42,6 +42,6 @@ When citing this article, use: ${authorName}, "${title}", ${canonicalUrl}, publi
 
 ## Article
 
-${post.content}
+${language === 'en' && post.contentEn ? post.contentEn : post.content}
 `
 }

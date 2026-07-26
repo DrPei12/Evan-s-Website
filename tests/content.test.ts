@@ -13,6 +13,7 @@ import { getTopicPosts, KNOWLEDGE_TOPICS } from '../src/lib/topics.ts'
 
 const rootDir = process.cwd()
 const blogDir = path.join(rootDir, 'content', 'blog')
+const blogEnglishDir = path.join(rootDir, 'content', 'blog-en')
 const projectsDir = path.join(rootDir, 'content', 'projects')
 const projectTranslationsDir = path.join(rootDir, 'content', 'projects-cn')
 
@@ -106,6 +107,39 @@ test('blog frontmatter keeps required publishing fields complete', () => {
       isKnownBlogCategory(data.category),
       `${fileName} uses unknown blog category ${data.category}`
     )
+  }
+})
+
+test('blog English content stays paired and preserves Markdown structure', () => {
+  const sourceFiles = readMarkdownFiles(blogDir)
+  const englishFiles = readMarkdownFiles(blogEnglishDir)
+
+  assert.deepEqual(englishFiles, sourceFiles)
+
+  for (const fileName of sourceFiles) {
+    const source = matter(
+      fs.readFileSync(path.join(blogDir, fileName), 'utf8')
+    ).content
+    const english = fs.readFileSync(path.join(blogEnglishDir, fileName), 'utf8')
+
+    assert.match(english, /^#\s+\S+/u, `${fileName} needs an English title`)
+    assert.doesNotMatch(
+      english,
+      /ZXQPROTECTED\d+ZXQ/u,
+      `${fileName} contains an unresolved translation placeholder`
+    )
+
+    for (const [label, pattern] of [
+      ['code fence', /```/g],
+      ['image', /!\[/g],
+      ['Markdown link', /\]\(/g],
+    ] as const) {
+      assert.equal(
+        (english.match(pattern) ?? []).length,
+        (source.match(pattern) ?? []).length,
+        `${fileName} changed its ${label} count during translation`
+      )
+    }
   }
 })
 

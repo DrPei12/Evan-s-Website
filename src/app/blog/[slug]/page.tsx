@@ -14,7 +14,7 @@ import {
 import BlogCategoryLabel, { BlogTagLabel } from '@/components/BlogCategoryLabel'
 import BlogRelatedPosts from '@/components/BlogRelatedPosts'
 import FableSopInteractive from '@/components/blog/FableSopInteractive'
-import MarkdownContent from '@/components/MarkdownContent'
+import LocalizedBlogMarkdown from '@/components/LocalizedBlogMarkdown'
 import {
   getBlogPost,
   getBlogSlugs,
@@ -73,7 +73,7 @@ export async function generateMetadata({
     alternates: {
       canonical: `/blog/${post.slug}`,
       types: {
-        'text/markdown': `${siteUrl}/blog/${post.slug}.md?lang=zh`,
+        'text/markdown': `${siteUrl}/blog/${post.slug}.md?lang=${language}`,
       },
     },
     openGraph: {
@@ -233,7 +233,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             </div>
           )}
           <a
-            href={`/blog/${post.slug}.md?lang=zh`}
+            href={`/blog/${post.slug}.md?lang=${language}`}
             className="inline-flex items-center gap-2 text-sm font-semibold text-accent-600 underline decoration-accent-200 underline-offset-4 hover:text-accent-700 dark:text-accent-400"
           >
             <FileText size={16} />
@@ -266,7 +266,10 @@ export default async function BlogPostPage({ params }: PageProps) {
             </p>
           </div>
           <div className="rounded-[28px] border border-gray-200 bg-white p-8 shadow-sm dark:border-gray-800 dark:bg-gray-900/80 sm:p-10">
-            <MarkdownContent markdown={post.content} />
+            <LocalizedBlogMarkdown
+              content={post.content}
+              contentEn={post.contentEn}
+            />
           </div>
         </div>
       </section>

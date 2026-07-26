@@ -7,6 +7,7 @@ import { getFileLastModified } from './fileModified.ts';
 import { siteUrl } from './site.ts';
 
 const blogDirectory = path.join(process.cwd(), 'content', 'blog');
+const blogEnglishDirectory = path.join(process.cwd(), 'content', 'blog-en');
 export const DEFAULT_BLOG_COVER_IMAGE = '/images/blog/default-cover.svg';
 
 interface BlogFrontmatter {
@@ -37,6 +38,7 @@ export interface BlogPostSummary {
 
 export interface BlogPost extends BlogPostSummary {
   content: string;
+  contentEn?: string;
 }
 
 function normalizeTags(tags: BlogFrontmatter['tags']): string[] {
@@ -184,14 +186,23 @@ export function getBlogPost(slug: string): BlogPost | null {
   }
 
   const parsed = parseMarkdownFile(filePath);
+  const frontmatter = parsed.data as BlogFrontmatter;
   const content = stripLeadingMarkdownTitle(
     parsed.content.trim(),
-    String((parsed.data as BlogFrontmatter).title || slug)
+    String(frontmatter.title || slug)
   );
+  const englishFilePath = path.join(blogEnglishDirectory, `${slug}.md`);
+  const contentEn = fs.existsSync(englishFilePath)
+    ? stripLeadingMarkdownTitle(
+        fs.readFileSync(englishFilePath, 'utf8').trim(),
+        String(frontmatter.title_en || frontmatter.title || slug)
+      )
+    : undefined;
 
   return {
     ...buildPostSummary(slug, filePath),
     content,
+    contentEn,
   };
 }
 

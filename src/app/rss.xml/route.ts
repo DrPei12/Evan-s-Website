@@ -221,7 +221,10 @@ function renderPostContentHtml(post: BlogPost, language: Language) {
   const summary = `<p><strong>${summaryLabel}</strong>${escapeXml(
     getLocalizedBlogExcerpt(post, language)
   )}</p>`
-  const article = renderMarkdownHtml(post.content, post.url)
+  const article = renderMarkdownHtml(
+    language === 'en' && post.contentEn ? post.contentEn : post.content,
+    post.url
+  )
   const canonical = `<p><a href="${escapeXml(post.url)}">${canonicalLabel}</a></p>`
 
   return `<article>
