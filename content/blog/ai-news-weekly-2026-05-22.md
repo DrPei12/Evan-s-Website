@@ -1,4 +1,4 @@
-﻿---
+---
 title: "最新 AI 科技新闻周报：Google I/O、OpenAI、Anthropic、Nvidia、五角大楼与白宫 AI 政策"
 title_en: "AI Tech News Weekly: Google I/O, OpenAI, Anthropic, Nvidia, Pentagon and White House AI Policy"
 date: "2026-05-22"
@@ -7,6 +7,7 @@ category: "AI观察"
 excerpt: "汇总 2026-05-01 至 2026-05-22 的 AI 科技新闻，覆盖 Google I/O、OpenAI、新加坡 AI Lab、Anthropic 算力与收入报道、Nvidia 财报、美国国防与白宫 AI 政策。"
 excerpt_en: "An AI news folder for May 1-22, 2026, tracking Google I/O, OpenAI, Anthropic, Nvidia, Pentagon AI deals and White House policy moves."
 cover_image: "/images/blog/ai-news-weekly-2026-05-22/cover-labeled.webp"
+cover_image_en: "/images/blog/ai-news-weekly-2026-05-22/cover-labeled-en.webp"
 seoTitle: "最新 AI 科技新闻周报：Google、OpenAI、Anthropic、Nvidia 与美国 AI 政策"
 metaDescription: "汇总 2026 年 5 月上中旬 AI 科技新闻：Google I/O、OpenAI 新加坡实验室、Anthropic 算力、Nvidia 财报与美国 AI 政策。"
 canonicalUrl: "https://evanpayne.space/blog/ai-news-weekly-2026-05-22"

@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Anthropic 的六月前夜：Claude Opus 4.8、动态工作流和近万亿美元估值"
 title_en: "Anthropic on the Eve of June: Claude Opus 4.8, Dynamic Workflows, and a Near-Trillion-Dollar Valuation"
 date: "2026-06-02"
@@ -7,6 +7,7 @@ category: "AI观察"
 excerpt: "汇总 2026 年 5 月至 6 月初 Anthropic 的重大产品更新与商业新闻：Claude Opus 4.8、Claude Code dynamic workflows、effort control、使用额度提升、Project Glasswing、Claude Mythos 预期、H 轮融资和保密 S-1。"
 excerpt_en: "Anthropic's May-to-June updates show a company trying to turn models, Claude Code, compute, financing and safety programs into one AI infrastructure story."
 cover_image: "/images/blog/anthropic-claude-opus-4-8-dynamic-workflows/cover-labeled.webp"
+cover_image_en: "/images/blog/anthropic-claude-opus-4-8-dynamic-workflows/cover-labeled-en.webp"
 seoTitle: "Anthropic 近期重磅更新：Claude Opus 4.8、Claude Code 动态工作流、H 轮融资与 S-1"
 metaDescription: "梳理 Anthropic 最近一个月的产品和商业大事：Claude Opus 4.8、Claude Code dynamic workflows、effort control、使用额度提升、Claude Mythos、Project Glasswing、H 轮融资和保密 S-1。"
 canonicalUrl: "https://evanpayne.space/blog/anthropic-claude-opus-4-8-dynamic-workflows"

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="760" viewBox="0 0 1440 760" role="img" aria-labelledby="title desc">
+  <title id="title">Enterprise enablement and data retention boundaries for Claude Fable 5 in GitHub Copilot</title>
+  <desc id="desc">Infographic showing Claude Fable 5 is not automatically available for enterprises in GitHub Copilot, requires administrator policy, and is accompanied by prompts/outputs retention of up to 30 days.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#101318"/>
+      <stop offset="1" stop-color="#161d2a"/>
+    </linearGradient>
+    <style>
+      .title { fill:#f8f2e7; font:700 48px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .sub { fill:#c7d4e5; font:400 24px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .head { fill:#ffffff; font:700 30px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .body { fill:#dfe8f6; font:400 23px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .small { fill:#afbdd0; font:400 20px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .panel { fill:rgba(255,255,255,0.07); stroke:rgba(255,255,255,0.18); stroke-width:1.5; }
+      .chip { fill:#8fb7ff; }
+      .dark { fill:#101318; font:700 21px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .arrow { stroke:#8fb7ff; stroke-width:5; fill:none; stroke-linecap:round; marker-end:url(#arrowhead); }
+    </style>
+    <marker id="arrowhead" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 z" fill="#8fb7ff"/>
+    </marker>
+  </defs>
+  <rect width="1440" height="760" fill="url(#bg)"/>
+  <rect x="70" y="58" width="1300" height="642" rx="10" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.10)"/>
+  <text class="sub" x="112" y="118">Case 3｜Enterprise users can’t just use the model name as soon as they see it.</text>
+  <text class="title" x="112" y="178">GitHub Copilot: Fable 5 enters the entrance and also enters the governance process</text>
+  <text class="sub" x="112" y="224">For enterprises, model capabilities are only the first level; administrator switches, retention terms, and contract boundaries also determine whether it can go online.</text>
+
+  <rect class="panel" x="112" y="300" width="260" height="196" rx="8"/>
+  <rect class="chip" x="136" y="326" width="116" height="38" rx="8"/>
+  <text class="dark" x="155" y="352">optional entrance</text>
+  <text class="head" x="136" y="410">Copilot model</text>
+  <text class="body" x="136" y="456">Pro+、Max、Business、</text>
+  <text class="body" x="136" y="488">Enterprise gradually becomes visible.</text>
+
+  <rect class="panel" x="430" y="300" width="260" height="196" rx="8"/>
+  <rect class="chip" x="454" y="326" width="116" height="38" rx="8"/>
+  <text class="dark" x="473" y="352">administrator</text>
+  <text class="head" x="454" y="410">policy default off</text>
+  <text class="body" x="454" y="456">Business / Enterprise</text>
+  <text class="body" x="454" y="488">Requires explicit enablement.</text>
+
+  <rect class="panel" x="748" y="300" width="260" height="196" rx="8"/>
+  <rect class="chip" x="772" y="326" width="116" height="38" rx="8"/>
+  <text class="dark" x="791" y="352">data</text>
+  <text class="head" x="772" y="410">Retention for up to 30 days</text>
+  <text class="body" x="772" y="456">prompts / outputs</text>
+  <text class="body" x="772" y="488">for security classifiers.</text>
+
+  <rect class="panel" x="1066" y="300" width="260" height="196" rx="8"/>
+  <rect class="chip" x="1090" y="326" width="116" height="38" rx="8"/>
+  <text class="dark" x="1109" y="352">decision making</text>
+  <text class="head" x="1090" y="410">Compliance first</text>
+  <text class="body" x="1090" y="456">ZDR, audit, contract</text>
+  <text class="body" x="1090" y="488">All need to be re-evaluated.</text>
+
+  <path class="arrow" d="M372 398 L430 398"/>
+  <path class="arrow" d="M690 398 L748 398"/>
+  <path class="arrow" d="M1008 398 L1066 398"/>
+  <rect x="112" y="568" width="1214" height="58" rx="8" fill="rgba(143,183,255,0.13)" stroke="rgba(143,183,255,0.34)"/>
+  <text class="body" x="136" y="604">How to read: The "available" of Fable 5 in Copilot is actually a list of corporate governance conditions, rather than a simple model drop-down option.</text>
+</svg>

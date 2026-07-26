@@ -95,7 +95,7 @@ The cases listed on the official release page are very dense. They can illustrat
 
 ## External reaction: Engineers care about capabilities, media focuses on boundaries
 
-![Four discussion threads from the developer and user community after the release of Claude Fable 5](/images/blog/claude-fable-5-mythos-5/developer-community-reaction-map.svg)
+![Four discussion threads from the developer and user community after the release of Claude Fable 5](/images/blog/claude-fable-5-mythos-5/developer-community-reaction-map-en.svg)
 
 *Figure: This article is based on the discussion structure compiled from Anthropic documentation, independent developer blogs, Hacker News, GitHub Copilot announcements, and media reports. This picture does not assume the role of benchmark. It mainly helps readers to see where the external feedback is concentrated on the product boundaries. *
 
@@ -103,7 +103,7 @@ After the release of Fable 5, the developer and user community did not stay at t
 
 ### Case 1: Simon Willison brought Fable 5 into his project
 
-![Simon Willison uses Claude Fable 5 to do real engineering trial tasks](/images/blog/claude-fable-5-mythos-5/case-simon-engineering-trial.svg)
+![Simon Willison uses Claude Fable 5 to do real engineering trial tasks](/images/blog/claude-fable-5-mythos-5/case-simon-engineering-trial-en.svg)
 
 Simon Willison's [Initial impressions of Claude Fable 5](https://simonwillison.net/2026/Jun/9/claude-fable-5/) is one of the best examples of indie developers worth perusing. It did not stop at the trial level of "I asked a few questions and it felt very strong". Instead, it put Fable 5 into a project it maintains, allowing the model to touch the dirty work in real projects: build chain, package format, tool calling, library interface, and human-machine collaboration process.
 
@@ -115,7 +115,7 @@ This case makes one thing clear: Fable 5’s selling point is its ability to mai
 
 ### Case 2: The HN controversy is not anti-security, but anti-"invisible failure"
 
-![Trust issues regarding implicit safeguards in Hacker News developer discussion](/images/blog/claude-fable-5-mythos-5/case-hn-hidden-safeguard.svg)
+![Trust issues regarding implicit safeguards in Hacker News developer discussion](/images/blog/claude-fable-5-mythos-5/case-hn-hidden-safeguard-en.svg)
 
 The Hacker News discussion offers another perspective. [Claude Fable 5](https://news.ycombinator.com/item?id=48463808) In the main thread, many people are concerned about Claude Code, Claude.ai, price, latency and long-distance task experience; but more pointed discussions appear in [If Claude Fable stops helping you, you'll never know](https://news.ycombinator.com/item?id=48467896). It captures the most uncomfortable aspect of the Fable 5 system: for frontier LLM development-related requests, the model may become weak without prompting the user.
 
@@ -127,7 +127,7 @@ Therefore, the value of HN is not in the dynamic popularity numbers, but in the 
 
 ### Case 3: Fable 5 in GitHub Copilot is a corporate governance case
 
-![Enterprise enablement, admin policy, and data retention boundaries for Claude Fable 5 in GitHub Copilot](/images/blog/claude-fable-5-mythos-5/case-copilot-enterprise-gate.svg)
+![Enterprise enablement, admin policy, and data retention boundaries for Claude Fable 5 in GitHub Copilot](/images/blog/claude-fable-5-mythos-5/case-copilot-enterprise-gate-en.svg)
 
 GitHub connected Fable 5 to Copilot in [Copilot changelog](https://github.blog/changelog/2026-06-09-claude-fable-5-is-generally-available-for-github-copilot/), which looks like a simple distribution news: the model has entered the common tools of developers. But what business users really want to ask after reading this is three things: who can open it, what to do with the data after it is opened, and whether it changes the original compliance assumptions.
 
@@ -139,7 +139,7 @@ This type of case is very practical for readers. If a team is only using it for 
 
 ### Case 4: The strategy callback on June 11 shows that community feedback really changed the product
 
-![Claude Fable 5’s timeline from hidden downtime controversy to visible limit callback on June 11, 2026](/images/blog/claude-fable-5-mythos-5/case-guardrail-walkback.svg)
+![Claude Fable 5’s timeline from hidden downtime controversy to visible limit callback on June 11, 2026](/images/blog/claude-fable-5-mythos-5/case-guardrail-walkback-en.svg)
 
 The false triggering of the safety boundary and the subsequent callback are the most dramatic part of this external feedback. On June 11, 2026, [Business Insider](https://www.businessinsider.com/anthropic-extends-fable-5-safeguards-to-basic-biology-questions-2026-6) reported on the controversy that arose after the Fable 5 security policy was extended to some basic biological issues. The argument is very close to the HN discussion above: the boundaries themselves can be discussed, but if common or basic issues are blocked, users need to know why.
 

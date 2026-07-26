@@ -1,6 +1,7 @@
 import { getBlogPost, getBlogPosts, type BlogPost } from '@/lib/blog'
 import { getLocalizedBlogCategory } from '@/lib/blogCategories'
 import {
+  getLocalizedBlogCoverImage,
   getLocalizedBlogExcerpt,
   getLocalizedBlogTitle,
 } from '@/lib/blogLocalization'
@@ -209,7 +210,7 @@ function renderMarkdownHtml(markdown: string, postUrl: string) {
 
 function renderPostContentHtml(post: BlogPost, language: Language) {
   const title = getLocalizedBlogTitle(post, language)
-  const coverImageUrl = toAbsoluteUrl(post.coverImage)
+  const coverImageUrl = toAbsoluteUrl(getLocalizedBlogCoverImage(post, language))
   const coverImage = coverImageUrl
     ? `<p><img src="${escapeXml(coverImageUrl)}" alt="${escapeXml(title)}" /></p>`
     : ''

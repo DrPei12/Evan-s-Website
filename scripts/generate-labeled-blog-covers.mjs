@@ -33,6 +33,7 @@ function parseArgs(argv) {
   const options = {
     all: false,
     dryRun: false,
+    locale: 'zh',
     slugs: new Set(),
   }
 
@@ -46,6 +47,17 @@ function parseArgs(argv) {
 
     if (arg === '--dry-run') {
       options.dryRun = true
+      continue
+    }
+
+    if (arg === '--locale') {
+      options.locale = argv[index + 1] || 'zh'
+      index += 1
+      continue
+    }
+
+    if (arg.startsWith('--locale=')) {
+      options.locale = arg.slice('--locale='.length) || 'zh'
       continue
     }
 
@@ -155,57 +167,77 @@ function firstSentence(value) {
     .trim()
 }
 
-function splitTitle(title) {
+function splitTitle(title, locale = 'zh') {
   const normalized = String(title || '').replace(/\s+/g, ' ').trim()
   const [first, second] = normalized.split(/[：:——-]/).map((part) => part.trim())
+  const titleLimit = locale === 'en' ? 32 : 16
 
   if (first && second) {
     return {
-      title: first.length <= 16 ? first : first.slice(0, 16),
-      subtitle: second.length <= 22 ? second : `${second.slice(0, 21)}…`,
+      title: first.length <= titleLimit ? first : `${first.slice(0, titleLimit - 1)}…`,
+      subtitle: second.length <= (locale === 'en' ? 34 : 22)
+        ? second
+        : `${second.slice(0, locale === 'en' ? 33 : 21)}…`,
     }
   }
 
-  if (normalized.length <= 16) {
+  if (normalized.length <= titleLimit) {
     return {
       title: normalized,
       subtitle: '',
     }
   }
 
+  const cutAt = normalized.slice(0, titleLimit - 1).lastIndexOf(' ')
+  const titleEnd = cutAt > 10 ? cutAt : titleLimit - 1
   return {
-    title: `${normalized.slice(0, 15)}…`,
-    subtitle: normalized.slice(15, 37),
+    title: `${normalized.slice(0, titleEnd)}…`,
+    subtitle: normalized.slice(titleEnd + 1, locale === 'en' ? 64 : 37),
   }
 }
 
-function labelsFor(post) {
+function labelsFor(post, locale = 'zh') {
   const override = coverOverrides[post.slug]
 
-  if (override) {
+  if (override && locale === 'zh') {
     return override
   }
 
-  const split = splitTitle(post.data.title)
+  const title = locale === 'en' ? post.data.title_en || post.data.title : post.data.title
+  const excerpt = locale === 'en' ? post.data.excerpt_en || post.data.excerpt : post.data.excerpt
+  const split = splitTitle(title, locale)
   const tags = Array.isArray(post.data.tags) ? post.data.tags : []
   const chips = tags
     .map((tag) => String(tag).trim())
     .filter(Boolean)
+    .filter((tag) => locale !== 'en' || !/[\u3400-\u9fff]/.test(tag))
     .slice(0, 3)
 
   return {
     title: split.title,
-    subtitle: firstSentence(post.data.excerpt) || split.subtitle,
+    subtitle: (() => {
+      const sentence = firstSentence(excerpt) || split.subtitle
+      return locale === 'en' && sentence.length > 64
+        ? `${sentence.slice(0, 61).trim()}…`
+        : sentence
+    })(),
     chips,
   }
 }
 
-function coverOverlay({ width, height, title, subtitle, chips, placement = 'bottom' }) {
+function coverCleanup({ width, height }) {
+  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+    <rect x="0" y="650" width="${width}" height="250" fill="#f7ecd7" opacity="0.98"/>
+  </svg>`)
+}
+
+function coverOverlay({ width, height, title, subtitle, chips, locale = 'zh', placement = 'bottom' }) {
   const base = Math.min(width, height)
+  const titleScale = locale === 'en' && title.length > 25 ? 0.075 : locale === 'en' ? 0.095 : 0.105
 
   if (placement === 'left-gradient') {
     const pad = Math.round(base * 0.078)
-    const titleSize = Math.round(base * 0.105)
+    const titleSize = Math.round(base * titleScale)
     const subtitleSize = Math.round(base * 0.043)
     const chipSize = Math.round(base * 0.033)
     const chipHeight = Math.round(base * 0.072)
@@ -266,7 +298,7 @@ function coverOverlay({ width, height, title, subtitle, chips, placement = 'bott
   }
 
   if (placement === 'top') {
-    const titleSize = Math.round(base * 0.105)
+    const titleSize = Math.round(base * titleScale)
     const subtitleSize = Math.round(base * 0.04)
     const titleY = Math.round(base * 0.16)
     const subtitleY = titleY + Math.round(subtitleSize * 1.35)
@@ -291,7 +323,7 @@ function coverOverlay({ width, height, title, subtitle, chips, placement = 'bott
   }
 
   const pad = Math.round(base * 0.08)
-  const titleSize = Math.round(base * 0.105)
+  const titleSize = Math.round(base * titleScale)
   const subtitleSize = Math.round(base * 0.045)
   const chipSize = Math.round(base * 0.034)
   const chipHeight = Math.round(base * 0.074)
@@ -350,8 +382,29 @@ function coverOverlay({ width, height, title, subtitle, chips, placement = 'bott
   </svg>`)
 }
 
-async function generateCover(post, sourceFile, outputFile) {
-  const labels = labelsFor(post)
+async function generateCover(post, sourceFile, outputFile, locale) {
+  const labels = labelsFor(post, locale)
+
+  const composites = []
+
+  if (locale === 'en' && post.slug === 'ai-alchemy-employee-skills') {
+    composites.push({
+      input: coverCleanup({ width: 1600, height: 900 }),
+      left: 0,
+      top: 0,
+    })
+  }
+
+  composites.push({
+    input: coverOverlay({
+      width: 1600,
+      height: 900,
+      locale,
+      ...labels,
+    }),
+    left: 0,
+    top: 0,
+  })
 
   await sharp(sourceFile)
     .rotate()
@@ -362,17 +415,7 @@ async function generateCover(post, sourceFile, outputFile) {
       position: 'center',
       withoutEnlargement: false,
     })
-    .composite([
-      {
-        input: coverOverlay({
-          width: 1600,
-          height: 900,
-          ...labels,
-        }),
-        left: 0,
-        top: 0,
-      },
-    ])
+    .composite(composites)
     .webp({ quality: 88 })
     .toFile(outputFile)
 
@@ -392,7 +435,7 @@ async function main() {
       continue
     }
 
-    if (!options.all && options.slugs.size === 0 && isLabeledCover(post.data.cover_image)) {
+    if (options.locale === 'zh' && !options.all && options.slugs.size === 0 && isLabeledCover(post.data.cover_image)) {
       continue
     }
 
@@ -407,11 +450,17 @@ async function main() {
       continue
     }
 
-    const outputFile = path.join(publicDir, 'images', 'blog', post.slug, 'cover-labeled.webp')
+    const outputFile = path.join(
+      publicDir,
+      'images',
+      'blog',
+      post.slug,
+      options.locale === 'en' ? 'cover-labeled-en.webp' : 'cover-labeled.webp'
+    )
 
     if (!options.dryRun) {
       fs.mkdirSync(path.dirname(outputFile), { recursive: true })
-      const generated = await generateCover(post, sourceFile, outputFile)
+      const generated = await generateCover(post, sourceFile, outputFile, options.locale)
       results.push({
         slug: post.slug,
         source: localPublicUrl(sourceFile),

@@ -7,6 +7,7 @@ category: "Ideas"
 excerpt: "作为一个每天都在给计算机编程的工程师，读到\"我们从出生就被编程为他人工作\"时，我感到一种讽刺的寒意——我擅长给机器写代码，却没发现自己的大脑早就被社会系统写入了死循环脚本。"
 excerpt_en: "As an engineer who programs computers every day, I felt a cold irony when I read that we are programmed from birth to work for others: I can write code for machines, but had missed the loops society wrote into my own mind."
 cover_image: "/images/blog/purpose-profit-dan-koe/cover-labeled.webp"
+cover_image_en: "/images/blog/purpose-profit-dan-koe/cover-labeled-en.webp"
 ---
 
 # 读完Dan Koe的《Purpose & Profit》，我的想法是……

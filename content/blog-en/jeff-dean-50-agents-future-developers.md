@@ -33,7 +33,7 @@ In other words, future developers will be more like the leader of a small team, 
 
 This also means an important change: **Software development will become more and more like managing systems, not just writing systems. **
 
-![Workflow diagram for future developers to manage multi-agent teams](/images/blog/jeff-dean-50-agents-future-developers/architecture-labeled.svg)
+![Workflow diagram for future developers to manage multi-agent teams](/images/blog/jeff-dean-50-agents-future-developers/architecture-labeled-en.svg)
 
 * "50 agents" is more like an organizational method: developers clearly write down the requirements, constraints and acceptance criteria, and then let different agents divide the work to search, implement, test, review and summarize. *
 

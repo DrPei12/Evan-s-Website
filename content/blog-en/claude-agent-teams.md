@@ -59,7 +59,7 @@ What does **Agent Teams** look like?
 
 > **Human version:** Subagents are independent agents you send out to report back after finishing their work. Agent Teams is a temporary project team that you pull together. Team members can cooperate with each other and question each other.
 
-![Comparison of collaboration methods between Agent Teams and Subagents](/images/blog/claude-agent-teams/architecture-labeled.svg)
+![Comparison of collaboration methods between Agent Teams and Subagents](/images/blog/claude-agent-teams/architecture-labeled-en.svg)
 
 *The focus of Agent Teams is not “a few more assistants”, but shared task boards, parallel conversations, direct communication and final convergence; this is different from the subagent model of being sent out once and then reporting back. *
 

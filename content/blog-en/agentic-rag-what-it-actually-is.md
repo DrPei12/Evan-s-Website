@@ -34,13 +34,13 @@ Once the definition is established, let’s look back at the question of “more
 
 In the lightest level, the agent only makes one judgment: is the knowledge at hand sufficient to answer the question? If the answer is already in context, answer it; otherwise, search the knowledge base. Search is equipped with a "switch" here for the first time, but it is only this switch - no rewriting, no multi-steps, no looking back. Qdrant calls this router agent "the simplest agent form".
 
-![Routing architecture: The question first passes through the agent's judgment of "whether the answer is enough". If it is enough, it will answer directly. If it is not enough, it will check the vector library, splice the context and then generate it; there is only one decision-making, no loop. ](/images/blog/agentic-rag-what-it-actually-is/form-router.svg)
+![Routing architecture: The question first passes through the agent's judgment of "whether the answer is enough". If it is enough, it will answer directly. If it is not enough, it will check the vector library, splice the context and then generate it; there is only one decision-making, no loop. ](/images/blog/agentic-rag-what-it-actually-is/form-router-en.svg)
 
 ### Multi-step: split the search into several fixed steps
 
 At the next level, the agent not only decides whether to search, but also makes the search into an assembly line with several links. The five steps given by NVIDIA are typical: first identify what information is needed, generate a query based on it, search the dynamic knowledge base, add the results to the context, and finally give an answer. Compared with routing, there are more actions such as "query rewriting" and "retrieval across multiple sources and multiple modalities", but the pipeline still runs in one direction and never looks back.
 
-![Multi-step architecture: NVIDIA five-step one-way pipeline - identify requirements → generate queries → dynamic retrieval → supplement context → give answers, connected in sequence, without looking back. ](/images/blog/agentic-rag-what-it-actually-is/form-multistep.svg)
+![Multi-step architecture: NVIDIA five-step one-way pipeline - identify requirements → generate queries → dynamic retrieval → supplement context → give answers, connected in sequence, without looking back. ](/images/blog/agentic-rag-what-it-actually-is/form-multistep-en.svg)
 
 ### Self-correcting loop: ask “Is that enough?”
 
@@ -48,7 +48,7 @@ The heaviest level is what most people imagine as "agentic": the agent will not 
 
 Google's latest article makes the core action of this file the most explicit, naming it "Full Context Check": It looks at three things at the same time - the retrieved fragments, the draft written by the model, and what is still missing. The feedback is also very specific, not only saying "not enough", but also specifying "You found the medication and dietary restrictions, but missing the allergic reaction part", and then use this to fill the gap. This is also the form of multi-agent collaboration discussed by the enterprise search company Glean. (Of course, Google makes this explicit, and it also sets rules for its own corporate platform, so let’s discount its position first.)
 
-![Autonomous loop architecture: root agent planning → rewrite query → parallel retrieval (multiple search sub-agents, multiple data sources) → "Is it enough?" Full context check; if it is enough, the answer will be synthesized; if it is not enough, return to the rewrite query with specific feedback and try again. With loopback, multiple agents, and multiple sources. ](/images/blog/agentic-rag-what-it-actually-is/form-autonomous-loop.svg)
+![Autonomous loop architecture: root agent planning → rewrite query → parallel retrieval (multiple search sub-agents, multiple data sources) → "Is it enough?" Full context check; if it is enough, the answer will be synthesized; if it is not enough, return to the rewrite query with specific feedback and try again. With loopback, multiple agents, and multiple sources. ](/images/blog/agentic-rag-what-it-actually-is/form-autonomous-loop-en.svg)
 
 ### A compact comparison
 
@@ -67,7 +67,7 @@ The four companies and four architectures become clear when placed on the same m
 
 After setting the third gear, a hidden line emerges: what truly makes a system worthy of being "agentic" is the same action - that "look back and judge". Even the lightest routing method is based on "do I have enough, do I need to check again?"; the number of detours and how many agents used are secondary. Traditional RAG lacks this step and can answer directly after checking. This judgment of “is it enough?” is the real dividing line between agentic and non-agentic.
 
-![Traditional RAG straight-line process vs. Agentic RAG loop: Traditional RAG is a straight line of "question → search once → generate"; Agentic RAG has an additional judgment of "is it enough?" after retrieval. If it is not enough, rewrite the query and check again, and then generate it if it is enough. ](/images/blog/agentic-rag-what-it-actually-is/agentic-rag-loop.svg)
+![Traditional RAG straight-line process vs. Agentic RAG loop: Traditional RAG is a straight line of "question → search once → generate"; Agentic RAG has an additional judgment of "is it enough?" after retrieval. If it is not enough, rewrite the query and check again, and then generate it if it is enough. ](/images/blog/agentic-rag-what-it-actually-is/agentic-rag-loop-en.svg)
 
 *The difference is only in one action: Traditional RAG answers directly after checking; Agentic RAG looks back and asks "Is it enough?", and then comes back if it is not enough. *
 

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="760" viewBox="0 0 1440 760" role="img" aria-labelledby="title desc">
+  <title id="title">Claude Fable 5 security policy changes from implicit degradation to visible callback</title>
+  <desc id="desc">Infographic showing Claude Fable 5 Within two days of release, external feedback pushed Anthropic to change frontier LLM development restrictions to visible rejections or fallback to Opus 4.8.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#111318"/>
+      <stop offset="1" stop-color="#19182a"/>
+    </linearGradient>
+    <style>
+      .title { fill:#f8f2e7; font:700 48px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .sub { fill:#d2d0ee; font:400 24px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .date { fill:#101318; font:700 22px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .head { fill:#ffffff; font:700 30px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .body { fill:#e4e2f8; font:400 23px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .small { fill:#bbb8d6; font:400 20px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .panel { fill:rgba(255,255,255,0.07); stroke:rgba(255,255,255,0.18); stroke-width:1.5; }
+      .rail { stroke:#b69cff; stroke-width:7; stroke-linecap:round; }
+      .dot { fill:#b69cff; stroke:#f8f2e7; stroke-width:4; }
+    </style>
+  </defs>
+  <rect width="1440" height="760" fill="url(#bg)"/>
+  <rect x="70" y="58" width="1300" height="642" rx="10" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.10)"/>
+  <text class="sub" x="112" y="118">Case 4｜Community feedback drives strategy revision</text>
+  <text class="title" x="112" y="178">Callback two days later: from hidden performance degradation to visible limitations</text>
+  <text class="sub" x="112" y="224">The controversy has truly changed the product form: AI R&D restrictions no longer happen quietly, but must give visible signals to users.</text>
+
+  <line class="rail" x1="176" y1="360" x2="1264" y2="360"/>
+  <circle class="dot" cx="230" cy="360" r="18"/>
+  <circle class="dot" cx="582" cy="360" r="18"/>
+  <circle class="dot" cx="934" cy="360" r="18"/>
+  <circle class="dot" cx="1210" cy="360" r="18"/>
+
+  <rect class="panel" x="112" y="410" width="280" height="178" rx="8"/>
+  <rect x="136" y="434" width="110" height="38" rx="8" fill="#b69cff"/>
+  <text class="date" x="155" y="460">June 9</text>
+  <text class="head" x="136" y="512">Fable 5 released</text>
+  <text class="body" x="136" y="552">System Card Disclosure Hidden</text>
+  <text class="body" x="136" y="584">AI R&D intervention.</text>
+
+  <rect class="panel" x="464" y="410" width="280" height="178" rx="8"/>
+  <rect x="488" y="434" width="110" height="38" rx="8" fill="#b69cff"/>
+  <text class="date" x="507" y="460">June 10</text>
+  <text class="head" x="488" y="512">Developers question</text>
+  <text class="body" x="488" y="552">When the output deteriorates, the user</text>
+  <text class="body" x="488" y="584">There is no way to know why.</text>
+
+  <rect class="panel" x="816" y="410" width="280" height="178" rx="8"/>
+  <rect x="840" y="434" width="110" height="38" rx="8" fill="#b69cff"/>
+  <text class="date" x="859" y="460">June 11</text>
+  <text class="head" x="840" y="512">Admit a poor choice</text>
+  <text class="body" x="840" y="552">Anthropic said it would</text>
+  <text class="body" x="840" y="584">Change to visible limit.</text>
+
+  <rect class="panel" x="1120" y="410" width="208" height="178" rx="8"/>
+  <rect x="1144" y="434" width="110" height="38" rx="8" fill="#b69cff"/>
+  <text class="date" x="1163" y="460">result</text>
+  <text class="head" x="1144" y="512">two signals</text>
+  <text class="body" x="1144" y="552">Explicitly refuse to answer</text>
+  <text class="body" x="1144" y="584">Or roll back to Opus 4.8</text>
+
+  <rect x="112" y="626" width="1216" height="52" rx="8" fill="rgba(182,156,255,0.13)" stroke="rgba(182,156,255,0.34)"/>
+  <text class="body" x="136" y="660">How to read: This case illustrates how community feedback can force cutting-edge model release strategies to shift from "internal security logic" to "user-understandable product signals."</text>
+</svg>

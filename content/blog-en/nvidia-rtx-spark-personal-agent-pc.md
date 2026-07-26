@@ -92,7 +92,7 @@ NVIDIA OpenShell plays the role of runtime. The NVIDIA Build page describes Open
 
 This point must be made clearly: OpenShell and Windows primitives are not proof that "the Agent security problem has been solved", but a necessary prerequisite for the local Agent to be able to enter the main PC. Without execution boundaries, the stronger the local Agent's capabilities, the greater the risk.
 
-![RTX Spark local personal agent PC architecture diagram: User intent enters the Windows and OpenShell policy layers, and then is routed to local models, cloud models, file applications, and authoring development tools. ](/images/blog/nvidia-rtx-spark-personal-agent-pc/local-agent-stack.svg)
+![RTX Spark local personal agent PC architecture diagram: User intent enters the Windows and OpenShell policy layers, and then is routed to local models, cloud models, file applications, and authoring development tools. ](/images/blog/nvidia-rtx-spark-personal-agent-pc/local-agent-stack-en.svg)
 
 ## Why this isn’t a simple continuation of Copilot+ PC
 

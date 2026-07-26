@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">LiDAR causal temporal world model architecture diagram</title>
+  <desc id="desc">The process from observational inputs to causal temporal world models to future predictions and counterfactual security verification.</desc>
+  <defs>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" />
+      <stop offset="1" stop-color="#f8fafc" />
+    </linearGradient>
+    <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.10" />
+    </filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M2 2 L10 6 L2 10 Z" fill="#475569" />
+    </marker>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { fill: #0f172a; font: 700 26px Inter, "Microsoft YaHei", "PingFang SC", sans-serif; }
+      .subtitle { fill: #64748b; font: 500 15px Inter, "Microsoft YaHei", "PingFang SC", sans-serif; }
+      .panel { fill: url(#panel); stroke: #d8e0ea; stroke-width: 1.2; }
+      .panel-title { fill: #0f172a; font: 700 17px Inter, "Microsoft YaHei", "PingFang SC", sans-serif; }
+      .panel-subtitle { fill: #64748b; font: 500 12px Inter, "Microsoft YaHei", "PingFang SC", sans-serif; }
+      .node-title { fill: #0f172a; font: 700 15px Inter, "Microsoft YaHei", "PingFang SC", sans-serif; }
+      .node-meta { fill: #475569; font: 500 12px Inter, "Microsoft YaHei", "PingFang SC", sans-serif; }
+      .chip { fill: #334155; font: 700 11px Inter, "Microsoft YaHei", "PingFang SC", sans-serif; letter-spacing: .02em; }
+      .arrow { fill: none; stroke: #475569; stroke-width: 1.8; marker-end: url(#arrow); }
+      .soft-arrow { fill: none; stroke: #64748b; stroke-width: 1.5; stroke-dasharray: 6 6; marker-end: url(#arrow); }
+      .cyan { fill: #ecfeff; stroke: #0891b2; }
+      .blue { fill: #eff6ff; stroke: #2563eb; }
+      .indigo { fill: #eef2ff; stroke: #4f46e5; }
+      .green { fill: #ecfdf5; stroke: #059669; }
+      .orange { fill: #fff7ed; stroke: #ea580c; }
+      .amber { fill: #fffbeb; stroke: #d97706; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1200" height="520" rx="24" />
+  <g filter="url(#softShadow)">
+    <rect x="24" y="24" width="1152" height="472" rx="24" fill="#ffffff" stroke="#e2e8f0" />
+  </g>
+
+  <text x="60" y="70" class="title">LiDAR causal temporal world model</text>
+  <text x="60" y="98" class="subtitle">Advance "observation of the future" to "understanding the generation mechanism behind future observations"</text>
+
+  <g>
+    <rect x="60" y="130" width="300" height="306" rx="18" class="panel" />
+    <rect x="60" y="130" width="300" height="8" rx="4" fill="#0891b2" />
+    <text x="86" y="168" class="panel-title">Observation and Intervention Input</text>
+    <text x="86" y="190" class="panel-subtitle">History, action, and environment jointly define conditions</text>
+
+    <rect x="86" y="216" width="248" height="58" rx="14" class="cyan" stroke-width="1.6" />
+    <text x="110" y="240" class="node-title">Historical LiDAR sequences</text>
+    <text x="110" y="259" class="node-meta">range image / point cloud / multi-frame evidence</text>
+
+    <rect x="86" y="302" width="248" height="58" rx="14" class="amber" stroke-width="1.6" />
+    <text x="110" y="326" class="node-title">Automobile action</text>
+    <text x="110" y="345" class="node-meta">Speed, steering, trajectory candidates</text>
+
+    <rect x="86" y="374" width="248" height="58" rx="14" class="cyan" stroke-width="1.6" />
+    <text x="110" y="398" class="node-title">Weather / Hardware / Occlusion</text>
+    <text x="110" y="417" class="node-meta">Sensors and environmental disturbances</text>
+  </g>
+
+  <g>
+    <rect x="450" y="130" width="300" height="306" rx="18" class="panel" />
+    <rect x="450" y="130" width="300" height="8" rx="4" fill="#4f46e5" />
+    <text x="476" y="168" class="panel-title">causal temporal world model</text>
+    <text x="476" y="190" class="panel-subtitle">Unpacking world dynamics and observation mechanisms</text>
+
+    <rect x="476" y="216" width="248" height="58" rx="14" class="indigo" stroke-width="1.6" />
+    <text x="500" y="240" class="node-title">world state estimate</text>
+    <text x="500" y="259" class="node-meta">agent, road structure, hidden occupancy</text>
+
+    <rect x="476" y="302" width="248" height="58" rx="14" class="blue" stroke-width="1.6" />
+    <text x="500" y="326" class="node-title">world dynamics</text>
+    <text x="500" y="345" class="node-meta">Movement, interaction, scene flow</text>
+
+    <rect x="476" y="374" width="248" height="58" rx="14" class="indigo" stroke-width="1.6" />
+    <text x="500" y="398" class="node-title">LiDAR observation mechanism</text>
+    <text x="500" y="417" class="node-meta">Visibility, beam, noise and echo</text>
+  </g>
+
+  <g>
+    <rect x="840" y="130" width="300" height="306" rx="18" class="panel" />
+    <rect x="840" y="130" width="300" height="8" rx="4" fill="#059669" />
+    <text x="866" y="168" class="panel-title">Prediction and safety verification</text>
+    <text x="866" y="190" class="panel-subtitle">Output future states and check intervention consistency</text>
+
+    <rect x="866" y="216" width="248" height="58" rx="14" class="green" stroke-width="1.6" />
+    <text x="890" y="240" class="node-title">future occupation / scene flow</text>
+    <text x="890" y="259" class="node-meta">World state prediction</text>
+
+    <rect x="866" y="302" width="248" height="58" rx="14" class="green" stroke-width="1.6" />
+    <text x="890" y="326" class="node-title">Point clouds visible in the future</text>
+    <text x="890" y="345" class="node-meta">Observation distribution and uncertainty</text>
+
+    <rect x="866" y="374" width="248" height="58" rx="14" class="orange" stroke-width="1.8" />
+    <text x="890" y="398" class="node-title">Counterfactual evaluation and safety calibration</text>
+    <text x="890" y="417" class="node-meta">do(action / sensor / weather)</text>
+  </g>
+
+  <path class="arrow" d="M334 245 C384 245 410 245 476 245" />
+  <path class="arrow" d="M724 245 C768 245 810 245 866 245" />
+  <path class="arrow" d="M600 274 C600 286 600 292 600 302" />
+  <path class="arrow" d="M600 274 C600 326 600 338 600 374" />
+  <path class="arrow" d="M724 403 C768 403 810 331 866 331" />
+  <path class="arrow" d="M990 274 C990 312 990 342 990 374" />
+  <path class="arrow" d="M990 360 C990 365 990 369 990 374" />
+
+  <path class="soft-arrow" d="M334 331 C380 331 410 331 476 331" />
+  <path class="soft-arrow" d="M334 403 C386 403 410 403 476 403" />
+  <path class="soft-arrow" d="M334 331 C528 474 738 474 866 403" />
+  <path class="soft-arrow" d="M334 403 C532 486 734 488 866 420" />
+
+  <rect x="378" y="311" width="66" height="24" rx="12" fill="#f8fafc" stroke="#cbd5e1" />
+  <text x="393" y="328" class="chip">intervention</text>
+  <rect x="366" y="383" width="90" height="24" rx="12" fill="#f8fafc" stroke="#cbd5e1" />
+  <text x="381" y="400" class="chip">Conditional perturbation</text>
+  <rect x="604" y="455" width="104" height="24" rx="12" fill="#f8fafc" stroke="#cbd5e1" />
+  <text x="620" y="472" class="chip">counterfactual branch</text>
+</svg>

@@ -21,6 +21,7 @@ import {
   getRelatedBlogPosts,
 } from '@/lib/blog'
 import {
+  getLocalizedBlogCoverImage,
   getLocalizedBlogExcerpt,
   getLocalizedBlogTitle,
 } from '@/lib/blogLocalization'
@@ -62,7 +63,7 @@ export async function generateMetadata({
   }
 
   const language = await getRequestLanguage()
-  const coverImage = toAbsoluteUrl(post.coverImage)
+  const coverImage = toAbsoluteUrl(getLocalizedBlogCoverImage(post, language))
   const title = getLocalizedBlogTitle(post, language)
   const description = getLocalizedBlogExcerpt(post, language)
   const ogImage = `/blog/${post.slug}/opengraph-image?lang=${language}`
@@ -106,6 +107,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   }
 
   const language = await getRequestLanguage()
+  const localizedCoverImage = getLocalizedBlogCoverImage(post, language)
   const relatedPosts = getRelatedBlogPosts(post)
   const blogPostingJsonLd = {
     '@context': 'https://schema.org',
@@ -118,7 +120,7 @@ export default async function BlogPostPage({ params }: PageProps) {
     datePublished: post.date,
     dateModified: post.lastModified,
     url: `${siteUrl}/blog/${post.slug}`,
-    image: toAbsoluteUrl(post.coverImage),
+    image: toAbsoluteUrl(localizedCoverImage),
     mainEntityOfPage: {
       '@type': 'WebPage',
       '@id': `${siteUrl}/blog/${post.slug}`,
@@ -242,11 +244,11 @@ export default async function BlogPostPage({ params }: PageProps) {
         </div>
       </section>
 
-      {post.coverImage && (
+      {localizedCoverImage && (
         <div className="max-w-5xl mx-auto px-4">
           <img
-            src={post.coverImage}
-            alt={post.title}
+            src={localizedCoverImage}
+            alt={getLocalizedBlogTitle(post, language)}
             className="blog-cover-image"
           />
         </div>

@@ -7,6 +7,7 @@ category: "随笔"
 excerpt: "这里会记录我关于 AI、软件工程、产品和个人成长的文章，也会保留一些正在成形的想法。"
 excerpt_en: "A short introduction to the themes I write about here: AI, software engineering, products, personal growth, and ideas still taking shape."
 cover_image: "/images/blog/welcome/cover-labeled.webp"
+cover_image_en: "/images/blog/welcome/cover-labeled-en.webp"
 ---
 
 你好！

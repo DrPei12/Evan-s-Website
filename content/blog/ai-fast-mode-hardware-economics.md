@@ -7,6 +7,7 @@ category: "AI观察"
 excerpt: "从 Reiner Pope 与 Dwarkesh Patel 的黑板访谈出发，拆解 Fast mode 为什么常常是同一个模型、更高硬件优先级、更少 batch 摊薄，而不是模型突然变聪明。"
 excerpt_en: "A hardware-first explanation of why AI fast modes cost disproportionately more: batching, KV cache, HBM bandwidth, and inference scheduling."
 cover_image: "/images/blog/ai-fast-mode-hardware-economics/cover-labeled.webp"
+cover_image_en: "/images/blog/ai-fast-mode-hardware-economics/cover-labeled-en.webp"
 ---
 
 # 为什么“快一点”的 AI 要贵很多

@@ -7,6 +7,7 @@ category: "效率工具"
 excerpt: "我试着用 Agent Teams 把前端、后端和测试拆给三个 AI 成员并行处理。真正有价值的不是“人变少”，而是上下文隔离、角色分工和最后的验证汇总。"
 excerpt_en: "Could three AI assistants handle work that is too much for one person? This post walks through Claude's Agent Teams feature and how it helped me run coding, debugging, and testing work in parallel."
 cover_image: "/images/blog/claude-agent-teams/cover-labeled.webp"
+cover_image_en: "/images/blog/claude-agent-teams/cover-labeled-en.webp"
 ---
 
 # 我用 Agent Teams 同时跑前端、后端和测试：三天任务压到半天

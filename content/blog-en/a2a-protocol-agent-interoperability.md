@@ -12,7 +12,7 @@ A more accurate statement is: **A2A is a protocol layer that allows agents to di
 
 This is not on the same level as MCP. MCP is more like a connection protocol for agents to access tools, files, databases, business APIs, and context resources; A2A is more like a collaboration agreement between agents. In an enterprise-level agent system, the two often appear at the same time: the orchestration agent finds a remote financial agent through A2A, and the financial agent then adjusts the ERP, invoice system and knowledge base through MCP.
 
-![A2A and MCP collaboration layering](/images/blog/a2a-protocol-agent-interoperability/architecture-labeled.svg)
+![A2A and MCP collaboration layering](/images/blog/a2a-protocol-agent-interoperability/architecture-labeled-en.svg)
 
 ## Why A2A will matter in 2026
 

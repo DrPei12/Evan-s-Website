@@ -77,7 +77,7 @@ And "AI alchemy" is the specific way in which the machine first extracts that ty
 
 This is a kind of exploitation that is more subtle, harder to refute, and easier to package as "efficiency improvement."
 
-![How AI alchemy transforms employee experience into a flow chart that can call skills](/images/blog/ai-alchemy-employee-skills/labor-extraction-architecture.svg)
+![How AI alchemy transforms employee experience into a flow chart that can call skills](/images/blog/ai-alchemy-employee-skills/labor-extraction-architecture-en.svg)
 
 *This flowchart breaks down "employee work traces -> ability extraction -> skill encapsulation -> agent invocation -> job boundary changes". What really needs to be managed is not just the final generated files, but the entire process of extraction, authorization, deadline, deletion, auditing and whether to simulate personality. *
 

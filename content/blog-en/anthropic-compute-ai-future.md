@@ -104,7 +104,7 @@ Multi-cloud is not just about “opening more accounts.” Contracts, compliance
 
 So Anthropic’s capabilities go beyond just “training models.” It must become a company that orchestrates computing power.
 
-![Frontier AI Computing Power Flywheel Architecture Diagram](/images/blog/anthropic-compute-ai-future/compute-flywheel-architecture-labeled.svg)
+![Frontier AI Computing Power Flywheel Architecture Diagram](/images/blog/anthropic-compute-ai-future/compute-flywheel-architecture-labeled-en.svg)
 
 *Computational multilateralism is more like a flywheel: electricity, data centers, GPU/TPU/Trainium, cloud platforms, capital and automated R&D reinforce each other and jointly amplify governance complexity. *
 

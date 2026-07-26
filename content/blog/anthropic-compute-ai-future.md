@@ -7,6 +7,7 @@ category: "AI观察"
 excerpt: "从 Anthropic 与 SpaceXAI 的 Colossus 1 算力合作，到 Google、Amazon、Microsoft 与 NVIDIA 的多方绑定，前沿 AI 竞争正在从模型发布会进入基础设施时代。真正的问题不再只是模型有多聪明，而是谁能持续拿到电力、芯片、机房、资本和足够稳的安全治理。"
 excerpt_en: "From Anthropic's SpaceXAI compute deal to its Google, Amazon, Microsoft, and NVIDIA partnerships, frontier AI competition is moving into an infrastructure era. The question is not only how smart the model is, but who can keep securing power, chips, data centers, capital, and credible safety governance."
 cover_image: "/images/blog/anthropic-compute-ai-future/cover-labeled.webp"
+cover_image_en: "/images/blog/anthropic-compute-ai-future/cover-labeled-en.webp"
 ---
 
 # 当 AI 公司开始争抢电力、芯片和时间

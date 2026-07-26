@@ -7,6 +7,7 @@ category: "Ideas"
 excerpt: "拆解 Ouroboros 的运行时、外部记忆、自修改与后台循环机制，并与 OpenClaw 对照，聊聊 2026 年 agent 正在往什么方向演化。"
 excerpt_en: "A breakdown of Ouroboros's runtime, external memory, self-modification, and background loop mechanisms, compared with OpenClaw and the direction agents are taking in 2026."
 cover_image: "/images/blog/ouroboros-self-evolving-agent/cover-labeled.webp"
+cover_image_en: "/images/blog/ouroboros-self-evolving-agent/cover-labeled-en.webp"
 ---
 
 # Ouroboros 拆解：一个会改代码、留记忆、重启自己的 agent 实验

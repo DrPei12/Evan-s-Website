@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Agent Teams: Parallel collaboration on shared task boards</title>
+  <desc id="desc">Agent Teams: Parallel collaboration on shared task boards</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="0.55" stop-color="#eef7f8"/>
+      <stop offset="1" stop-color="#f7f3e8"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.13"/>
+    </filter>
+    <marker id="arrow" markerWidth="16" markerHeight="16" refX="13" refY="8" orient="auto" markerUnits="strokeWidth">
+      <path d="M 2 2 L 14 8 L 2 14 z" fill="#31566b"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <circle cx="1410" cy="120" r="190" fill="#dceef0" opacity="0.52"/>
+  <circle cx="140" cy="790" r="230" fill="#f0dfbd" opacity="0.34"/>
+  <text x="800" y="78" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="42" font-weight="900" fill="#0f172a"><tspan x="800" dy="0">Agent Teams: Parallel collaboration on shared task boards</tspan></text>
+  <text x="800" y="125" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="24" font-weight="600" fill="#557086"><tspan x="800" dy="0">Different from subagents that are distributed one-time, team members can communicate with each other and summarize and accept</tspan></text>
+  <g>
+    <path d="M 340 430 L 430 430" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="293" y="404" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="385" y="440" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="385" dy="0">Ask for a task</tspan></text>
+  </g>
+<g>
+    <path d="M 690 390 L 830 235" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="668" y="286.5" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="760" y="322.5" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="760" dy="0">Register</tspan></text>
+  </g>
+<g>
+    <path d="M 895 235 L 895 295" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    
+  </g>
+<g>
+    <path d="M 1010 235 L 1180 295" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    
+  </g>
+<g>
+    <path d="M 895 235 L 895 505" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    
+  </g>
+<g>
+    <path d="M 1010 235 L 1180 505" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    
+  </g>
+<g>
+    <path d="M 1035 352 L 1090 352" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="970.5" y="326" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="1062.5" y="362" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="1062.5" dy="0">communicate with each other</tspan></text>
+  </g>
+<g>
+    <path d="M 1035 560 L 1090 560" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="970.5" y="534" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="1062.5" y="570" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="1062.5" dy="0">doubt each other</tspan></text>
+  </g>
+<g>
+    <path d="M 895 620 L 795 690" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="753" y="629" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="845" y="665" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="845" dy="0">confluence</tspan></text>
+  </g>
+<g>
+    <path d="M 1210 620 L 960 735" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="993" y="651.5" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="1085" y="687.5" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="1085" dy="0">deliver</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="110" y="365" width="230" height="125" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="110" y="365" width="230" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="225" y="407" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="225" dy="0">user</tspan></text>
+    <text x="225" y="451" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="225" dy="0">Goals/Constraints</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="430" y="360" width="260" height="135" rx="26" fill="#fff8e6" stroke="#244056" stroke-width="3"/>
+    <rect x="430" y="360" width="260" height="12" rx="26" fill="#c8842f" opacity="0.95"/>
+    <text x="560" y="402" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="560" dy="0">Team Lead</tspan></text>
+    <text x="560" y="446" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="560" dy="0">Split/Coordinate</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="735" y="120" width="310" height="115" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="735" y="120" width="310" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="890" y="162" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="890" dy="0">Share task board</tspan></text>
+    <text x="890" y="206" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="890" dy="0">Status/Dependencies</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="795" y="295" width="240" height="115" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="795" y="295" width="240" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="915" y="337" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="915" dy="0">Front-end Agent</tspan></text>
+    <text x="915" y="381" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="915" dy="0">Interface implementation</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="1090" y="295" width="240" height="115" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="1090" y="295" width="240" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="1210" y="337" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="1210" dy="0">Backend Agent</tspan></text>
+    <text x="1210" y="381" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="1210" dy="0">interface data</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="795" y="505" width="240" height="115" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="795" y="505" width="240" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="915" y="547" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="915" dy="0">Test Agent</tspan></text>
+    <text x="915" y="591" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="915" dy="0">Verification defects</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="1090" y="505" width="240" height="115" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="1090" y="505" width="240" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="1210" y="547" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="1210" dy="0">Research Agent</tspan></text>
+    <text x="1210" y="591" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="1210" dy="0">data plan</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="625" y="690" width="335" height="120" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="625" y="690" width="335" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="792.5" y="732" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="792.5" dy="0">Summary acceptance</tspan></text>
+    <text x="792.5" y="776" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="792.5" dy="0">Reports / PR / Delivery</tspan></text>
+  </g>
+</svg>

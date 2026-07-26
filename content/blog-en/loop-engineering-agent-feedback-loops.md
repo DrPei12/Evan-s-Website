@@ -85,7 +85,7 @@ When many people understand Agent for the first time, they will focus on "whethe
 
 This picture is the mental model I prefer to use.
 
-![Loop Engineering control loop diagram](/images/blog/loop-engineering-agent-feedback-loops/loop-control-plane.svg)
+![Loop Engineering control loop diagram](/images/blog/loop-engineering-agent-feedback-loops/loop-control-plane-en.svg)
 
 *A mature Agent loop is not about "trying again", but the trigger, target, context, action, observation, verification, status and stop conditions jointly determine the next round. *
 

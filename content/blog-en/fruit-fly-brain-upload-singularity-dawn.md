@@ -82,7 +82,7 @@ Eon Systems’ latest breakthrough is to combine computational models with virtu
 
 The genius of this system is that the behavior is not pre-programmed but "emerges" from the brain model. When the virtual fruit fly's legs come into contact with sugar, taste receptor neurons are activated, the signal is transmitted to the brain, the brain calculates the movement instructions, and the body responds - the entire process is consistent with the neural pathways of the real fruit fly.
 
-![Flowchart of Drosophila whole-brain simulation from connectome to embodied behavior](/images/blog/fruit-fly-brain-upload-singularity-dawn/architecture-labeled.svg)
+![Flowchart of Drosophila whole-brain simulation from connectome to embodied behavior](/images/blog/fruit-fly-brain-upload-singularity-dawn/architecture-labeled-en.svg)
 
 *This technology chain is not as simple as "copying consciousness", but gradually building up from connectome, neuron dynamics, sensory input, virtual body to behavioral closed loop. *
 

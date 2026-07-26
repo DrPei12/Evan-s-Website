@@ -8,7 +8,7 @@ Reiner Pope and Dwarkesh Patel's blackboard interview gave a good low-dimensiona
 
 Let me give the conclusion in one sentence: **Fast mode usually does not make the model suddenly smarter, nor does it make the autoregressive generation completely parallel, but allows your requests to occupy a more expensive hardware scheduling position. **
 
-![LLM inference cost structure chart](/images/blog/ai-fast-mode-hardware-economics/inference-economics-architecture.svg)
+![LLM inference cost structure chart](/images/blog/ai-fast-mode-hardware-economics/inference-economics-architecture-en.svg)
 
 *A large model request usually goes through two stages: prefill and decode. The cost difference in Fast mode mainly comes from the reallocation of decode, batch, KV cache and hardware priority. *
 

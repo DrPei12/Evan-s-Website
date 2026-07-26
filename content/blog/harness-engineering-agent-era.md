@@ -7,6 +7,7 @@ category: "AI观察"
 excerpt: "当大家还在讨论 prompt 和 context 时，真正把 Agent 推向生产的关键已经转向另一层：状态、工具、护栏、评估、可观测性与长期运行机制。Harness Engineering 正在成为 2026 年最重要的 AI 工程主题之一。"
 excerpt_en: "As everyone keeps debating prompt and context, the real key to production agents has moved to another layer: state, tools, guardrails, evaluation, observability, and long-running mechanisms."
 cover_image: "/images/blog/harness-engineering-agent-era/cover-labeled.webp"
+cover_image_en: "/images/blog/harness-engineering-agent-era/cover-labeled-en.webp"
 ---
 
 # Harness Engineering：为什么 2026 年决定 Agent 上限的，不再是 Prompt，而是运行环境

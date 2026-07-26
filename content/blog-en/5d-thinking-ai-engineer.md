@@ -83,7 +83,7 @@ Dan Koe quoted Ken Wilber's AQAL theory, which divides thinking into 5 levels:
         └─────────────────────────────────────┘
 ```
 
-![5D Thinking Framework and AI Engineer Cognitive Hierarchy Diagram](/images/blog/5d-thinking-ai-engineer/architecture-labeled.svg)
+![5D Thinking Framework and AI Engineer Cognitive Hierarchy Diagram](/images/blog/5d-thinking-ai-engineer/architecture-labeled-en.svg)
 
 *This picture puts five-layer cognition, cross-dimensional perspective switching and system feedback in engineering decision-making in the same framework to avoid understanding 5D thinking as just abstract chicken soup. *
 

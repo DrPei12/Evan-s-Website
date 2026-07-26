@@ -7,6 +7,7 @@ category: "ideas"
 excerpt: "LiDAR 世界模型的下一步，不只是补全缺失点云，而是把时序预测、因果干预、传感器物理和反事实评测连接起来，让自动驾驶与机器人系统真正理解未来观测背后的生成机制。"
 excerpt_en: "The next step for LiDAR world models is not just completing missing point clouds. It is connecting temporal prediction, causal intervention, sensor physics, and counterfactual evaluation so autonomous systems can understand how future observations are generated."
 cover_image: "/images/blog/lidar-causal-world-model/cover-labeled.webp"
+cover_image_en: "/images/blog/lidar-causal-world-model/cover-labeled-en.webp"
 ---
 
 # LiDAR 世界模型的下一步：时序、因果与可干预预测

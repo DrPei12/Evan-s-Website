@@ -8,7 +8,7 @@ In the world of AI assistant development, there is a frustrating situation: the 
 
 This article will share a real case I encountered: the AI ​​response is not visible at all in OpenClaw WebUI, but the backend log shows that the execution was successful. I will record in detail the troubleshooting process, the root cause of the problem, and the systematic solutions extracted from it.
 
-![OpenClaw WebUI no-reply problem troubleshooting architecture diagram](/images/blog/openclow-webui-troubleshooting/architecture-labeled.svg)
+![OpenClaw WebUI no-reply problem troubleshooting architecture diagram](/images/blog/openclow-webui-troubleshooting/architecture-labeled-en.svg)
 
 *For this type of "backend successful, frontend blank" failure, it is usually necessary to put the WebUI, gateway, session status, agent loop, tool call and streaming return path in one picture. *
 

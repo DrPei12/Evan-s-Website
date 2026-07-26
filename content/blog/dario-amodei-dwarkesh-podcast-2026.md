@@ -7,6 +7,7 @@ category: "科技洞察"
 excerpt: "我把 Dario Amodei 这场访谈当成一张 Anthropic 视角的约束地图：扩展定律还在推进，但验证、扩散、算力、治理和组织吸收速度都在决定 AGI 会怎样落地。"
 excerpt_en: "A close read of Anthropic CEO Dario Amodei's AGI roadmap: scaling laws, the countdown to AGI, data-center genius nations, economic diffusion, governance, and US-China competition."
 cover_image: "/images/blog/dario-amodei-dwarkesh-podcast-2026/cover-labeled.webp"
+cover_image_en: "/images/blog/dario-amodei-dwarkesh-podcast-2026/cover-labeled-en.webp"
 ---
 
 > 2026年2月13日 | Dwarkesh Podcast

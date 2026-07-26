@@ -25,7 +25,7 @@ Therefore, this article will not be a sentence-by-sentence review. I only grab a
 - The endgame of AI is not just a tool to improve efficiency, but a digital workforce that can create value in the long term.
 - In the era of sovereign AI, the truly scarce asset is no longer just answers, but the ability to define problems and organize knowledge
 
-![Enterprise AI factory and intent-driven workflow architecture diagram](/images/blog/cisco-ai-summit-2026/architecture-labeled.svg)
+![Enterprise AI factory and intent-driven workflow architecture diagram](/images/blog/cisco-ai-summit-2026/architecture-labeled-en.svg)
 
 *From explicit programming to intent-driven, the key to enterprise AI is not just the model, but the running closed loop composed of reasoning, tool invocation, business systems, networks, and feedback evaluation. *
 

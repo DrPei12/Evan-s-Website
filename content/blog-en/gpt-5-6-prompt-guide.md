@@ -25,7 +25,7 @@ If I compressed this official guide into a version that ordinary people could us
 3. On what basis should AI judge?
 4. How is it done?
 
-![A collaborative closed loop of a good prompt: from results, boundaries, evidence and tools to completion standards](/images/blog/gpt-5-6-prompt-guide/prompt-collaboration-loop.svg)
+![A collaborative closed loop of a good prompt: from results, boundaries, evidence and tools to completion standards](/images/blog/gpt-5-6-prompt-guide/prompt-collaboration-loop-en.svg)
 
 *The fourth step does not need to be written as a long template every time; only the content that will change the behavior of the model is worth keeping. *
 

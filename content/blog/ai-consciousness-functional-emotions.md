@@ -7,6 +7,7 @@ category: "AI观察"
 excerpt: "当前大模型越来越会表现情绪、主动性和自我叙事，但这不等于它已经拥有主观体验。真正困难的问题不是 AI 会不会说“我有意识”，而是它是否具备身体、稳态、记忆、价值和世界反馈共同构成的主体性条件。"
 excerpt_en: "Modern language models increasingly display emotion-like behavior, agency, and self-narrative. That does not mean they have subjective experience. The harder question is whether future AI systems will cross the threshold of embodied, self-maintaining subjectivity."
 cover_image: "/images/blog/ai-consciousness-functional-emotions/cover-labeled.webp"
+cover_image_en: "/images/blog/ai-consciousness-functional-emotions/cover-labeled-en.webp"
 ---
 
 # AI 与意识：从功能性情感到主体性阈值

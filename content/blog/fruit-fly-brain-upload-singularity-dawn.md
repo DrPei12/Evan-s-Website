@@ -7,6 +7,7 @@ category: "AI观察"
 excerpt: "从果蝇连接组、具身化模拟到全脑仿真，这篇文章拆解 Eon Systems 的技术进展，并谨慎讨论它对智能体、仿真和生命理解的影响。"
 excerpt_en: "From fruit fly connectomes to embodied simulation and whole-brain emulation, this essay breaks down Eon Systems' breakthrough and what it could mean for individuals and companies."
 cover_image: "/images/blog/fruit-fly-brain-upload-singularity-dawn/cover-labeled.webp"
+cover_image_en: "/images/blog/fruit-fly-brain-upload-singularity-dawn/cover-labeled-en.webp"
 ---
 
 # 果蝇大脑仿真：我还不敢把它叫奇点

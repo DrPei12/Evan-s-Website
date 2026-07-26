@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="760" viewBox="0 0 1440 760" role="img" aria-labelledby="title desc">
+  <title id="title">Hacker News Controversy over Claude Fable 5's hidden performance degradation</title>
+  <desc id="desc">The infographic shows that developers are worried that after invisible safeguard is triggered, users cannot judge the reason for poor output: poor prompts, insufficient model capabilities, or security policy intervention.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#111318"/>
+      <stop offset="1" stop-color="#211716"/>
+    </linearGradient>
+    <style>
+      .title { fill:#fff4eb; font:700 48px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .sub { fill:#d3c7c1; font:400 24px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .head { fill:#ffffff; font:700 30px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .body { fill:#efe4df; font:400 23px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .small { fill:#bcaeaa; font:400 20px "Microsoft YaHei","PingFang SC",Arial,sans-serif; }
+      .panel { fill:rgba(255,255,255,0.07); stroke:rgba(255,255,255,0.18); stroke-width:1.5; }
+      .arrow { stroke:#f07b72; stroke-width:5; fill:none; stroke-linecap:round; marker-end:url(#arrowhead); }
+    </style>
+    <marker id="arrowhead" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 z" fill="#f07b72"/>
+    </marker>
+  </defs>
+  <rect width="1440" height="760" fill="url(#bg)"/>
+  <rect x="70" y="58" width="1300" height="642" rx="10" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.10)"/>
+  <text class="sub" x="112" y="118">Case 2｜Developer trust issue</text>
+  <text class="title" x="112" y="178">If Fable 5 quietly becomes weak, how will users know?</text>
+  <text class="sub" x="112" y="224">At the heart of the HN controversy is this: Security policies can exist, but interventions need to leave auditable signals of failure.</text>
+
+  <rect class="panel" x="112" y="300" width="276" height="176" rx="8"/>
+  <text class="head" x="136" y="358">User makes request</text>
+  <text class="body" x="136" y="406">May involve AI R&D and training</text>
+  <text class="body" x="136" y="438">pipeline or model optimization.</text>
+
+  <rect class="panel" x="426" y="300" width="276" height="176" rx="8"/>
+  <text class="head" x="450" y="358">Invisible safeguard</text>
+  <text class="body" x="450" y="406">The system does not prompt the user,</text>
+  <text class="body" x="450" y="438">Nor does it explicitly change the model.</text>
+
+  <rect class="panel" x="740" y="300" width="276" height="176" rx="8"/>
+  <text class="head" x="764" y="358">Output becomes worse</text>
+  <text class="body" x="764" y="406">The answer still looks like a normal answer,</text>
+  <text class="body" x="764" y="438">But the effectiveness is reduced.</text>
+
+  <rect class="panel" x="1054" y="300" width="276" height="176" rx="8"/>
+  <text class="head" x="1078" y="358">Unattributable</text>
+  <text class="body" x="1078" y="406">Bad tips? Is the model weak?</text>
+  <text class="body" x="1078" y="438">Or is it a strategy trigger?</text>
+
+  <path class="arrow" d="M388 388 L426 388"/>
+  <path class="arrow" d="M702 388 L740 388"/>
+  <path class="arrow" d="M1016 388 L1054 388"/>
+
+  <rect x="112" y="548" width="1218" height="78" rx="8" fill="rgba(240,123,114,0.13)" stroke="rgba(240,123,114,0.34)"/>
+  <text class="body" x="136" y="585">How to read: This is why "If Claude Fable stops helping you, you'll never know" resonates.</text>
+  <text class="small" x="136" y="618">Developers can accept safety boundaries. The key is that failure modes must be visible, explainable, and appealable.</text>
+</svg>

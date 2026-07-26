@@ -24,7 +24,7 @@ This sentence is literally true for the person who wrote agent. When I adjust an
 
 He quoted a trick from Karpathy's recipe for training neural networks, which I have used repeatedly myself: **Overfit on a batch first, and then train at scale. ** Within thirty seconds, half of the bugs were exposed on the spot. The original words are overfit a single batch before training at scale, shrink everything until it's cheap, get it right, then spend the compute - shrink everything until it's cheap, get it right, then spend the compute. I translated it into my own version - for any change, run the smallest, one-time version first to confirm that the link is connected and the behavior is correct before spending real computing power and time. I have to go through `npm test`, `npm run lint`, and `npm run build` every time before posting an article on this website. The essence is the same thing: to expose the discovery of "Where did I go wrong" as early as possible and as cheaply as possible, instead of only finding out after it is deployed online.
 
-![Schematic diagram of a tight feedback loop: an idea → minimum one-time version → expose errors → update knowledge → return to the next idea, and mark the step of Karpathy’s “overfitting on a batch first”. ](/images/blog/how-to-be-a-good-researcher-vivek-nair/tight-feedback-loop.svg)
+![Schematic diagram of a tight feedback loop: an idea → minimum one-time version → expose errors → update knowledge → return to the next idea, and mark the step of Karpathy’s “overfitting on a batch first”. ](/images/blog/how-to-be-a-good-researcher-vivek-nair/tight-feedback-loop-en.svg)
 
 *Tight feedback loop: Expose "Where did I go wrong" as early and as cheaply as possible. *
 

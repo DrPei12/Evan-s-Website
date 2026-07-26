@@ -43,7 +43,7 @@ The cost of these two steps is very low, and there is no need to straighten out 
 
 The "connection" hasn't happened yet. The real connection happens the moment you ask.
 
-![The three-step logic of SAG query: identify the key tags from the question to find the first batch of relevant events (seeds), follow the new tags led by the events to find the next event, and then sort this small batch of candidates to select the paragraphs that should be handed over to AI. ](/images/blog/sag-sql-rag-multi-hop-explained/sag-query-flow.svg)
+![The three-step logic of SAG query: identify the key tags from the question to find the first batch of relevant events (seeds), follow the new tags led by the events to find the next event, and then sort this small batch of candidates to select the paragraphs that should be handed over to AI. ](/images/blog/sag-sql-rag-multi-hop-explained/sag-query-flow-en.svg)
 
 *At the moment when the question is asked, SAG relays according to the tag: first recognize the tag to find the seed event, then follow the new tag relay one step (more jumps if necessary), and finally sort and select the paragraphs that should be handed over to the AI ​​- this relationship is temporarily spelled out and discarded after use. *
 

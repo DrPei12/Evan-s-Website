@@ -15,6 +15,15 @@ export function getLocalizedBlogExcerpt(
   return language === 'en' && post.excerptEn ? post.excerptEn : post.excerpt
 }
 
+export function getLocalizedBlogCoverImage(
+  post: Pick<BlogPostSummary, 'coverImage' | 'coverImageEn'>,
+  language: Language
+) {
+  return language === 'en' && post.coverImageEn
+    ? post.coverImageEn
+    : post.coverImage
+}
+
 export function getLocalizedReadingTime(minutes: number, language: Language) {
   return language === 'zh'
     ? `约 ${minutes} 分钟阅读`

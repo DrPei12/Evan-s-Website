@@ -64,7 +64,7 @@ A strong model doesn't necessarily require you to tell it to "write an outline f
 
 The new position of SOP is not to walk for the model, but to define what arrival means.
 
-![Moving the lever position of SOP upward: from step control to judgment system](/images/blog/ai-sop-skills-after-fable5/sop-leverage-map.svg)
+![Moving the lever position of SOP upward: from step control to judgment system](/images/blog/ai-sop-skills-after-fable5/sop-leverage-map-en.svg)
 
 ## The value of Skill is not to eliminate thinking, but to externalize judgment.
 
@@ -148,7 +148,7 @@ Blogs are geared toward readers and your future selves. prompt is oriented towar
 
 From this perspective, Prompt Engineering is not about learning how to manipulate the model, but about learning how to verbalize judgments.
 
-![Writing blogs and writing prompts are both externalizing implicit judgments into reusable language](/images/blog/ai-sop-skills-after-fable5/writing-prompt-loop.svg)
+![Writing blogs and writing prompts are both externalizing implicit judgments into reusable language](/images/blog/ai-sop-skills-after-fable5/writing-prompt-loop-en.svg)
 
 ## What should be written in future SOPs?
 

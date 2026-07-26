@@ -74,6 +74,10 @@ function readCurrentBlogSummaries() {
         typeof data.cover_image === 'string'
           ? data.cover_image
           : '/images/blog/default-cover.svg',
+      coverImageEn:
+        typeof data.cover_image_en === 'string'
+          ? data.cover_image_en
+          : undefined,
       readingTimeMinutes: 1,
       url: `https://evanpayne.space/blog/${slug}`,
     }
@@ -154,12 +158,29 @@ test('content image references point at existing public assets', () => {
         assertLocalImageExists(data.cover_image, fileName)
       }
 
+      if (typeof data.cover_image_en === 'string') {
+        assertLocalImageExists(data.cover_image_en, fileName)
+      }
+
       for (const match of content.matchAll(/!\[[^\]]*]\(([^)]+)\)/g)) {
         const imagePath = match[1].trim()
 
         if (!/^https?:\/\//i.test(imagePath)) {
           assertLocalImageExists(imagePath, fileName)
         }
+      }
+    }
+  }
+
+  for (const fileName of readMarkdownFiles(blogEnglishDir)) {
+    const filePath = path.join(blogEnglishDir, fileName)
+    const raw = fs.readFileSync(filePath, 'utf8')
+
+    for (const match of raw.matchAll(/!\[[^\]]*]\(([^)]+)\)/g)) {
+      const imagePath = match[1].trim()
+
+      if (!/^https?:\/\//i.test(imagePath)) {
+        assertLocalImageExists(imagePath, `blog-en/${fileName}`)
       }
     }
   }

@@ -7,6 +7,7 @@ category: "AI观察"
 excerpt: "从 Jeff Dean 最近的访谈里，能看到 AI 编程、统一模型、低延迟系统和个性化 agent 正在汇成一条清晰主线：未来开发者管理的，可能不是代码库，而是一整个智能体团队。"
 excerpt_en: "Jeff Dean's recent interview points to a clear convergence in AI programming, unified models, low-latency systems, and personalized agents: future developers may manage agent teams rather than codebases."
 cover_image: "/images/blog/jeff-dean-50-agents-future-developers/cover-labeled.webp"
+cover_image_en: "/images/blog/jeff-dean-50-agents-future-developers/cover-labeled-en.webp"
 ---
 
 # Jeff Dean 最新访谈：未来开发者人均 50 个智能体

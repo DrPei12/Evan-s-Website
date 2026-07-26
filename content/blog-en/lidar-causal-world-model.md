@@ -53,7 +53,7 @@ Third, how actions change future observations. Self-driving vehicles are not fix
 
 This is what this article calls "causal time series prediction": it does not attach the concept of causality to the point cloud completion task, but advances the LiDAR prediction task from "observing the future" to "understanding the generation mechanism behind future observations."
 
-![LiDAR causal sequential world model architecture diagram](/images/blog/lidar-causal-world-model/causal-lidar-world-model-architecture-labeled.svg)
+![LiDAR causal sequential world model architecture diagram](/images/blog/lidar-causal-world-model/causal-lidar-world-model-architecture-labeled-en.svg)
 
 *A more useful LiDAR world model requires separate modeling of observational inputs, intervening variables, world dynamics, sensor observation mechanisms, and counterfactual safety verification. *
 

@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
+  <title id="title">Three-step logic in SAG query</title>
+  <desc id="desc">The schematic diagram is divided into three steps: the first step is to identify the key tags in the question and find the first batch of related events as seeds; the second step is to follow the new tag relay led by the event to find the related events, with one jump by default and multiple jumps if necessary; the third step is to sort this small batch of candidates and select the paragraphs that should be handed over to AI.</desc>
+  <defs>
+    <style><![CDATA[
+      .bg { fill: #f8fafc; }
+      .band { fill: url(#band); }
+      .title { font: 900 30px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 600 15px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #64748b; }
+      .col-head { font: 900 21px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #0f172a; }
+      .col-sub { font: 600 13px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #64748b; }
+      .step-num { font: 900 16px "Microsoft YaHei", Arial, sans-serif; fill: #ffffff; }
+      .node-title { font: 800 16px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #0f172a; }
+      .node-text { font: 600 13px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #475569; }
+      .tag-text { font: 800 14px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #1d4ed8; }
+      .tag-text-teal { font: 800 14px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #0f766e; }
+      .event-text { font: 700 13px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #334155; }
+      .pick-text { font: 800 14px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #b45309; }
+      .note { font: 600 13px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #64748b; }
+      .foot { font: 700 14px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #475569; }
+
+      /* base state: everything fully visible. animation only enhances. */
+      .flow { fill: none; stroke-linecap: round; stroke-width: 3.4; pathLength: 1; stroke-dasharray: 1; stroke-dashoffset: 0; opacity: 1; }
+      .relay { stroke-dasharray: 6 6; }
+
+      /* base state explicit & always visible; animation only re-reveals */
+      .pop { opacity: 1; animation: pop 0.5s ease-out both; }
+      .pop-1 { animation-delay: 0.10s; }
+      .pop-2 { animation-delay: 0.30s; }
+      .pop-3 { animation-delay: 0.50s; }
+      .pop-4 { animation-delay: 0.70s; }
+      .pop-5 { animation-delay: 0.90s; }
+      .pop-6 { animation-delay: 1.10s; }
+      .pop-7 { animation-delay: 1.30s; }
+      .pop-8 { animation-delay: 1.50s; }
+
+      .redraw { animation: redraw 0.7s ease-out forwards; }
+      .rd-1 { animation-delay: 0.45s; }
+      .rd-2 { animation-delay: 1.05s; }
+      .rd-3 { animation-delay: 1.65s; }
+
+      .glow { animation: glow 2.4s ease-in-out 2.0s infinite; }
+
+      /* opacity stays 1 throughout so content is never hidden by a non-running animation */
+      @keyframes pop {
+        0% { transform: translateY(9px) scale(0.985); }
+        100% { transform: translateY(0) scale(1); }
+      }
+      @keyframes redraw {
+        0% { stroke-dashoffset: 1; }
+        100% { stroke-dashoffset: 0; }
+      }
+      @keyframes glow {
+        0%, 100% { filter: none; }
+        50% { filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.55)); }
+      }
+      .pop, .redraw { transform-box: fill-box; transform-origin: center; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .pop, .redraw, .glow { animation: none !important; opacity: 1 !important; transform: none !important; }
+        .flow { stroke-dashoffset: 0 !important; opacity: 1 !important; animation: none !important; }
+      }
+    ]]></style>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#dbeafe"/>
+      <stop offset="0.5" stop-color="#ccfbf1"/>
+      <stop offset="1" stop-color="#ffedd5"/>
+    </linearGradient>
+    <marker id="aBlue" markerWidth="11" markerHeight="11" refX="8.5" refY="5.5" orient="auto">
+      <path d="M 1 1 L 10 5.5 L 1 10 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="aTeal" markerWidth="11" markerHeight="11" refX="8.5" refY="5.5" orient="auto">
+      <path d="M 1 1 L 10 5.5 L 1 10 Z" fill="#0d9488"/>
+    </marker>
+    <marker id="aAmber" markerWidth="11" markerHeight="11" refX="8.5" refY="5.5" orient="auto">
+      <path d="M 1 1 L 10 5.5 L 1 10 Z" fill="#f59e0b"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="960" height="600"/>
+  <rect class="band" x="24" y="20" width="912" height="80" rx="22" opacity="0.92"/>
+  <text class="title" x="52" y="58">The moment you ask: SAG’s three-step “relay by tag”</text>
+  <text class="subtitle" x="54" y="84">Instead of building a big picture in advance, just temporarily connect the few clues needed for this trip.</text>
+
+  <!-- ===== Step 1 : seed ===== -->
+  <g class="pop pop-1">
+    <rect x="40" y="128" width="276" height="430" rx="22" fill="#ffffff" stroke="#bfdbfe" stroke-width="2"/>
+    <circle cx="74" cy="162" r="16" fill="#2563eb"/>
+    <text class="step-num" x="74" y="167" text-anchor="middle">1</text>
+    <text class="col-head" x="100" y="159">find starting point</text>
+    <text class="col-sub" x="100" y="178">Recognize labels from questions and capture the first batch of events</text>
+  </g>
+
+  <!-- question -->
+  <g class="pop pop-2">
+    <rect x="64" y="200" width="228" height="56" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.8" filter="url(#shadow)"/>
+    <text class="node-title" x="82" y="224">your question</text>
+    <text class="node-text" x="82" y="244">Who was company B later acquired by?</text>
+  </g>
+
+  <!-- recognized tags -->
+  <g class="pop pop-3">
+    <text class="note" x="78" y="288">Recognize key tags</text>
+    <rect x="78" y="298" width="86" height="34" rx="17" fill="#dbeafe" stroke="#60a5fa" stroke-width="1.6"/>
+    <text class="tag-text" x="121" y="320" text-anchor="middle">Company B</text>
+    <rect x="176" y="298" width="100" height="34" rx="17" fill="#dbeafe" stroke="#60a5fa" stroke-width="1.6"/>
+    <text class="tag-text" x="226" y="320" text-anchor="middle">Acquisition/Time</text>
+  </g>
+
+  <!-- seed events -->
+  <g class="pop pop-4">
+    <text class="note" x="78" y="372">Retrieve labeled events (seeds)</text>
+    <rect x="64" y="384" width="228" height="50" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+    <text class="event-text" x="80" y="404">Incident #12</text>
+    <text class="event-text" x="80" y="423">"Company B is acquired by Company C"</text>
+    <rect x="64" y="444" width="228" height="50" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+    <text class="event-text" x="80" y="464">Incident #28</text>
+    <text class="event-text" x="80" y="483">"Company B releases product X"</text>
+  </g>
+
+  <text class="note" x="178" y="528" text-anchor="middle">first stop</text>
+
+  <!-- ===== Step 2 : relay ===== -->
+  <g class="pop pop-3">
+    <rect x="342" y="128" width="276" height="430" rx="22" fill="#ffffff" stroke="#99f6e4" stroke-width="2"/>
+    <circle cx="376" cy="162" r="16" fill="#0d9488"/>
+    <text class="step-num" x="376" y="167" text-anchor="middle">2</text>
+    <text class="col-head" x="402" y="159">Follow the label relay</text>
+    <text class="col-sub" x="402" y="178">Use the new tags drawn by the event to make another round</text>
+  </g>
+
+  <!-- new tag pulled from seed event -->
+  <g class="pop pop-5">
+    <text class="note" x="380" y="220">Seed events lead to new tags</text>
+    <rect x="380" y="230" width="100" height="34" rx="17" fill="#ccfbf1" stroke="#2dd4bf" stroke-width="1.6"/>
+    <text class="tag-text-teal" x="430" y="252" text-anchor="middle">Acquirer C</text>
+    <rect x="492" y="230" width="100" height="34" rx="17" fill="#ccfbf1" stroke="#2dd4bf" stroke-width="1.6"/>
+    <text class="tag-text-teal" x="542" y="252" text-anchor="middle">Item Y</text>
+  </g>
+
+  <!-- next-hop events -->
+  <g class="pop pop-6">
+    <text class="note" x="380" y="300">Then find out the related events of the next stop</text>
+    <rect x="366" y="312" width="228" height="50" rx="12" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.6"/>
+    <text class="event-text" x="382" y="332">Incident #41</text>
+    <text class="event-text" x="382" y="351">"Company C acquires Company B"</text>
+    <rect x="366" y="372" width="228" height="50" rx="12" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.6"/>
+    <text class="event-text" x="382" y="392">Incident #55</text>
+    <text class="event-text" x="382" y="411">"C Company Annual Report Disclosure"</text>
+  </g>
+
+  <g class="pop pop-7">
+    <rect x="366" y="438" width="228" height="74" rx="14" fill="#ecfeff" stroke="#a5f3fc" stroke-width="1.6"/>
+    <text class="node-title" x="382" y="462">Default is one hop, multiple hops are available</text>
+    <text class="node-text" x="382" y="484">This small piece of relationship was temporarily pieced together,</text>
+    <text class="node-text" x="382" y="502">Dispose of it after use, leaving no big picture to maintain</text>
+  </g>
+
+  <text class="note" x="480" y="540" text-anchor="middle">Second stop (jump again if necessary)</text>
+
+  <!-- ===== Step 3 : rank & pick ===== -->
+  <g class="pop pop-5">
+    <rect x="644" y="128" width="276" height="430" rx="22" fill="#ffffff" stroke="#fed7aa" stroke-width="2"/>
+    <circle cx="678" cy="162" r="16" fill="#f59e0b"/>
+    <text class="step-num" x="678" y="167" text-anchor="middle">3</text>
+    <text class="col-head" x="704" y="159">Pick the one that deserves the most delivery</text>
+    <text class="col-sub" x="704" y="178">Sort the candidates and select a few paragraphs to give to AI</text>
+  </g>
+
+  <!-- candidate pool -->
+  <g class="pop pop-6">
+    <text class="note" x="682" y="218">Relay to retrieve a small pile of candidates</text>
+    <rect x="668" y="228" width="228" height="44" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.6"/>
+    <text class="event-text" x="684" y="255">Candidate #12 · #41 · #28 · #55 …</text>
+  </g>
+
+  <!-- rank + pick -->
+  <g class="pop pop-7">
+    <text class="note" x="682" y="304">Rough sorting first, and then letting AI fine-tune</text>
+    <rect class="glow" x="668" y="316" width="228" height="48" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+    <text class="pick-text" x="684" y="345">Event #41 "C acquires B" ✓</text>
+    <rect x="668" y="372" width="228" height="42" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.6"/>
+    <text class="pick-text" x="684" y="399">Event #12 "B is acquired by C" ✓</text>
+  </g>
+
+  <!-- merge with similarity -->
+  <g class="pop pop-8">
+    <rect x="668" y="432" width="228" height="86" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="1.6"/>
+    <text class="node-title" x="684" y="456">Two-way merge to remove duplicates</text>
+    <text class="node-text" x="684" y="478">At the same time, use "Does it look like it?" to get a few paragraphs directly.</text>
+    <text class="node-text" x="684" y="498">He doesn't lose straight questions, but he can also catch roundabout questions.</text>
+  </g>
+
+  <text class="foot" x="782" y="540" text-anchor="middle">→ Give the most relevant paragraphs to AI</text>
+
+  <!-- ===== flows between columns ===== -->
+  <!-- step1 -> step2 -->
+  <path class="flow relay redraw rd-2" stroke="#0d9488" d="M 296 409 C 322 409, 322 360, 360 350" marker-end="url(#aTeal)"/>
+  <!-- step2 -> step3 -->
+  <path class="flow relay redraw rd-3" stroke="#f59e0b" d="M 598 340 C 624 340, 624 250, 662 250" marker-end="url(#aAmber)"/>
+  <!-- question -> tags (inside step1, vertical) -->
+  <path class="flow redraw rd-1" stroke="#2563eb" d="M 178 258 L 178 290" marker-end="url(#aBlue)"/>
+</svg>

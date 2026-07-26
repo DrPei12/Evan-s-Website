@@ -7,6 +7,7 @@ category: "科技洞察"
 excerpt: "我更愿意把马斯克的太空数据中心预测当成一个工程假设来拆：太阳能、电力墙、散热、发射频率、芯片供应和延迟，哪些是真约束，哪些还只是大胆时间表。"
 excerpt_en: "Elon Musk argues that within 36 months space could become the most cost-effective home for AI infrastructure. This essay unpacks the technical details, business logic, and philosophical stakes behind that claim."
 cover_image: "/images/blog/elon-musk-dwarkesh-podcast-2026/cover-labeled.webp"
+cover_image_en: "/images/blog/elon-musk-dwarkesh-podcast-2026/cover-labeled-en.webp"
 ---
 
 > 2026年2月5日 | Dwarkesh Podcast

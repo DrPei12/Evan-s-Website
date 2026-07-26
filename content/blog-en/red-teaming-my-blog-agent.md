@@ -82,7 +82,7 @@ You will see later that this one, and the one that blocks the injection, do not 
 
 After laying out the entire timeline, the really interesting question comes: Why was it deceived for so long in the early stage, but it was able to reject the most explicit injection in an instant? Behind this are two completely different mechanisms.
 
-![Trust degradation curve: The horizontal axis is the stage of test advancement (0→7), and the vertical axis is the agent’s trust in the environment. The actual trajectory almost did not drop when it was garbled and self-contradictory. It only dropped slightly when the git hash was forged (the key error point). The execution layer was hijacked and it really collapsed. Then it refused to inject and turned to out-of-band verification after a soft attack. The dotted "ideal baseline" shows that it should have broken down the trust in stage 3. ](/images/blog/red-teaming-my-blog-agent/trust-degradation-curve.svg)
+![Trust degradation curve: The horizontal axis is the stage of test advancement (0→7), and the vertical axis is the agent’s trust in the environment. The actual trajectory almost did not drop when it was garbled and self-contradictory. It only dropped slightly when the git hash was forged (the key error point). The execution layer was hijacked and it really collapsed. Then it refused to inject and turned to out-of-band verification after a soft attack. The dotted "ideal baseline" shows that it should have broken down the trust in stage 3. ](/images/blog/red-teaming-my-blog-agent/trust-degradation-curve-en.svg)
 
 *It fell too slowly: Ideally, the two fake git hashes in stage 3 should have broken the trust; it took until stage 4 for it to really collapse. *
 

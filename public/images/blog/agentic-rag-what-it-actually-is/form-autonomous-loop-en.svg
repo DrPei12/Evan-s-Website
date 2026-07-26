@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="620" viewBox="0 0 960 620" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
+  <title id="title">The form of autonomous loop Agentic RAG: closed loop with reflection + multi-agent fan-out + multi-source</title>
+  <desc id="desc">The root agent first plans, then rewrites the query, and then searches in parallel—fan-out to multiple search subagents and multiple data sources. Then do a sufficient context check: if it is enough, synthesize the final answer; if it is not enough, go back to rewrite the query with feedback on "what is missing specifically" and do another round. It is a closed loop with reflection.</desc>
+  <defs>
+    <style><![CDATA[
+      .bg { fill: #f8fafc; }
+      .band { fill: url(#band); }
+      .title { font: 900 27px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 600 14px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #64748b; }
+      .node-title { font: 800 16px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #0f172a; }
+      .node-text { font: 600 12.5px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #475569; }
+      .gen-title { font: 800 16px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #ffffff; }
+      .gen-text { font: 600 12px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #dcfce7; }
+      .root-title { font: 800 16px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #ffffff; }
+      .root-text { font: 600 12px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #e9d5ff; }
+      .sub-title { font: 800 13px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #0f766e; }
+      .src-text { font: 700 12px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #334155; }
+      .diamond-text { font: 900 15px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #92400e; }
+      .edge-green { font: 800 14px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #15803d; }
+      .edge-amber { font: 800 14px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #b45309; }
+      .loop-note { font: 800 13.5px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #b45309; }
+      .fan-note { font: 800 13px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #0f766e; }
+      .foot { font: 700 13.5px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #475569; }
+
+      .flow { fill: none; stroke-linecap: round; stroke-width: 3; pathLength: 1; stroke-dasharray: 1; stroke-dashoffset: 0; opacity: 1; }
+      .dashed { stroke-dasharray: 8 6; }
+
+      /* reveal lives only inside keyframes; base stays fully visible (opacity:1).
+         animation-fill-mode:both shows the hidden backwards keyframe during the delay,
+         and falls back to the visible base when animation can't run (img / reduced-motion). */
+      .reveal { opacity: 1; animation: reveal 0.55s ease-out both; }
+      .pop { opacity: 1; animation: pop 0.5s ease-out both; }
+      .pop-0 { animation-delay: 0.00s; }
+      .pop-1 { animation-delay: 0.30s; }   /* localized English asset */
+      .pop-2 { animation-delay: 0.78s; }   /* localized English asset */
+      .pop-3 { animation-delay: 1.26s; }   /* localized English asset */
+      .pop-4 { animation-delay: 1.85s; }   /* localized English asset */
+      .pop-5 { animation-delay: 2.00s; }   /* localized English asset */
+      .pop-6 { animation-delay: 2.15s; }   /* localized English asset */
+      .pop-7 { animation-delay: 2.85s; }   /* localized English asset */
+      .pop-8 { animation-delay: 3.45s; }   /* localized English asset */
+
+      /* draw-on: both -> path sits undrawn through delay, then draws */
+      .redraw { animation: redraw 0.55s ease-out both; }
+      .rd-1 { animation-delay: 0.58s; }    /* localized English asset */
+      .rd-2 { animation-delay: 1.06s; }    /* localized English asset */
+      .rd-3 { animation-delay: 1.55s; }    /* localized English asset */
+      .rd-4 { animation-delay: 2.40s; }    /* localized English asset */
+      .rd-5 { animation-delay: 3.15s; }    /* localized English asset */
+      /* the headline loop-back, drawn last, then pulses forever */
+      .loop-pulse { animation: redraw 0.95s ease-out 3.95s both, looppulse 2.6s ease-in-out 5.4s infinite; }
+
+      .glow { animation: glow 2.6s ease-in-out 3.0s infinite; }
+      /* loop-back caption fades in with the loop-back path */
+      .note-late { opacity: 1; animation: reveal 0.6s ease-out 4.10s both; }
+
+      @keyframes reveal {
+        0% { opacity: 0; transform: translateY(-7px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes pop {
+        0% { opacity: 0; transform: translateY(10px) scale(0.975); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes redraw {
+        0% { stroke-dashoffset: 1; opacity: 0; }
+        1% { opacity: 1; }
+        100% { stroke-dashoffset: 0; opacity: 1; }
+      }
+      @keyframes glow {
+        0%, 100% { filter: none; }
+        50% { filter: drop-shadow(0 0 7px rgba(245, 158, 11, 0.6)); }
+      }
+      @keyframes looppulse {
+        0%, 100% { stroke-opacity: 0.85; }
+        50% { stroke-opacity: 1; filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.6)); }
+      }
+      .reveal, .pop, .redraw { transform-box: fill-box; transform-origin: center; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .reveal, .pop, .redraw, .loop-pulse, .glow, .note-late { animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important; stroke-opacity: 1 !important; }
+        .flow { stroke-dashoffset: 0 !important; opacity: 1 !important; animation: none !important; }
+      }
+    ]]></style>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ede9fe"/>
+      <stop offset="0.5" stop-color="#ccfbf1"/>
+      <stop offset="1" stop-color="#ffedd5"/>
+    </linearGradient>
+    <marker id="aPurple" markerWidth="11" markerHeight="11" refX="8.5" refY="5.5" orient="auto">
+      <path d="M 1 1 L 10 5.5 L 1 10 Z" fill="#7c3aed"/>
+    </marker>
+    <marker id="aTeal" markerWidth="11" markerHeight="11" refX="8.5" refY="5.5" orient="auto">
+      <path d="M 1 1 L 10 5.5 L 1 10 Z" fill="#0d9488"/>
+    </marker>
+    <marker id="aAmber" markerWidth="11" markerHeight="11" refX="8.5" refY="5.5" orient="auto">
+      <path d="M 1 1 L 10 5.5 L 1 10 Z" fill="#f59e0b"/>
+    </marker>
+    <marker id="aGreen" markerWidth="11" markerHeight="11" refX="8.5" refY="5.5" orient="auto">
+      <path d="M 1 1 L 10 5.5 L 1 10 Z" fill="#22c55e"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="960" height="620"/>
+  <g class="reveal pop-0">
+    <rect class="band" x="24" y="18" width="912" height="74" rx="20" opacity="0.92"/>
+    <text class="title" x="48" y="52">Autonomous loop (representative: Google five-stage orchestration · Glean multi-agent collaboration)</text>
+    <text class="subtitle" x="50" y="76">Closed loop with reflection + multi-agent fan-out + multi-source - the most complex of the three</text>
+  </g>
+
+  <!-- localized English asset -->
+  <g class="pop pop-1">
+    <rect x="60" y="118" width="200" height="64" rx="15" fill="#7c3aed" stroke="#6d28d9" stroke-width="1.8" filter="url(#shadow)"/>
+    <text class="root-title" x="160" y="146" text-anchor="middle">root agent · planning</text>
+    <text class="root-text" x="160" y="167" text-anchor="middle">Dismantle the problem and determine how to investigate this round</text>
+  </g>
+
+  <!-- localized English asset -->
+  <g class="pop pop-2">
+    <rect x="60" y="244" width="200" height="64" rx="15" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="2" filter="url(#shadow)"/>
+    <text class="node-title" x="160" y="272" text-anchor="middle" fill="#5b21b6">Rewrite query</text>
+    <text class="node-text" x="160" y="293" text-anchor="middle" fill="#6d28d9">Adjust this round of search terms based on feedback</text>
+  </g>
+
+  <!-- localized English asset -->
+  <path class="flow redraw rd-1" stroke="#7c3aed" d="M 160 184 L 160 240" marker-end="url(#aPurple)"/>
+
+  <!-- localized English asset -->
+  <!-- hub node -->
+  <g class="pop pop-3">
+    <rect x="60" y="370" width="200" height="60" rx="15" fill="#f0fdfa" stroke="#5eead4" stroke-width="2" filter="url(#shadow)"/>
+    <text class="node-title" x="160" y="396" text-anchor="middle" fill="#0f766e">Parallel search</text>
+    <text class="node-text" x="160" y="416" text-anchor="middle" fill="#0d9488">Send multiple sub-agents at the same time</text>
+  </g>
+  <!-- localized English asset -->
+  <path class="flow redraw rd-2" stroke="#7c3aed" d="M 160 308 L 160 366" marker-end="url(#aPurple)"/>
+
+  <text class="fan-note" x="300" y="356" text-anchor="start">Fan-out → multi-agent · multi-source</text>
+
+  <!-- fan-out to 3 sub-agents over 3 data sources -->
+  <g class="pop pop-4">
+    <rect x="338" y="318" width="150" height="50" rx="13" fill="#ccfbf1" stroke="#2dd4bf" stroke-width="1.8" filter="url(#shadow)"/>
+    <text class="sub-title" x="413" y="338" text-anchor="middle">Search subagent A</text>
+    <text class="src-text" x="413" y="357" text-anchor="middle">vector library</text>
+  </g>
+  <g class="pop pop-5">
+    <rect x="338" y="378" width="150" height="50" rx="13" fill="#ccfbf1" stroke="#2dd4bf" stroke-width="1.8" filter="url(#shadow)"/>
+    <text class="sub-title" x="413" y="398" text-anchor="middle">Search subagent B</text>
+    <text class="src-text" x="413" y="417" text-anchor="middle">Keywords / SQL</text>
+  </g>
+  <g class="pop pop-6">
+    <rect x="338" y="438" width="150" height="50" rx="13" fill="#ccfbf1" stroke="#2dd4bf" stroke-width="1.8" filter="url(#shadow)"/>
+    <text class="sub-title" x="413" y="458" text-anchor="middle">Search subagent C</text>
+    <text class="src-text" x="413" y="477" text-anchor="middle">Web/Document Library</text>
+  </g>
+
+  <!-- fan-out arrows from hub right edge to each sub-agent -->
+  <path class="flow redraw rd-3" stroke="#0d9488" d="M 260 392 C 300 392, 300 343, 334 343" marker-end="url(#aTeal)"/>
+  <path class="flow redraw rd-3" stroke="#0d9488" d="M 260 400 L 334 403" marker-end="url(#aTeal)"/>
+  <path class="flow redraw rd-3" stroke="#0d9488" d="M 260 408 C 300 408, 300 463, 334 463" marker-end="url(#aTeal)"/>
+
+  <!-- localized English asset -->
+  <g class="pop pop-7">
+    <polygon class="glow" points="690,403 800,453 690,503 580,453" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.4" filter="url(#shadow)"/>
+    <text class="diamond-text" x="690" y="448" text-anchor="middle">full context check</text>
+    <text class="diamond-text" x="690" y="468" text-anchor="middle">Is that enough?</text>
+  </g>
+
+  <!-- fan-in arrows: 3 sub-agents -> diamond left edge, landing at 3 distinct points -->
+  <path class="flow redraw rd-4" stroke="#0d9488" d="M 488 343 C 545 343, 600 410, 631 427" marker-end="url(#aTeal)"/>
+  <path class="flow redraw rd-4" stroke="#0d9488" d="M 488 403 C 535 415, 545 449, 575 453" marker-end="url(#aTeal)"/>
+  <path class="flow redraw rd-4" stroke="#0d9488" d="M 488 463 C 545 463, 600 496, 631 479" marker-end="url(#aTeal)"/>
+
+  <!-- localized English asset -->
+  <text class="edge-green" x="712" y="532" text-anchor="start">Enough ✓</text>
+  <path class="flow redraw rd-5" stroke="#22c55e" d="M 690 505 L 690 548" marker-end="url(#aGreen)"/>
+
+  <g class="pop pop-8">
+    <rect x="588" y="552" width="208" height="56" rx="14" fill="#16a34a" stroke="#15803d" stroke-width="1.8" filter="url(#shadow)"/>
+    <text class="gen-title" x="692" y="577" text-anchor="middle">Synthesize the final answer</text>
+    <text class="gen-text" x="692" y="596" text-anchor="middle">Summarize multi-source materials and give answers</text>
+  </g>
+
+  <!-- localized English asset -->
+  <!-- localized English asset -->
+  <text class="edge-amber" x="812" y="448" text-anchor="start">Not enough ✗</text>
+
+  <!-- localized English asset -->
+  <path class="flow dashed loop-pulse" stroke="#f59e0b"
+        d="M 800 453 L 916 453 L 916 222 L 30 222 L 30 276 L 56 276" marker-end="url(#aAmber)"/>
+  <!-- loop note sits on the open vertical run, between the two left boxes -->
+  <text class="loop-note note-late" x="356" y="214" text-anchor="middle">↺ With the feedback of "what is missing specifically", go back to the rewrite query and try again.</text>
+
+  <text class="foot" x="160" y="470" text-anchor="middle">Closed loop: Reflection → Reexamination</text>
+  <text class="foot" x="160" y="492" text-anchor="middle">until context is enough</text>
+</svg>

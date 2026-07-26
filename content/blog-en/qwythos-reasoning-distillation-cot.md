@@ -50,7 +50,7 @@ Another type of signal comes from preferences. The teacher or evaluator compares
 
 These layers can be mixed in the same project.模型名只说“distilled”，并没有告诉我到底是哪一层。真正需要看的，仍然是数据组成、loss 施加在哪些 token 上，以及训练后的变化在哪些任务上被测出来。
 
-![How teacher trajectories become local CoT workflows for student models](/images/blog/qwythos-reasoning-distillation-cot/distillation-to-cot-flow.svg)
+![How teacher trajectories become local CoT workflows for student models](/images/blog/qwythos-reasoning-distillation-cot/distillation-to-cot-flow-en.svg)
 
 *What students learn is supervision signals that make it easier for them to form certain types of behavior, rather than moving the teacher's internal coordinates into their own network. *
 
@@ -70,7 +70,7 @@ In particular, I would not directly translate "1M context" into "a single machin
 
 [Qwen's official model card](https://huggingface.co/Qwen/Qwen3.5-9B) clearly marks Qwen3.5-9B as a post-trained model. "Base" here is a daily term and does not have to be equated with a strict pre-training Base checkpoint. For local users, the most important thing is to know which training stage the parent model they loaded is in, and which parameters were actually changed in the downstream training.
 
-![Six questions that should be confirmed in order when reading the inference model card](/images/blog/qwythos-reasoning-distillation-cot/model-card-reading-map.svg)
+![Six questions that should be confirmed in order when reading the inference model card](/images/blog/qwythos-reasoning-distillation-cot/model-card-reading-map-en.svg)
 
 *Model names only provide clues; parent checkpoints, supervision signals, optimization goals, measurements, and licensing instructions determine the weight of a capability claim. *
 

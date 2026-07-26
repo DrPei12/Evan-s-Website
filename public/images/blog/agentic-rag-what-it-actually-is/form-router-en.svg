@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
+  <title id="title">Router-style Agentic RAG: A Single Branching Decision</title>
+  <desc id="desc">After the question comes in, first determine whether "the knowledge at hand is enough to answer it." If it is enough, directly generate the answer; if it is not enough, check the vector library, put the fragments into the context, and then generate it. There is only one judgment in the entire picture, which is a bifurcation, not a cycle.</desc>
+  <defs>
+    <style><![CDATA[
+      .bg { fill: #f8fafc; }
+      .band { fill: url(#band); }
+      .title { font: 900 28px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 600 14px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #64748b; }
+      .tag { font: 800 13px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #1d4ed8; }
+      .node-title { font: 800 17px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #0f172a; }
+      .node-text { font: 600 13px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #475569; }
+      .gen-title { font: 800 17px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #ffffff; }
+      .gen-text { font: 600 12.5px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #dbeafe; }
+      .diamond-text { font: 900 16px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #92400e; }
+      .edge-green { font: 800 14px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #15803d; }
+      .edge-amber { font: 800 14px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #b45309; }
+      .foot { font: 700 14px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; fill: #475569; }
+
+      .flow { fill: none; stroke-linecap: round; stroke-width: 3.2; pathLength: 1; stroke-dasharray: 1; stroke-dashoffset: 0; opacity: 1; }
+
+      /* reveal lives only inside keyframes; base stays fully visible (opacity:1).
+         animation-fill-mode:both shows the hidden backwards keyframe during the delay,
+         and falls back to the visible base when animation can't run (img / reduced-motion). */
+      .reveal { opacity: 1; animation: reveal 0.55s ease-out both; }
+      .pop { opacity: 1; animation: pop 0.5s ease-out both; }
+      .pop-0 { animation-delay: 0.00s; }
+      .pop-1 { animation-delay: 0.30s; }
+      .pop-2 { animation-delay: 0.92s; }
+      .pop-3 { animation-delay: 1.55s; }
+      .pop-4 { animation-delay: 1.55s; }
+      .pop-5 { animation-delay: 2.05s; }
+      .pop-6 { animation-delay: 2.55s; }
+
+      .redraw { animation: redraw 0.7s ease-out both; }
+      .rd-1 { animation-delay: 0.62s; }
+      .rd-2 { animation-delay: 1.30s; }
+      .rd-3 { animation-delay: 1.85s; }
+      .rd-4 { animation-delay: 2.35s; }
+
+      .glow { animation: glow 2.6s ease-in-out 1.6s infinite; }
+
+      @keyframes reveal {
+        0% { opacity: 0; transform: translateY(-7px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes pop {
+        0% { opacity: 0; transform: translateY(10px) scale(0.975); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes redraw {
+        0% { stroke-dashoffset: 1; opacity: 0; }
+        1% { opacity: 1; }
+        100% { stroke-dashoffset: 0; opacity: 1; }
+      }
+      @keyframes glow {
+        0%, 100% { filter: none; }
+        50% { filter: drop-shadow(0 0 7px rgba(245, 158, 11, 0.6)); }
+      }
+      .reveal, .pop, .redraw { transform-box: fill-box; transform-origin: center; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .reveal, .pop, .redraw, .glow { animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important; }
+        .flow { stroke-dashoffset: 0 !important; opacity: 1 !important; animation: none !important; }
+      }
+    ]]></style>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#dbeafe"/>
+      <stop offset="0.5" stop-color="#e0e7ff"/>
+      <stop offset="1" stop-color="#ffedd5"/>
+    </linearGradient>
+    <marker id="aSlate" markerWidth="11" markerHeight="11" refX="8.5" refY="5.5" orient="auto">
+      <path d="M 1 1 L 10 5.5 L 1 10 Z" fill="#64748b"/>
+    </marker>
+    <marker id="aBlue" markerWidth="11" markerHeight="11" refX="8.5" refY="5.5" orient="auto">
+      <path d="M 1 1 L 10 5.5 L 1 10 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="aGreen" markerWidth="11" markerHeight="11" refX="8.5" refY="5.5" orient="auto">
+      <path d="M 1 1 L 10 5.5 L 1 10 Z" fill="#22c55e"/>
+    </marker>
+    <marker id="aAmber" markerWidth="11" markerHeight="11" refX="8.5" refY="5.5" orient="auto">
+      <path d="M 1 1 L 10 5.5 L 1 10 Z" fill="#f59e0b"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="960" height="540"/>
+  <g class="reveal pop-0">
+    <rect class="band" x="24" y="18" width="912" height="74" rx="20" opacity="0.92"/>
+    <text class="title" x="50" y="54">Routing (representative: Qdrant’s router agent)</text>
+    <text class="subtitle" x="52" y="78">There is only one judgment - whether to investigate or not. It's a fork, not a cycle.</text>
+  </g>
+
+  <!-- question -->
+  <g class="pop pop-1">
+    <rect x="380" y="116" width="200" height="58" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.8" filter="url(#shadow)"/>
+    <text class="node-title" x="480" y="142" text-anchor="middle">question</text>
+    <text class="node-text" x="480" y="162" text-anchor="middle">User asked a question</text>
+  </g>
+
+  <!-- localized English asset -->
+  <g class="pop pop-2">
+    <polygon class="glow" points="480,210 600,272 480,334 360,272" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.4" filter="url(#shadow)"/>
+    <text class="diamond-text" x="480" y="266" text-anchor="middle">judge</text>
+    <text class="diamond-text" x="480" y="288" text-anchor="middle">Do you have enough knowledge to answer the question?</text>
+  </g>
+
+  <!-- arrow question -> diamond -->
+  <path class="flow redraw rd-1" stroke="#2563eb" d="M 480 176 L 480 206" marker-end="url(#aBlue)"/>
+
+  <!-- localized English asset -->
+  <text class="edge-green" x="354" y="262" text-anchor="end">Enough ✓</text>
+  <!-- diamond left -> down to gen-direct -->
+  <path class="flow redraw rd-2" stroke="#22c55e" d="M 360 272 L 230 272 L 230 332" marker-end="url(#aGreen)"/>
+
+  <g class="pop pop-4">
+    <rect x="130" y="336" width="200" height="58" rx="14" fill="#16a34a" stroke="#15803d" stroke-width="1.8" filter="url(#shadow)"/>
+    <text class="gen-title" x="230" y="362" text-anchor="middle">Generate answers directly</text>
+    <text x="230" y="382" text-anchor="middle" class="gen-text" fill="#dcfce7">Don’t check the database, just answer directly based on your knowledge</text>
+  </g>
+
+  <!-- localized English asset -->
+  <text class="edge-amber" x="606" y="262" text-anchor="start">Not enough ✗</text>
+  <!-- localized English asset -->
+  <path class="flow redraw rd-2" stroke="#f59e0b" d="M 600 272 L 690 272 L 690 332" marker-end="url(#aAmber)"/>
+
+  <g class="pop pop-3">
+    <rect x="590" y="336" width="200" height="58" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="1.8" filter="url(#shadow)"/>
+    <text class="node-title" x="690" y="362" text-anchor="middle" fill="#9a3412">Check vector library</text>
+    <text class="node-text" x="690" y="382" text-anchor="middle" fill="#c2410c">Retrieve a batch of related fragments</text>
+  </g>
+
+  <!-- localized English asset -->
+  <path class="flow redraw rd-3" stroke="#f59e0b" d="M 690 396 L 690 424" marker-end="url(#aAmber)"/>
+
+  <g class="pop pop-5">
+    <rect x="590" y="428" width="200" height="56" rx="14" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.8" filter="url(#shadow)"/>
+    <text class="node-title" x="690" y="453" text-anchor="middle" fill="#9a3412">spell into context</text>
+    <text class="node-text" x="690" y="472" text-anchor="middle" fill="#c2410c">Add the fragment to the prompt word</text>
+  </g>
+
+  <!-- localized English asset -->
+  <path class="flow redraw rd-4" stroke="#2563eb" d="M 590 456 L 584 456" marker-end="url(#aBlue)"/>
+
+  <!-- localized English asset -->
+  <g class="pop pop-6">
+    <rect x="380" y="428" width="200" height="56" rx="14" fill="#2563eb" stroke="#1d4ed8" stroke-width="1.8" filter="url(#shadow)"/>
+    <text class="gen-title" x="480" y="453" text-anchor="middle">generate answer</text>
+    <text x="480" y="472" text-anchor="middle" class="gen-text">Complete the context before answering</text>
+  </g>
+
+  <text class="foot" x="480" y="528" text-anchor="middle">Answer directly if it is enough · Check if it is not enough - only judge this once in the whole process</text>
+</svg>

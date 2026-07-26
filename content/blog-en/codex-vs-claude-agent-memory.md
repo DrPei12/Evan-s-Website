@@ -32,7 +32,7 @@ Codex's multi-subagent is closer to the first type in many scenarios: it actuall
 
 Claude Code's dynamic workflow is closer to the second type: letting the scripted runtime dispatch short tasks in batches, collect the results, and continue with the next round. Each worker still consumes resources, but a lot of intermediate state can be left in the workflow runtime, script variables, sub-contexts, or the final summary, rather than all being piled back into the main conversation.
 
-![Codex and Claude Code multi-agent scheduling comparison chart](/images/blog/codex-vs-claude-agent-memory/agent-memory-flow.svg)
+![Codex and Claude Code multi-agent scheduling comparison chart](/images/blog/codex-vs-claude-agent-memory/agent-memory-flow-en.svg)
 
 *The same is true for multiple agents. What really matters is not the quantity, but whether each agent retains its complete context, tool stack, and working directory. *
 

@@ -1,0 +1,50 @@
+<svg width="1200" height="675" viewBox="0 0 1200 675" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">SOP's leverage position is moving up</title>
+  <desc id="desc">A light infographic from step control, task contract to judgment system.</desc>
+  <rect width="1200" height="675" rx="32" fill="#FBFEFC"/>
+  <rect x="52" y="52" width="1096" height="571" rx="28" fill="#FFFFFF" stroke="#D1FAE5" stroke-width="2"/>
+  <path d="M98 552H1102" stroke="#ECFDF5" stroke-width="2"/>
+  <path d="M98 441H1102" stroke="#ECFDF5" stroke-width="2"/>
+  <path d="M98 330H1102" stroke="#ECFDF5" stroke-width="2"/>
+  <path d="M98 219H1102" stroke="#ECFDF5" stroke-width="2"/>
+
+  <text x="96" y="118" fill="#064E3B" font-family="Inter, Segoe UI, sans-serif" font-size="42" font-weight="800">SOP's leverage position is moving up</text>
+  <text x="98" y="158" fill="#475569" font-family="Inter, Segoe UI, sans-serif" font-size="20">A strong model no longer requires a remote control of every step; it requires goals, boundaries, acceptance, and risk protocols.</text>
+
+  <path d="M186 507C346 468 427 388 526 323C640 248 760 223 951 176" stroke="#16A34A" stroke-width="10" stroke-linecap="round"/>
+  <path d="M923 154L981 169L937 210" stroke="#16A34A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g>
+    <rect x="114" y="394" width="270" height="126" rx="18" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+    <circle cx="154" cy="434" r="18" fill="#E2E8F0"/>
+    <path d="M146 433H162M146 445H172M146 421H178" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+    <text x="188" y="429" fill="#0F172A" font-family="Inter, Segoe UI, sans-serif" font-size="24" font-weight="800">step control</text>
+    <text x="188" y="463" fill="#475569" font-family="Inter, Segoe UI, sans-serif" font-size="18">The first step is to do A</text>
+    <text x="188" y="490" fill="#475569" font-family="Inter, Segoe UI, sans-serif" font-size="18">The second step is to do B</text>
+  </g>
+
+  <g>
+    <rect x="462" y="280" width="300" height="148" rx="18" fill="#ECFDF5" stroke="#86EFAC" stroke-width="2"/>
+    <circle cx="506" cy="325" r="20" fill="#BBF7D0"/>
+    <path d="M498 326L504 332L516 317" stroke="#15803D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="542" y="319" fill="#064E3B" font-family="Inter, Segoe UI, sans-serif" font-size="26" font-weight="800">mission contract</text>
+    <text x="542" y="354" fill="#166534" font-family="Inter, Segoe UI, sans-serif" font-size="18">what is the goal</text>
+    <text x="542" y="381" fill="#166534" font-family="Inter, Segoe UI, sans-serif" font-size="18">where is the border</text>
+    <text x="542" y="408" fill="#166534" font-family="Inter, Segoe UI, sans-serif" font-size="18">How to count completion</text>
+  </g>
+
+  <g>
+    <rect x="829" y="167" width="274" height="150" rx="18" fill="#FFF7ED" stroke="#FDBA74" stroke-width="2"/>
+    <circle cx="873" cy="213" r="20" fill="#FED7AA"/>
+    <path d="M873 199V216M873 228H873.5" stroke="#C2410C" stroke-width="5" stroke-linecap="round"/>
+    <text x="909" y="207" fill="#7C2D12" font-family="Inter, Segoe UI, sans-serif" font-size="26" font-weight="800">judgment system</text>
+    <text x="909" y="242" fill="#9A3412" font-family="Inter, Segoe UI, sans-serif" font-size="18">Verify path</text>
+    <text x="909" y="269" fill="#9A3412" font-family="Inter, Segoe UI, sans-serif" font-size="18">Risk reporting</text>
+    <text x="909" y="296" fill="#9A3412" font-family="Inter, Segoe UI, sans-serif" font-size="18">Criteria for selection</text>
+  </g>
+
+  <g opacity="0.92">
+    <rect x="112" y="558" width="978" height="42" rx="21" fill="#F0FDF4" stroke="#BBF7D0"/>
+    <text x="142" y="585" fill="#166534" font-family="Inter, Segoe UI, sans-serif" font-size="18" font-weight="700">The decrease in value of lower-level steps does not mean that the SOP disappears; it simply changes from a "process script" to a "task boundary and quality system."</text>
+  </g>
+</svg>

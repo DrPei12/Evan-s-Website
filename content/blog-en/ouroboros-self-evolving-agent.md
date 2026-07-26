@@ -8,7 +8,7 @@ What’s more interesting is that if you put `Ouroboros` next to the recently di
 
 This article wants to make this issue clear. Let’s first dismantle the source code logic of `Ouroboros`, then compare it with `OpenClaw`, and finally come to a more realistic topic: in 2026, what direction will the agent take, and what inspirations does this type of project give us.
 
-![Ouroboros self-evolving Agent runtime architecture diagram](/images/blog/ouroboros-self-evolving-agent/architecture-labeled.svg)
+![Ouroboros self-evolving Agent runtime architecture diagram](/images/blog/ouroboros-self-evolving-agent/architecture-labeled-en.svg)
 
 *The "self-evolution" of Ouroboros is not the growth of model parameters on their own, but a closed engineering loop composed of message entry, long-term running environment, memory, tools, Git workflow, review gate and restart loop. *
 

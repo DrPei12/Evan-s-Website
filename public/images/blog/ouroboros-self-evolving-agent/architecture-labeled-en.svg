@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Ouroboros: Self-evolution is not about changing parameters, but about engineering closed loops</title>
+  <desc id="desc">Ouroboros: Self-evolution is not about changing parameters, but about engineering closed loops</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="0.55" stop-color="#eef7f8"/>
+      <stop offset="1" stop-color="#f7f3e8"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.13"/>
+    </filter>
+    <marker id="arrow" markerWidth="16" markerHeight="16" refX="13" refY="8" orient="auto" markerUnits="strokeWidth">
+      <path d="M 2 2 L 14 8 L 2 14 z" fill="#31566b"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <circle cx="1410" cy="120" r="190" fill="#dceef0" opacity="0.52"/>
+  <circle cx="140" cy="790" r="230" fill="#f0dfbd" opacity="0.34"/>
+  <text x="800" y="78" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="42" font-weight="900" fill="#0f172a"><tspan x="800" dy="0">Ouroboros: Self-evolution is not about changing parameters, but about engineering closed loops</tspan></text>
+  <text x="800" y="125" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="24" font-weight="600" fill="#557086"><tspan x="800" dy="0">Long-term operation, external memory, modifiable code, review access control and restart loading constitute continuity</tspan></text>
+  <g>
+    <rect x="85" y="180" width="1000" height="590" rx="28" fill="#ffffff" opacity="0.45" stroke="#94a3b8" stroke-width="3" stroke-dasharray="12 10"/>
+    <text x="111" y="222" text-anchor="start" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="28" font-weight="800" fill="#334155"><tspan x="111" dy="0">Long-term Agent runtime</tspan></text>
+  </g>
+<g>
+    <rect x="1130" y="180" width="350" height="590" rx="28" fill="#ffffff" opacity="0.45" stroke="#94a3b8" stroke-width="3" stroke-dasharray="12 10"/>
+    <text x="1156" y="222" text-anchor="start" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="28" font-weight="800" fill="#334155"><tspan x="1156" dy="0">Self-modifying closed loop</tspan></text>
+  </g>
+<g>
+    <path d="M 375 352 L 455 352" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="323" y="326" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="415" y="362" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="415" dy="0">enter</tspan></text>
+  </g>
+<g>
+    <path d="M 705 352 L 755 352" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="638" y="326" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="730" y="362" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="730" dy="0">context</tspan></text>
+  </g>
+<g>
+    <path d="M 880 410 L 880 535" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="788" y="446.5" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="880" y="482.5" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="880" dy="0">Record</tspan></text>
+  </g>
+<g>
+    <path d="M 705 590 L 755 590" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="638" y="564" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="730" y="600" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="730" dy="0">wake</tspan></text>
+  </g>
+<g>
+    <path d="M 1005 352 L 1175 327" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="998" y="313.5" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="1090" y="349.5" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="1090" dy="0">Read and write</tspan></text>
+  </g>
+<g>
+    <path d="M 1298 385 L 1298 455" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="1206" y="394" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="1298" y="430" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="1298" dy="0">Revise</tspan></text>
+  </g>
+<g>
+    <path d="M 1298 570 L 1298 640" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="1206" y="579" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="1298" y="615" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="1298" dy="0">Restart</tspan></text>
+  </g>
+<g>
+    <path d="M 1175 700 L 1005 590" fill="none" stroke="#31566b" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <rect x="998" y="619" width="184" height="42" rx="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="1090" y="655" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="21" font-weight="700" fill="#334155"><tspan x="1090" dy="0">back to runtime</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="145" y="295" width="230" height="115" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="145" y="295" width="230" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="260" y="337" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="260" dy="0">Telegram</tspan></text>
+    <text x="260" y="381" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="260" dy="0">Message entry</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="455" y="295" width="250" height="115" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="455" y="295" width="250" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="580" y="337" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="580" dy="0">Colab runtime</tspan></text>
+    <text x="580" y="381" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="580" dy="0">resident worker</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="755" y="295" width="250" height="115" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="755" y="295" width="250" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="880" y="337" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="880" dy="0">LLM tool cycle</tspan></text>
+    <text x="880" y="381" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="880" dy="0">think/call</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="455" y="535" width="250" height="115" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="455" y="535" width="250" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="580" y="577" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="580" dy="0">external memory</tspan></text>
+    <text x="580" y="621" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="580" dy="0">Drive/Log</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="755" y="535" width="250" height="115" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="755" y="535" width="250" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="880" y="577" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="880" dy="0">background loop</tspan></text>
+    <text x="880" y="621" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="880" dy="0">idle wake</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="1175" y="270" width="245" height="115" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="1175" y="270" width="245" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="1297.5" y="312" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="1297.5" dy="0">GitHub code</tspan></text>
+    <text x="1297.5" y="356" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="1297.5" dy="0">body ontology</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="1175" y="455" width="245" height="115" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="1175" y="455" width="245" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="1297.5" y="497" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="1297.5" dy="0">self-modification</tspan></text>
+    <text x="1297.5" y="541" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="1297.5" dy="0">Commit changes</tspan></text>
+  </g>
+<g filter="url(#shadow)">
+    <rect x="1175" y="640" width="245" height="115" rx="26" fill="#ffffff" stroke="#244056" stroke-width="3"/>
+    <rect x="1175" y="640" width="245" height="12" rx="26" fill="#1f7a8c" opacity="0.95"/>
+    <text x="1297.5" y="682" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="34" font-weight="800" fill="#0f172a"><tspan x="1297.5" dy="0">Restart loading</tspan></text>
+    <text x="1297.5" y="726" text-anchor="middle" font-family='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", Arial, sans-serif' font-size="23" font-weight="500" fill="#46586f"><tspan x="1297.5" dy="0">New version takes effect</tspan></text>
+  </g>
+</svg>

@@ -24,7 +24,7 @@ Third, try to answer a more realistic question: What does Harness Engineering me
 
 In order to understand more intuitively what it manages, you can first look at an architecture diagram. You will find that **Prompt and Context are just two of them. What truly turns the Agent into an operational system is the outer set of runtime, status, tools, guardrails, evaluation and feedback closed loops. **
 
-![Agent Harness and Evaluation Harness Architecture Diagram](/images/blog/harness-engineering-agent-era/architecture-labeled.svg)
+![Agent Harness and Evaluation Harness Architecture Diagram](/images/blog/harness-engineering-agent-era/architecture-labeled-en.svg)
 
 *The harness here is not a prompt task, but a set of system responsibilities around model running, tool permissions, state persistence, trace, grader, and feedback improvements. *
 

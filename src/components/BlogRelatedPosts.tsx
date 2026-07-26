@@ -6,6 +6,7 @@ import { ArrowRight, Clock } from 'lucide-react'
 import { useLanguage } from '@/components/LanguageProvider'
 import type { BlogPostSummary } from '@/lib/blog'
 import {
+  getLocalizedBlogCoverImage,
   getLocalizedBlogExcerpt,
   getLocalizedBlogTitle,
   getLocalizedReadingTime,
@@ -37,7 +38,7 @@ export default function BlogRelatedPosts({
             >
               <div className="mb-4 overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800">
                 <img
-                  src={post.coverImage}
+                  src={getLocalizedBlogCoverImage(post, language)}
                   alt={getLocalizedBlogTitle(post, language)}
                   className="aspect-[16/9] h-full w-full object-cover transition duration-300 group-hover:scale-105"
                 />

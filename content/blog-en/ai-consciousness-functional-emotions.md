@@ -200,7 +200,7 @@ But if the goal is to "generate some sense of consciousness," this route will mo
 
 If an AI system is to be seriously discussed as "possibly conscious" in the future, I think at least a set of conditions will need to be met, rather than a single condition.
 
-![AI subjectivity candidate architecture diagram](/images/blog/ai-consciousness-functional-emotions/subjectivity-threshold-architecture.svg)
+![AI subjectivity candidate architecture diagram](/images/blog/ai-consciousness-functional-emotions/subjectivity-threshold-architecture-en.svg)
 
 *This picture is not predicting a specific system, but illustrating a judgment framework: language model, tools, memory and functional emotions can constitute a strong agent, but the "subjectivity candidate" also requires a common closed loop of body boundaries, perceived actions, internal homeostasis, long-term memory, emotional value, self-model and world feedback. *
 

@@ -20,7 +20,7 @@ The review paper "Self-improvement of Large Language Models: Technical Review an
 
 The problem is here too. As long as these are called "self-improvements," we can easily mistake general engineering automation for strict RSI. In order to prevent the concept from getting looser, I will first break it down into five levels:
 
-![Recursive self-improvement level and closed-loop criterion](/images/blog/recursive-self-improvement-llm/rsi-loop-layers.svg)
+![Recursive self-improvement level and closed-loop criterion](/images/blog/recursive-self-improvement-llm/rsi-loop-layers-en.svg)
 
 *When judging RSI, I pay more attention to whether the "successor system production closed loop" is established, not just whether a certain benchmark test rises. *
 

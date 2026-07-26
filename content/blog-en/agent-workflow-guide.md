@@ -57,7 +57,7 @@ The official documentation of Claude Code makes this very clear: dynamic workflo
 
 The original article summarizes six common patterns. I redraw the culture in the diagram structure as follows.
 
-![Chinese diagram of six Agent workflow patterns](/images/blog/agent-workflow-guide/six-patterns-labeled.svg)
+![Six Agent workflow patterns](/images/blog/agent-workflow-guide/six-patterns-labeled-en.svg)
 
 *This picture is redrawn based on the six types of patterns in the original text: only the structure is retained, and the original English text is not retained. *
 
@@ -107,7 +107,7 @@ The use cases listed in the original article are interesting because they do not
 
 ### 1. Migrations and refactors: migration and refactoring
 
-![Migration and reconstruction workflow diagram](/images/blog/agent-workflow-guide/usecase-01-migrations-refactors.svg)
+![Migration and reconstruction workflow diagram](/images/blog/agent-workflow-guide/usecase-01-migrations-refactors-en.svg)
 
 The most feared thing about migration and refactoring is not that "it can't be changed", but that after half of the changes, you don't know where it was accidentally destroyed. Large-scale renaming, framework migration, interface replacement, and database field adjustment all have the same difficulty: the impact is scattered in many files, and it is easy for a single Agent to only see part of it.
 
@@ -117,7 +117,7 @@ In this scenario, the value of dynamic workflow lies not in "automatically chang
 
 ### 2. Deep research: deep research
 
-![In-depth research workflow diagram](/images/blog/agent-workflow-guide/usecase-02-deep-research.svg)
+![In-depth research workflow diagram](/images/blog/agent-workflow-guide/usecase-02-deep-research-en.svg)
 
 In-depth research is not about asking a model to read a few web pages and then write a summary. Really valuable research usually requires breaking down the problem first: what is the background, what are the key controversies, which sources are trustworthy, which data may be out of date, and which opinions conflict with each other.
 
@@ -127,7 +127,7 @@ The key to this kind of workflow is not more data, but a clearer source relation
 
 ### 3. Deep verification: deep verification
 
-![Deep verification workflow diagram](/images/blog/agent-workflow-guide/usecase-03-deep-verification.svg)
+![Deep verification workflow diagram](/images/blog/agent-workflow-guide/usecase-03-deep-verification-en.svg)
 
 In-depth verification is suitable for use before publishing articles, reports, investment memos, and technical solutions. The difference between it and deep research is that research starts from questions and verification starts from existing texts. You already have a piece of content, now you need to determine whether the claim in it is tenable.
 
@@ -137,7 +137,7 @@ The most important output here is not "pass/fail", but the claim-level evidence 
 
 ### 4. Sorting: Large-scale sorting
 
-![Large-scale sorting workflow diagram](/images/blog/agent-workflow-guide/usecase-04-sorting.svg)
+![Large-scale sorting workflow diagram](/images/blog/agent-workflow-guide/usecase-04-sorting-en.svg)
 
 The sorting problem looks simple, but in fact it is easily distorted. For example, select the 20 most urgent work orders from thousands of work orders, or select the three strongest ones from dozens of candidate titles. If you put all the objects into the context at once, the model will forget about the past and the future; if you let it score them one by one, the scores will drift again.
 
@@ -147,7 +147,7 @@ The verification of this scenario focuses on the reasons for the ordering, not t
 
 ### 5. Memory and rule adherence: Memory and rule compliance
 
-![Memory and rule compliance workflow diagram](/images/blog/agent-workflow-guide/usecase-05-memory-rule-adherence.svg)
+![Memory and rule compliance workflow diagram](/images/blog/agent-workflow-guide/usecase-05-memory-rule-adherence-en.svg)
 
 Many teams wrote rule files for Agent, only to find that it still made the same mistakes. The problem is often not that there are not enough rules, but that the rules are not translated into a checkable execution process.
 
@@ -157,7 +157,7 @@ The core here is to turn "remember the rules" into "acceptance according to the 
 
 ### 6. Root-cause investigation: root cause investigation
 
-![Root cause investigation workflow diagram](/images/blog/agent-workflow-guide/usecase-06-root-cause-investigation.svg)
+![Root cause investigation workflow diagram](/images/blog/agent-workflow-guide/usecase-06-root-cause-investigation-en.svg)
 
 The most common failure of root cause investigation is that the agent quickly falls in love with the first hypothesis that seems reasonable. If there is an error in the log, it will tell a story around the error; if there is a recent change, it will default to the change as the culprit.
 
@@ -167,7 +167,7 @@ The final deliverable should not just be “the root cause is X”. A better for
 
 ### 7. Triaging at scale: large-scale triage
 
-![Schematic diagram of large-scale triage workflow](/images/blog/agent-workflow-guide/usecase-07-triaging-at-scale.svg)
+![Schematic diagram of large-scale triage workflow](/images/blog/agent-workflow-guide/usecase-07-triaging-at-scale-en.svg)
 
 Large-scale triage is suitable for handling support tickets, defect backlogs, user feedback, community discussions, and incident chat records. Its difficulty is that the input is messy: there is a lot of repetitive content, a lot of noise, and non-standard expressions. Really important issues are often buried in a lot of ordinary feedback.
 
@@ -177,7 +177,7 @@ This also has a security value: untrusted input will not directly touch high-pri
 
 ### 8. Exploration and taste: Exploration and taste tasks
 
-![Exploration and taste task workflow diagram](/images/blog/agent-workflow-guide/usecase-08-exploration-taste.svg)
+![Exploration and taste task workflow diagram](/images/blog/agent-workflow-guide/usecase-08-exploration-taste-en.svg)
 
 There is no single right answer to tasks such as naming, design direction, product concept, and copywriting style. Many people will ask the model to "give 20 solutions at a time", but what they get is usually just a quantity, not a judgment.
 
@@ -187,7 +187,7 @@ The focus of such tasks is to make aesthetic judgments explicit. The final outpu
 
 ### 9. Evals: lightweight evaluation
 
-![Lightweight evaluation workflow diagram](/images/blog/agent-workflow-guide/usecase-09-evals.svg)
+![Lightweight evaluation workflow diagram](/images/blog/agent-workflow-guide/usecase-09-evals-en.svg)
 
 When you write a skill, prompt, agent, or automated process, the most dangerous illusion is "I tried it once and it worked." One demonstration does not equal stable capability, especially when the type of tasks changes slightly.
 
@@ -197,7 +197,7 @@ Its value is to provide evidence for prompt and workflow iteration, rather than 
 
 ### 10. Model and intelligence routing: Model and intelligent routing
 
-![Model and intelligent routing workflow diagram](/images/blog/agent-workflow-guide/usecase-10-model-routing.svg)
+![Model and intelligent routing workflow diagram](/images/blog/agent-workflow-guide/usecase-10-model-routing-en.svg)
 
 Not every task is worthy of using the strongest model, and not every task is suitable for cheap models. The goal of model routing is to spend the inference budget on the links that are truly difficult, risky, and contextually stressful.
 
@@ -207,7 +207,7 @@ There is a misunderstanding to avoid here: routing is not about sacrificing qual
 
 ### 11. Incident review: accident review
 
-![Accident review workflow diagram](/images/blog/agent-workflow-guide/usecase-11-incident-review.svg)
+![Accident review workflow diagram](/images/blog/agent-workflow-guide/usecase-11-incident-review-en.svg)
 
 Incident review is not about writing a beautiful timeline, but helping the team find actionable improvement points. Real materials are usually scattered in alarms, logs, change records, chat records, duty manuals and monitoring screenshots.
 
@@ -217,7 +217,7 @@ The focus of validation here is to avoid "post hoc rationalizations." Each root 
 
 ### 12. Compliance review: Compliance and privacy check
 
-![Compliance and privacy inspection workflow diagram](/images/blog/agent-workflow-guide/usecase-12-compliance-review.svg)
+![Compliance and privacy inspection workflow diagram](/images/blog/agent-workflow-guide/usecase-12-compliance-review-en.svg)
 
 Compliance and privacy checks are a good fit for workflow because it naturally requires permission isolation. The original materials may contain user data, contract terms, internal policies, and sensitive fields, which cannot be read by all agents.
 
@@ -227,7 +227,7 @@ In this scenario, the value of workflow is not only efficiency, but also reducin
 
 ### 13. Voice-of-customer mining: Customer voice mining
 
-![Customer voice mining workflow diagram](/images/blog/agent-workflow-guide/usecase-13-customer-voice.svg)
+![Customer voice mining workflow diagram](/images/blog/agent-workflow-guide/usecase-13-customer-voice-en.svg)
 
 The difficulty in mining customer voice is that customers do not express their problems according to your product classification system. In sales records, customer service tickets, interview minutes, and community discussions, there may be more than a dozen versions of the same pain point.
 
@@ -237,7 +237,7 @@ The most important thing to be wary of in this scenario is overgeneralization. A
 
 ### 14. Data quality audit: Data quality audit
 
-![Data quality audit workflow diagram](/images/blog/agent-workflow-guide/usecase-14-data-quality-audit.svg)
+![Data quality audit workflow diagram](/images/blog/agent-workflow-guide/usecase-14-data-quality-audit-en.svg)
 
 Data quality problems are usually not one point broken, but slight misalignments in multiple links on a link: upstream field changes, sampling deviations, time window inconsistencies, caliber changes, and downstream report caching. This type of problem is very suitable for using workflow to disassemble and investigate.
 
@@ -253,7 +253,7 @@ Static workflow is like a fixed pipeline. It will handle many research problems 
 
 Dynamic workflow is more like a temporary project team. It first looks at the mission itself, and then decides which context to read, which roles to split into, where to set up counter-party review, and when to end.
 
-![Chinese comparison chart between static harness and dynamic workflow](/images/blog/agent-workflow-guide/static-vs-dynamic-labeled.svg)
+![Comparison chart between static harness and dynamic workflow](/images/blog/agent-workflow-guide/static-vs-dynamic-labeled-en.svg)
 
 *This picture is adapted from the static/dynamic comparison structure of the original article: The point of dynamic workflow is not that there are more steps, but that the process can adapt around the current task. *
 

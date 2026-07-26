@@ -7,6 +7,7 @@ category: "科技洞察"
 excerpt: "我从黄仁勋这场 Cisco AI Summit 对话里留下的主线是：企业 AI 的关键不只是买模型，而是把算力、网络、业务系统和反馈闭环组织成新的工作系统。"
 excerpt_en: "A grounded reading of Jensen Huang's Cisco AI Summit 2026 conversation: enterprise AI is moving from model demos toward compute, networking, business systems, and feedback loops that perform work."
 cover_image: "/images/blog/cisco-ai-summit-2026/cover-labeled.webp"
+cover_image_en: "/images/blog/cisco-ai-summit-2026/cover-labeled-en.webp"
 ---
 
 # 黄仁勋在 Cisco AI Summit 2026：企业 AI 正在从工具走向劳动力

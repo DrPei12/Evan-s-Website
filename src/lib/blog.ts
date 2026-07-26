@@ -19,6 +19,7 @@ interface BlogFrontmatter {
   excerpt?: string;
   excerpt_en?: string;
   cover_image?: string;
+  cover_image_en?: string;
 }
 
 export interface BlogPostSummary {
@@ -32,6 +33,7 @@ export interface BlogPostSummary {
   excerpt: string;
   excerptEn?: string;
   coverImage: string;
+  coverImageEn?: string;
   readingTimeMinutes: number;
   url: string;
 }
@@ -151,6 +153,7 @@ function buildPostSummary(slug: string, filePath: string): BlogPostSummary {
     excerpt: frontmatter.excerpt || createExcerpt(content),
     excerptEn: frontmatter.excerpt_en,
     coverImage: frontmatter.cover_image || DEFAULT_BLOG_COVER_IMAGE,
+    coverImageEn: frontmatter.cover_image_en,
     readingTimeMinutes: estimateReadingTimeMinutes(content),
     url: `${siteUrl}/blog/${slug}`,
   };

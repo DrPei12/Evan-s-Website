@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="860" viewBox="0 0 1440 860" role="img" aria-labelledby="title desc">
+  <title id="title">Claude Fable 5 external response structure diagram</title>
+  <desc id="desc">An infographic showing the four main lines of discussion among developers and media after the release of Claude Fable 5: actual test capabilities, enterprise entrance, friction focus and strategic callback.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#111318"/>
+      <stop offset="0.55" stop-color="#17151b"/>
+      <stop offset="1" stop-color="#10161a"/>
+    </linearGradient>
+    <linearGradient id="rail" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#78d6c6"/>
+      <stop offset="0.34" stop-color="#f2c76e"/>
+      <stop offset="0.67" stop-color="#f07b72"/>
+      <stop offset="1" stop-color="#8fb7ff"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000000" flood-opacity="0.28"/>
+    </filter>
+    <style>
+      .bg { fill: url(#bg); }
+      .panel { fill: rgba(255,255,255,0.065); stroke: rgba(255,255,255,0.18); stroke-width: 1.5; rx: 8; }
+      .kicker { fill: #9ca8b8; font: 500 24px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; letter-spacing: 0; }
+      .title { fill: #f7f3e9; font: 700 54px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; letter-spacing: 0; }
+      .subtitle { fill: #c8d0da; font: 400 26px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; letter-spacing: 0; }
+      .tag { fill: #101318; font: 700 22px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; letter-spacing: 0; }
+      .head { fill: #ffffff; font: 700 30px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; letter-spacing: 0; }
+      .body { fill: #d9e0e8; font: 400 23px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; letter-spacing: 0; }
+      .small { fill: #aeb8c5; font: 400 20px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; letter-spacing: 0; }
+      .note { fill: #e8e0cf; font: 500 22px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif; letter-spacing: 0; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1440" height="860"/>
+  <rect x="70" y="72" width="1300" height="716" rx="8" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.10)"/>
+
+  <text class="kicker" x="112" y="130">Developer and user community</text>
+  <text class="title" x="112" y="198">Fable 5’s external response is not just “buzzing”</text>
+  <text class="subtitle" x="112" y="248">The discussion unfolded along four lines: whether it can work, who can enable it, where it will be blocked, and how manufacturers can adjust their strategies.</text>
+
+  <rect x="112" y="315" width="1216" height="12" rx="6" fill="url(#rail)"/>
+
+  <g filter="url(#softShadow)">
+    <rect class="panel" x="112" y="360" width="278" height="324"/>
+    <rect x="136" y="388" width="88" height="38" rx="8" fill="#78d6c6"/>
+    <text class="tag" x="154" y="414">ability</text>
+    <text class="head" x="136" y="470">Real project trial</text>
+    <text class="body" x="136" y="520">Simon Willison</text>
+    <text class="body" x="136" y="555">Use the post-release project for testing:</text>
+    <text class="small" x="136" y="596">Python WASM wheel</text>
+    <text class="small" x="136" y="628">Datasette Agent</text>
+    <text class="small" x="136" y="660">tool call manual confirmation flow</text>
+  </g>
+
+  <g filter="url(#softShadow)">
+    <rect class="panel" x="425" y="360" width="278" height="324"/>
+    <rect x="449" y="388" width="88" height="38" rx="8" fill="#f2c76e"/>
+    <text class="tag" x="467" y="414">Entrance</text>
+    <text class="head" x="449" y="470">Enterprise enablement friction</text>
+    <text class="body" x="449" y="520">GitHub Copilot</text>
+    <text class="body" x="449" y="555">Not automatically entering the team:</text>
+    <text class="small" x="449" y="596">Business / Enterprise</text>
+    <text class="small" x="449" y="628">Admin policy is turned off by default</text>
+    <text class="small" x="449" y="660">prompt / output retained for 30 days</text>
+  </g>
+
+  <g filter="url(#softShadow)">
+    <rect class="panel" x="738" y="360" width="278" height="324"/>
+    <rect x="762" y="388" width="88" height="38" rx="8" fill="#f07b72"/>
+    <text class="tag" x="780" y="414">friction</text>
+    <text class="head" x="762" y="470">Trust and false triggers</text>
+    <text class="body" x="762" y="520">HN discussion focused on:</text>
+    <text class="small" x="762" y="562">Hidden performance degradation is difficult to audit</text>
+    <text class="small" x="762" y="596">fallback border opaque</text>
+    <text class="small" x="762" y="628">Security policies may accidentally harm</text>
+    <text class="small" x="762" y="660">Third-party reproduction is still insufficient</text>
+  </g>
+
+  <g filter="url(#softShadow)">
+    <rect class="panel" x="1051" y="360" width="278" height="324"/>
+    <rect x="1075" y="388" width="88" height="38" rx="8" fill="#8fb7ff"/>
+    <text class="tag" x="1093" y="414">callback</text>
+    <text class="head" x="1075" y="470">Corrected June 11</text>
+    <text class="body" x="1075" y="520">Anthropic said it will</text>
+    <text class="body" x="1075" y="555">AI R&D limits changed to visible:</text>
+    <text class="small" x="1075" y="596">Explicitly refuse to answer</text>
+    <text class="small" x="1075" y="628">Or route to Opus 4.8</text>
+    <text class="small" x="1075" y="660">External feedback drives product changes</text>
+  </g>
+
+  <rect x="112" y="722" width="1216" height="52" rx="8" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.14)"/>
+  <text class="note" x="136" y="756">How to read: Community cases cannot replace benchmarks, but they can expose product boundaries, false trigger costs, and trust issues that benchmarks cannot see.</text>
+</svg>

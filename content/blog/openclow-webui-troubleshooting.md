@@ -7,6 +7,7 @@ category: "技术实践"
 excerpt: "当所有表面迹象都显示系统正常运行，但就是没有任何输出时，你会怎么办？本文记录了我在排查 OpenClaw 2026.2.3 版本中遇到的一个诡异问题的完整过程，以及从中获得的技术洞察。"
 excerpt_en: "What do you do when every surface signal says the system is healthy, but there is still no output? This post records a full debugging pass through a strange OpenClaw 2026.2.3 issue and the lessons it left behind."
 cover_image: "/images/blog/openclow-webui-troubleshooting/cover-labeled.webp"
+cover_image_en: "/images/blog/openclow-webui-troubleshooting/cover-labeled-en.webp"
 ---
 
 # OpenClaw WebUI 无回复之谜：一次深度技术排查手记

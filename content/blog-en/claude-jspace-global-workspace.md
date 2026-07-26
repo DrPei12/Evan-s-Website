@@ -16,7 +16,7 @@ However, Transformer will also continuously update the residual stream during a 
 
 J-space research focuses on whether a small number of concepts can become reportable during processing, can be transferred into reasoning, and can be read by multiple subsequent calculations. This functional form is similar to the global workspace in cognitive science, so the "workspace" describes the role of the mechanism, not a real physical whiteboard.
 
-![The different positions of J-space, CoT and J-lens in model reasoning](/images/blog/claude-jspace-global-workspace/jspace-workspace.svg)
+![The different positions of J-space, CoT and J-lens in model reasoning](/images/blog/claude-jspace-global-workspace/jspace-workspace-en.svg)
 
 *CoT is an external draft that is generated and returned to the context; J-space refers to a set of representations inside the forward propagation that can be reported and intervened under specific conditions. *
 
@@ -56,7 +56,7 @@ The sixth category is overall ablation. The researcher suppresses the currently 
 
 The six categories of results, taken together, support a narrower and stronger judgment: that partially verbalizable intermediate representations are tuned in, broadcast, and play a causal role in reporting and flexible computation. It's not "all the information internally squeezed onto a whiteboard."
 
-![Causal intervention logic from readout to replacement to downstream output changes](/images/blog/claude-jspace-global-workspace/causal-interventions.svg)
+![Causal intervention logic from readout to replacement to downstream output changes](/images/blog/claude-jspace-global-workspace/causal-interventions-en.svg)
 
 * "Reading a certain concept" is only the beginning; after replacement or suppression, whether the behavior changes as predicted is a step beyond pure correlation for mechanism explanation. *
 
