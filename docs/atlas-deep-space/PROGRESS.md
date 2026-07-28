@@ -13,6 +13,21 @@
 `master` remains the website release branch. Atlas work does not merge to it
 until the scene-and-interaction milestone is independently verified.
 
+## External diagnostic archive
+
+The historical Phase AB report records the original working location
+`D:\Desktop\Atlas-Phase-AB-Integration-Diagnostics-20260722`. On 2026-07-28
+the complete non-runtime diagnostic material was moved, without modification,
+to:
+
+`D:\Desktop\Atlas-Archives\atlas-phase-ab-integration-diagnostics-20260722`
+
+It contains the Spark CRLF quarantine, two source-clone diagnostics, and
+`spark-v2.1.0-2.tar`. The tar SHA-256 is
+`E731F90C03D13A18FD957455E4750DF9850405B24ACCD719EAFA4A92E803A7A9`.
+This archive is reference material only; active Atlas builds and runtime code
+must not depend on it.
+
 ## Current product truth
 
 The completed product seam is **Orbit Hub to `/knowledge/space`**:
