@@ -1,5 +1,11 @@
 # Atlas Deep-Space Status
 
+> **Canonicalization note — 2026-07-28.** This document's dated integration
+> evidence below remains an immutable historical record. The active Atlas
+> scene-and-interaction branch is now `codex/atlas`, rebased onto the current
+> `master` at this transition. Read `PROGRESS.md` for the live branch model,
+> current verification status, and the separate Surface-asset handoff.
+
 **Repository state rechecked:** 2026-07-22
 
 **Last integrated verification:** 2026-07-22
