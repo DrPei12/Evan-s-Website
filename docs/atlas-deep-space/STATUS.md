@@ -66,15 +66,18 @@
 - `verify-atlas-real-mobile-evidence.mjs` remains a dormant standalone future
   re-entry tool and is not an R1 or decision dependency.
 
-### Space Asset Readiness — automated passed; human review pending
+### Space Asset Readiness — automated passed; human review approved 2026-07-31
 
 - Automated verifier: **323 checks passed**.
 - Real Space asset set: **10 assets**.
 - Reproducibility: **10/10 whole-file hashes stable** across rebuild A,
   rebuild B, and committed outputs.
 - Offline review inputs: **33 regenerated captures**.
-- Human Bruno-level review has not been performed. Space is not finally
-  approved and combined Asset Readiness remains blocked.
+- Human Bruno-level review: **approved** by `DrPei12` on
+  `2026-07-31T02:32:37Z`, recorded in
+  `asset-readiness-space-review.md` and bound into `asset-readiness.json`.
+  Combined Asset Readiness remains `blocked` on the Surface subset alone
+  (`surface-final-assets`, `surface-human-approval`).
 
 ### Surface Asset Readiness — BLOCKED
 
@@ -121,8 +124,8 @@
 
 ## Current next action
 
-1. The user reviews the 33 Space asset screenshots and records an ordinary
-   visual result.
+1. ~~The user reviews the Space asset screenshots and records an ordinary
+   visual result.~~ Done 2026-07-31: `approved`.
 2. Provide or approve the real AI Research landing-basin capture/design source.
 3. Produce the 16 real Surface asset/evidence items from that source.
 4. Complete ordinary Surface human visual/playability review.

@@ -234,7 +234,6 @@ test('Asset verifier exports the reusable practical predicate', async (t) => {
     /^[a-f0-9]{64}$/,
   )
   assert.deepEqual(result.blockers, [
-    'space-human-approval',
     'surface-final-assets',
     'surface-human-approval',
   ])

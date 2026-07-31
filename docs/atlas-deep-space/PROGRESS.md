@@ -42,6 +42,12 @@ The next mainline outcome is a playable minimum Deep Space loop: enter from
 Orbit, move/navigate, observe meaningful state, target a destination, and
 return without lifecycle leaks.
 
+The Space asset set is now fully ready to judge: automated verification passes
+and the human Bruno-level visual review is **approved** (`DrPei12`,
+`2026-07-31`). Combined Asset Readiness stays `blocked` on the Surface subset
+only. The user has directed that Deep Space proceeds first and Surface work is
+deferred, so the Surface blockers are accepted-and-parked rather than active.
+
 ## Verification record
 
 Historical Phase A+B evidence from 2026-07-22 remains in the dated reports
@@ -50,8 +56,23 @@ under `reports/`. At canonicalization on 2026-07-28:
 - `npm test` passed: **215/215**;
 - `npm run lint` passed with **zero warnings and zero errors**;
 - the production build was started and generated Next build artifacts, but the
-  agent execution window ended before an exit code was observed. It must be
-  rerun to completion before a release claim.
+  agent execution window ended before an exit code was observed.
+
+Rechecked on 2026-07-31, after the portable-toolchain commit and the recorded
+Space visual approval:
+
+- `npm test` passed: **224/224**;
+- spike `npm test` passed: **33/33**;
+- `npm run lint` passed with **zero warnings and zero errors**;
+- `npm run build` completed with **exit code 0**, compiled successfully, and
+  generated **265/265** static pages. The previously unobserved exit code is
+  now resolved;
+- `node scripts/verify-atlas-renderer-assets.mjs --mode automated` passed
+  **346 checks** over **10** Space assets and reported
+  `automated-evidence-valid-combined-gate-blocked`;
+- `verify-atlas-renderer-r1.mjs` exits `1` at `gate-r1-summary-missing` and
+  `verify-atlas-renderer-decision.mjs` exits `1` at
+  `renderer-decision-missing`. Both are the expected honest states.
 
 ## Delivery rules
 
