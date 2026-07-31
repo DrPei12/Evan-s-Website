@@ -9,6 +9,7 @@ import {
 } from 'node:fs'
 import { resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import sharp from 'sharp'
 
@@ -39,7 +40,7 @@ for (const option of [
 }
 
 const repositoryRoot = resolve(
-  new URL('../../..', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1'),
+  fileURLToPath(new URL('../../..', import.meta.url)),
 )
 const blender = resolve(values.blender)
 const ship = resolve(values.ship)

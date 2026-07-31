@@ -6,6 +6,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
 const { values } = parseArgs({
@@ -20,7 +21,7 @@ if (!values.root || !values.output) {
 }
 
 const repositoryRoot = resolve(
-  new URL('../../..', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1'),
+  fileURLToPath(new URL('../../..', import.meta.url)),
 )
 const root = resolve(values.root)
 const output = resolve(values.output)

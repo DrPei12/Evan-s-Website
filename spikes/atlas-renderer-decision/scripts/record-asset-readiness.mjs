@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync, statSync, writeFileSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { Box3, Matrix4, Quaternion, Vector3 } from 'three'
 import {
@@ -36,7 +37,7 @@ for (const option of [
 }
 
 const repositoryRoot = resolve(
-  new URL('../../..', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1'),
+  fileURLToPath(new URL('../../..', import.meta.url)),
 )
 const r0Path = resolve(values.r0)
 const assetRoot = resolve(values.assets)

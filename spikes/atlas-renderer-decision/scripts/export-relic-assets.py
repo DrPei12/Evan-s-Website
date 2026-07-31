@@ -25,6 +25,27 @@ pages.mkdir(parents=True, exist_ok=True)
 collider.parent.mkdir(parents=True, exist_ok=True)
 
 
+def rebase_external_images() -> None:
+    if not bpy.data.filepath:
+        raise RuntimeError("Cannot rebase images without a saved Blender source")
+    source_root = Path(bpy.data.filepath).resolve().parent
+    for image in bpy.data.images:
+        if image.source != "FILE":
+            continue
+        filename = Path(image.filepath.replace("\\", "/")).name
+        source = source_root / filename
+        if not source.is_file():
+            raise RuntimeError(
+                f"Cannot export {image.name!r}: expected source image at {source}. "
+                "Re-provision or rebuild the Atlas source asset."
+            )
+        image.filepath = str(source)
+        image.reload()
+        if any(dimension <= 0 for dimension in image.size):
+            raise RuntimeError(f"Blender could not load source image {source}")
+        image.filepath = f"//{filename}"
+
+
 def export_selected(path: Path) -> None:
     bpy.ops.export_scene.gltf(
         filepath=str(path),
@@ -55,6 +76,9 @@ def select_where(predicate, include_anchors: bool = False) -> None:
     if active is None:
         raise RuntimeError("export selection is empty")
     bpy.context.view_layer.objects.active = active
+
+
+rebase_external_images()
 
 
 select_where(

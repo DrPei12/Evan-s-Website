@@ -8,28 +8,38 @@ import {
 } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import {
+  ASSET_REPRODUCIBILITY_ARTIFACTS,
+  ASSET_REPRODUCIBILITY_INPUTS,
+  ASSET_REPRODUCIBILITY_VERSION,
+} from './asset-reproducibility-contract.mjs'
+import { inspectPortableToolchainEvidence } from './portable-toolchain.mjs'
 
 const { values } = parseArgs({
   options: {
-    blender: { type: 'string' },
-    toktx: { type: 'string' },
+    toolchain: { type: 'string' },
+    'tool-root': { type: 'string' },
     output: { type: 'string' },
   },
 })
 
-for (const option of ['blender', 'toktx', 'output']) {
+for (const option of ['toolchain', 'output']) {
   if (!values[option]) {
     throw new Error(`verify-asset-reproducibility requires --${option}`)
   }
 }
 
 const repositoryRoot = resolve(
-  new URL('../../..', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1'),
+  fileURLToPath(new URL('../../..', import.meta.url)),
 )
-const blender = resolve(values.blender)
-const toktx = resolve(values.toktx)
 const output = resolve(values.output)
+const toolchainPath = resolve(values.toolchain)
+const toolRoot = resolve(
+  values['tool-root'] ??
+    resolve(repositoryRoot, 'spikes/atlas-renderer-decision/.asset-tools'),
+)
 const temporaryRoot = resolve(
   repositoryRoot,
   'output/atlas-renderer-decision/reproducibility-work',
@@ -60,6 +70,17 @@ const manifestScript = resolve(
 )
 const sha256 = (path) =>
   createHash('sha256').update(readFileSync(path)).digest('hex')
+const toolchain = JSON.parse(readFileSync(toolchainPath, 'utf8'))
+const toolchainInspection = inspectPortableToolchainEvidence(toolchain, {
+  toolRoot,
+})
+if (!toolchainInspection.ok) {
+  throw new Error(
+    `Pinned asset toolchain is unavailable or changed:\n${toolchainInspection.failures.join('\n')}`,
+  )
+}
+const blender = toolchainInspection.resolvedTools.blender
+const toktx = toolchainInspection.resolvedTools.toktx
 
 function run(command, args) {
   const result = spawnSync(command, args, {
@@ -68,25 +89,14 @@ function run(command, args) {
     windowsHide: true,
     maxBuffer: 32 * 1024 * 1024,
   })
-  if (result.status !== 0) {
+  if (result.error || result.status !== 0) {
     throw new Error(
-      `${command} ${args.join(' ')} failed (${result.status})\n${result.stdout}\n${result.stderr}`,
+      `${command} ${args.join(' ')} failed (${result.status ?? 'not started'})\n${result.error?.message ?? ''}\n${result.stdout}\n${result.stderr}`,
     )
   }
 }
 
-const artifacts = [
-  'models/atlas-spike-scout.glb',
-  'models/navigation-relic-final.glb',
-  'models/navigation-relic-collider.glb',
-  'mesh-pages/navigation-relic/coarse.glb',
-  'mesh-pages/navigation-relic/geometry-1.glb',
-  'mesh-pages/navigation-relic/geometry-2.glb',
-  'mesh-pages/navigation-relic/material-coarse.ktx2',
-  'mesh-pages/navigation-relic/material-medium.ktx2',
-  'mesh-pages/navigation-relic/material-fine.ktx2',
-  'mesh-pages/navigation-relic/page-manifest.json',
-]
+const artifacts = ASSET_REPRODUCIBILITY_ARTIFACTS
 
 function buildRun(name) {
   const runRoot = resolve(temporaryRoot, name)
@@ -177,11 +187,24 @@ const mismatches = artifacts.filter(
     runA[artifact].sha256 !== committed[artifact].sha256,
 )
 const evidence = {
-  version: 1,
+  version: ASSET_REPRODUCIBILITY_VERSION,
+  toolchainEvidenceSha256: sha256(toolchainPath),
+  toolExecutableSha256: Object.fromEntries(
+    Object.entries(toolchain.tools).map(([key, tool]) => [
+      key,
+      tool.executable.sha256,
+    ]),
+  ),
   sourceHashes: {
     ship: sha256(resolve(sourceRoot, 'atlas-scout.blend')),
     relic: sha256(resolve(sourceRoot, 'navigation-relic.blend')),
   },
+  inputHashes: Object.fromEntries(
+    ASSET_REPRODUCIBILITY_INPUTS.map((path) => [
+      path,
+      sha256(resolve(repositoryRoot, path)),
+    ]),
+  ),
   commandsUseFixedTools: true,
   wholeFileHashesStable: mismatches.length === 0,
   mismatches,

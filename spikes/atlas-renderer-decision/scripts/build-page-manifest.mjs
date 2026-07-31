@@ -5,6 +5,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { basename, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
 const { values } = parseArgs({
@@ -20,7 +21,7 @@ if (!values.root || !values['final-mesh']) {
 }
 
 const repositoryRoot = resolve(
-  new URL('../../..', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1'),
+  fileURLToPath(new URL('../../..', import.meta.url)),
 )
 const root = resolve(values.root)
 const finalMesh = resolve(values['final-mesh'])

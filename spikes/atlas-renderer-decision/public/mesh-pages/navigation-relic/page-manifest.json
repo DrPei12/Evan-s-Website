@@ -4,7 +4,7 @@
   "candidate": "webgpu-mesh",
   "sourceDesign": {
     "path": "spikes/atlas-renderer-decision/assets/source/navigation-relic.blend",
-    "sha256": "077e0ac8293e4c74b8e163a9eba9dbaf57c4b2c2f4f856cb5dfc227da9a3d4d0",
+    "sha256": "2d206ccd8ce64551484b596f1b6216f4bf5c0f8baf7e59b6f77938211d557f43",
     "coordinateSystem": "right-handed-y-up-meters"
   },
   "finalReference": {

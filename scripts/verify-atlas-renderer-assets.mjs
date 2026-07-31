@@ -21,9 +21,15 @@ import {
   verifyProductionIsolationForRepository as verifyRepositoryPredecisionIsolation,
 } from '../spikes/atlas-renderer-decision/src/contracts/productionIsolation.ts'
 import { validateSurfaceProductScope } from '../spikes/atlas-renderer-decision/src/contracts/surfaceProductScope.ts'
+import {
+  ASSET_REPRODUCIBILITY_ARTIFACTS,
+  ASSET_REPRODUCIBILITY_INPUTS,
+  ASSET_REPRODUCIBILITY_VERSION,
+} from '../spikes/atlas-renderer-decision/scripts/asset-reproducibility-contract.mjs'
+import { inspectPortableToolchainEvidence } from '../spikes/atlas-renderer-decision/scripts/portable-toolchain.mjs'
 
 const repositoryRoot = resolve(
-  new URL('..', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1'),
+  fileURLToPath(new URL('..', import.meta.url)),
 )
 const spikeRoot = resolve(
   repositoryRoot,
@@ -299,6 +305,11 @@ export async function verifyAtlasRendererAssets({
   writeReport = false,
   productionRoot = repositoryRoot,
   verifyPredecisionProductionIsolation = true,
+  reviewEvidenceFile = reviewEvidencePath,
+  reproducibilityFile = reproducibilityPath,
+  toolchainFile = toolchainPath,
+  assetToolRoot = resolve(spikeRoot, '.asset-tools'),
+  toolchainInspector = inspectPortableToolchainEvidence,
 } = {}) {
 if (!['automated', 'gate'].includes(mode)) {
   throw new Error(`Unknown Asset Readiness verifier mode: ${mode}`)
@@ -742,35 +753,77 @@ check(
   'fully refined pages structurally match the final reference',
 )
 
-const reproducibility = json(reproducibilityPath)
+const toolchain = json(toolchainFile)
+const portableToolchain = toolchainInspector(toolchain, {
+  toolRoot: assetToolRoot,
+})
+check(
+  portableToolchain.ok,
+  'portable pinned tool identity, executable, live version, and SHA-256',
+  {
+    failures: portableToolchain.failures,
+    provisionCommand:
+      toolchain.provisionCommand ??
+      'node spikes/atlas-renderer-decision/scripts/provision-asset-tools.mjs',
+  },
+)
+
+const reproducibility = json(reproducibilityFile)
+check(
+  reproducibility.version === ASSET_REPRODUCIBILITY_VERSION,
+  'reproducibility evidence uses the current input-bound contract',
+)
 check(
   reproducibility.commandsUseFixedTools === true &&
     reproducibility.wholeFileHashesStable === true &&
-    reproducibility.mismatches.length === 0,
+    reproducibility.mismatches.length === 0 &&
+    reproducibility.toolchainEvidenceSha256 === sha256(toolchainFile),
   'two clean exports have stable whole-file hashes',
 )
-for (const artifact of Object.values(reproducibility.artifacts)) {
+check(
+  JSON.stringify(Object.keys(reproducibility.artifacts).sort()) ===
+    JSON.stringify([...ASSET_REPRODUCIBILITY_ARTIFACTS].sort()),
+  'reproducibility evidence covers the exact ten runtime artifacts',
+)
+check(
+  JSON.stringify(Object.keys(reproducibility.inputHashes ?? {}).sort()) ===
+    JSON.stringify([...ASSET_REPRODUCIBILITY_INPUTS].sort()),
+  'reproducibility evidence covers every source and producer input',
+)
+for (const inputPath of ASSET_REPRODUCIBILITY_INPUTS) {
+  check(
+    reproducibility.inputHashes[inputPath] ===
+      sha256(resolve(repositoryRoot, inputPath)),
+    'reproducibility input hash is current',
+    { inputPath },
+  )
+}
+const executableHashes = Object.fromEntries(
+  Object.entries(toolchain.tools).map(([key, tool]) => [
+    key,
+    tool.executable.sha256,
+  ]),
+)
+check(
+  JSON.stringify(reproducibility.toolExecutableSha256) ===
+    JSON.stringify(executableHashes),
+  'reproducibility evidence binds every canonical tool executable',
+)
+for (const [artifactPath, artifact] of Object.entries(
+  reproducibility.artifacts,
+)) {
+  const committedPath = resolve(spikeRoot, 'public', artifactPath)
   check(
     artifact.runA.sha256 === artifact.runB.sha256 &&
-      artifact.runA.sha256 === artifact.committed.sha256,
+      artifact.runA.sha256 === artifact.committed.sha256 &&
+      artifact.committed.sha256 === sha256(committedPath) &&
+      artifact.committed.bytes === statSync(committedPath).size,
     'reproducibility artifact hashes match',
+    { artifactPath },
   )
 }
 
-const toolchain = json(toolchainPath)
-for (const key of ['blender', 'toktx', 'gltfTransform', 'node']) {
-  const tool = toolchain.tools[key]
-  const executable = resolve(tool.executablePath)
-  check(
-    existsSync(executable) &&
-      tool.executableSha256 === sha256(executable) &&
-      tool.versionOutput.length > 0,
-    'fixed tool executable, version, and SHA-256',
-    { tool: key },
-  )
-}
-
-const reviewEvidence = json(reviewEvidencePath)
+const reviewEvidence = json(reviewEvidenceFile)
 check(
   reviewEvidence.background === 'true-black' &&
     Object.keys(reviewEvidence.captures).length >= 14,
@@ -779,7 +832,7 @@ check(
 for (const [name, evidence] of Object.entries(
   reviewEvidence.captures,
 )) {
-  const path = resolve(dirname(reviewEvidencePath), name)
+  const path = resolve(dirname(reviewEvidenceFile), name)
   check(
     existsSync(path) &&
       evidence.bytes === statSync(path).size &&
@@ -813,7 +866,7 @@ for (const name of [
   'station-silhouette.png',
   'station-true-black-edge.png',
 ]) {
-  const path = resolve(dirname(reviewEvidencePath), name)
+  const path = resolve(dirname(reviewEvidenceFile), name)
   const { data, info } = await sharp(path)
     .raw()
     .toBuffer({ resolveWithObject: true })
@@ -854,9 +907,9 @@ const verification = {
   spaceAssetSetSha256: space.assetSetSha256,
   surfaceAssetSetSha256: surface.assetSetSha256 ?? null,
   reviewSha256: sha256(reviewPath),
-  reviewCapturesSha256: sha256(reviewEvidencePath),
-  reproducibilitySha256: sha256(reproducibilityPath),
-  toolchainSha256: sha256(toolchainPath),
+  reviewCapturesSha256: sha256(reviewEvidenceFile),
+  reproducibilitySha256: sha256(reproducibilityFile),
+  toolchainSha256: sha256(toolchainFile),
   checks,
 }
 if (writeReport) {

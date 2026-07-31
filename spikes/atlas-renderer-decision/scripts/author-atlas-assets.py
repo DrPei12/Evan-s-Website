@@ -432,6 +432,20 @@ def image_node(
     return node
 
 
+def make_external_image_paths_portable(source_root: Path) -> None:
+    for image in bpy.data.images:
+        if image.source != "FILE":
+            continue
+        filename = Path(image.filepath.replace("\\", "/")).name
+        source = source_root / filename
+        if not source.is_file():
+            raise RuntimeError(
+                f"Cannot save portable Blender source: image {image.name!r} "
+                f"is missing beside the .blend file at {source}"
+            )
+        image.filepath = f"//{filename}"
+
+
 def socket(node: bpy.types.Node, *names: str):
     for name in names:
         if name in node.inputs:
@@ -708,6 +722,7 @@ def build_ship() -> None:
     root["atlas_units"] = "meters"
     bpy.context.scene.unit_settings.system = "METRIC"
     bpy.context.scene.unit_settings.scale_length = 1.0
+    make_external_image_paths_portable(ROOT)
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / "atlas-scout.blend"))
 
 
@@ -1118,6 +1133,7 @@ def build_relic() -> None:
         item.data.materials.clear()
     bpy.context.scene.unit_settings.system = "METRIC"
     bpy.context.scene.unit_settings.scale_length = 1.0
+    make_external_image_paths_portable(ROOT)
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / "navigation-relic.blend"))
 
 
