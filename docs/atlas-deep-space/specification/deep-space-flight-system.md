@@ -19,6 +19,14 @@ The six existing planet identities may be reused as celestial entities in the ne
 
 The former page-style planet interiors remain revoked. A later approved amendment now defines the first post-entry experience as an independent, bounded first-person 3DGS Surface for one flagship AI Research planet. It does not restore the old six-world information architecture.
 
+Renderer authority note: this specification's interaction, lifecycle, state,
+quality, and representation boundaries remain active. Backend-specific WebGPU,
+WebGL2, Spark, and split-architecture passages define Candidate S for evidence
+generation only until the user records the plain renderer decision. They do
+not authorize a production renderer literal or selected-backend integration.
+Renderer-neutral foundations may proceed before that decision as defined by
+the active roadmap and Plan 01 Phase N.
+
 ## 2. Product objective
 
 Atlas becomes an explorable deep-space interface rather than a collection of themed knowledge pages. A visitor begins in the preserved orbit hub, launches a ship, flies freely through a dark three-dimensional galaxy, approaches celestial bodies from astronomical-looking distances, and explicitly chooses when to enter one.
@@ -74,7 +82,12 @@ The Orbit Hub and Space Scene share semantic entity IDs, names, and selected-tar
 
 The first flagship planet opens an independent Surface route and runtime after the user explicitly chooses **Enter Planet**. Its first scope is `ai-research-landing-basin-first-person-v2`: one bounded AI Research landing-basin region with first-person walking and running.
 
-The Surface uses WebGL2 plus pinned Spark 2.1.0 for the 3DGS environment. Spark supplies visual environment detail only. Gameplay movement, collision, navigation, spawn/return anchors, beacons, and interactive overlays use aligned mesh, navmesh, and Rapier proxies. The Surface does not render a complete planet and does not run concurrently with the Space renderer.
+Candidate S Surface uses WebGL2 plus pinned Spark 2.1.0 for the 3DGS
+environment. Spark supplies visual environment detail only. Gameplay movement,
+collision, navigation, spawn/return anchors, beacons, and interactive overlays
+use aligned mesh, navmesh, and Rapier proxies. The Surface does not render a
+complete planet and does not run concurrently with the Space renderer. This
+candidate implementation is decision evidence, not a production renderer lock.
 
 The `v2` technical-validation hypothesis is:
 
@@ -194,7 +207,12 @@ input
 
 React owns routes, buttons, the star-map sidebar, status prompts, and HUD. It does not own per-frame transforms or physics state. Runtime snapshots update UI at a bounded rate; discrete events communicate target changes, autopilot transitions, arrival, errors, and entry readiness.
 
-The Space renderer is the WebGPU half of `split-webgpu-space-webgl2-spark-surface`. It owns renderer-neutral mesh/geometry/KTX2 page streaming, HTTP Range requests, AbortController cancellation, Worker/Wasm decoding, global residency budgets, LRU eviction, and exact app-owned requested/decoded/resident/evicted telemetry. Spark never enters Orbit, Space, or Space-shared modules.
+Candidate S evaluates a WebGPU Space half of
+`split-webgpu-space-webgl2-spark-surface`. The production renderer remains
+unselected. If the user selects this branch, Space owns Atlas mesh/geometry/
+KTX2 page streaming, HTTP Range requests, cancellation, decoding, residency,
+eviction, and exact app-owned telemetry. Spark never enters Orbit, Space, or
+Space-shared modules regardless of the decision.
 
 This architecture adopts the useful part of Bruno Simon's current portfolio structure—a single continuous runtime with explicit subsystems and ordered update phases—without copying its globally coupled `Game` singleton. ECS is not required for the first release. If later scenes contain large populations of homogeneous dynamic entities, those populations may move into an ECS while navigation, camera, streaming, rendering coordination, and React UI remain services.
 
@@ -366,7 +384,13 @@ Critical resources are the player ship, deep-space field, navigation station anc
   a readable compatibility state. It does not receive a hidden fallback scene
   and is not counted as a supported PC result.
 
-Space uses one WebGPU renderer. The flagship Surface uses one separate WebGL2/Spark renderer. A transition fully disposes the current GPU runtime and canvas before creating the next; `maxCanvasCount` remains 1 and `gpuRuntimeOverlapCount` remains 0. A device without the selected runtime capability receives a clear compatibility explanation rather than a silent non-3D or low-fidelity replacement.
+Candidate S uses one WebGPU Space renderer and one separate WebGL2/Spark
+flagship Surface renderer to generate decision evidence; this does not select
+the production backend. Every candidate and final transition fully disposes
+the current GPU runtime and canvas before creating the next;
+`maxCanvasCount` remains 1 and `gpuRuntimeOverlapCount` remains 0. A device
+without the selected runtime capability receives a clear compatibility
+explanation rather than a silent non-3D or low-fidelity replacement.
 
 A lightweight `SpaceSession` stores:
 

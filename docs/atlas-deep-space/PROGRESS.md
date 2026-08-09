@@ -42,11 +42,34 @@ The next mainline outcome is a playable minimum Deep Space loop: enter from
 Orbit, move/navigate, observe meaningful state, target a destination, and
 return without lifecycle leaks.
 
-The Space asset set is now fully ready to judge: automated verification passes
-and the human Bruno-level visual review is **approved** (`DrPei12`,
-`2026-07-31`). Combined Asset Readiness stays `blocked` on the Surface subset
-only. The user has directed that Deep Space proceeds first and Surface work is
-deferred, so the Surface blockers are accepted-and-parked rather than active.
+The Space evidence chain is now bound to evidence-chain v3: the asset set,
+Gate R0 report, 33-capture manifest, toolchain evidence, reproducibility
+evidence, and review document are hash-linked and the automated verifier
+passes. The current Space Bruno-level human review is still **pending** until
+the user approves that exact bound package. The recorded `DrPei12` /
+`2026-07-31` approval remains historical evidence; it is not approval for the
+current chain.
+
+Surface remains separately blocked. All **16** required real Surface outputs
+are still missing and await an approved capture/design source. This status does
+not authorize generated stand-ins, probe/fixture promotion, production Spark
+integration, or a claim that combined Asset Readiness is complete.
+
+## Execution ordering before the renderer decision
+
+The renderer decision does **not** block renderer-neutral foundation work on
+`codex/atlas`. Before that decision, implementation may cover only state,
+intent, input, pure math, target selection, autopilot contracts, HUD,
+loading/error handling, route lifecycle, one-canvas and compatibility
+interfaces, mock-driven tests, and Orbit-to-Space / Space-to-Orbit cleanup.
+
+The same pre-decision phase must not add a production renderer literal, lock
+`THREE.WebGPURenderer`, implement renderer-specific production streaming,
+integrate production Surface Spark, or describe any renderer arrangement as
+the final architecture. In Plan 01, the old R0 / Asset Readiness / R1 /
+renderer-decision prerequisite applies only to production renderer and asset
+integration, selected-backend streaming, and post-decision browser evidence.
+It does not block the neutral foundation listed above.
 
 ## Verification record
 
@@ -74,6 +97,10 @@ Space visual approval:
   `verify-atlas-renderer-decision.mjs` exits `1` at
   `renderer-decision-missing`. Both are the expected honest states.
 
+These entries are dated snapshots, not current gate claims. Evidence-chain v3
+leaves the current Space human review pending as described above; the dated
+reports remain unchanged.
+
 ## Delivery rules
 
 1. Commit scene, interaction, and runtime work only to `codex/atlas`.
@@ -84,3 +111,6 @@ Space visual approval:
 4. Before each Atlas milestone, rebase `codex/atlas` onto committed `master`,
    run test and lint, and run a completed production build when routing or
    rendering changes.
+5. Untracked pending amendment drafts are non-authoritative. They do not change
+   implementation order, gate state, or historical evidence unless they are
+   deliberately reviewed and integrated into the tracked canonical docs.

@@ -1,31 +1,79 @@
 # Atlas SpaceRuntime Flight Slice Implementation Plan
 
-> **For implementation agents:** Execute this plan task by task in checkbox order.
+> **For implementation agents:** Follow the phase labels below. Checkbox order
+> applies within a phase; it does not make the renderer decision a prerequisite
+> for renderer-neutral foundation work.
 
-**Goal:** Replace the black Space Scene shell with a route-scoped runtime in which the approved ship can fly around a high-quality navigation station using assisted six-degree-of-freedom Rapier physics and a third-person camera.
+**Goal:** Build the renderer-neutral foundation now, then—only after the
+required evidence and user renderer decision—replace the black Space Scene
+shell with a route-scoped production runtime in which the approved ship can fly
+around a high-quality navigation station using assisted six-degree-of-freedom
+Rapier physics and a third-person camera.
 
-**Architecture:** Keep React at the host/HUD boundary, run all per-frame work
-through an ordered `FramePipeline`, and begin only after Gate R0, Asset
-Readiness, PC-only Gate R1 playtest/performance/visual review, and the plain
-user renderer decision are complete. `SpaceRuntime` implements only the Space
-half of `split-webgpu-space-webgl2-spark-surface`: one WebGPU backend, one
-canvas, one scene/depth pipeline, and one Atlas-owned globally budgeted
-mesh/KTX2 streaming system with exact page telemetry. Spark remains absent
-from Space production code.
+## Execution phases and authority
 
-**Verifier/install boundary:** A clean checkout or CI job runs `npm ci`
-followed by `npm --prefix spikes/atlas-renderer-decision ci`. The decision
-verifier checks the recorded R0, Asset, and R1 results against the single
-plain `renderer-decision.json` user choice. Plan 01 remains Spark-free at the
-root. Plan 04 may add
-exactly `@sparkjsdev/spark@2.1.0` under the independent Surface runtime; Orbit,
-Space, WebGPU streaming, and shared Space-reachable modules remain Spark-free.
+**Phase N — renderer-neutral foundation (allowed before the renderer
+decision):** state, launch intent, input, pure vector/flight math, target
+selection, autopilot contracts, HUD, loading and error states, route lifecycle,
+one-canvas and compatibility interfaces, injected adapters, mock-driven tests,
+and Orbit-to-Space / Space-to-Orbit cleanup. Phase N may define renderer and
+streaming interfaces, scheduling math, and fake adapters, but it must not wire
+them to a production backend, decoder worker, or selected asset representation.
 
-**Tech Stack:** Three.js 0.184 with `THREE.WebGPURenderer`, `@dimforge/rapier3d`, glTF 2.0, KTX2, renderer-neutral page manifests, Worker/Wasm, React, TypeScript, Node tests, Playwright
+**Phase P — production renderer integration (blocked until the gate):** a
+production renderer literal or factory, any selected-backend implementation,
+renderer-specific streaming/decoding/page application, approved production
+assets, production runtime assembly, and browser evidence that names a selected
+backend. Phase P begins only after current R0, Asset Readiness, Space
+evidence-chain v3 human review, PC-only R1, and the plain user renderer decision
+all verify successfully.
+
+**Separate Surface track:** the 16 required real Surface outputs remain absent
+and await an approved capture/design source. Neither Phase N nor this plan may
+add production Surface Spark, promote R0 probes/fixtures, or manufacture
+substitute assets.
+
+Until Phase P is unblocked, do **not** add a production renderer literal, lock
+`THREE.WebGPURenderer`, implement renderer-specific production streaming, or
+describe `split-webgpu-space-webgl2-spark-surface` (or any alternative) as the
+final architecture. Backend-specific names and code retained in Phase P tasks
+below are conditional branch instructions, not a current renderer decision.
+
+**Architecture boundary:** Keep React at the host/HUD boundary and express
+per-frame work through an ordered `FramePipeline` plus injected interfaces.
+Those neutral contracts are Phase N. The former instruction to “begin only
+after” Gate R0, Asset Readiness, PC-only Gate R1, and the renderer decision is
+narrowed to Phase P production integration; it does not block Phase N. This
+plan does not declare the final renderer architecture. After a verified user
+decision, Phase P may instantiate exactly one selected renderer, one canvas,
+one scene/depth pipeline, and an Atlas-owned globally budgeted production
+streaming path consistent with that decision. Spark remains absent from Space
+production code.
+
+**Verifier/install boundary:** Phase N unit tests may run after the root
+`npm ci`; they do not require a renderer-decision file or production spike
+install. Before Phase P, a clean checkout or CI job runs `npm ci` followed by
+`npm --prefix spikes/atlas-renderer-decision ci`, and the decision verifier
+checks current R0, Asset, Space v3 human-review, and R1 results against the
+single plain `renderer-decision.json` user choice. Plan 01 remains Spark-free
+at the root. A later Surface plan may add its separately pinned Spark dependency
+only after its real source and production scope are approved; Orbit, Space, and
+shared Space-reachable modules remain Spark-free.
+
+**Tech Stack:** Phase N uses React, TypeScript, Node tests, pure math, and
+injected renderer/physics/streaming contracts with mocks. Three.js 0.184, the
+route-local `@dimforge/rapier3d` adapter, a concrete renderer, glTF/KTX2
+production loading, Worker/Wasm streaming, and Playwright production evidence
+belong to Phase P and must follow the recorded decision. A reference
+to `THREE.WebGPURenderer` below is valid only if that exact branch is selected.
 
 ---
 
-### Task 1: Consume the plain renderer decision
+### Task 1 [Phase P only]: Consume the plain renderer decision
+
+This task is the first production-integration task, not a prerequisite for
+Tasks 3 and 5 or the Phase N portions of Tasks 4, 6, 8, and 9. Do not create
+`rendererBackend.ts` before the verified decision exists.
 
 **Files:**
 - Read: `docs/atlas-deep-space/evidence/renderer-decision/renderer-decision.json`
@@ -43,18 +91,19 @@ Space, WebGPU streaming, and shared Space-reachable modules remain Spark-free.
 Write a small test that asserts:
 
 - R0 is evaluated;
-- both Asset reviews are approved;
-- R1 passed reference-PC, lifecycle, cleanup, and Bruno visual
-  checks;
-- `surfaceProductScope.status === "accepted"`;
-- the user decision selects
-  `split-webgpu-space-webgl2-spark-surface`;
-- Space is `webgpu-mesh`, Surface is `webgl2-spark`;
+- every Asset state required by the current decision contract is honestly
+  satisfied, including all 16 real Surface outputs when that contract requires
+  combined approval;
+- the rebound Space evidence-chain v3 human review and R1 reference-PC,
+  lifecycle, cleanup, and visual checks pass;
+- the Surface scope and source approval match the current evidence rather than
+  a probe, fixture, or pending amendment;
+- the user decision records one supported architecture and one Space backend;
 - `maxCanvasCount === 1` and `gpuRuntimeOverlapCount === 0`;
 - `environmentLanguage === "primary"`, `decidedBy === "user"`, and
   `decidedAt` and `rationale` are present;
-- `acceptedSurfaceScopeVersion` and `acceptedConstraints` match
-  `asset-readiness.json#surfaceProductScope`;
+- any accepted Surface scope version and constraints match
+  `asset-readiness.json#surfaceProductScope` exactly;
 - the decision contains the current R0, Asset, Space asset, Surface asset, and
   R1 hashes;
 - the root dependency set remains Spark-free in Plan 01;
@@ -74,25 +123,23 @@ node scripts/verify-atlas-renderer-decision.mjs
 node --test tests/knowledgeSpaceRendererDecision.test.ts
 ```
 
-Expected: the recorded R0, Asset, R1, human review, Surface scope, and user
-decision are complete; the decision reports the split architecture with WebGPU
-Space; the test initially fails with `ENOENT` for `rendererBackend.ts`.
+Expected: the recorded R0, Asset, R1, current human review, Surface scope, and
+user decision are complete and mutually hash-bound; the test initially fails
+with `ENOENT` for `rendererBackend.ts`. No particular renderer or split is an
+expected result until the verified decision says so.
 
-- [ ] **Step 3: Apply the first-release WebGPU lock**
+- [ ] **Step 3: Apply the recorded first-release renderer lock**
 
-Create exactly:
-
-```ts
-export const SPACE_RENDERER_BACKEND = 'webgpu-mesh' as const
-export const ATLAS_RENDERER_ARCHITECTURE =
-  'split-webgpu-space-webgl2-spark-surface' as const
-export type SpaceRendererBackend = typeof SPACE_RENDERER_BACKEND
-```
+Create `SPACE_RENDERER_BACKEND` and `ATLAS_RENDERER_ARCHITECTURE` as exact
+compile-time literals copied from the verified user decision, plus the derived
+`SpaceRendererBackend` type. Do not prefill either literal from this plan, an
+R0 probe, a pending amendment, or a prior decision draft.
 
 At Plan 01, the root `package.json`, root `package-lock.json`, and Space
-production tree contain no Spark dependency or import. Plan 04 may later add
-Spark only for the independently routed Surface after the user selects the
-split architecture. Environment language does not change the Space backend.
+production tree contain no Spark dependency or import. A later Surface plan may
+add Spark only for the independently routed Surface after its real source,
+scope, and user decision are approved. Environment language does not change
+the recorded Space backend.
 
 - [ ] **Step 4: Run the renderer-lock test and commit**
 
@@ -105,7 +152,11 @@ git add src/lib/knowledge-space/rendererBackend.ts tests/knowledgeSpaceRendererD
 git commit -m "build: lock the Atlas production renderer"
 ```
 
-### Task 2: Add Rapier and prove route-local asynchronous bootstrap
+### Task 2 [Phase P]: Add Rapier and prove route-local asynchronous bootstrap
+
+This dependency boundary is renderer-independent, but it creates the concrete
+production physics adapter and therefore remains Phase P. Phase N uses only the
+injected physics facade and fakes defined later in Task 6.
 
 **Files:**
 - Modify: `package.json`
@@ -164,7 +215,11 @@ git add package.json package-lock.json src/components/knowledge-space/runtime/ph
 git commit -m "build: add route-local Rapier bootstrap"
 ```
 
-### Task 3: Build the ordered frame pipeline and RuntimeBridge
+### Task 3 [Phase N]: Build the ordered frame pipeline and RuntimeBridge
+
+Keep these modules dependent only on state, intent, ordered lifecycle, and
+injected interfaces. Exercise them with mocks; do not import a concrete
+renderer or production streaming worker.
 
 **Files:**
 - Create: `src/components/knowledge-space/runtime/FramePipeline.ts`
@@ -309,7 +364,13 @@ git add src/components/knowledge-space/runtime/FramePipeline.ts src/components/k
 git commit -m "feat: add ordered Atlas space runtime core"
 ```
 
-### Task 4: Add the global resource budget and streaming core
+### Task 4 [split phase]: Define neutral residency contracts; defer production streaming
+
+In Phase N, Steps 1–4 may implement budget/priority math,
+`ResourcePagePool`, `GlobalResidencyController`, adapter interfaces, and mock
+tests. They must not fetch or decode production pages, select a renderer path,
+or apply data to GPU resources. Steps 5–7 are Phase P because they introduce
+the production Worker/Wasm request path and production scheduler wiring.
 
 **Files:**
 - Create: `src/lib/knowledge-space/resourceBudget.ts`
@@ -432,7 +493,19 @@ export interface ResidencyAdapter {
 
 It registers one `mesh-texture` adapter backed by `ResourcePagePool`. `rebalance()` enforces the fixed platform ceiling from current screen/target/velocity demand, never below pinned coarse/collider minima, then invokes LRU eviction. The sum of granted and measured resident bytes must remain within the platform ceiling; it never permits budget overflow, a reduced scene, or material-layer deletion.
 
-- [ ] **Step 5: Implement Worker/Wasm request and cancellation boundaries**
+- [ ] **Step 4N [Phase N]: Verify and commit neutral residency contracts**
+
+```powershell
+node --test tests/knowledgeSpaceStreamingCore.test.ts
+npm run lint
+git add src/lib/knowledge-space/resourceBudget.ts src/lib/knowledge-space/streamingPriority.ts src/components/knowledge-space/runtime/streaming/ResourcePagePool.ts src/components/knowledge-space/runtime/streaming/GlobalResidencyController.ts tests/knowledgeSpaceStreamingCore.test.ts
+git commit -m "feat: add renderer-neutral Atlas residency contracts"
+```
+
+Do not stage `StreamingScheduler.ts`, `StreamingWorkerClient.ts`, or
+`spaceStreaming.worker.ts` in Phase N.
+
+- [ ] **Step 5 [Phase P]: Implement Worker/Wasm request and cancellation boundaries**
 
 ```ts
 export type StreamingWorkerRequest =
@@ -448,11 +521,11 @@ export type StreamingWorkerResponse =
 
 `spaceStreaming.worker.ts` owns `AbortController`s, Range fetches, and glTF/KTX2 decoder Wasm. It reports requested, decoded, cancelled, transferred-byte, and failure evidence through `StreamingScheduler`; no Spark or RAD path exists in the first-release worker.
 
-- [ ] **Step 6: Implement the global scheduler**
+- [ ] **Step 6 [Phase P]: Implement the global scheduler**
 
 `StreamingScheduler` accepts pages from all six planets, station/local environments, ship, and future entities. Each frame it recalculates score, updates `GlobalResidencyController` demand, starts only the highest requests inside global budgets, reprioritizes queued work, cancels obsolete in-flight requests, transfers decoded buffers into the granted fixed pool, and evicts by adapter-local LRU. It requests the smallest recognizable page first and refines the same entity progressively; it never selects a different scene or material family.
 
-- [ ] **Step 7: Run tests and commit the streaming core**
+- [ ] **Step 7 [Phase P]: Run tests and commit the production streaming core**
 
 Run:
 
@@ -468,7 +541,11 @@ git add src/lib/knowledge-space/resourceBudget.ts src/lib/knowledge-space/stream
 git commit -m "feat: add globally budgeted Atlas streaming core"
 ```
 
-### Task 5: Implement pure assisted-flight math
+### Task 5 [Phase N]: Implement pure assisted-flight math
+
+Target selection and autopilot may be added beside this work only as pure
+state transitions, math, and interfaces covered by deterministic tests. They
+must not depend on a concrete scene, renderer, or production asset.
 
 **Files:**
 - Create: `src/lib/knowledge-space/vectorMath.ts`
@@ -565,41 +642,43 @@ git add src/lib/knowledge-space/vectorMath.ts src/lib/knowledge-space/flightMode
 git commit -m "feat: define assisted six-axis flight forces"
 ```
 
-### Task 6: Add the selected renderer, input, physics, and camera systems
+### Task 6 [split phase]: Add neutral systems, then the selected renderer
+
+Before the decision, implement only `RendererContracts`, input normalization,
+physics/flight interfaces, camera math, compatibility errors, disposal
+contracts, and injected mock tests. Do not create `SpaceRenderer.ts`, import a
+backend-specific Three entry point, or assert a production renderer literal.
+The renderer source test and Step 4 are Phase P. Concrete camera/scene wiring
+also waits for Phase P; pure camera math and the input/physics boundaries may
+proceed in Phase N.
 
 **Files:**
-- Create: `src/components/knowledge-space/runtime/renderer/RendererContracts.ts`
-- Create: `src/components/knowledge-space/runtime/rendering/SpaceRenderer.ts`
-- Create: `src/components/knowledge-space/runtime/input/InputSystem.ts`
-- Create: `src/components/knowledge-space/runtime/physics/PhysicsSystem.ts`
-- Create: `src/components/knowledge-space/runtime/flight/FlightSystem.ts`
-- Create: `src/components/knowledge-space/runtime/camera/CameraSystem.ts`
+- Create [Phase N]: `src/lib/knowledge-space/inputMapping.ts`
+- Create [Phase N]: `src/lib/knowledge-space/cameraModel.ts`
+- Create [Phase N]: `src/components/knowledge-space/runtime/renderer/RendererContracts.ts`
+- Create [Phase N]: `src/components/knowledge-space/runtime/input/InputSystem.ts`
+- Create [Phase N]: `src/components/knowledge-space/runtime/physics/PhysicsFacade.ts`
+- Create [Phase N]: `src/components/knowledge-space/runtime/flight/FlightSystem.ts`
+- Create [Phase P]: `src/components/knowledge-space/runtime/rendering/SpaceRenderer.ts`
+- Create [Phase P]: `src/components/knowledge-space/runtime/physics/PhysicsSystem.ts`
+- Create [Phase P]: `src/components/knowledge-space/runtime/camera/CameraSystem.ts`
 - Create: `tests/knowledgeSpaceSystemContracts.test.ts`
 
-- [ ] **Step 1: Write the lifecycle/source contract test**
+- [ ] **Step 1 [Phase P]: Write the selected-renderer lifecycle/source contract test**
 
 ```ts
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
-import { SPACE_RENDERER_BACKEND } from '../src/lib/knowledge-space/rendererBackend.ts'
-
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
-test('space renderer implements only the final-decision-selected backend and explicit disposal', () => {
+test('space renderer owns one canvas and explicit disposal', () => {
   const source = read('../src/components/knowledge-space/runtime/rendering/SpaceRenderer.ts')
-  assert.equal(SPACE_RENDERER_BACKEND, 'webgpu-mesh')
   assert.match(source, /renderer\.dispose\(\)/)
   assert.equal((source.match(/document\.createElement\('canvas'\)/g) ?? []).length, 1)
   assert.doesNotMatch(source, /secondaryCanvas|overlayCanvas|fallbackScene/)
-  assert.match(source, /three\/webgpu/)
-  assert.match(source, /new THREE\.WebGPURenderer/)
-  assert.match(source, /navigator\.gpu/)
-  assert.match(source, /requestDevice/)
-  assert.match(source, /isWebGPUBackend/)
-  assert.match(source, /await renderer\.init\(\)/)
-  assert.doesNotMatch(source, /@sparkjsdev\/spark|new THREE\.WebGLRenderer/)
+  assert.doesNotMatch(source, /@sparkjsdev\/spark/)
 })
 
 test('physics owns zero-gravity Rapier world and fixed timestep', () => {
@@ -609,45 +688,52 @@ test('physics owns zero-gravity Rapier world and fixed timestep', () => {
 })
 ```
 
-- [ ] **Step 2: Verify the system files are missing**
+- [ ] **Step 2 [Phase P]: Verify the selected-renderer system files are missing**
 
 Run: `node --test tests/knowledgeSpaceSystemContracts.test.ts`
 
 Expected: FAIL with `ENOENT`.
 
-- [ ] **Step 3: Define the renderer-neutral production contract**
+- [ ] **Step 3 [Phase N]: Define renderer-neutral injected contracts**
 
 ```ts
-import type { Object3D, PerspectiveCamera, Scene } from 'three'
-import type { SpaceRendererBackend } from '@/lib/knowledge-space/rendererBackend'
 import type { ResidencyAdapter } from '@/components/knowledge-space/runtime/streaming/GlobalResidencyController'
 
-export interface RendererFacade {
-  readonly backend: SpaceRendererBackend
-  readonly canvas: HTMLCanvasElement
-  readonly scene: Scene
-  readonly camera: PerspectiveCamera
+export type RendererBackendId = string
+export type FrameLoopCallback = (timeMs: number) => void | Promise<void>
+
+export interface RendererFacade<TRoot, TScene, TCamera, TCanvas> {
+  readonly backend: RendererBackendId
+  readonly canvas: TCanvas
+  readonly scene: TScene
+  readonly camera: TCamera
   readonly residencyAdapter?: ResidencyAdapter
   initialize(): Promise<void>
-  compile(root: Object3D): Promise<void>
+  compile(root: TRoot): Promise<void>
   render(): Promise<void>
   onLoss(handler: (loss: RendererLoss) => void): () => void
-  setAnimationLoop(callback: XRFrameRequestCallback | null): void
+  setAnimationLoop(callback: FrameLoopCallback | null): void
   getResourceCounts(): Readonly<Record<string, number>>
   dispose(): void
 }
 
 export type RendererLoss = {
-  api: 'WebGPU'
+  api: RendererBackendId
   reason: string
 }
 ```
 
-No React, Three.js implementation, WebGPU device, or Rapier type crosses this file.
+No React, Three.js type or implementation, browser GPU device, or Rapier type
+crosses this file. Phase N tests this interface with plain fake adapters only; it does not
+create `SpaceRenderer.ts`, a production canvas, scene objects, or a physics
+world.
 
-- [ ] **Step 4: Implement the selected `SpaceRenderer` only**
+- [ ] **Step 4 [Phase P]: Implement the selected `SpaceRenderer` only**
 
-Implement the selected `webgpu-mesh` backend:
+The following is the conditional `webgpu-mesh` branch only. Use it only if the
+verified user decision selects that exact backend; otherwise update this Phase
+P step to the recorded branch before implementation. It is not authorization
+to add `THREE.WebGPURenderer` during Phase N.
 
 
 ```ts
@@ -674,7 +760,7 @@ Do not import Spark or create a second renderer. Explicit adapter/device creatio
 
 Use `ResizeObserver`, a `THREE.PerspectiveCamera`, true-black clear, the common telemetry facade, and complete observer/scene/renderer/canvas disposal. Backend creation failure throws typed `SpaceCompatibilityError`; it does not create WebGL, a second production backend, or a reduced scene.
 
-- [ ] **Step 5: Implement InputSystem and PhysicsSystem**
+- [ ] **Step 5N [Phase N]: Implement input normalization and physics interfaces**
 
 `InputSystem` normalizes:
 
@@ -692,13 +778,43 @@ export type FlightInput = {
 
 Use `W/S` thrust, `A/D` strafe, `Space/Control` vertical strafe, pointer delta for pitch/yaw after pointer lock, `Q/E` roll, and `Shift` brake. Ignore input while a form control or star map owns focus. Remove every listener in `dispose()`.
 
-`PhysicsSystem.create()` awaits `loadRapier()`, creates `new rapier.World({ x: 0, y: 0, z: 0 })`, sets `world.timestep = 1 / 60`, creates one dynamic ship body with nonzero mass/inertia and compound colliders, exposes force/torque methods, steps only during the physics phase, and frees the world on dispose.
+Define an injected physics facade for force, torque, velocity, basis,
+fixed-step, and idempotent disposal. Exercise it with a fake adapter. Do not
+create a Rapier world in this Phase N step.
 
-- [ ] **Step 6: Implement FlightSystem and CameraSystem**
+- [ ] **Step 5P [Phase P]: Implement the route-local Rapier adapter**
+
+`PhysicsSystem.create()` awaits `loadRapier()`, creates
+`new rapier.World({ x: 0, y: 0, z: 0 })`, sets `world.timestep = 1 / 60`,
+creates one dynamic ship body with nonzero mass/inertia and compound colliders,
+exposes force/torque methods, steps only during the physics phase, and frees the
+world on dispose. Orbit and shared Orbit-reachable modules do not import it.
+
+- [ ] **Step 6N [Phase N]: Implement FlightSystem against fakes and pure camera math**
+
+`FlightSystem` consumes normalized input and the injected physics facade, calls
+`computeFlightForces()`, and emits world-space force/torque commands. A pure
+camera model may compute chase offsets, look-ahead, and bounded FOV from
+semantic transforms. Neither module reads a Three object, Rapier body, scene,
+renderer, or production asset in Phase N.
+
+- [ ] **Step 6P [Phase P]: Connect concrete physics and camera systems**
 
 `FlightSystem` reads normalized input and Rapier velocity/basis, calls `computeFlightForces()`, resets prior forces/torques, and applies the new force and torque before each physics step. `CameraSystem` reads the synchronized ship transform after physics and applies critically damped chase position, target look-ahead, speed-dependent distance, and FOV clamped to `44–68` degrees.
 
-- [ ] **Step 7: Run tests, lint, and commit**
+- [ ] **Step 7N [Phase N]: Verify and commit neutral systems only**
+
+```powershell
+node --test tests/knowledgeSpaceFlightModel.test.ts tests/knowledgeSpaceInputMapping.test.ts tests/knowledgeSpaceSystemContracts.test.ts
+npm run lint
+git add src/lib/knowledge-space/vectorMath.ts src/lib/knowledge-space/flightModel.ts src/lib/knowledge-space/inputMapping.ts src/lib/knowledge-space/cameraModel.ts src/components/knowledge-space/runtime/renderer/RendererContracts.ts src/components/knowledge-space/runtime/input/InputSystem.ts src/components/knowledge-space/runtime/physics/PhysicsFacade.ts src/components/knowledge-space/runtime/flight/FlightSystem.ts tests/knowledgeSpaceFlightModel.test.ts tests/knowledgeSpaceInputMapping.test.ts tests/knowledgeSpaceSystemContracts.test.ts
+git commit -m "feat: add renderer-neutral Atlas flight system contracts"
+```
+
+Do not stage `SpaceRenderer.ts`, `PhysicsSystem.ts`, `CameraSystem.ts`, scene
+wiring, or the whole runtime directory.
+
+- [ ] **Step 7P [Phase P]: Verify and commit selected runtime systems**
 
 Run:
 
@@ -710,11 +826,16 @@ npm run lint
 Expected: PASS and zero warnings.
 
 ```powershell
-git add src/components/knowledge-space/runtime src/lib/knowledge-space tests/knowledgeSpaceSystemContracts.test.ts
+git add src/components/knowledge-space/runtime/rendering/SpaceRenderer.ts src/components/knowledge-space/runtime/physics/PhysicsSystem.ts src/components/knowledge-space/runtime/camera/CameraSystem.ts tests/knowledgeSpaceSystemContracts.test.ts
 git commit -m "feat: add Atlas flight runtime systems"
 ```
 
-### Task 7: Add approved ship and navigation-station assets
+### Task 7 [Phase P only]: Add approved ship and navigation-station assets
+
+The Space evidence-chain v3 human review is currently pending, so this entire
+task remains blocked. Do not copy spike assets into production or treat prior
+hashes as current approval. Orbit-to-Space cleanup may proceed separately in
+Phase N, but production ship/station placement and page loading may not.
 
 **Files:**
 - Create: `public/models/knowledge-space/atlas-scout.glb`
@@ -744,7 +865,6 @@ import { existsSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import { SPACE_ASSETS } from '../src/components/knowledge-space/runtime/assets/spaceAssetManifest.ts'
-import { SPACE_RENDERER_BACKEND } from '../src/lib/knowledge-space/rendererBackend.ts'
 import { REPRESENTATION_POLICY } from '../src/lib/knowledge-space/representationPolicy.ts'
 
 const approved = JSON.parse(readFileSync(
@@ -752,7 +872,6 @@ const approved = JSON.parse(readFileSync(
 ))
 
 test('flight slice declares ship, local environment, and independent collider assets', () => {
-  assert.equal(SPACE_RENDERER_BACKEND, 'webgpu-mesh')
   assert.equal(SPACE_ASSETS.ship.url, '/models/knowledge-space/atlas-scout.glb')
   assert.equal(SPACE_ASSETS.station.colliderUrl, '/models/knowledge-space/navigation-station-collider.glb')
   assert.equal(SPACE_ASSETS.station.kind, 'paged-mesh-local')
@@ -765,7 +884,6 @@ test('representation policy keeps planets and collision outside 3DGS', () => {
   assert.equal(REPRESENTATION_POLICY.gameplayCollision, 'rapier-proxy')
   assert.equal(REPRESENTATION_POLICY.blackHole, 'shader-mesh')
   assert.equal(REPRESENTATION_POLICY.atmosphereLighting, 'shader-mesh')
-  assert.equal(REPRESENTATION_POLICY.flagshipSurface, 'separate-3dgs-world-plus-mesh-gameplay')
 })
 
 test('selected asset files carry the expected binary headers', () => {
@@ -831,9 +949,9 @@ Collision.Station
 Navigation.SpawnAnchor
 ```
 
-The approved `navigation-station-collider.glb` is a closed low-poly proxy with `Collision.Station`, `Safety.Approach`, and `Navigation.Docking`. It is never rendered. Gameplay collision, docking, and safety do not use splat raycasting.
+After v3 approval, the approved `navigation-station-collider.glb` is a closed low-poly proxy with `Collision.Station`, `Safety.Approach`, and `Navigation.Docking`. It is never rendered. Gameplay collision, docking, and safety do not use splat raycasting.
 
-Require PBR metal/rough materials, authored UVs, normal/roughness/metalness/emissive maps, no missing texture references, and exact approved hashes. The page manifest must link every runtime page to the approved final relic mesh source hash and reproduce its final material identity at full refinement. Asset Readiness already supplies the Bruno-level approval; a missing or changed hash blocks this task.
+Require PBR metal/rough materials, authored UVs, normal/roughness/metalness/emissive maps, no missing texture references, and exact approved hashes. The page manifest must link every runtime page to the approved final relic mesh source hash and reproduce its final material identity at full refinement. Current Asset Readiness does not yet supply the rebound v3 Bruno-level approval; until it does, this task is blocked. A missing or changed hash also blocks it.
 
 - [ ] **Step 3: Implement manifest and loader**
 
@@ -848,9 +966,12 @@ export const REPRESENTATION_POLICY = {
   blackHole: 'shader-mesh',
   atmosphereLighting: 'shader-mesh',
   localEnvironment: 'paged-mesh',
-  flagshipSurface: 'separate-3dgs-world-plus-mesh-gameplay',
 } as const
 ```
+
+Plan 01 does not declare a Surface representation. That belongs to the
+separate Surface plan after its 16 real outputs, source approval, and renderer
+decision exist.
 
 `SPACE_ASSETS` also exports `approvedAssetSetSha256` copied verbatim from `asset-readiness.json`; `verify-space-assets.mjs` recomputes every selected destination hash and rejects a manifest whose aggregate hash or any individual file hash differs from the approved set.
 
@@ -898,7 +1019,15 @@ git add public/streaming/knowledge-space
 git commit -m "feat: add Atlas ship and navigation station assets"
 ```
 
-### Task 8: Assemble SpaceRuntime and the React host
+### Task 8 [split phase]: Build the neutral host; defer production assembly
+
+Phase N may implement runtime state/command types, intent handling, HUD,
+loading/error/incompatible states, launch-continuation UI, return-to-Orbit,
+one-canvas ownership, route cleanup, and injected lifecycle tests. The mock
+runtime must not be presented as the production flight runtime. Star/asset
+entities, renderer/streaming wiring, effects tied to production scene objects,
+and `SpaceRuntime.create()` Steps 2–3 are Phase P. Steps 4N, 5N, and 6N are the
+only pre-decision host work; Steps 1P, 2, 3, 5P, and 6P remain blocked.
 
 **Files:**
 - Create: `src/components/knowledge-space/runtime/rendering/StarField.ts`
@@ -914,7 +1043,14 @@ git commit -m "feat: add Atlas ship and navigation station assets"
 - Modify: `src/app/knowledge/space/loading.tsx`
 - Modify: `tests/knowledgeSpaceRuntimeCore.test.ts`
 
-- [ ] **Step 1: Add a runtime disposal test with injected systems**
+- [ ] **Step 1N [Phase N]: Add route-local runtime state and disposal tests**
+
+Test the renderer-neutral lifecycle coordinator, bridge snapshots,
+loading/error/incompatible states, semantic commands, one-canvas lease, and
+idempotent cleanup with injected fake adapters. This step does not create or
+inspect ship/station scene effects.
+
+- [ ] **Step 1P [Phase P]: Add selected-runtime and authored-effects tests**
 
 ```ts
 test('SpaceRuntime stops animation and disposes all systems once', () => {
@@ -952,7 +1088,8 @@ test('station feedback animates authored nodes from frame and proximity state', 
 
 Add `import { readFileSync } from 'node:fs'` to the existing test imports. Future high-volume entity populations may adopt ECS behind `EntityRegistry`; do not introduce ECS or a global runtime locator in this first slice.
 
-Define the initial bridge contract in `SpaceRuntimeTypes.ts`:
+Separately under Step 1N, define the initial bridge contract in
+`SpaceRuntimeTypes.ts`:
 
 ```ts
 import type { SpacePlanetId } from '@/lib/knowledge-space/entityDefinitions'
@@ -970,11 +1107,11 @@ export type SpaceRuntimeCommands = {
 }
 ```
 
-- [ ] **Step 2: Create the deterministic star field and load the approved paged local environment**
+- [ ] **Step 2 [Phase P]: Create the deterministic star field and load the approved paged local environment**
 
 `StarField` uses deterministic seeded point positions, true-black clear color, per-star color temperature, and no fog. `EntityRegistry` instantiates the ship, the station's renderer-neutral mesh/material pages, and the independent collider proxy. It resolves named gameplay anchors, attaches engine/RCS effects, creates Rapier bodies/colliders, registers streaming pages, and owns disposal. It never asks rendered detail or 3DGS for collision or docking geometry.
 
-- [ ] **Step 3: Implement SpaceRuntime.create()**
+- [ ] **Step 3 [Phase P]: Implement SpaceRuntime.create()**
 
 Use this creation order:
 
@@ -1005,15 +1142,41 @@ Register input, flight, physics, streaming, camera, effects, and the selected re
 
 Treat `status: 'ready'` as a hard readiness barrier. Publish it only after renderer initialization/compile, the deterministic star field, critical ship, station/local-environment coarse representation, independent collider, Rapier bootstrap, ship spawn, input binding, and first safe HUD snapshot all succeed. Fine pages continue progressively after reveal. A partial runtime stays `loading` and is fully disposed on failure.
 
-- [ ] **Step 4: Continue the launch transition until the runtime is ready**
+- [ ] **Step 4N [Phase N]: Continue the launch transition through neutral readiness**
 
-`LaunchContinuationOverlay` recreates the final black/stellar frame of the outgoing Orbit transition inside the Space route. `KnowledgeSpacePage` keeps it above the canvas for `idle | loading`; the overlay exits only after the readiness barrier publishes `ready`. `src/app/knowledge/space/loading.tsx` uses the same visual frame so an App Router suspense boundary cannot flash a generic page. Reduced motion removes camera sweep and radial streak motion but preserves timing, status, and scene content.
+`LaunchContinuationOverlay` preserves the outgoing semantic transition and
+loading/error state without assuming a selected renderer. The host exits it
+only after the injected runtime publishes `ready`; fake adapters exercise this
+boundary. Reduced motion preserves timing, status, navigation, and return.
 
-- [ ] **Step 5: Connect KnowledgeSpacePage**
+- [ ] **Step 5N [Phase N]: Connect KnowledgeSpacePage to the injected lifecycle**
 
-The React host owns `idle | loading | ready | incompatible | failed` state, creates the runtime in `useEffect`, disposes it in cleanup, and subscribes through `useSyncExternalStore`. `KnowledgeSpaceHud` displays speed, control mode, launch target, and a return-to-Orbit action. The canvas is `aria-hidden`; all controls remain DOM elements.
+The React host owns `idle | loading | ready | incompatible | failed` state,
+creates an injected runtime adapter in `useEffect`, disposes it in cleanup, and
+subscribes through `useSyncExternalStore`. `KnowledgeSpaceHud` displays speed,
+control mode, launch target, and a return-to-Orbit action. A fake adapter must
+remain visibly identified as non-production and must not add a fake 3D canvas.
 
-- [ ] **Step 6: Run tests and commit**
+- [ ] **Step 5P [Phase P]: Connect the selected production runtime**
+
+After the decision gate, replace the injected fake at the host boundary with
+the selected production factory. Its one canvas is `aria-hidden`; all controls
+remain DOM elements. The Phase N error, compatibility, return, and cleanup
+contracts remain unchanged.
+
+- [ ] **Step 6N [Phase N]: Verify and commit the neutral host/lifecycle slice**
+
+```powershell
+node --test tests/knowledgeSpaceRuntimeNeutralCore.test.ts tests/knowledgeSpaceRuntimeCore.test.ts tests/knowledgeSpaceRoute.test.ts
+npm run lint
+git add src/components/knowledge-space/KnowledgeSpacePage.tsx src/components/knowledge-space/KnowledgeSpaceHud.tsx src/components/knowledge-space/LaunchContinuationOverlay.tsx src/components/knowledge-space/knowledgeSpace.module.css src/app/knowledge/space/loading.tsx src/components/knowledge-space/runtime/SpaceRuntimeTypes.ts tests/knowledgeSpaceRuntimeCore.test.ts
+git commit -m "feat: connect the renderer-neutral Atlas Space host"
+```
+
+Do not stage renderer, asset, streaming, star-field, entity, effects, or
+production-runtime files.
+
+- [ ] **Step 6P [Phase P]: Verify and commit production assembly**
 
 Run:
 
@@ -1025,27 +1188,37 @@ npm run lint
 Expected: PASS and zero warnings.
 
 ```powershell
-git add src/components/knowledge-space tests/knowledgeSpaceRuntimeCore.test.ts
+git add src/components/knowledge-space/KnowledgeSpacePage.tsx src/components/knowledge-space/KnowledgeSpaceHud.tsx src/components/knowledge-space/LaunchContinuationOverlay.tsx src/components/knowledge-space/knowledgeSpace.module.css src/app/knowledge/space/loading.tsx src/components/knowledge-space/runtime/rendering src/components/knowledge-space/runtime/entities src/components/knowledge-space/runtime/effects src/components/knowledge-space/runtime/SpaceRuntime.ts tests/knowledgeSpaceRuntimeCore.test.ts
 git commit -m "feat: assemble the Atlas free-flight runtime"
 ```
 
-### Task 9: Add browser flight and lifecycle verification
+### Task 9 [split phase]: Verify neutral lifecycle, then production flight
 
-**Files:**
+Before the decision, add only Node/mock verification for intent/state,
+loading/error recovery, compatibility failure, exactly-one-canvas ownership,
+and repeated Orbit↔Space cleanup back to baseline. The managed browser runner,
+selected-backend assertion, production streaming observation, screenshots, and
+the existing Steps 1–5 below are Phase P.
+
+**Phase N prerequisite:** keep the existing Node/mock lifecycle,
+compatibility, one-canvas, input, navigation, and cleanup tests green. No
+browser evidence or debug global created in this task is Phase N.
+
+**Files [Phase P]:**
 - Create: `scripts/verify-atlas-flight-slice.mjs`
 - Modify: `package.json`
 
-- [ ] **Step 1: Add `verify:atlas-flight-slice` to package scripts**
+- [ ] **Step 1 [Phase P]: Add `verify:atlas-flight-slice` to package scripts**
 
 ```json
 "verify:atlas-flight-slice": "node scripts/verify-atlas-flight-slice.mjs"
 ```
 
-- [ ] **Step 2: Extend the runtime with test-only observability**
+- [ ] **Step 2 [Phase P]: Extend the selected runtime with test-only observability**
 
 In non-production builds expose `window.__atlasSpaceDebug` with read-only `snapshot()`, `resourceCounts()`, `streamingSnapshot()`, and `forceFatalError()` methods. `streamingSnapshot()` contains resident/requested/decoded/evicted pages, CPU/GPU bytes, bandwidth, stale bytes, and selected backend. Do not expose mutable Three.js, page-buffer, WebGPU device, or Rapier objects.
 
-- [ ] **Step 3: Implement the managed Playwright runner**
+- [ ] **Step 3 [Phase P]: Implement the managed Playwright runner**
 
 Verify:
 
@@ -1062,7 +1235,7 @@ if (JSON.stringify(start) === JSON.stringify(end)) throw new Error('Ship did not
 
 Also assert the camera trails the ship, the station remains registered, the selected backend is the final-decision literal, exactly one canvas exists, coarse-to-fine requests occur through the approved representation, no console errors occur, and three enter/leave cycles return canvas/listener/worker/request/page/body/resource counts to baseline.
 
-- [ ] **Step 4: Run full Plan 01 gates**
+- [ ] **Step 4 [Phase P]: Run full Plan 01 gates**
 
 **Verifier phase:** post-decision implementation verification.
 
@@ -1078,7 +1251,7 @@ npm run build
 
 Expected: every command exits `0`; screenshots show a true-black space field, approved ship, and approved navigation station.
 
-- [ ] **Step 5: Commit the flight slice gate**
+- [ ] **Step 5 [Phase P]: Commit the flight slice gate**
 
 ```powershell
 git add package.json scripts/verify-atlas-flight-slice.mjs src/components/knowledge-space/runtime/SpaceRuntime.ts

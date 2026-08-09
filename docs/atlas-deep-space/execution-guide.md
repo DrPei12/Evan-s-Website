@@ -9,11 +9,20 @@ This guide turns the approved Atlas product direction into a practical delivery 
 ```text
 Plan 00
   → R0 capability facts
+  → renderer-neutral Phase N foundations may proceed in parallel with assets
   → Space and Surface Asset Readiness
   → PC-only R1 playtest, performance, lifecycle, and visual review
   → one plain user renderer decision
-  → Plans 01, 02, 03, 04, 05
+  → Plan 01 Phase P and remaining production integration
 ```
+
+Phase N is limited to versioned semantic state and intent, input/flight math,
+target/autopilot/HUD contracts, loading/error/compatibility state, lifecycle,
+one-canvas ownership, neutral interfaces, fake-adapter tests, and Orbit ↔ Space
+cleanup. Before the decision it must not add a production renderer literal,
+selected-backend streaming, production Surface Spark, or claim a final
+architecture. Candidate S may use its concrete split architecture only inside
+the renderer-candidate/spike boundary to produce R1 evidence.
 
 R0 and R1 retain their names only as engineering checkpoints. They are not cryptographic gates and must not grow approval infrastructure. A real asset, visual, performance, lifecycle, or compatibility failure may stop progression; missing paperwork invented by an agent may not.
 
@@ -25,8 +34,12 @@ R0 and R1 retain their names only as engineering checkpoints. They are not crypt
 - The current release target is PC only. Validate one named reference PC with a
   primary Chromium desktop browser and keyboard/mouse input. Mobile/touch is a
   deferred product phase, not an active compatibility promise.
-- Space uses WebGPU plus Atlas-owned mesh/geometry/KTX2 streaming. Spark must not enter Orbit, Space, or Space-shared modules.
-- Surface uses WebGL2 plus pinned Spark for the bounded 3DGS environment. `three/webgpu` must not enter Surface.
+- Candidate S evaluates WebGPU plus Atlas-owned mesh/geometry/KTX2 streaming
+  for Space. Spark must not enter Orbit, Space, or Space-shared modules under
+  any production decision.
+- Candidate S evaluates WebGL2 plus pinned Spark for the bounded 3DGS Surface.
+  This is not a production lock; `three/webgpu` must not enter that candidate
+  Surface runtime.
 - Complete planets remain mesh, planetary shader, and texture/material LOD content.
 - Ships, satellites, interactive objects, gameplay anchors, collision, and navigation remain glTF/PBR mesh plus Rapier/navmesh proxies.
 - Dynamic atmosphere, black-hole lensing, physical lighting, and complete planetary bodies are shader/mesh systems, not 3DGS.
@@ -57,7 +70,7 @@ R0 and R1 retain their names only as engineering checkpoints. They are not crypt
 Before R1, record the reference PC's OS, CPU, GPU/adapter, driver, RAM, display
 resolution, device-pixel ratio, power mode, browser name/version, WebGPU result,
 WebGL2 result, and input profile. The primary path requires keyboard, mouse,
-pointer lock, WebGPU for Space, and WebGL2 for Surface. Unsupported hardware or
+pointer lock, Candidate S WebGPU for Space, and Candidate S WebGL2 for Surface. Unsupported hardware or
 browsers receive a readable compatibility state; they do not receive a hidden
 low-quality scene.
 
@@ -92,4 +105,4 @@ These mechanisms were removed in `ec5a4d9` because they did not improve the play
 
 ## Progress recording
 
-Update [STATUS.md](./STATUS.md) when a stage is integrated, a verifier result changes, or a real blocker is resolved. Keep raw runtime evidence beneath `evidence/` after its producing implementation is merged. Distinguish integrated product reality from clean but unmerged parallel worktrees.
+Update [PROGRESS.md](./PROGRESS.md) when a stage is integrated, a verifier result changes, or a real blocker is resolved. Preserve [STATUS.md](./STATUS.md) as its historical snapshot; do not rewrite it to represent current state. Keep raw runtime evidence beneath `evidence/` after its producing implementation is merged. Distinguish integrated product reality from clean but unmerged parallel worktrees.

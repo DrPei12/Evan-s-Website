@@ -21,8 +21,11 @@ Retained boundaries:
 - the homepage Orbit Hub remains the visual entry;
 - `/knowledge/space` is one continuous deep-space scene rather than a set of
   disconnected miniature worlds;
-- Space uses Atlas-owned WebGPU mesh/KTX2 streaming;
-- the flagship Surface uses an independent WebGL2 + Spark runtime;
+- Candidate S evaluates Atlas-owned WebGPU mesh/KTX2 streaming for Space and
+  an independent WebGL2 + pinned Spark runtime for the flagship Surface;
+- the production renderer backend remains unselected until the plain user
+  decision; candidate-specific passages below are evidence targets, not a
+  production lock;
 - only one renderer canvas is mounted at a time;
 - Space and Surface never overlap GPU runtimes during a transition;
 - visual quality is judged at Bruno level using final-quality assets;
@@ -32,7 +35,12 @@ Retained boundaries:
 - mobile/touch implementation and qualification are deferred and do not block
   the PC renderer decision or Plans 01–05.
 
-## Target runtime architecture
+## Candidate S architecture under evaluation
+
+This section defines the concrete split candidate needed to produce R1
+evidence. It does not select the production renderer. Renderer-neutral state,
+input, navigation, lifecycle, HUD, compatibility, and cleanup contracts must
+remain usable by another backend if the user rejects or revises Candidate S.
 
 ### Orbit Hub
 
@@ -42,7 +50,7 @@ before the Space canvas becomes active.
 
 ### Space
 
-Space uses:
+Candidate S Space uses:
 
 - one WebGPU renderer and one canvas;
 - mesh geometry plus KTX2 material pages;
@@ -56,7 +64,7 @@ Spark is not used in Space.
 
 ### Flagship Surface
 
-The first Surface scope is
+Candidate S uses the following first Surface scope:
 `ai-research-landing-basin-first-person-v2`. It tests whether 3DGS can act as
 the primary visual environment for a small but real first-person game loop. It
 uses:
@@ -106,33 +114,41 @@ The required sequence is:
 
 1. Plan 00 — Orbit-to-Space cutover and route seam;
 2. Gate R0 — capability probe on the named reference PC;
-3. Asset Readiness — produce and verify real Space and Surface assets, then
+3. renderer-neutral foundation lane — versioned state/intent, input and flight
+   math, target/autopilot/HUD contracts, loading/error/compatibility state,
+   route lifecycle, one-canvas ownership, and mock Orbit ↔ Space cleanup may
+   proceed while assets are produced;
+4. Asset Readiness — produce and verify real Space and Surface assets, then
    complete ordinary Bruno-level human visual approval;
-4. Gate R1 — run the real Candidate S playtest, performance, streaming,
+5. Gate R1 — run the real Candidate S playtest, performance, streaming,
    lifecycle, recovery, and visual review on the reference PC;
-5. plain user renderer decision — review R0, Asset, and R1 results and choose
+6. plain user renderer decision — review R0, Asset, and R1 results and choose
    the production architecture;
-6. Plan 01 — SpaceRuntime flight slice;
-7. Plan 02 — navigation, autopilot, and approach;
-8. Plan 03 — full-quality orbital planet slice;
-9. Plan 04 — flagship 3DGS Surface;
-10. Plan 05 — six-planet release.
+7. Plan 01 Phase P — selected SpaceRuntime production integration;
+8. Plan 02 production integration — navigation, autopilot, and approach;
+9. Plan 03 — full-quality orbital planet slice;
+10. Plan 04 — flagship 3DGS Surface;
+11. Plan 05 — six-planet release.
 
-Do not start Plan 01 until the user renderer decision is recorded. Do not ask
-for a renderer decision before the R1 evidence is available.
+Do not start Plan 01 Phase P or any production backend/streaming integration
+until the user renderer decision is recorded. Plan 01 Phase N is explicitly
+allowed before that decision and is limited to the neutral foundation above.
+Do not ask for a renderer decision before the R1 evidence is available.
 
 ### PC delivery phases and exit conditions
 
 | Phase | Work | Exit condition |
 | --- | --- | --- |
 | A. Integrate the route seam | Review and integrate the clean Plan 00 candidate without importing renderer or flight work | `/knowledge` emits valid explore/targeted `LaunchIntent`; `/knowledge/space` owns an independent true-black shell; seam browser checks, tests, lint, and build pass |
+| N. Build renderer-neutral foundations | Implement state, input/math, navigation contracts, lifecycle, compatibility, one-canvas ownership, and mock cleanup without a production renderer or asset backend | Deterministic Node/mock tests pass; Orbit imports neither Spark nor Rapier; Space imports no Spark; no production renderer literal exists |
 | B. Lock the PC renderer path | Refresh candidate schemas/verifiers to PC-only plus `first-person-v2`; approve real Space assets; produce and approve final Surface assets; run Candidate S R1 | Reference PC profile is recorded; fixed 75-second Space and 90-second Surface routes pass; 20-minute soak, recovery, one-canvas, zero-overlap, visual, movement, interaction, and alignment checks pass; user records one renderer decision |
 | C. Build the Space vertical slice | Execute Plans 01–03 in order | Free flight, station, navigation/autopilot/jump, one complete orbital planet, entry boundary, recovery, and Bruno-level motion/visual review pass on the reference PC |
 | D. Prove the 3DGS game boundary | Execute Plan 04 | The bounded Surface supports keyboard/mouse first-person movement, proxy-authoritative activation, one persistent mesh state change, newly opened traversal, clean return to Space, and every PC acceptance threshold below |
 | E. Complete the PC release | Execute Plan 05 | Six orbital planets and one flagship Surface pass the final PC network, reduced-motion, recovery, lifecycle, soak, visual, test, lint, and build gate; legacy world runtimes are removed |
 
-Phase A and the asset-production portion of Phase B may progress in parallel.
-Plans 01–05 remain sequential because they consume the recorded renderer
+Phase A, Phase N, and the asset-production/tooling portion of Phase B may
+progress in parallel. Plan 01 Phase P and the production-integration portions
+of Plans 02–05 remain sequential because they consume the recorded renderer
 decision and the runtime contracts produced by the previous plan.
 
 ## Gate R0: capability facts
@@ -262,9 +278,12 @@ scene-switch transition, `/knowledge/space` shell, and the browser route seam.
 
 ### Plan 01
 
-Build SpaceRuntime, the ordered frame pipeline, WebGPU renderer, Rapier flight,
-global streaming budget, input/camera systems, approved ship/station assets,
-and lifecycle verification.
+Before the decision, build only the renderer-neutral SpaceRuntime contracts,
+state, input/math, navigation, lifecycle, compatibility, and mock cleanup in
+Phase N. After the decision, Phase P adds the selected renderer, route-local
+physics adapter, production streaming, approved ship/station assets, concrete
+camera/scene wiring, and browser lifecycle verification. WebGPU is used here
+only if the recorded decision selects that branch.
 
 ### Plan 02
 
@@ -307,7 +326,7 @@ run the final PC/reduced-motion/network/recovery release gate.
 | hotspot clicks are mistaken for a game loop | require proximity, focus-and-activate, persistent state, newly opened traversal, recovery, and return in one measured route |
 | prefetch is assumed to be reused | verify browser requests, cache behavior, and timing |
 | cleanup looks correct only once | repeat transitions, context recovery, and a 20-minute soak |
-| the user is asked to decide too early | make the renderer decision the last gate before Plan 01 |
+| the user is asked to decide too early | make the renderer decision the last gate before Plan 01 Phase P while allowing only the bounded Phase N foundation beforehand |
 
 ## Verification commands
 

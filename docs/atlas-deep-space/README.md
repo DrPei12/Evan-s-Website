@@ -4,17 +4,18 @@ This directory is the independent, version-controlled documentation system for t
 
 ## Read order
 
-1. [Current status](./STATUS.md) distinguishes implemented reality from approved plans.
-2. [Deep-Space Flight System](./specification/deep-space-flight-system.md) defines durable product and architecture boundaries.
-3. [Roadmap](./roadmap.md) defines delivery order and phase gates.
-4. [Execution guide](./execution-guide.md) defines evidence discipline and decision ownership.
-5. [Plans](./plans/) contain the task-by-task implementation instructions.
-6. [Source migration](./SOURCE-MIGRATION.md) records what was moved and how the external guidance was incorporated.
+1. [Current progress](./PROGRESS.md) is the live progress and blocker register.
+2. [Historical status snapshot](./STATUS.md) records the earlier canonicalization state; it is not the live ledger.
+3. [Deep-Space Flight System](./specification/deep-space-flight-system.md) defines durable product and architecture boundaries.
+4. [Roadmap](./roadmap.md) defines delivery order and phase gates.
+5. [Execution guide](./execution-guide.md) defines evidence discipline and decision ownership.
+6. [Plans](./plans/) contain the task-by-task implementation instructions.
+7. [Source migration](./SOURCE-MIGRATION.md) records what was moved and how the external guidance was incorporated.
 
 ## Authority
 
 - Runtime code, routes, tests, and Git state are authoritative for what exists.
-- `STATUS.md` is the current progress ledger and must cite verification evidence.
+- `PROGRESS.md` is the current progress ledger and must cite live verification evidence. `STATUS.md` and dated reports remain historical evidence and are not rewritten to manufacture current completion.
 - The specification is authoritative for product boundaries unless a later roadmap decision explicitly says what it supersedes.
 - The roadmap is authoritative for delivery order and gate prerequisites.
 - A plan may be implemented only after all prerequisites in the roadmap and that plan are satisfied.
@@ -36,7 +37,7 @@ Ordinary SHA-256 file checks, JSON Schema validation, raw performance traces, sc
 
 ## Maintenance rules
 
-- Update `STATUS.md` in the same change that advances a plan, completes a gate, or changes a verified blocker.
+- Update `PROGRESS.md` in the same change that advances a plan, completes a gate, or changes a verified blocker. Preserve `STATUS.md` as its historical snapshot.
 - Store future gate evidence beneath `evidence/`; do not create a second Atlas documentation root.
 - Keep implementation plans as historical task records. Amend the roadmap or execution guide when the delivery model changes; do not silently rewrite completed evidence.
 - Record the final renderer choice once, in the ordinary `renderer-decision.json`; do not create a surrounding signature or approval ceremony.
