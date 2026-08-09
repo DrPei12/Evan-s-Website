@@ -35,9 +35,9 @@ test('FramePipeline runs stable phases and awaits priority-ordered updates', asy
   const pipeline = new FramePipeline<string[]>()
 
   pipeline.add({
-    phase: 'presentation',
+    phase: 'render',
     update: (context) => {
-      context.push('presentation')
+      context.push('render')
     },
   })
   pipeline.add({
@@ -61,13 +61,27 @@ test('FramePipeline runs stable phases and awaits priority-ordered updates', asy
     },
   })
   pipeline.add({
-    phase: 'simulation',
+    phase: 'physics',
     update: async (context) => {
-      context.push('simulation:start')
+      context.push('physics:start')
       await Promise.resolve()
-      context.push('simulation:end')
+      context.push('physics:end')
     },
   })
+  for (const phase of [
+    'flight',
+    'pre-physics',
+    'sync',
+    'camera',
+    'effects',
+  ] as const) {
+    pipeline.add({
+      phase,
+      update: (context) => {
+        context.push(phase)
+      },
+    })
+  }
   pipeline.add({
     phase: 'input',
     priority: 0,
@@ -80,19 +94,44 @@ test('FramePipeline runs stable phases and awaits priority-ordered updates', asy
 
   assert.deepEqual(FRAME_PHASES, [
     'input',
-    'simulation',
+    'flight',
+    'pre-physics',
+    'physics',
+    'sync',
     'navigation',
-    'presentation',
+    'camera',
+    'effects',
+    'render',
   ])
   assert.deepEqual(events, [
     'input:0:first',
     'input:0:second',
     'input:10',
-    'simulation:start',
-    'simulation:end',
+    'flight',
+    'pre-physics',
+    'physics:start',
+    'physics:end',
+    'sync',
     'navigation',
-    'presentation',
+    'camera',
+    'effects',
+    'render',
   ])
+})
+
+test('FramePipeline rejects stale broad and unknown phases before registration', () => {
+  const pipeline = new FramePipeline<void>()
+
+  for (const phase of ['simulation', 'presentation', 'unknown']) {
+    assert.throws(
+      () =>
+        pipeline.add({
+          phase: phase as never,
+          update: () => undefined,
+        }),
+      /unsupported frame phase/i
+    )
+  }
 })
 
 test('FramePipeline disposes in reverse execution order exactly once', async () => {
@@ -100,10 +139,10 @@ test('FramePipeline disposes in reverse execution order exactly once', async () 
   const pipeline = new FramePipeline<void>()
 
   pipeline.add({
-    phase: 'presentation',
+    phase: 'render',
     update: () => undefined,
     dispose: () => {
-      disposals.push('presentation')
+      disposals.push('render')
     },
   })
   pipeline.add({
@@ -128,7 +167,7 @@ test('FramePipeline disposes in reverse execution order exactly once', async () 
   await pipeline.dispose()
 
   assert.deepEqual(disposals, [
-    'presentation',
+    'render',
     'input:second',
     'input:first',
   ])
@@ -139,7 +178,7 @@ test('FramePipeline rejects additions and skips updates after disposal', async (
   const pipeline = new FramePipeline<void>()
 
   pipeline.add({
-    phase: 'simulation',
+    phase: 'physics',
     update: () => {
       updates += 1
     },
@@ -166,7 +205,7 @@ test('FramePipeline rejects a second update while one is in flight', async () =>
   let updateRuns = 0
   const pipeline = new FramePipeline<void>()
   pipeline.add({
-    phase: 'simulation',
+    phase: 'physics',
     update: async () => {
       updateRuns += 1
       await updateGate
@@ -199,7 +238,7 @@ test('FramePipeline rejects a synchronous nested update without recursive execut
   let nestedOutcome: Promise<NestedOutcome> | undefined
   const pipeline = new FramePipeline<void>()
   pipeline.add({
-    phase: 'simulation',
+    phase: 'physics',
     update: () => {
       updateRuns += 1
       if (updateRuns !== 1) return
@@ -237,12 +276,12 @@ test('FramePipeline finishes an accepted frame before a synchronous dispose requ
     },
   })
   pipeline.add({
-    phase: 'presentation',
+    phase: 'render',
     update: () => {
       events.push('frame:end')
     },
     dispose: () => {
-      events.push('dispose:presentation')
+      events.push('dispose:render')
     },
   })
 
@@ -253,7 +292,7 @@ test('FramePipeline finishes an accepted frame before a synchronous dispose requ
   assert.deepEqual(events, [
     'frame:start',
     'frame:end',
-    'dispose:presentation',
+    'dispose:render',
     'dispose:input',
   ])
 })
@@ -270,7 +309,7 @@ test('FramePipeline waits for a rejected update before disposing once', async ()
   })
   const pipeline = new FramePipeline<void>()
   pipeline.add({
-    phase: 'simulation',
+    phase: 'physics',
     update: async () => {
       events.push('update:start')
       markUpdateStarted?.()

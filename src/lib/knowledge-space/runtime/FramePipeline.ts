@@ -1,8 +1,13 @@
 export const FRAME_PHASES = Object.freeze([
   'input',
-  'simulation',
+  'flight',
+  'pre-physics',
+  'physics',
+  'sync',
   'navigation',
-  'presentation',
+  'camera',
+  'effects',
+  'render',
 ] as const)
 
 export type FramePhase = (typeof FRAME_PHASES)[number]
@@ -32,6 +37,9 @@ export class FramePipeline<Context = void> {
   add(step: FramePipelineStep<Context>): void {
     if (this.disposed) {
       throw new Error('Cannot add a frame step after the pipeline is disposed.')
+    }
+    if (!phaseOrder.has(step.phase)) {
+      throw new TypeError(`Unsupported frame phase: ${String(step.phase)}`)
     }
 
     this.steps.push({ ...step, order: this.nextOrder })
