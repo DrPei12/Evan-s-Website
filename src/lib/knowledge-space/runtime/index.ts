@@ -1,5 +1,7 @@
 export * from './compatibility.ts'
+export * from './FlightSystem.ts'
 export * from './FramePipeline.ts'
+export * from './PhysicsFacade.ts'
 export * from './RuntimeBridge.ts'
 export * from './RuntimeLifecycleCoordinator.ts'
 export * from './RuntimeOwnershipGuard.ts'
