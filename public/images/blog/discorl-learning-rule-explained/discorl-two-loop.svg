@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
+  <title id="title">DiscoRL 的两层学习循环</title>
+  <desc id="desc">第一层中，Agent 在环境里行动并按照元网络给出的目标更新；第二层中，系统根据所有 Agent 的累计得分反过来更新元网络。发现结束后，固定的 DiscoRL 规则可以训练新 Agent 适应未见环境。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffdf8"/>
+      <stop offset="1" stop-color="#f5f8ff"/>
+    </linearGradient>
+    <linearGradient id="coach" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#315fca"/>
+      <stop offset="1" stop-color="#6e5bd6"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#27355d" flood-opacity=".10"/>
+    </filter>
+    <marker id="arrow-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 Z" fill="#416ed1"/>
+    </marker>
+    <marker id="arrow-coral" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 Z" fill="#ef7f61"/>
+    </marker>
+    <style><![CDATA[
+      text { font-family: Inter, "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+      .title { fill:#17213a; font-size:34px; font-weight:750; }
+      .subtitle { fill:#58637a; font-size:16px; }
+      .eyebrow { fill:#315fca; font-size:13px; font-weight:750; letter-spacing:1.6px; }
+      .node-title { fill:#17213a; font-size:19px; font-weight:750; }
+      .node-copy { fill:#58637a; font-size:14px; }
+      .small { fill:#667085; font-size:12px; }
+      .on-dark { fill:#fff; }
+      .main-line { fill:none; stroke:#416ed1; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; marker-end:url(#arrow-blue); }
+      .outer-line { fill:none; stroke:#ef7f61; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; marker-end:url(#arrow-coral); }
+      .guide { stroke:#dce3f1; stroke-width:2; stroke-dasharray:5 8; }
+      /* The complete diagram is the safe base state used before hydration and when JS is off. */
+      .reveal { opacity:1; }
+      .draw-blue, .draw-coral { stroke-dasharray:1; stroke-dashoffset:0; }
+      /* :root applies when the SVG is opened directly; .playing is added by the blog renderer. */
+      :root .reveal, .playing .reveal { opacity:0; animation:reveal .55s ease-out forwards; }
+      :root .draw-blue, .playing .draw-blue { stroke-dashoffset:1; animation:draw .7s ease-out forwards; }
+      :root .draw-coral, .playing .draw-coral { stroke-dashoffset:1; animation:draw .95s ease-out forwards; }
+      .s1 { animation-delay:.15s; }
+      .s2 { animation-delay:.8s; }
+      .s3 { animation-delay:1.45s; }
+      .s4 { animation-delay:2.1s; }
+      .s5 { animation-delay:2.75s; }
+      .s6 { animation-delay:3.4s; }
+      .s7 { animation-delay:4.1s; }
+      .s8 { animation-delay:5.05s; }
+      .s9 { animation-delay:5.85s; }
+      .s10 { animation-delay:6.55s; }
+      @keyframes reveal { to { opacity:1; transform:translateY(0); } }
+      @keyframes draw { to { stroke-dashoffset:0; } }
+      @media (prefers-reduced-motion: reduce) {
+        :root .reveal, .playing .reveal { opacity:1; animation:none; }
+        :root .draw-blue, :root .draw-coral,
+        .playing .draw-blue, .playing .draw-coral { stroke-dashoffset:0; animation:none; }
+      }
+    ]]></style>
+  </defs>
+
+  <rect width="1200" height="760" rx="28" fill="url(#bg)"/>
+  <text class="title" x="56" y="62">DiscoRL 的两层学习：玩家在练习，教练也在被训练</text>
+  <text class="subtitle" x="56" y="92">蓝色是 Agent 的日常学习；橙色是系统回看长期得分后，对“学习方法”本身的修正。</text>
+
+  <g class="reveal s1">
+    <rect x="48" y="126" width="770" height="548" rx="26" fill="#ffffff" stroke="#dce3f1" stroke-width="2"/>
+    <text class="eyebrow" x="78" y="164">发现阶段 · 多个环境并行</text>
+  </g>
+
+  <g class="reveal s2" filter="url(#shadow)">
+    <rect x="78" y="202" width="176" height="126" rx="20" fill="#f9f2df" stroke="#e5d4a8"/>
+    <rect x="96" y="222" width="40" height="40" rx="10" fill="#6ea59a"/>
+    <path d="M106 251h20M116 231v20" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <rect x="144" y="222" width="40" height="40" rx="10" fill="#ef7f61"/>
+    <path d="M153 251l11-17 11 17z" fill="#fff"/>
+    <rect x="192" y="222" width="40" height="40" rx="10" fill="#5b78c7"/>
+    <circle cx="212" cy="242" r="9" fill="none" stroke="#fff" stroke-width="4"/>
+    <text class="node-title" x="96" y="292">游戏与任务环境</text>
+    <text class="node-copy" x="96" y="313">Atari · ProcGen · DMLab</text>
+  </g>
+
+  <path class="main-line draw-blue s2" pathLength="1" d="M254 265H320"/>
+
+  <g class="reveal s3" filter="url(#shadow)">
+    <rect x="320" y="202" width="176" height="126" rx="20" fill="#edf4ff" stroke="#bcd0f1"/>
+    <circle cx="408" cy="238" r="19" fill="#416ed1"/>
+    <path d="M374 282c5-19 17-29 34-29s29 10 34 29" fill="#a8bceb"/>
+    <circle cx="374" cy="238" r="11" fill="#80a0e3"/>
+    <circle cx="442" cy="238" r="11" fill="#80a0e3"/>
+    <text class="node-title" x="348" y="302">一群 Agent</text>
+    <text class="node-copy" x="348" y="322">各自试错、各自积累经验</text>
+  </g>
+
+  <path class="main-line draw-blue s3" pathLength="1" d="M496 265H562"/>
+
+  <g class="reveal s4" filter="url(#shadow)">
+    <rect x="562" y="202" width="224" height="126" rx="20" fill="#fff7f1" stroke="#f0c6b8"/>
+    <circle cx="592" cy="235" r="7" fill="#ef7f61"/>
+    <circle cx="618" cy="235" r="7" fill="#efaa72"/>
+    <circle cx="644" cy="235" r="7" fill="#edc763"/>
+    <path d="M592 263h144" stroke="#d9aa9b" stroke-width="4" stroke-linecap="round"/>
+    <path d="M592 280h102" stroke="#e7c4b8" stroke-width="4" stroke-linecap="round"/>
+    <text class="node-title" x="592" y="308">近期经历</text>
+    <text class="node-copy" x="675" y="308">动作 · 奖励 · 是否结束</text>
+  </g>
+
+  <path class="main-line draw-blue s4" pathLength="1" d="M674 328V378"/>
+
+  <g class="reveal s5" filter="url(#shadow)">
+    <rect x="530" y="378" width="256" height="142" rx="24" fill="url(#coach)"/>
+    <circle cx="590" cy="425" r="8" fill="#b9c8ff"/>
+    <circle cx="624" cy="410" r="8" fill="#d1c5ff"/>
+    <circle cx="658" cy="437" r="8" fill="#ffb29f"/>
+    <circle cx="692" cy="408" r="8" fill="#9ee0d5"/>
+    <circle cx="726" cy="432" r="8" fill="#f7d784"/>
+    <path d="M590 425l34-15 34 27 34-29 34 24M624 410l68-2M658 437l68-5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+    <text class="node-title on-dark" x="562" y="478">元网络：共享的“教练”</text>
+    <text class="node-copy on-dark" x="562" y="501" opacity=".82">决定这次应该朝哪些目标更新</text>
+  </g>
+
+  <path class="main-line draw-blue s5" pathLength="1" d="M530 449H454"/>
+
+  <g class="reveal s6" filter="url(#shadow)">
+    <rect x="278" y="378" width="176" height="142" rx="20" fill="#eefaf7" stroke="#b5dfd5"/>
+    <path d="M313 423h105M313 448h76" stroke="#6ea59a" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="408" cy="448" r="12" fill="#ef7f61"/>
+    <text class="node-title" x="306" y="488">学习目标</text>
+    <text class="node-copy" x="306" y="509">策略与预测要靠近哪里</text>
+  </g>
+
+  <path class="main-line draw-blue s6" pathLength="1" d="M278 449H210V344H408V328"/>
+
+  <g class="reveal s7">
+    <rect x="92" y="564" width="692" height="76" rx="18" fill="#fff2ed" stroke="#efb6a5"/>
+    <text class="node-title" x="120" y="595" fill="#a4422f">第二层：看所有 Agent 的累计得分</text>
+    <text class="node-copy" x="120" y="620">反向追踪：哪一种教练建议，最终真的让 Agent 学得更快、拿分更高？</text>
+  </g>
+  <path class="outer-line draw-coral s7" pathLength="1" d="M254 310C180 338 132 414 132 510V564"/>
+  <path class="outer-line draw-coral s8" pathLength="1" d="M784 602H804V449H786"/>
+
+  <g class="reveal s8">
+    <text class="small" x="95" y="542" fill="#b9543b">累计得分</text>
+    <text class="small" x="694" y="542" fill="#b9543b">更新“教练”本身</text>
+  </g>
+
+  <g class="reveal s9">
+    <line class="guide" x1="844" y1="126" x2="844" y2="674"/>
+    <text class="eyebrow" x="880" y="164">发现结束后 · 固定规则</text>
+  </g>
+
+  <g class="reveal s9" filter="url(#shadow)">
+    <rect x="878" y="204" width="270" height="112" rx="22" fill="#eef0ff" stroke="#c9c8ef"/>
+    <circle cx="918" cy="247" r="18" fill="#6e5bd6"/>
+    <path d="M906 247h24M918 235v24" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <text class="node-title" x="948" y="248">冻结后的 DiscoRL</text>
+    <text class="node-copy" x="948" y="273">成为可复用的学习规则</text>
+  </g>
+  <path class="main-line draw-blue s9" pathLength="1" d="M1013 316V374"/>
+
+  <g class="reveal s10" filter="url(#shadow)">
+    <rect x="878" y="374" width="270" height="112" rx="22" fill="#edf4ff" stroke="#bcd0f1"/>
+    <circle cx="918" cy="419" r="18" fill="#416ed1"/>
+    <path d="M889 459c5-18 15-27 29-27s24 9 29 27" fill="#a8bceb"/>
+    <text class="node-title" x="958" y="420">训练一个新 Agent</text>
+    <text class="node-copy" x="958" y="445">网络大小甚至可以不同</text>
+  </g>
+  <path class="main-line draw-blue s10" pathLength="1" d="M1013 486V544"/>
+
+  <g class="reveal s10" filter="url(#shadow)">
+    <rect x="878" y="544" width="270" height="112" rx="22" fill="#f3faf3" stroke="#b9dbbd"/>
+    <rect x="901" y="566" width="38" height="38" rx="9" fill="#6ea59a"/>
+    <path d="M909 595l11-20 11 20z" fill="#fff"/>
+    <text class="node-title" x="958" y="588">进入未见环境</text>
+    <text class="node-copy" x="958" y="613">检验它是否真的会“迁移”</text>
+  </g>
+</svg>
