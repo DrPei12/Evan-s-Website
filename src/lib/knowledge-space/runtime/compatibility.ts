@@ -20,7 +20,6 @@ export type RuntimeCompatibilityStatus =
 export type RuntimeNavigationMode =
   | 'standard'
   | 'reduced-motion'
-  | 'non-locking'
 
 export type RuntimeCompatibilityReport = Readonly<{
   status: RuntimeCompatibilityStatus
@@ -56,10 +55,9 @@ export function evaluateRuntimeCompatibility(
   if (!features.webgpu && !features.webgl2) {
     incompatibleReasons.push('WebGPU or WebGL2 graphics support is required.')
   }
-
   if (!features.pointerLock) {
-    degradedReasons.push(
-      'Pointer lock is unavailable; navigation will use a non-locking input mode.'
+    incompatibleReasons.push(
+      'Pointer lock is required for flight navigation in this runtime.'
     )
   }
   if (features.reducedMotion) {
@@ -76,9 +74,7 @@ export function evaluateRuntimeCompatibility(
         : 'supported'
   const navigation: RuntimeNavigationMode = features.reducedMotion
     ? 'reduced-motion'
-    : features.pointerLock
-      ? 'standard'
-      : 'non-locking'
+    : 'standard'
   const reasons =
     incompatibleReasons.length + degradedReasons.length > 0
       ? [...incompatibleReasons, ...degradedReasons]

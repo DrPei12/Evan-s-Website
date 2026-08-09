@@ -499,15 +499,16 @@ test('compatibility treats reduced motion as degraded navigation, not incompatib
   assert.match(report.reasons.join(' '), /reduced motion/i)
 })
 
-test('compatibility degrades cleanly when pointer lock is unavailable', () => {
+test('compatibility reports missing pointer lock as a readable incompatibility', () => {
   const report = evaluateRuntimeCompatibility(() => ({
     ...compatibleFeatures,
     pointerLock: false,
   }))
 
-  assert.equal(report.status, 'degraded')
-  assert.equal(report.navigation, 'non-locking')
-  assert.match(report.reasons.join(' '), /pointer lock/i)
+  assert.equal(report.status, 'incompatible')
+  assert.equal(report.navigation, 'standard')
+  assert.match(report.reasons.join(' '), /pointer lock.*required/i)
+  assert.doesNotMatch(report.reasons.join(' '), /non-locking/i)
 })
 
 test('compatibility reports missing browser, input, frame, canvas, and graphics features', () => {
