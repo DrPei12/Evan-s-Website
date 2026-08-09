@@ -494,6 +494,127 @@ test('listener failures are isolated after commit and reported without blocking 
   assert.deepEqual(received, [selected])
 })
 
+test('listener failures reach every peer before the first error propagates without a handler', () => {
+  const firstError = new Error('first synchronous listener failure')
+  const secondError = new Error('second synchronous listener failure')
+  const events: string[] = []
+  const navigation = new NavigationSystem({
+    initialIntent: exploreIntent,
+    tuning,
+    targetSamples: {
+      sample: () => {
+        throw new Error('unexpected sample')
+      },
+    },
+    manualInput: {
+      getLastAppliedInput: () => {
+        throw new Error('unexpected input read')
+      },
+    },
+  })
+  navigation.subscribe(() => {
+    events.push('first')
+    throw firstError
+  })
+  navigation.subscribe((snapshot) => {
+    events.push(`peer:${snapshot.state.selectedTargetId}`)
+  })
+  navigation.subscribe(() => {
+    events.push('second')
+    throw secondError
+  })
+
+  let propagated: unknown
+  try {
+    navigation.selectTarget('ai-agents')
+  } catch (error) {
+    propagated = error
+  }
+
+  assert.equal(propagated, firstError)
+  assert.deepEqual(events, ['first', 'peer:ai-agents', 'second'])
+  assert.equal(navigation.getSnapshot().state.selectedTargetId, 'ai-agents')
+})
+
+test('async listeners report their contract violation and rejection without blocking peers', async () => {
+  const rejection = new Error('synthetic async listener rejection')
+  const reported: unknown[] = []
+  const events: string[] = []
+  const navigation = new NavigationSystem({
+    initialIntent: exploreIntent,
+    tuning,
+    targetSamples: {
+      sample: () => {
+        throw new Error('unexpected sample')
+      },
+    },
+    manualInput: {
+      getLastAppliedInput: () => {
+        throw new Error('unexpected input read')
+      },
+    },
+    onPublicationError: (error) => {
+      reported.push(error)
+    },
+  })
+  navigation.subscribe(async () => {
+    events.push('async')
+    await Promise.resolve()
+    throw rejection
+  })
+  navigation.subscribe(() => {
+    events.push('peer')
+  })
+
+  const selected = navigation.selectTarget('ai-agents')
+  await new Promise<void>((resolve) => setImmediate(resolve))
+
+  assert.equal(selected.state.selectedTargetId, 'ai-agents')
+  assert.deepEqual(events, ['async', 'peer'])
+  assert.equal(reported.length, 2)
+  assert.match(String(reported[0]), /listener.*synchronous|return void/i)
+  assert.equal(reported[1], rejection)
+})
+
+test('async listener without a handler throws a synchronous contract error after peers', async () => {
+  const rejection = new Error('consumed async listener rejection')
+  const events: string[] = []
+  const navigation = new NavigationSystem({
+    initialIntent: exploreIntent,
+    tuning,
+    targetSamples: {
+      sample: () => {
+        throw new Error('unexpected sample')
+      },
+    },
+    manualInput: {
+      getLastAppliedInput: () => {
+        throw new Error('unexpected input read')
+      },
+    },
+  })
+  navigation.subscribe(async () => {
+    events.push('async')
+    await Promise.resolve()
+    throw rejection
+  })
+  navigation.subscribe(() => {
+    events.push('peer')
+  })
+
+  let propagated: unknown
+  try {
+    navigation.selectTarget('ai-agents')
+  } catch (error) {
+    propagated = error
+  }
+  await new Promise<void>((resolve) => setImmediate(resolve))
+
+  assert.match(String(propagated), /listener.*synchronous|return void/i)
+  assert.deepEqual(events, ['async', 'peer'])
+  assert.equal(navigation.getSnapshot().state.selectedTargetId, 'ai-agents')
+})
+
 test('listener reentrancy is rejected without replacing the outer committed state', () => {
   const reported: unknown[] = []
   const received: unknown[] = []
@@ -598,6 +719,51 @@ test('dispose publishes one terminal snapshot and rejects later mutation or subs
   }
   assert.equal(inputReads, 0)
   assert.equal(targetSamples, 0)
+})
+
+test('dispose clears listeners and stays terminal when publication propagates an error', () => {
+  const listenerError = new Error('terminal listener failure')
+  const events: string[] = []
+  const navigation = new NavigationSystem({
+    initialIntent: exploreIntent,
+    tuning,
+    targetSamples: {
+      sample: () => {
+        throw new Error('unexpected sample')
+      },
+    },
+    manualInput: {
+      getLastAppliedInput: () => {
+        throw new Error('unexpected input read')
+      },
+    },
+  })
+  navigation.subscribe(() => {
+    events.push('failing')
+    throw listenerError
+  })
+  navigation.subscribe(() => {
+    events.push('peer')
+  })
+
+  let propagated: unknown
+  try {
+    navigation.dispose()
+  } catch (error) {
+    propagated = error
+  }
+
+  assert.equal(propagated, listenerError)
+  assert.deepEqual(events, ['failing', 'peer'])
+  assert.equal(navigation.getSnapshot().lifecycle, 'disposed')
+  assert.equal(navigation.getGuidanceIntent(), null)
+  assert.equal(
+    (navigation as unknown as { listeners: Set<unknown> }).listeners.size,
+    0
+  )
+
+  navigation.dispose()
+  assert.deepEqual(events, ['failing', 'peer'])
 })
 
 test('construction snapshots caller-owned tuning before later updates', () => {

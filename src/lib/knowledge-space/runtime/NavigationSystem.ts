@@ -113,6 +113,14 @@ function freezeTuning(tuning: AutopilotTuning): AutopilotTuning {
   })
 }
 
+function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
+  return (
+    ((typeof value === 'object' && value !== null) ||
+      typeof value === 'function') &&
+    typeof (value as { then?: unknown }).then === 'function'
+  )
+}
+
 export class NavigationSystem implements GuidanceIntentPort {
   private readonly tuning: AutopilotTuning
   private readonly targetSamples: TargetSamplePort
@@ -282,8 +290,8 @@ export class NavigationSystem implements GuidanceIntentPort {
     try {
       this.snapshot = freezeSnapshot(this.snapshot.state, 'disposed')
       this.publish()
-      this.listeners.clear()
     } finally {
+      this.listeners.clear()
       this.mutationInProgress = false
     }
   }
@@ -316,17 +324,47 @@ export class NavigationSystem implements GuidanceIntentPort {
   }
 
   private publish(): void {
+    let firstUnhandledError: unknown
+    let hasUnhandledError = false
+
     for (const listener of [...this.listeners]) {
       try {
-        listener(this.snapshot)
+        const result: unknown = listener(this.snapshot)
+        if (isPromiseLike(result)) {
+          void Promise.resolve(result).catch((error: unknown) => {
+            this.reportPublicationError(error)
+          })
+          const contractError = new TypeError(
+            'Navigation publication listeners must be synchronous and return void.'
+          )
+          if (
+            !this.reportPublicationError(contractError) &&
+            !hasUnhandledError
+          ) {
+            firstUnhandledError = contractError
+            hasUnhandledError = true
+          }
+        }
       } catch (error) {
-        try {
-          this.onPublicationError?.(error)
-        } catch {
-          // Error reporting is observational and cannot break committed state.
+        if (!this.reportPublicationError(error) && !hasUnhandledError) {
+          firstUnhandledError = error
+          hasUnhandledError = true
         }
       }
     }
+
+    if (hasUnhandledError) throw firstUnhandledError
+  }
+
+  private reportPublicationError(error: unknown): boolean {
+    if (this.onPublicationError === undefined) return false
+
+    try {
+      this.onPublicationError(error)
+    } catch {
+      // Error reporting is observational and cannot break committed state.
+    }
+    return true
   }
 
   private assertActive(operation: string): void {
