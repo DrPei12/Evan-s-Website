@@ -112,6 +112,125 @@ test('flight update samples once and replaces immutable rotated-basis forces', (
   assert.equal(Object.isFrozen(applied.torque), true)
 })
 
+test('flight exposes the frozen input from its last successful force replacement', () => {
+  const sampledInput = { ...neutralInput, yaw: -0.5 }
+  const input = {
+    read: () => sampledInput,
+  } satisfies FlightControlSource
+  const physics = {
+    readShipKinematics: () => identityKinematics,
+    replaceShipForces: () => undefined,
+  } satisfies FlightPhysicsPort
+  const flight = new FlightSystem({ input, physics, tuning })
+
+  assert.throws(() => flight.getLastAppliedInput(), /applied input/i)
+
+  flight.update()
+  sampledInput.yaw = 1
+
+  assert.deepEqual(flight.getLastAppliedInput(), {
+    ...neutralInput,
+    yaw: -0.5,
+  })
+  assert.equal(Object.isFrozen(flight.getLastAppliedInput()), true)
+})
+
+test('last applied input is a transactional sample across physics callbacks and disposal', () => {
+  let sampledInput: FlightControlInput = { ...neutralInput, yaw: -0.5 }
+  let replacements = 0
+  const flight = new FlightSystem({
+    input: {
+      read: () => sampledInput,
+    },
+    physics: {
+      readShipKinematics: () => identityKinematics,
+      replaceShipForces: () => {
+        replacements += 1
+        if (replacements === 1) {
+          ;(sampledInput as { yaw: number }).yaw = 1
+          return
+        }
+        throw new Error('synthetic replacement failure')
+      },
+    },
+    tuning,
+  })
+
+  flight.update()
+  assert.equal(flight.getLastAppliedInput().yaw, -0.5)
+
+  sampledInput = { ...neutralInput, yaw: 0.75 }
+  assert.throws(() => flight.update(), /replacement failure/i)
+  assert.equal(flight.getLastAppliedInput().yaw, -0.5)
+
+  flight.dispose()
+  assert.throws(() => flight.getLastAppliedInput(), /disposed/i)
+})
+
+test('flight rejects a reentrant update before force and input ordering can diverge', () => {
+  let inputReads = 0
+  let replacementCalls = 0
+  let reentrantError: unknown
+  let attemptReentry = true
+  const flight = new FlightSystem({
+    input: {
+      read: () => {
+        inputReads += 1
+        return { ...neutralInput, yaw: inputReads / 10 }
+      },
+    },
+    physics: {
+      readShipKinematics: () => identityKinematics,
+      replaceShipForces: () => {
+        replacementCalls += 1
+        if (!attemptReentry) return
+        attemptReentry = false
+        try {
+          flight.update()
+        } catch (error) {
+          reentrantError = error
+        }
+      },
+    },
+    tuning,
+  })
+
+  flight.update()
+
+  assert.match(String(reentrantError), /update.*progress|reentran/i)
+  assert.equal(inputReads, 1)
+  assert.equal(replacementCalls, 1)
+  assert.equal(flight.getLastAppliedInput().yaw, 0.1)
+})
+
+test('flight rejects disposal from an injected callback without half-disposing an update', () => {
+  let disposalError: unknown
+  const flight = new FlightSystem({
+    input: {
+      read: () => {
+        try {
+          flight.dispose()
+        } catch (error) {
+          disposalError = error
+        }
+        return neutralInput
+      },
+    },
+    physics: {
+      readShipKinematics: () => identityKinematics,
+      replaceShipForces: () => undefined,
+    },
+    tuning,
+  })
+
+  flight.update()
+
+  assert.match(String(disposalError), /update.*progress|reentran/i)
+  assert.deepEqual(flight.getLastAppliedInput(), neutralInput)
+  flight.dispose()
+  assert.throws(() => flight.update(), /disposed/i)
+})
+
 test('flight construction validates and snapshots tuning before runtime work', () => {
   let inputReads = 0
   let kinematicsReads = 0
