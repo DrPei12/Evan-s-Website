@@ -95,7 +95,10 @@ function snapshotDataRecord(
   value: unknown
 ): Record<string, unknown> {
   assertPlainRecord(label, value)
-  const descriptors = Object.getOwnPropertyDescriptors(value)
+  const descriptors = Object.getOwnPropertyDescriptors(value) as unknown as Record<
+    PropertyKey,
+    PropertyDescriptor
+  >
   const actualKeys = Reflect.ownKeys(descriptors)
   if (
     actualKeys.some((key) => typeof key !== 'string')
@@ -258,7 +261,10 @@ function canonicalDiscovery(value: unknown): readonly SpaceEntityId[] {
     )
   }
 
-  const descriptors = Object.getOwnPropertyDescriptors(value)
+  const descriptors = Object.getOwnPropertyDescriptors(value) as unknown as Record<
+    PropertyKey,
+    PropertyDescriptor
+  >
   const ownKeys = Reflect.ownKeys(descriptors)
   const lengthDescriptor = descriptors.length
   if (
