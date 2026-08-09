@@ -66,6 +66,7 @@ export class ResourcePagePool implements ResidencyAdapter {
   private grantBytes = Number.MAX_SAFE_INTEGER
   private evictedCount = 0
   private disposed = false
+  private inEvictionCallback = false
 
   constructor(options: ResourcePagePoolOptions) {
     if (!Number.isSafeInteger(options.capacity) || options.capacity <= 0) {
@@ -132,26 +133,67 @@ export class ResourcePagePool implements ResidencyAdapter {
       this.touch(canonical.id, lastUsed)
       return
     }
-    if (existing) this.assertMatchingBytes(existing, canonical)
+    if (existing) {
+      this.assertMatchingBytes(existing, canonical)
+      if (existing.state === 'requested') {
+        throw new Error(
+          `Resource page "${canonical.id}" has not reached the decoded state.`
+        )
+      }
+      if (existing.state === 'failed') {
+        throw new Error(
+          `Resource page "${canonical.id}" is failed; issue a new request before residency.`
+        )
+      }
+      if (existing.state === 'evicted') {
+        throw new Error(
+          `Resource page "${canonical.id}" is evicted; issue a new request before residency.`
+        )
+      }
+    }
 
     let slot = this.slots.indexOf(null)
-    let victim: ResourcePageRecord | undefined
+    const candidates = this.unpinnedResidentsByAge()
+    const victims: ResourcePageRecord[] = []
+    const currentResidentBytes = this.residentBytes()
+    if (
+      canonical.bytes >
+      Number.MAX_SAFE_INTEGER - currentResidentBytes
+    ) {
+      throw new RangeError('Resident resource byte count exceeds safe range.')
+    }
+    let retainedBytes = currentResidentBytes
     if (slot < 0) {
-      victim = this.oldestUnpinnedResident()
+      const victim = candidates.shift()
       if (!victim || victim.slot === null) {
         throw new Error('Resource page capacity is exhausted by pinned pages.')
       }
       slot = victim.slot
+      victims.push(victim)
+      retainedBytes -= victim.page.bytes
     }
 
-    const retainedBytes =
-      this.residentBytes() - (victim?.page.bytes ?? 0)
-    if (canonical.bytes > Number.MAX_SAFE_INTEGER - retainedBytes) {
-      throw new RangeError('Resident resource byte count exceeds safe range.')
+    while (canonical.bytes > this.grantBytes - retainedBytes) {
+      const victim = candidates.shift()
+      if (!victim) {
+        if (retainedBytes > 0) {
+          throw new Error(
+            'Pinned resource pages and the incoming page exceed the applied residency grant.'
+          )
+        }
+        throw new RangeError(
+          `Resource page "${canonical.id}" exceeds the applied residency grant.`
+        )
+      }
+      victims.push(victim)
+      retainedBytes -= victim.page.bytes
     }
-    if (victim) this.onEvict(victim.page)
-    if (victim) this.commitEviction(victim)
+
     const order = this.takeOrder()
+    for (const victim of victims) {
+      this.invokeEvictionCallback(victim.page)
+      this.commitEviction(victim)
+    }
     const record: ResourcePageRecord = existing ?? {
       page: canonical,
       state: 'resident',
@@ -173,8 +215,9 @@ export class ResourcePagePool implements ResidencyAdapter {
     this.assertActive()
     assertAccessTime(lastUsed)
     const record = this.requireResident(id)
+    const order = this.takeOrder()
     record.lastUsed = lastUsed
-    record.order = this.takeOrder()
+    record.order = order
   }
 
   pin(id: string): void {
@@ -195,6 +238,11 @@ export class ResourcePagePool implements ResidencyAdapter {
 
   evictToGrant(): void {
     this.assertActive()
+    if (this.pinnedResidentBytes() > this.grantBytes) {
+      throw new Error(
+        'Pinned resource pages exceed the applied residency grant.'
+      )
+    }
     while (this.residentBytes() > this.grantBytes) {
       const victim = this.oldestUnpinnedResident()
       if (!victim) {
@@ -202,7 +250,7 @@ export class ResourcePagePool implements ResidencyAdapter {
           'Pinned resource pages exceed the applied residency grant.'
         )
       }
-      this.onEvict(victim.page)
+      this.invokeEvictionCallback(victim.page)
       this.commitEviction(victim)
     }
   }
@@ -232,6 +280,7 @@ export class ResourcePagePool implements ResidencyAdapter {
 
   dispose(): void {
     if (this.disposed) return
+    this.assertNotInEvictionCallback()
     this.disposed = true
     let firstError: unknown
     const residents = [...this.records.values()].filter(
@@ -239,7 +288,7 @@ export class ResourcePagePool implements ResidencyAdapter {
     )
     for (const record of residents) {
       try {
-        this.onEvict(record.page)
+        this.invokeEvictionCallback(record.page)
       } catch (error) {
         firstError ??= error
       }
@@ -259,13 +308,40 @@ export class ResourcePagePool implements ResidencyAdapter {
     this.evictedCount += 1
   }
 
+  private invokeEvictionCallback(page: ResourcePageDescriptor): void {
+    this.assertNotInEvictionCallback()
+    this.inEvictionCallback = true
+    try {
+      this.onEvict(page)
+    } finally {
+      this.inEvictionCallback = false
+    }
+  }
+
   private oldestUnpinnedResident(): ResourcePageRecord | undefined {
+    return this.unpinnedResidentsByAge()[0]
+  }
+
+  private unpinnedResidentsByAge(): ResourcePageRecord[] {
     return [...this.records.values()]
       .filter((record) => record.state === 'resident' && !record.pinned)
       .sort(
         (left, right) =>
           left.lastUsed - right.lastUsed || left.order - right.order
-      )[0]
+      )
+  }
+
+  private pinnedResidentBytes(): number {
+    let bytes = 0
+    for (const record of this.records.values()) {
+      if (record.state === 'resident' && record.pinned) {
+        bytes += record.page.bytes
+      }
+    }
+    if (!Number.isSafeInteger(bytes)) {
+      throw new RangeError('Pinned resource byte count exceeds safe range.')
+    }
+    return bytes
   }
 
   private residentBytes(): number {
@@ -313,5 +389,14 @@ export class ResourcePagePool implements ResidencyAdapter {
 
   private assertActive(): void {
     if (this.disposed) throw new Error('ResourcePagePool is disposed.')
+    this.assertNotInEvictionCallback()
+  }
+
+  private assertNotInEvictionCallback(): void {
+    if (this.inEvictionCallback) {
+      throw new Error(
+        'ResourcePagePool cannot mutate during an eviction callback.'
+      )
+    }
   }
 }
