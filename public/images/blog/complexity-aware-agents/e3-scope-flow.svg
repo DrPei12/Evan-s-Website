@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 680" width="1280" height="680" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
+  <title id="title">E3 执行范围流程</title>
+  <desc id="desc">Agent 先估计任务难度、范围、风险与信心，执行最小可行路径，验证通过就结束；验证失败时只扩大一层范围，再次执行。</desc>
+  <defs>
+    <linearGradient id="canvas" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbfdff"/>
+      <stop offset="1" stop-color="#f3f7fb"/>
+    </linearGradient>
+    <linearGradient id="estimateFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eef6ff"/>
+      <stop offset="1" stop-color="#dcecff"/>
+    </linearGradient>
+    <linearGradient id="executeFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2f0ff"/>
+      <stop offset="1" stop-color="#e4e0ff"/>
+    </linearGradient>
+    <linearGradient id="verifyFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff8e6"/>
+      <stop offset="1" stop-color="#ffedb9"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#23344b" flood-opacity="0.10"/>
+    </filter>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#3978d3"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#d58b22"/>
+    </marker>
+    <style><![CDATA[
+      text { font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", Arial, sans-serif; }
+      .eyebrow { font-size: 15px; font-weight: 700; letter-spacing: 2px; fill: #3978d3; }
+      .title { font-size: 34px; font-weight: 760; fill: #17263b; }
+      .subtitle { font-size: 17px; fill: #617087; }
+      .label { font-size: 14px; font-weight: 700; letter-spacing: 1.2px; fill: #75849a; }
+      .card-title { font-size: 24px; font-weight: 760; fill: #1d2e46; }
+      .card-body { font-size: 16px; fill: #5b6d84; }
+      .pill { font-size: 14px; font-weight: 650; fill: #335e96; }
+      .tiny { font-size: 14px; fill: #697b91; }
+      .success-title { font-size: 22px; font-weight: 760; fill: #277054; }
+      .success-body { font-size: 15px; fill: #4d7f6c; }
+      .traditional { opacity: 0; animation: reveal .55s ease-out .35s forwards; }
+      .intro { opacity: 0; transform: translateY(10px); animation: rise .6s ease-out .05s forwards; }
+      .stage-1 { opacity: 0; transform: translateY(12px); animation: rise .55s ease-out 1.0s forwards; }
+      .stage-2 { opacity: 0; transform: translateY(12px); animation: rise .55s ease-out 1.75s forwards; }
+      .stage-3 { opacity: 0; transform: translateY(12px); animation: rise .55s ease-out 2.5s forwards; }
+      .stage-4 { opacity: 0; transform: translateY(12px); animation: rise .55s ease-out 3.25s forwards; }
+      .success { opacity: 0; transform: translateX(-8px); animation: slide .5s ease-out 4.0s forwards; }
+      .main-path { opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .55s ease-out forwards; }
+      .path-1 { animation-delay: 1.45s; }
+      .path-2 { animation-delay: 2.2s; }
+      .path-3 { animation-delay: 2.95s; }
+      .path-4 { animation-delay: 3.7s; }
+      .feedback { opacity: 0; animation: reveal .35s ease-out 4.7s forwards; }
+      .feedback-path { opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .95s ease-in-out 4.85s forwards; }
+      .dot { opacity: 0; animation: reveal .2s linear 5.65s forwards; }
+      @keyframes reveal { to { opacity: 1; } }
+      @keyframes rise { to { opacity: 1; transform: translateY(0); } }
+      @keyframes slide { to { opacity: 1; transform: translateX(0); } }
+      @keyframes draw { from { opacity: 1; stroke-dashoffset: 1; } to { opacity: 1; stroke-dashoffset: 0; } }
+      @media (prefers-reduced-motion: reduce) {
+        .traditional, .intro, .stage-1, .stage-2, .stage-3, .stage-4, .success, .feedback, .dot { opacity: 1 !important; transform: none !important; animation: none !important; }
+        .main-path, .feedback-path { opacity: 1 !important; stroke-dashoffset: 0 !important; animation: none !important; }
+      }
+    ]]></style>
+  </defs>
+
+  <rect width="1280" height="680" rx="28" fill="url(#canvas)"/>
+  <rect x="28" y="28" width="1224" height="624" rx="24" fill="#ffffff" stroke="#dce5ef"/>
+
+  <g class="intro">
+    <text x="68" y="78" class="eyebrow">COMPLEXITY-AWARE EXECUTION</text>
+    <text x="68" y="120" class="title">先估计，再动手；失败后才扩大</text>
+    <text x="68" y="153" class="subtitle">E3 把「认真」从固定强度，改成由任务证据驱动的执行范围。</text>
+  </g>
+
+  <g class="traditional">
+    <rect x="68" y="180" width="1144" height="54" rx="16" fill="#fff5f2" stroke="#f0c9bf"/>
+    <text x="90" y="213" class="label" fill="#a05a49">常见默认</text>
+    <text x="198" y="213" class="tiny">接到任务</text>
+    <path d="M 276 207 H 322" stroke="#c98777" stroke-width="2"/>
+    <text x="346" y="213" class="tiny">先读更多上下文</text>
+    <path d="M 492 207 H 538" stroke="#c98777" stroke-width="2"/>
+    <text x="562" y="213" class="tiny">先做重分析</text>
+    <path d="M 674 207 H 720" stroke="#c98777" stroke-width="2"/>
+    <text x="744" y="213" class="tiny">先跑完整测试</text>
+    <path d="M 874 207 H 920" stroke="#c98777" stroke-width="2"/>
+    <text x="944" y="213" class="tiny">最后才编辑</text>
+  </g>
+
+  <text x="68" y="277" class="label">E3 的主流程</text>
+
+  <g class="stage-1" filter="url(#shadow)">
+    <rect x="68" y="302" width="230" height="178" rx="22" fill="url(#estimateFill)" stroke="#a9cbee"/>
+    <circle cx="104" cy="338" r="18" fill="#3978d3"/>
+    <text x="104" y="344" text-anchor="middle" font-size="17" font-weight="800" fill="#ffffff">1</text>
+    <text x="134" y="346" class="card-title">估计</text>
+    <text x="92" y="382" class="card-body">先用便宜探针判断：</text>
+    <g>
+      <rect x="92" y="402" width="76" height="30" rx="15" fill="#ffffff"/>
+      <rect x="176" y="402" width="76" height="30" rx="15" fill="#ffffff"/>
+      <text x="130" y="422" text-anchor="middle" class="pill">难度</text>
+      <text x="214" y="422" text-anchor="middle" class="pill">范围</text>
+      <rect x="92" y="438" width="76" height="30" rx="15" fill="#ffffff"/>
+      <rect x="176" y="438" width="76" height="30" rx="15" fill="#ffffff"/>
+      <text x="130" y="458" text-anchor="middle" class="pill">风险</text>
+      <text x="214" y="458" text-anchor="middle" class="pill">信心</text>
+    </g>
+  </g>
+
+  <path class="main-path path-1" pathLength="1" d="M 304 391 H 348" fill="none" stroke="#3978d3" stroke-width="4" marker-end="url(#arrowBlue)"/>
+
+  <g class="stage-2" filter="url(#shadow)">
+    <rect x="362" y="302" width="230" height="178" rx="22" fill="url(#executeFill)" stroke="#bdb2f3"/>
+    <circle cx="398" cy="338" r="18" fill="#6d5dd3"/>
+    <text x="398" y="344" text-anchor="middle" font-size="17" font-weight="800" fill="#ffffff">2</text>
+    <text x="428" y="346" class="card-title">执行</text>
+    <text x="386" y="386" class="card-body">只走当前范围内的</text>
+    <text x="386" y="412" class="card-body">最小可行路径</text>
+    <rect x="386" y="434" width="158" height="30" rx="15" fill="#ffffff"/>
+    <text x="465" y="454" text-anchor="middle" class="pill" fill="#6054ae">少读 · 少调 · 先改</text>
+  </g>
+
+  <path class="main-path path-2" pathLength="1" d="M 598 391 H 642" fill="none" stroke="#3978d3" stroke-width="4" marker-end="url(#arrowBlue)"/>
+
+  <g class="stage-3" filter="url(#shadow)">
+    <rect x="656" y="302" width="230" height="178" rx="22" fill="url(#verifyFill)" stroke="#eac974"/>
+    <circle cx="692" cy="338" r="18" fill="#d58b22"/>
+    <text x="692" y="344" text-anchor="middle" font-size="17" font-weight="800" fill="#ffffff">3</text>
+    <text x="722" y="346" class="card-title">验证</text>
+    <text x="680" y="386" class="card-body">用与风险相称的检查</text>
+    <text x="680" y="412" class="card-body">确认改动是否成立</text>
+    <rect x="680" y="434" width="158" height="30" rx="15" fill="#ffffff"/>
+    <text x="759" y="454" text-anchor="middle" class="pill" fill="#9a6a1e">局部检查 → 完整测试</text>
+  </g>
+
+  <path class="main-path path-3" pathLength="1" d="M 892 391 H 936" fill="none" stroke="#3978d3" stroke-width="4" marker-end="url(#arrowBlue)"/>
+
+  <g class="success" filter="url(#shadow)">
+    <rect x="950" y="323" width="262" height="136" rx="22" fill="#ecfaf3" stroke="#9dd5bc"/>
+    <circle cx="990" cy="363" r="22" fill="#3c9b72"/>
+    <path d="M 980 363 L 988 371 L 1002 354" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="1024" y="369" class="success-title">通过就结束</text>
+    <text x="974" y="408" class="success-body">不为已经解决的问题</text>
+    <text x="974" y="432" class="success-body">继续购买“额外安心”。</text>
+  </g>
+
+  <g class="feedback">
+    <text x="780" y="514" text-anchor="middle" class="label" fill="#a56c18">验证失败 / 信心太低</text>
+    <rect x="416" y="548" width="370" height="66" rx="20" fill="#fff7e9" stroke="#e7bd6e"/>
+    <circle cx="452" cy="581" r="17" fill="#d58b22"/>
+    <text x="452" y="587" text-anchor="middle" font-size="17" font-weight="800" fill="#ffffff">+</text>
+    <text x="482" y="575" font-size="18" font-weight="740" fill="#684d27">扩大一层范围</text>
+    <text x="482" y="598" class="tiny">复用已有发现，再多看必要文件、再升级验证</text>
+  </g>
+
+  <path class="feedback-path" pathLength="1" d="M 771 486 V 520 H 804 V 581 H 798 M 416 581 H 330 V 496 H 476 V 486" fill="none" stroke="#d58b22" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowAmber)"/>
+  <circle class="dot" cx="804" cy="581" r="7" fill="#d58b22"/>
+  <text x="68" y="637" class="tiny">技术重点：Estimate 负责省成本；Expand 负责在估错时保住可靠性。少做不等于少验证。</text>
+</svg>
