@@ -1,24 +1,100 @@
 'use client'
 
-import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 
-import type { LaunchIntent } from '@/lib/knowledge-space/launchIntent'
+import { usePrefersReducedMotion } from '@/components/knowledge-atlas/usePrefersReducedMotion'
+import {
+  buildSpaceHref,
+  type LaunchIntent,
+} from '@/lib/knowledge-space/launchIntent'
 
+import KnowledgeSpaceHud from './KnowledgeSpaceHud'
+import LaunchContinuationOverlay from './LaunchContinuationOverlay'
 import styles from './knowledgeSpace.module.css'
+import { SpaceHostController } from './runtime/SpaceHostController'
+import {
+  createSpaceRuntimeMount,
+  type SpaceRuntimeFactory,
+} from './runtime/SpaceRuntimeTypes'
+
+export type KnowledgeSpacePageProps = Readonly<{
+  initialIntent: LaunchIntent
+  initialWarning?: string
+  runtimeFactory?: SpaceRuntimeFactory | null
+}>
 
 export default function KnowledgeSpacePage({
   initialIntent,
   initialWarning,
-}: {
-  initialIntent: LaunchIntent
-  initialWarning?: string
-}) {
+  runtimeFactory = null,
+}: KnowledgeSpacePageProps) {
+  const router = useRouter()
+  const reducedMotion = usePrefersReducedMotion()
+  const runtimeMountRef = useRef<HTMLDivElement>(null)
+  const cleanupGenerationRef = useRef(0)
+  const [controller] = useState(
+    () =>
+      new SpaceHostController({
+        initialIntent,
+        runtimeFactory,
+        navigateToOrbit: () => router.push('/knowledge'),
+      })
+  )
+  const snapshot = useSyncExternalStore(
+    controller.subscribe,
+    controller.getSnapshot,
+    controller.getSnapshot
+  )
   const targetId =
     initialIntent.mode === 'targeted' ? initialIntent.targetId : undefined
+  const reloadHref = buildSpaceHref(
+    initialIntent.mode === 'targeted'
+      ? { mode: 'targeted', targetId: initialIntent.targetId }
+      : { mode: 'explore' }
+  )
+
+  useEffect(() => {
+    controller.setReducedMotion(reducedMotion)
+  }, [controller, reducedMotion])
+
+  useEffect(() => {
+    const host = runtimeMountRef.current
+    if (!host) return
+    if (controller.getSnapshot().status === 'idle') {
+      controller.setRuntimeMount(createSpaceRuntimeMount(host))
+    }
+    cleanupGenerationRef.current += 1
+    void controller.start()
+    return () => {
+      const cleanupGeneration = ++cleanupGenerationRef.current
+      queueMicrotask(() => {
+        if (cleanupGenerationRef.current === cleanupGeneration) {
+          void controller.dispose()
+        }
+      })
+    }
+  }, [controller])
+
+  const handleRetry = useCallback(() => {
+    void controller.retry()
+  }, [controller])
+
+  const handleReturn = useCallback(async () => {
+    await controller.returnToOrbit()
+  }, [controller])
 
   return (
     <main
       data-knowledge-space
+      data-space-runtime={snapshot.status}
+      data-space-recovery={snapshot.recovery}
       data-launch-version={initialIntent.version}
       data-launch-mode={initialIntent.mode}
       data-launch-target={targetId}
@@ -31,12 +107,25 @@ export default function KnowledgeSpacePage({
           {initialWarning}
         </p>
       )}
-      <div aria-live="polite" className={styles.initializing}>
-        Initializing deep space…
-      </div>
-      <Link href="/knowledge" className={styles.returnLink}>
-        Return to Orbit Hub
-      </Link>
+      <div
+        ref={runtimeMountRef}
+        className={styles.runtimeMount}
+        data-space-runtime-mount
+        aria-hidden
+      />
+      <LaunchContinuationOverlay
+        intent={initialIntent}
+        snapshot={snapshot}
+        reducedMotion={reducedMotion}
+        onRetry={handleRetry}
+        reloadHref={reloadHref}
+      />
+      <KnowledgeSpaceHud
+        snapshot={snapshot}
+        onRetry={handleRetry}
+        onReturn={() => void handleReturn()}
+        reloadHref={reloadHref}
+      />
     </main>
   )
 }

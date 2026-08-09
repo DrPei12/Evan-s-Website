@@ -9,15 +9,45 @@
   color: #f7f8fb;
 }
 
-.initializing {
+.runtimeMount {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.continuationOverlay {
   position: absolute;
   top: 50%;
   left: 50%;
+  z-index: 1;
+  width: min(34rem, calc(100vw - 2rem));
   transform: translate(-50%, -50%);
-  color: rgb(255 255 255 / 58%);
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 1rem;
+  background: rgb(0 0 0 / 88%);
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.continuationOverlay h2 {
+  margin: 0.35rem 0 0.75rem;
+  font-size: clamp(1.2rem, 3vw, 1.7rem);
+}
+
+.continuationOverlay > p:last-of-type {
+  margin: 0 auto;
+  max-width: 29rem;
+  color: rgb(255 255 255 / 68%);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.eyebrow {
+  margin: 0;
+  color: rgb(255 255 255 / 48%);
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.26em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
 }
 
@@ -25,7 +55,7 @@
   position: absolute;
   top: 5.5rem;
   left: 50%;
-  z-index: 2;
+  z-index: 3;
   width: min(42rem, calc(100vw - 2rem));
   transform: translateX(-50%);
   border: 1px solid rgb(251 191 36 / 42%);
@@ -37,33 +67,154 @@
   text-align: center;
 }
 
-.returnLink {
+.hud {
   position: absolute;
-  right: 1.5rem;
-  bottom: 1.5rem;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
   z-index: 2;
-  min-height: 2.75rem;
+  width: min(32rem, calc(100vw - 2rem));
   border: 1px solid rgb(255 255 255 / 24%);
-  border-radius: 9999px;
+  border-radius: 1rem;
   background: rgb(0 0 0 / 78%);
-  padding: 0.75rem 1rem;
+  padding: 1rem;
+  backdrop-filter: blur(12px);
+}
+
+.telemetry {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.telemetry div {
+  min-width: 0;
+}
+
+.telemetry dt {
+  color: rgb(255 255 255 / 44%);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.telemetry dd {
+  overflow: hidden;
+  margin: 0.25rem 0 0;
+  color: rgb(255 255 255 / 88%);
+  font-size: 0.82rem;
+  text-overflow: ellipsis;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.runtimeMessage {
+  margin: 0.85rem 0 0;
+  color: rgb(255 255 255 / 62%);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.testAdapterNotice {
+  margin: 0 0 0.85rem;
+  border: 1px solid rgb(251 191 36 / 44%);
+  border-radius: 0.5rem;
+  background: rgb(120 53 15 / 34%);
+  padding: 0.5rem 0.65rem;
+  color: #fde68a;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+
+.hudActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 0.9rem;
+}
+
+.reloadRecovery {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem 1rem;
+}
+
+.reloadRecovery p {
+  flex: 1 1 18rem;
+  margin: 0;
+  color: #fecaca;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.primaryAction,
+.secondaryAction {
+  min-height: 2.75rem;
+  border-radius: 9999px;
+  padding: 0.7rem 1rem;
   color: rgb(255 255 255 / 78%);
   font-size: 0.875rem;
   font-weight: 600;
+  cursor: pointer;
   transition:
+    background-color 160ms ease,
     border-color 160ms ease,
-    color 160ms ease;
+    color 160ms ease,
+    opacity 160ms ease;
 }
 
-.returnLink:hover,
-.returnLink:focus-visible {
+.primaryAction {
+  border: 1px solid rgb(255 255 255 / 32%);
+  background: rgb(255 255 255 / 12%);
+}
+
+.secondaryAction {
+  border: 1px solid rgb(255 255 255 / 20%);
+  background: transparent;
+}
+
+.reloadAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.continuationOverlay > .reloadAction {
+  margin-top: 1rem;
+}
+
+.primaryAction:hover:not(:disabled),
+.primaryAction:focus-visible,
+.secondaryAction:hover,
+.secondaryAction:focus-visible {
   border-color: rgb(255 255 255 / 62%);
+  background: rgb(255 255 255 / 18%);
   color: #fff;
   outline: none;
 }
 
+.primaryAction:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+@media (max-width: 42rem) {
+  .telemetry {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .returnLink {
+  .primaryAction,
+  .secondaryAction {
     transition: none;
   }
 }

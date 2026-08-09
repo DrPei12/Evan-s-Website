@@ -12,8 +12,59 @@ test('space route parses semantic launch intent and renders an independent scene
   assert.match(host, /data-knowledge-space/)
   assert.match(host, /data-launch-version/)
   assert.match(host, /Space Scene/)
-  assert.doesNotMatch(host, /AtlasOrbit3D|SpaceRuntime|<canvas/)
+  assert.doesNotMatch(host, /AtlasOrbit3D|<canvas/)
   assert.match(styles, /background:\s*#000/)
+})
+
+test('space host is honest by default and keeps renderer candidates outside shipping source', () => {
+  const types = read(
+    '../src/components/knowledge-space/runtime/SpaceRuntimeTypes.ts'
+  )
+  const controller = read(
+    '../src/components/knowledge-space/runtime/SpaceHostController.ts'
+  )
+  const host = read('../src/components/knowledge-space/KnowledgeSpacePage.tsx')
+  const hud = read('../src/components/knowledge-space/KnowledgeSpaceHud.tsx')
+  const overlay = read(
+    '../src/components/knowledge-space/LaunchContinuationOverlay.tsx'
+  )
+  const sources = [types, controller, host, hud, overlay].join('\n')
+
+  assert.match(controller, /RuntimeLifecycleCoordinator/)
+  assert.match(controller, /this\.subscribers\.clear\(\)/)
+  assert.match(controller, /this\.runtimeMount = null/)
+  assert.match(controller, /terminalDisposed[\s\S]*return \(\) => undefined/)
+  assert.match(host, /useSyncExternalStore/)
+  assert.match(host, /runtimeFactory\s*=\s*null/)
+  assert.match(host, /await controller\.returnToOrbit/)
+  assert.match(host, /runtimeMountRef/)
+  assert.match(host, /createSpaceRuntimeMount/)
+  assert.match(host, /queueMicrotask/)
+  assert.match(host, /data-space-recovery=\{snapshot\.recovery\}/)
+  assert.match(types, /recovery:\s*SpaceHostRecovery/)
+  assert.match(types, /'retry-and-return'\s*\|\s*'reload-required'/)
+  assert.match(hud, /TEST ADAPTER · NO 3D OUTPUT/)
+  assert.match(hud, /speedMetersPerSecond/)
+  assert.match(hud, /autopilotPhase/)
+  assert.match(
+    hud,
+    /const canRetry =\s*snapshot\.recovery === 'retry-and-return'/
+  )
+  assert.match(
+    hud,
+    /const reloadRequired =\s*snapshot\.recovery === 'reload-required'/
+  )
+  assert.match(hud, /href=\{reloadHref\}/)
+  assert.match(hud, /Reload Space route/)
+  assert.match(overlay, /incompatible|failed/)
+  assert.match(overlay, /snapshot\.recovery === 'retry-and-return'/)
+  assert.match(overlay, /snapshot\.recovery === 'reload-required'/)
+  assert.match(overlay, /href=\{reloadHref\}/)
+  assert.match(overlay, /aria-busy=\{snapshot\.status === 'loading'\}/)
+  assert.doesNotMatch(
+    sources,
+    /from ['"][^'"]*(?:three|spark|rapier)|WebGPURenderer|WebGLRenderer|<canvas|createElement\(['"]canvas/iu
+  )
 })
 
 test('Orbit Hub releases its canvas before committing route navigation', () => {
