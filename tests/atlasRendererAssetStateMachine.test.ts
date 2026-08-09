@@ -8,9 +8,11 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs'
+import { spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import test from 'node:test'
+import { pathToFileURL } from 'node:url'
 import sharp from 'sharp'
 
 import {
@@ -69,6 +71,87 @@ test('Asset Gate passes after both asset sets and reviews pass', () => {
       }),
     ),
     { status: 'passed', blockers: [] },
+  )
+})
+
+test('Asset recorder requires actionable Space binding inputs', () => {
+  const recorder = resolve(
+    root,
+    'spikes/atlas-renderer-decision/scripts/record-asset-readiness.mjs',
+  )
+  const requiredBase = [
+    recorder,
+    '--r0',
+    'fixture-r0.json',
+    '--assets',
+    'fixture-assets',
+    '--toolchain',
+    'fixture-toolchain.json',
+    '--review',
+    'fixture-review.md',
+    '--surface-review',
+    'fixture-surface-review.md',
+    '--output',
+    'fixture-output.json',
+  ]
+  const missingCaptures = spawnSync(process.execPath, requiredBase, {
+    encoding: 'utf8',
+  })
+  assert.notEqual(missingCaptures.status, 0)
+  assert.match(
+    missingCaptures.stderr,
+    /requires --captures <path to the Space review capture manifest>/,
+  )
+
+  const missingReproducibility = spawnSync(
+    process.execPath,
+    [...requiredBase, '--captures', 'fixture-captures.json'],
+    { encoding: 'utf8' },
+  )
+  assert.notEqual(missingReproducibility.status, 0)
+  assert.match(
+    missingReproducibility.stderr,
+    /requires --reproducibility <path to the Space reproducibility evidence>/,
+  )
+})
+
+test('Asset Readiness unit test passes without ignored output evidence', (t) => {
+  const fixtureRoot = mkdtempSync(
+    resolve(tmpdir(), 'atlas-readiness-clean-checkout-'),
+  )
+  t.after(() => rmSync(fixtureRoot, { recursive: true, force: true }))
+  const preloader = resolve(fixtureRoot, 'deny-ignored-output.mjs')
+  writeFileSync(
+    preloader,
+    `import fs from 'node:fs'\n` +
+      `import { syncBuiltinESMExports } from 'node:module'\n` +
+      `const originalReadFileSync = fs.readFileSync\n` +
+      `fs.readFileSync = function (path, ...args) {\n` +
+      `  const normalized = String(path).replaceAll('\\\\', '/')\n` +
+      `  if (normalized.includes('/output/atlas-renderer-decision/')) {\n` +
+      `    const error = new Error('simulated clean checkout: ' + normalized)\n` +
+      `    error.code = 'ENOENT'\n` +
+      `    throw error\n` +
+      `  }\n` +
+      `  return originalReadFileSync.call(this, path, ...args)\n` +
+      `}\n` +
+      `syncBuiltinESMExports()\n`,
+  )
+  const cleanEnvironment = { ...process.env }
+  delete cleanEnvironment.NODE_TEST_CONTEXT
+  const result = spawnSync(
+    process.execPath,
+    [
+      '--import',
+      pathToFileURL(preloader).href,
+      resolve(root, 'tests/atlasRendererAssetReadiness.test.ts'),
+    ],
+    { cwd: root, encoding: 'utf8', env: cleanEnvironment },
+  )
+  assert.equal(
+    result.status,
+    0,
+    `stdout:\n${result.stdout}\nstderr:\n${result.stderr}`,
   )
 })
 
@@ -213,6 +296,75 @@ test('Asset verifier exports the reusable practical predicate', async (t) => {
     `${JSON.stringify({ background: 'true-black', captures }, null, 2)}\n`,
   )
 
+  const reviewDocumentFile = resolve(evidenceRoot, 'space-review.md')
+  writeFileSync(reviewDocumentFile, '# Bound Space review\n')
+  const r0File = resolve(evidenceRoot, 'gate-r0-capabilities.json')
+  writeFileSync(
+    r0File,
+    readFileSync(
+      resolve(
+        root,
+        'docs/atlas-deep-space/evidence/renderer-decision/gate-r0-capabilities.json',
+      ),
+    ),
+  )
+  const surfaceReviewDocumentFile = resolve(
+    evidenceRoot,
+    'surface-review.md',
+  )
+  writeFileSync(
+    surfaceReviewDocumentFile,
+    readFileSync(
+      resolve(
+        root,
+        'docs/atlas-deep-space/evidence/renderer-decision/asset-readiness-surface-review.md',
+      ),
+    ),
+  )
+  const manifestFile = resolve(evidenceRoot, 'asset-readiness.json')
+  const manifest = JSON.parse(
+    readFileSync(
+      resolve(
+        root,
+        'docs/atlas-deep-space/evidence/renderer-decision/asset-readiness.json',
+      ),
+      'utf8',
+    ),
+  )
+  manifest.version = 3
+  manifest.space.humanApproval = {
+    approved: true,
+    reviewer: 'Fixture reviewer',
+    reviewedAt: '2026-08-09T12:00:00Z',
+    reviewSha256: sha256(reviewDocumentFile),
+    evidence: {
+      reviewDocumentSha256: sha256(reviewDocumentFile),
+      spaceAssetSetSha256: manifest.space.assetSetSha256,
+      gateR0ReportSha256: manifest.gateR0ReportSha256,
+      captureManifestSha256: sha256(reviewEvidenceFile),
+      toolchainEvidenceSha256: sha256(toolchainFile),
+      reproducibilityEvidenceSha256: sha256(reproducibilityFile),
+    },
+  }
+  writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`)
+
+  const snapshottedFiles = [
+    manifestFile,
+    reviewDocumentFile,
+    r0File,
+    surfaceReviewDocumentFile,
+    reviewEvidenceFile,
+    toolchainFile,
+    reproducibilityFile,
+  ]
+  const originalSnapshots = new Map(
+    snapshottedFiles.map((path) => [path, readFileSync(path)]),
+  )
+  const expectedSnapshotHashes = new Map(
+    snapshottedFiles.map((path) => [path, sha256(path)]),
+  )
+  let postSnapshotHookCalled = false
+
   const verifier = await import(
     '../scripts/verify-atlas-renderer-assets.mjs'
   )
@@ -222,6 +374,16 @@ test('Asset verifier exports the reusable practical predicate', async (t) => {
     toolchainFile,
     reproducibilityFile,
     reviewEvidenceFile,
+    manifestFile,
+    reviewDocumentFile,
+    r0File,
+    surfaceReviewDocumentFile,
+    afterEvidenceSnapshotForTest: () => {
+      postSnapshotHookCalled = true
+      for (const path of snapshottedFiles) {
+        writeFileSync(path, 'changed after evidence snapshot\n')
+      }
+    },
     assetToolRoot: toolRoot,
     toolchainInspector: () => ({
       ok: true,
@@ -229,6 +391,35 @@ test('Asset verifier exports the reusable practical predicate', async (t) => {
       resolvedTools: {},
     }),
   })
+  assert.equal(postSnapshotHookCalled, true)
+  assert.equal(result.verification.version, 3)
+  assert.equal(
+    result.verification.assetReadinessDocumentSha256,
+    expectedSnapshotHashes.get(manifestFile),
+  )
+  assert.equal(
+    result.verification.gateR0ReportSha256,
+    expectedSnapshotHashes.get(r0File),
+  )
+  assert.equal(
+    result.verification.reviewSha256,
+    expectedSnapshotHashes.get(reviewDocumentFile),
+  )
+  assert.equal(
+    result.verification.reviewCapturesSha256,
+    expectedSnapshotHashes.get(reviewEvidenceFile),
+  )
+  assert.equal(
+    result.verification.toolchainSha256,
+    expectedSnapshotHashes.get(toolchainFile),
+  )
+  assert.equal(
+    result.verification.reproducibilitySha256,
+    expectedSnapshotHashes.get(reproducibilityFile),
+  )
+  for (const [path, bytes] of originalSnapshots) {
+    writeFileSync(path, bytes)
+  }
   assert.match(
     result.verification.assetReadinessDocumentSha256,
     /^[a-f0-9]{64}$/,
@@ -238,12 +429,9 @@ test('Asset verifier exports the reusable practical predicate', async (t) => {
     'surface-human-approval',
   ])
 
-  const staleEvidence = JSON.parse(readFileSync(reproducibilityFile, 'utf8'))
-  staleEvidence.inputHashes[ASSET_REPRODUCIBILITY_INPUTS[0]] = '0'.repeat(64)
-  writeFileSync(
-    reproducibilityFile,
-    `${JSON.stringify(staleEvidence, null, 2)}\n`,
-  )
+  manifest.space.humanApproval.evidence.captureManifestSha256 =
+    '0'.repeat(64)
+  writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`)
   await assert.rejects(
     () =>
       verifier.verifyAtlasRendererAssets({
@@ -252,6 +440,39 @@ test('Asset verifier exports the reusable practical predicate', async (t) => {
         toolchainFile,
         reproducibilityFile,
         reviewEvidenceFile,
+        manifestFile,
+        reviewDocumentFile,
+        assetToolRoot: toolRoot,
+        toolchainInspector: () => ({
+          ok: true,
+          failures: [],
+          resolvedTools: {},
+        }),
+      }),
+    /Space human approval capture manifest SHA-256 is current/,
+  )
+  manifest.space.humanApproval.evidence.captureManifestSha256 =
+    sha256(reviewEvidenceFile)
+
+  const staleEvidence = JSON.parse(readFileSync(reproducibilityFile, 'utf8'))
+  staleEvidence.inputHashes[ASSET_REPRODUCIBILITY_INPUTS[0]] = '0'.repeat(64)
+  writeFileSync(
+    reproducibilityFile,
+    `${JSON.stringify(staleEvidence, null, 2)}\n`,
+  )
+  manifest.space.humanApproval.evidence.reproducibilityEvidenceSha256 =
+    sha256(reproducibilityFile)
+  writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`)
+  await assert.rejects(
+    () =>
+      verifier.verifyAtlasRendererAssets({
+        mode: 'automated',
+        writeReport: false,
+        toolchainFile,
+        reproducibilityFile,
+        reviewEvidenceFile,
+        manifestFile,
+        reviewDocumentFile,
         assetToolRoot: toolRoot,
         toolchainInspector: () => ({
           ok: true,

@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "status": "blocked",
   "architectureTarget": "split-webgpu-space-webgl2-spark-surface",
   "productionSelectionStatus": "not-selected",
@@ -425,10 +425,18 @@
     ],
     "assetSetSha256": "e877a2b2324a2ef7053a09440a16baba8a2182389592c53a9720b36923d19bd6",
     "humanApproval": {
-      "approved": true,
-      "reviewer": "DrPei12",
-      "reviewedAt": "2026-07-31T02:32:37Z",
-      "reviewSha256": "548a865d972b223d137a45677f67bfdff1e77cb769b76659e529a297a7cffa95"
+      "approved": false,
+      "reviewer": "",
+      "reviewedAt": "",
+      "reviewSha256": "c6e83fd03af554fb988ec5e112e3ef9b68561f70dd1ce2888cd41a9e7990733c",
+      "evidence": {
+        "reviewDocumentSha256": "c6e83fd03af554fb988ec5e112e3ef9b68561f70dd1ce2888cd41a9e7990733c",
+        "spaceAssetSetSha256": "e877a2b2324a2ef7053a09440a16baba8a2182389592c53a9720b36923d19bd6",
+        "gateR0ReportSha256": "ae3c5c93b864955d8f2510e7ee7fac040865c7a911ab72afcfe0f4394d189372",
+        "captureManifestSha256": "51067fd8e60443dd19c696996d154d7f1e3d0f8d2973053755fdcc8ff19c054f",
+        "toolchainEvidenceSha256": "8aefcd5017bb08e44de4e7d2aa697f281a8be9a54f0a1fc7f314f18fcb0e0db5",
+        "reproducibilityEvidenceSha256": "7f0e32131b481417180d78c38bb6e49932489f0ec82ed70a83bba6d46886d2c9"
+      }
     }
   },
   "unifiedComparisonReference": {

@@ -82,9 +82,37 @@ const verificationPath = resolve(
   repositoryRoot,
   'output/atlas-renderer-decision/asset-verification.json',
 )
-const sha256 = (path) =>
-  createHash('sha256').update(readFileSync(path)).digest('hex')
+const sha256Bytes = (bytes) =>
+  createHash('sha256').update(bytes).digest('hex')
+const sha256 = (path) => sha256Bytes(readFileSync(path))
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'))
+const freezeJson = (value) => {
+  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
+    for (const child of Object.values(value)) freezeJson(child)
+    Object.freeze(value)
+  }
+  return value
+}
+const snapshotEvidenceFile = (path, { parseJson = false } = {}) => {
+  const bytes = readFileSync(path)
+  return Object.freeze({
+    sha256: sha256Bytes(bytes),
+    ...(parseJson
+      ? { json: freezeJson(JSON.parse(bytes.toString('utf8'))) }
+      : {}),
+  })
+}
+const computeAssetSetSha256 = (assets) =>
+  createHash('sha256')
+    .update(
+      JSON.stringify(
+        assets.map(({ id, sha256: outputSha256 }) => ({
+          id,
+          sha256: outputSha256,
+        })),
+      ),
+    )
+    .digest('hex')
 const repositoryPath = (path) =>
   relative(repositoryRoot, path).replaceAll('\\', '/')
 let checks = []
@@ -305,17 +333,40 @@ export async function verifyAtlasRendererAssets({
   writeReport = false,
   productionRoot = repositoryRoot,
   verifyPredecisionProductionIsolation = true,
+  manifestFile = manifestPath,
+  reviewDocumentFile = reviewPath,
+  r0File = r0Path,
+  surfaceReviewDocumentFile = surfaceReviewPath,
   reviewEvidenceFile = reviewEvidencePath,
   reproducibilityFile = reproducibilityPath,
   toolchainFile = toolchainPath,
   assetToolRoot = resolve(spikeRoot, '.asset-tools'),
   toolchainInspector = inspectPortableToolchainEvidence,
+  afterEvidenceSnapshotForTest = undefined,
 } = {}) {
 if (!['automated', 'gate'].includes(mode)) {
   throw new Error(`Unknown Asset Readiness verifier mode: ${mode}`)
 }
+const evidenceSnapshots = Object.freeze({
+  manifest: snapshotEvidenceFile(manifestFile, { parseJson: true }),
+  reviewDocument: snapshotEvidenceFile(reviewDocumentFile),
+  r0: snapshotEvidenceFile(r0File, { parseJson: true }),
+  surfaceReviewDocument: snapshotEvidenceFile(
+    surfaceReviewDocumentFile,
+  ),
+  reviewEvidence: snapshotEvidenceFile(reviewEvidenceFile, {
+    parseJson: true,
+  }),
+  toolchain: snapshotEvidenceFile(toolchainFile, { parseJson: true }),
+  reproducibility: snapshotEvidenceFile(reproducibilityFile, {
+    parseJson: true,
+  }),
+})
+if (afterEvidenceSnapshotForTest) {
+  await afterEvidenceSnapshotForTest()
+}
 checks = []
-const manifest = json(manifestPath)
+const manifest = evidenceSnapshots.manifest.json
 const space = manifest.space
 const surface = manifest.surface
 const schema = json(schemaPath)
@@ -329,18 +380,18 @@ check(validate(manifest), 'asset-readiness JSON passes schema', {
   errors: validate.errors ?? [],
 })
 
-const r0 = json(r0Path)
+const r0 = evidenceSnapshots.r0.json
 check(r0.status === 'evaluated', 'immutable Gate R0 is evaluated')
 check(
   r0.allRequiredCapabilitiesConfirmed === false,
   'Gate R0 leaves Spark primary capabilities incomplete',
 )
 check(
-  manifest.gateR0ReportSha256 === sha256(r0Path),
+  manifest.gateR0ReportSha256 === evidenceSnapshots.r0.sha256,
   'Asset Readiness links the immutable Gate R0 report',
 )
 check(
-  manifest.version === 2 &&
+  manifest.version === 3 &&
     manifest.architectureTarget ===
       'split-webgpu-space-webgl2-spark-surface' &&
     manifest.productionSelectionStatus === 'not-selected',
@@ -352,6 +403,48 @@ check(
     space.assetSet === 'atlas-first-release-webgpu-mesh',
   'Space WebGPU automated subset is retained',
 )
+const spaceReviewEvidence = space.humanApproval.evidence
+const currentReviewDocumentSha256 =
+  evidenceSnapshots.reviewDocument.sha256
+const currentGateR0ReportSha256 = evidenceSnapshots.r0.sha256
+const currentSpaceAssetSetSha256 = computeAssetSetSha256(space.assets)
+check(
+  space.humanApproval.reviewSha256 === currentReviewDocumentSha256 &&
+    spaceReviewEvidence.reviewDocumentSha256 ===
+      currentReviewDocumentSha256,
+  'Space human approval review document SHA-256 is current',
+)
+check(
+  spaceReviewEvidence.spaceAssetSetSha256 ===
+    currentSpaceAssetSetSha256 &&
+    space.assetSetSha256 === currentSpaceAssetSetSha256,
+  'Space human approval asset-set SHA-256 is current',
+)
+check(
+  spaceReviewEvidence.gateR0ReportSha256 ===
+    currentGateR0ReportSha256,
+  'Space human approval Gate R0 report SHA-256 is current',
+)
+check(
+  spaceReviewEvidence.captureManifestSha256 ===
+    evidenceSnapshots.reviewEvidence.sha256,
+  'Space human approval capture manifest SHA-256 is current',
+)
+check(
+  spaceReviewEvidence.toolchainEvidenceSha256 ===
+    evidenceSnapshots.toolchain.sha256,
+  'Space human approval toolchain evidence SHA-256 is current',
+)
+check(
+  spaceReviewEvidence.reproducibilityEvidenceSha256 ===
+    evidenceSnapshots.reproducibility.sha256,
+  'Space human approval reproducibility evidence SHA-256 is current',
+)
+check(
+  manifest.surface.humanApproval.reviewSha256 ===
+    evidenceSnapshots.surfaceReviewDocument.sha256,
+  'Surface review SHA-256 is current',
+)
 const derivedState = deriveAssetReadinessState({
   space,
   surface: manifest.surface,
@@ -360,15 +453,6 @@ const combinedReady = derivedState.status === 'passed'
 check(
   manifest.status === derivedState.status,
   'combined gate status follows Space and Surface evidence',
-)
-check(
-  space.humanApproval.reviewSha256 === sha256(reviewPath),
-  'Space review SHA-256 is current',
-)
-check(
-  manifest.surface.humanApproval.reviewSha256 ===
-    sha256(surfaceReviewPath),
-  'Surface review SHA-256 is current',
 )
 check(
   validateSurfaceProductScope(manifest.surfaceProductScope).length === 0,
@@ -631,18 +715,8 @@ for (const asset of space.assets) {
   )
 }
 
-const expectedAssetSetSha256 = createHash('sha256')
-  .update(
-    JSON.stringify(
-      space.assets.map(({ id, sha256: outputSha256 }) => ({
-        id,
-        sha256: outputSha256,
-      })),
-    ),
-  )
-  .digest('hex')
 check(
-  space.assetSetSha256 === expectedAssetSetSha256,
+  space.assetSetSha256 === currentSpaceAssetSetSha256,
   'asset-set SHA-256',
 )
 
@@ -753,7 +827,7 @@ check(
   'fully refined pages structurally match the final reference',
 )
 
-const toolchain = json(toolchainFile)
+const toolchain = evidenceSnapshots.toolchain.json
 const portableToolchain = toolchainInspector(toolchain, {
   toolRoot: assetToolRoot,
 })
@@ -768,7 +842,7 @@ check(
   },
 )
 
-const reproducibility = json(reproducibilityFile)
+const reproducibility = evidenceSnapshots.reproducibility.json
 check(
   reproducibility.version === ASSET_REPRODUCIBILITY_VERSION,
   'reproducibility evidence uses the current input-bound contract',
@@ -777,7 +851,8 @@ check(
   reproducibility.commandsUseFixedTools === true &&
     reproducibility.wholeFileHashesStable === true &&
     reproducibility.mismatches.length === 0 &&
-    reproducibility.toolchainEvidenceSha256 === sha256(toolchainFile),
+    reproducibility.toolchainEvidenceSha256 ===
+      evidenceSnapshots.toolchain.sha256,
   'two clean exports have stable whole-file hashes',
 )
 check(
@@ -823,7 +898,7 @@ for (const [artifactPath, artifact] of Object.entries(
   )
 }
 
-const reviewEvidence = json(reviewEvidenceFile)
+const reviewEvidence = evidenceSnapshots.reviewEvidence.json
 check(
   reviewEvidence.background === 'true-black' &&
     Object.keys(reviewEvidence.captures).length >= 14,
@@ -892,7 +967,7 @@ if (verifyPredecisionProductionIsolation) {
 }
 
 const verification = {
-  version: 2,
+  version: 3,
   mode,
   productionIsolation:
     verifyPredecisionProductionIsolation
@@ -902,14 +977,14 @@ const verification = {
     ? 'combined-gate-passed'
     : 'automated-evidence-valid-combined-gate-blocked',
   assetReadinessStatus: manifest.status,
-  assetReadinessDocumentSha256: sha256(manifestPath),
-  gateR0ReportSha256: sha256(r0Path),
+  assetReadinessDocumentSha256: evidenceSnapshots.manifest.sha256,
+  gateR0ReportSha256: evidenceSnapshots.r0.sha256,
   spaceAssetSetSha256: space.assetSetSha256,
   surfaceAssetSetSha256: surface.assetSetSha256 ?? null,
-  reviewSha256: sha256(reviewPath),
-  reviewCapturesSha256: sha256(reviewEvidenceFile),
-  reproducibilitySha256: sha256(reproducibilityFile),
-  toolchainSha256: sha256(toolchainFile),
+  reviewSha256: evidenceSnapshots.reviewDocument.sha256,
+  reviewCapturesSha256: evidenceSnapshots.reviewEvidence.sha256,
+  reproducibilitySha256: evidenceSnapshots.reproducibility.sha256,
+  toolchainSha256: evidenceSnapshots.toolchain.sha256,
   checks,
 }
 if (writeReport) {

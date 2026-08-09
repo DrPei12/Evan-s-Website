@@ -17,7 +17,7 @@
   ],
   "properties": {
     "version": {
-      "const": 2
+      "const": 3
     },
     "status": {
       "enum": ["passed", "blocked"]
@@ -115,6 +115,90 @@
         },
         "reviewSha256": {
           "$ref": "#/$defs/sha256"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "approved": {
+                "const": true
+              }
+            },
+            "required": ["approved"]
+          },
+          "then": {
+            "properties": {
+              "reviewer": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reviewedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "spaceReviewEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewDocumentSha256",
+        "spaceAssetSetSha256",
+        "gateR0ReportSha256",
+        "captureManifestSha256",
+        "toolchainEvidenceSha256",
+        "reproducibilityEvidenceSha256"
+      ],
+      "properties": {
+        "reviewDocumentSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "spaceAssetSetSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "gateR0ReportSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "captureManifestSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "toolchainEvidenceSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "reproducibilityEvidenceSha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "spaceReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approved",
+        "reviewer",
+        "reviewedAt",
+        "reviewSha256",
+        "evidence"
+      ],
+      "properties": {
+        "approved": {
+          "type": "boolean"
+        },
+        "reviewer": {
+          "type": "string"
+        },
+        "reviewedAt": {
+          "type": "string"
+        },
+        "reviewSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "evidence": {
+          "$ref": "#/$defs/spaceReviewEvidence"
         }
       },
       "allOf": [
@@ -343,7 +427,7 @@
           "$ref": "#/$defs/sha256"
         },
         "humanApproval": {
-          "$ref": "#/$defs/review"
+          "$ref": "#/$defs/spaceReview"
         }
       }
     },

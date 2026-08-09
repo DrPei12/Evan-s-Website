@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
@@ -22,6 +23,18 @@ const readJson = (name: string) =>
 
 const manifest = readJson('asset-readiness.json')
 const schema = readJson('asset-readiness.schema.json')
+const sha256 = (path: string) =>
+  createHash('sha256').update(readFileSync(path)).digest('hex')
+const evidenceRoot = resolve(
+  root,
+  'docs/atlas-deep-space/evidence/renderer-decision',
+)
+const spaceReviewDocumentPath = resolve(
+  evidenceRoot,
+  'asset-readiness-space-review.md',
+)
+const spaceReviewDocument = readFileSync(spaceReviewDocumentPath, 'utf8')
+const SHA256_PATTERN = /^[a-f0-9]{64}$/
 
 test('Asset Readiness stays schema-valid and blocked only by unfinished assets/reviews', () => {
   const ajv = new Ajv2020({ allErrors: true, strict: true })
@@ -31,13 +44,80 @@ test('Asset Readiness stays schema-valid and blocked only by unfinished assets/r
   })
   const validate = ajv.compile(schema)
   assert.equal(validate(manifest), true, JSON.stringify(validate.errors))
+  assert.equal(manifest.version, 3)
   assert.equal(manifest.status, 'blocked')
   assert.equal(manifest.space.automatedStatus, 'passed')
-  assert.equal(manifest.space.humanApproval.approved, true)
-  assert.ok(manifest.space.humanApproval.reviewer.length > 0)
-  assert.ok(isValidIso8601(manifest.space.humanApproval.reviewedAt))
+  assert.equal(manifest.space.humanApproval.approved, false)
+  assert.equal(manifest.space.humanApproval.reviewer, '')
+  assert.equal(manifest.space.humanApproval.reviewedAt, '')
+  const approvalEvidence = manifest.space.humanApproval.evidence
+  assert.deepEqual(Object.keys(approvalEvidence), [
+    'reviewDocumentSha256',
+    'spaceAssetSetSha256',
+    'gateR0ReportSha256',
+    'captureManifestSha256',
+    'toolchainEvidenceSha256',
+    'reproducibilityEvidenceSha256',
+  ])
+  for (const [field, digest] of Object.entries(approvalEvidence)) {
+    assert.match(digest as string, SHA256_PATTERN, field)
+  }
+  assert.equal(
+    approvalEvidence.reviewDocumentSha256,
+    sha256(spaceReviewDocumentPath),
+  )
+  assert.equal(
+    approvalEvidence.spaceAssetSetSha256,
+    manifest.space.assetSetSha256,
+  )
+  assert.equal(
+    approvalEvidence.gateR0ReportSha256,
+    sha256(resolve(evidenceRoot, 'gate-r0-capabilities.json')),
+  )
+  assert.equal(
+    approvalEvidence.gateR0ReportSha256,
+    manifest.gateR0ReportSha256,
+  )
+  for (const field of [
+    'spaceAssetSetSha256',
+    'gateR0ReportSha256',
+    'captureManifestSha256',
+    'toolchainEvidenceSha256',
+    'reproducibilityEvidenceSha256',
+  ]) {
+    assert.match(
+      spaceReviewDocument,
+      new RegExp(approvalEvidence[field]),
+      field,
+    )
+  }
+  assert.equal(
+    manifest.space.humanApproval.reviewSha256,
+    manifest.space.humanApproval.evidence.reviewDocumentSha256,
+  )
   assert.equal(manifest.surface.automatedStatus, 'blocked')
   assert.equal(manifest.surface.humanApproval.approved, false)
+  assert.equal('evidence' in manifest.surface.humanApproval, false)
+  assert.equal(schema.properties.version.const, 3)
+  assert.equal(
+    schema.$defs.space.properties.humanApproval.$ref,
+    '#/$defs/spaceReview',
+  )
+  assert.equal(
+    schema.$defs.surface.properties.humanApproval.$ref,
+    '#/$defs/review',
+  )
+  assert.equal(schema.$defs.spaceReviewEvidence.additionalProperties, false)
+})
+
+test('Space review is explicitly pending after the stale f01 approval chain', () => {
+  assert.match(spaceReviewDocument, /Status:\s*`pending`/)
+  assert.match(spaceReviewDocument, /f01a5c8/)
+  assert.match(spaceReviewDocument, /cannot be carried forward/i)
+  assert.equal(
+    (spaceReviewDocument.match(/\| pending \|/g) ?? []).length,
+    6,
+  )
 })
 
 test('Surface product scope is an accepted product constraint', () => {

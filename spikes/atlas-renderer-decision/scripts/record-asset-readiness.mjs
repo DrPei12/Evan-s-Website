@@ -14,6 +14,8 @@ const { values } = parseArgs({
     r0: { type: 'string' },
     assets: { type: 'string' },
     toolchain: { type: 'string' },
+    captures: { type: 'string' },
+    reproducibility: { type: 'string' },
     review: { type: 'string' },
     'surface-review': { type: 'string' },
     'surface-evidence': { type: 'string' },
@@ -23,16 +25,20 @@ const { values } = parseArgs({
   },
 })
 
-for (const option of [
-  'r0',
-  'assets',
-  'toolchain',
-  'review',
-  'surface-review',
-  'output',
+for (const [option, description] of [
+  ['r0', '<path to the Gate R0 report>'],
+  ['assets', '<path to the generated Space asset root>'],
+  ['toolchain', '<path to the Space toolchain evidence>'],
+  ['captures', '<path to the Space review capture manifest>'],
+  ['reproducibility', '<path to the Space reproducibility evidence>'],
+  ['review', '<path to the Space review document>'],
+  ['surface-review', '<path to the Surface review document>'],
+  ['output', '<path to asset-readiness.json>'],
 ]) {
   if (!values[option]) {
-    throw new Error(`record-asset-readiness requires --${option}`)
+    throw new Error(
+      `record-asset-readiness requires --${option} ${description}`,
+    )
   }
 }
 
@@ -42,6 +48,8 @@ const repositoryRoot = resolve(
 const r0Path = resolve(values.r0)
 const assetRoot = resolve(values.assets)
 const toolchainPath = resolve(values.toolchain)
+const captureManifestPath = resolve(values.captures)
+const reproducibilityPath = resolve(values.reproducibility)
 const reviewPath = resolve(values.review)
 const surfaceReviewPath = resolve(values['surface-review'])
 const outputPath = resolve(values.output)
@@ -614,7 +622,7 @@ if (values['surface-evidence']) {
 }
 
 const manifest = {
-  version: 2,
+  version: 3,
   status: 'blocked',
   architectureTarget: 'split-webgpu-space-webgl2-spark-surface',
   productionSelectionStatus: 'not-selected',
@@ -630,6 +638,14 @@ const manifest = {
       reviewer: approval.reviewer,
       reviewedAt: approval.reviewedAt,
       reviewSha256: sha256(reviewPath),
+      evidence: {
+        reviewDocumentSha256: sha256(reviewPath),
+        spaceAssetSetSha256: assetSetSha256,
+        gateR0ReportSha256: sha256(r0Path),
+        captureManifestSha256: sha256(captureManifestPath),
+        toolchainEvidenceSha256: sha256(toolchainPath),
+        reproducibilityEvidenceSha256: sha256(reproducibilityPath),
+      },
     },
   },
   unifiedComparisonReference: {
