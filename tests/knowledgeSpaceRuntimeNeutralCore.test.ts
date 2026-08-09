@@ -648,6 +648,42 @@ test('RuntimeLifecycleCoordinator aborts and waits when disposed during initiali
   assert.deepEqual(coordinator.getSnapshot(), { status: 'disposed' })
 })
 
+test('RuntimeLifecycleCoordinator tracks initialization before invoking a reentrant adapter', async () => {
+  const events: string[] = []
+  let finishInitialization: (() => void) | undefined
+  let disposal: Promise<void> | undefined
+  const adapter: RuntimeLifecycleAdapter = {
+    initialize: () => {
+      events.push('initialize:start')
+      disposal = coordinator.dispose()
+      return new Promise<void>((resolve) => {
+        finishInitialization = () => {
+          events.push('initialize:settled')
+          resolve()
+        }
+      })
+    },
+    start: () => undefined,
+    dispose: () => {
+      events.push('adapter:dispose')
+    },
+  }
+  const coordinator = new RuntimeLifecycleCoordinator(adapter)
+
+  const initialization = coordinator.initialize()
+  await new Promise<void>((resolve) => setImmediate(resolve))
+  assert.deepEqual(events, ['initialize:start'])
+
+  assert.ok(finishInitialization)
+  finishInitialization()
+  await Promise.all([initialization, disposal])
+  assert.deepEqual(events, [
+    'initialize:start',
+    'initialize:settled',
+    'adapter:dispose',
+  ])
+})
+
 test('RuntimeLifecycleCoordinator starts once and disposal waits for the shared start', async () => {
   let startCalls = 0
   let disposeCalls = 0
@@ -684,6 +720,39 @@ test('RuntimeLifecycleCoordinator starts once and disposal waits for the shared 
 
   assert.equal(disposeCalls, 1)
   assert.deepEqual(coordinator.getSnapshot(), { status: 'disposed' })
+})
+
+test('RuntimeLifecycleCoordinator tracks start before invoking a reentrant adapter', async () => {
+  const events: string[] = []
+  let finishStart: (() => void) | undefined
+  let disposal: Promise<void> | undefined
+  const adapter: RuntimeLifecycleAdapter = {
+    initialize: () => undefined,
+    start: () => {
+      events.push('start:begin')
+      disposal = coordinator.dispose()
+      return new Promise<void>((resolve) => {
+        finishStart = () => {
+          events.push('start:settled')
+          resolve()
+        }
+      })
+    },
+    dispose: () => {
+      events.push('adapter:dispose')
+    },
+  }
+  const coordinator = new RuntimeLifecycleCoordinator(adapter)
+  await coordinator.initialize()
+
+  const starting = coordinator.start()
+  await new Promise<void>((resolve) => setImmediate(resolve))
+  assert.deepEqual(events, ['start:begin'])
+
+  assert.ok(finishStart)
+  finishStart()
+  await Promise.all([starting, disposal])
+  assert.deepEqual(events, ['start:begin', 'start:settled', 'adapter:dispose'])
 })
 
 test('RuntimeLifecycleCoordinator shares concurrent disposal and disposes its adapter once', async () => {

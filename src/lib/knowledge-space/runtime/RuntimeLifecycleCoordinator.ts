@@ -23,6 +23,22 @@ const INITIALIZATION_FAILURE_MESSAGE = 'Runtime initialization failed.'
 const START_FAILURE_MESSAGE = 'Runtime failed to start.'
 const DISPOSAL_FAILURE_MESSAGE = 'Runtime cleanup failed.'
 
+type DeferredOperation = Readonly<{
+  promise: Promise<void>
+  resolve: () => void
+  reject: (reason: unknown) => void
+}>
+
+function createDeferredOperation(): DeferredOperation {
+  let resolve!: () => void
+  let reject!: (reason: unknown) => void
+  const promise = new Promise<void>((resolvePromise, rejectPromise) => {
+    resolve = resolvePromise
+    reject = rejectPromise
+  })
+  return Object.freeze({ promise, resolve, reject })
+}
+
 export class RuntimeLifecycleCoordinator {
   private readonly adapter: RuntimeLifecycleAdapter
   private snapshot: RuntimeLifecycleSnapshot = Object.freeze({ status: 'idle' })
@@ -54,6 +70,8 @@ export class RuntimeLifecycleCoordinator {
     this.abortController = abortController
     this.setSnapshot('initializing')
 
+    const trackedInitialization = createDeferredOperation()
+    this.initializationPromise = trackedInitialization.promise
     const initialization = (async () => {
       try {
         await this.adapter.initialize(abortController.signal)
@@ -68,9 +86,11 @@ export class RuntimeLifecycleCoordinator {
         this.setSnapshot('initialized')
       }
     })()
-
-    this.initializationPromise = initialization
-    return initialization
+    void initialization.then(
+      trackedInitialization.resolve,
+      trackedInitialization.reject
+    )
+    return trackedInitialization.promise
   }
 
   start(): Promise<void> {
@@ -83,6 +103,8 @@ export class RuntimeLifecycleCoordinator {
     }
 
     this.setSnapshot('starting')
+    const trackedStart = createDeferredOperation()
+    this.startPromise = trackedStart.promise
     const starting = (async () => {
       try {
         await this.adapter.start()
@@ -97,9 +119,8 @@ export class RuntimeLifecycleCoordinator {
         this.setSnapshot('running')
       }
     })()
-
-    this.startPromise = starting
-    return starting
+    void starting.then(trackedStart.resolve, trackedStart.reject)
+    return trackedStart.promise
   }
 
   dispose(): Promise<void> {
