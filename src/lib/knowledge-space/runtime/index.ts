@@ -1,4 +1,5 @@
 export * from './compatibility.ts'
+export * from './compatibilityProbe.ts'
 export * from './FlightSystem.ts'
 export * from './FramePipeline.ts'
 export * from './PhysicsFacade.ts'
