@@ -401,7 +401,16 @@ A lightweight `SpaceSession` stores:
 - star-map discovery state;
 - near-orbit return anchor when entering a planet.
 
-It does not restore transient collision impulses or hazardous high-speed states. Refresh recovery spawns the ship at the latest safe anchor with controlled velocity.
+The persisted autopilot state is a safe resume intent: selected target,
+`manual | autopilot` control mode, and a monotonically increasing route
+revision. It does not persist `autopilotPhase`, course-hold UI state, or
+`entryReady`. Recovery starts an autopilot request at `acquire-target` and
+recomputes the next phase from the current semantic target sample; it never
+replays a stale approach or braking phase.
+
+The session does not restore transient collision impulses or hazardous
+high-speed states. Refresh recovery spawns the ship at the latest safe anchor
+with controlled zero linear and angular velocity before new input is accepted.
 
 ## 16. Testing and review strategy
 
