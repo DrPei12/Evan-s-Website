@@ -16,6 +16,7 @@ import {
 } from '@/lib/knowledge-space/launchIntent'
 import { evaluateRuntimeCompatibility } from '@/lib/knowledge-space/runtime/compatibility'
 import { probeRuntimeFeatures } from '@/lib/knowledge-space/runtime/compatibilityProbe'
+import { RuntimeOwnershipGuard } from '@/lib/knowledge-space/runtime/RuntimeOwnershipGuard'
 
 import KnowledgeSpaceHud from './KnowledgeSpaceHud'
 import LaunchContinuationOverlay from './LaunchContinuationOverlay'
@@ -29,6 +30,7 @@ import {
 
 const runBrowserRuntimePreflight: SpaceRuntimePreflight = () =>
   evaluateRuntimeCompatibility(probeRuntimeFeatures)
+const browserRuntimeOwnership = new RuntimeOwnershipGuard()
 
 export type KnowledgeSpacePageProps = Readonly<{
   initialIntent: LaunchIntent
@@ -53,6 +55,8 @@ export default function KnowledgeSpacePage({
         initialIntent,
         runtimeFactory,
         preflight: runtimeFactory === null ? null : runtimePreflight,
+        runtimeOwnership:
+          runtimeFactory === null ? null : browserRuntimeOwnership,
         navigateToOrbit: () => router.push('/knowledge'),
       })
   )

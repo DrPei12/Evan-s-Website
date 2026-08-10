@@ -16,6 +16,7 @@ import {
   type SpaceHostControllerOptions,
 } from '../src/components/knowledge-space/runtime/SpaceHostController.ts'
 import type { RuntimeCompatibilityReport } from '../src/lib/knowledge-space/runtime/compatibility.ts'
+import { RuntimeOwnershipGuard } from '../src/lib/knowledge-space/runtime/RuntimeOwnershipGuard.ts'
 import type { LaunchIntent } from '../src/lib/knowledge-space/launchIntent.ts'
 
 const exploreIntent: LaunchIntent = Object.freeze({
@@ -1498,4 +1499,338 @@ test('reentrant disposal keeps start pending through subscribe getSnapshot initi
       { phase: 'start', startSettled: false, cleaned: false },
     ]
   )
+})
+
+test('runtime ownership remains leased until port disposal and mount cleanup both finish', async () => {
+  const guard = new RuntimeOwnershipGuard()
+  const disposalGate = createDeferred()
+  const events: string[] = []
+  const controller = new SpaceHostController({
+    initialIntent: exploreIntent,
+    runtimeFactory: () => {
+      events.push('factory')
+      assert.equal(guard.getSnapshot().activeLeaseCount, 1)
+      return createControlledPort({
+        dispose: async () => {
+          events.push('dispose-start')
+          await disposalGate.promise
+          events.push('dispose-finish')
+        },
+      })
+    },
+    runtimeMount: {
+      attach: () => undefined,
+      clear: () => {
+        events.push('mount-clear')
+      },
+    },
+    runtimeOwnership: guard,
+    navigateToOrbit: () => {
+      events.push('navigate')
+    },
+  })
+
+  await controller.start()
+  assert.equal(guard.getSnapshot().activeLeaseCount, 1)
+
+  const returning = controller.returnToOrbit()
+  for (let turn = 0; turn < 16 && !events.includes('dispose-start'); turn += 1) {
+    await new Promise<void>((resolve) => setImmediate(resolve))
+  }
+  assert.equal(guard.getSnapshot().activeLeaseCount, 1)
+  assert.throws(() => guard.acquire('overlapping-route'), /already leased/i)
+
+  disposalGate.resolve()
+  await returning
+  assert.deepEqual(events.slice(-3), ['dispose-finish', 'mount-clear', 'navigate'])
+  assert.equal(guard.getSnapshot().activeLeaseCount, 0)
+
+  const replacement = guard.acquire('replacement-route')
+  replacement.release()
+})
+
+test('cleanup failure keeps runtime ownership poisoned and blocks replacement admission', async () => {
+  const guard = new RuntimeOwnershipGuard()
+  const controller = new SpaceHostController({
+    initialIntent: exploreIntent,
+    runtimeFactory: () =>
+      createControlledPort({
+        dispose: () => {
+          throw new Error('runtime cleanup failed')
+        },
+      }),
+    runtimeMount,
+    runtimeOwnership: guard,
+    navigateToOrbit: () => undefined,
+  })
+
+  await controller.start()
+  await controller.returnToOrbit()
+
+  assert.equal(controller.getSnapshot().recovery, 'reload-required')
+  assert.equal(guard.getSnapshot().activeLeaseCount, 1)
+  assert.throws(() => guard.acquire('replacement-route'), /already leased/i)
+})
+
+test('ownership collision fails before factory creation and retry can enter after confirmed release', async () => {
+  const guard = new RuntimeOwnershipGuard()
+  const incumbent = guard.acquire('orbit-route')
+  let factoryCalls = 0
+  const controller = new SpaceHostController({
+    initialIntent: exploreIntent,
+    runtimeFactory: () => {
+      factoryCalls += 1
+      return createControlledPort()
+    },
+    runtimeMount,
+    runtimeOwnership: guard,
+    navigateToOrbit: () => undefined,
+  })
+
+  await controller.start()
+  assert.equal(factoryCalls, 0)
+  assert.equal(controller.getSnapshot().status, 'failed')
+  assert.match(controller.getSnapshot().message ?? '', /ownership/i)
+
+  incumbent.release()
+  await controller.retry()
+  assert.equal(factoryCalls, 1)
+  assert.equal(guard.getSnapshot().activeLeaseCount, 1)
+  await controller.dispose()
+  assert.equal(guard.getSnapshot().activeLeaseCount, 0)
+})
+
+test('factory failure after ownership admission is reload-required and retains the lease', async () => {
+  const guard = new RuntimeOwnershipGuard()
+  const controller = new SpaceHostController({
+    initialIntent: exploreIntent,
+    runtimeFactory: () => {
+      throw new Error('factory failed after acquiring ownership')
+    },
+    runtimeMount,
+    runtimeOwnership: guard,
+    navigateToOrbit: () => undefined,
+  })
+
+  await controller.start()
+
+  assert.equal(controller.getSnapshot().status, 'failed')
+  assert.equal(controller.getSnapshot().recovery, 'reload-required')
+  assert.equal(guard.getSnapshot().activeLeaseCount, 1)
+  assert.throws(() => guard.acquire('replacement-route'), /already leased/i)
+})
+
+test('ambiguous subscription cleanup retains ownership and requires a hard reload', async () => {
+  for (const failureMode of ['throw', 'invalid-return'] as const) {
+    const guard = new RuntimeOwnershipGuard()
+    let retainedListeners = 0
+    const base = createControlledPort()
+    const port: SpaceRuntimePort = {
+      ...base,
+      subscribe: (listener) => {
+        retainedListeners += 1
+        void listener
+        if (failureMode === 'throw') {
+          throw new Error('subscribe failed after retaining listener')
+        }
+        return undefined as unknown as () => void
+      },
+    }
+    const controller = new SpaceHostController({
+      initialIntent: exploreIntent,
+      runtimeFactory: () => port,
+      runtimeMount,
+      runtimeOwnership: guard,
+      navigateToOrbit: () => undefined,
+    })
+
+    await controller.start()
+
+    assert.equal(retainedListeners, 1)
+    assert.equal(controller.getSnapshot().status, 'failed')
+    assert.equal(controller.getSnapshot().recovery, 'reload-required')
+    assert.equal(guard.getSnapshot().activeLeaseCount, 1)
+    assert.throws(() => guard.acquire('replacement-route'), /already leased/i)
+  }
+})
+
+test('return waits for asynchronous unsubscribe before releasing ownership or navigating', async () => {
+  const unsubscribeGate = createDeferred()
+  const guard = new RuntimeOwnershipGuard()
+  const events: string[] = []
+  const base = createControlledPort({
+    dispose: () => {
+      events.push('dispose')
+    },
+  })
+  const port: SpaceRuntimePort = {
+    ...base,
+    subscribe: () => async () => {
+      events.push('unsubscribe-start')
+      await unsubscribeGate.promise
+      events.push('unsubscribe-finish')
+    },
+  }
+  const controller = new SpaceHostController({
+    initialIntent: exploreIntent,
+    runtimeFactory: () => port,
+    runtimeMount: {
+      attach: () => undefined,
+      clear: () => {
+        events.push('mount-clear')
+      },
+    },
+    runtimeOwnership: guard,
+    navigateToOrbit: () => {
+      events.push('navigate')
+    },
+  })
+
+  await controller.start()
+  const returning = controller.returnToOrbit()
+  for (
+    let turn = 0;
+    turn < 16 && !events.includes('unsubscribe-start');
+    turn += 1
+  ) {
+    await new Promise<void>((resolve) => setImmediate(resolve))
+  }
+  let returnSettled = false
+  void returning.then(() => {
+    returnSettled = true
+  })
+  await new Promise<void>((resolve) => setImmediate(resolve))
+
+  assert.equal(returnSettled, false)
+  assert.deepEqual(events, ['unsubscribe-start'])
+  assert.equal(guard.getSnapshot().activeLeaseCount, 1)
+
+  unsubscribeGate.resolve()
+  await returning
+
+  assert.deepEqual(events, [
+    'unsubscribe-start',
+    'unsubscribe-finish',
+    'dispose',
+    'mount-clear',
+    'navigate',
+  ])
+  assert.equal(guard.getSnapshot().activeLeaseCount, 0)
+})
+
+test('rejected asynchronous unsubscribe cleans remaining resources but poisons ownership', async () => {
+  const guard = new RuntimeOwnershipGuard()
+  const events: string[] = []
+  const unsubscribeFailure = Promise.reject(
+    new Error('asynchronous unsubscribe failed')
+  )
+  void unsubscribeFailure.catch(() => undefined)
+  const base = createControlledPort({
+    dispose: () => {
+      events.push('dispose')
+    },
+  })
+  const port: SpaceRuntimePort = {
+    ...base,
+    subscribe: () => () => {
+      events.push('unsubscribe')
+      return unsubscribeFailure
+    },
+  }
+  const controller = new SpaceHostController({
+    initialIntent: exploreIntent,
+    runtimeFactory: () => port,
+    runtimeMount: {
+      attach: () => undefined,
+      clear: () => {
+        events.push('mount-clear')
+      },
+    },
+    runtimeOwnership: guard,
+    navigateToOrbit: () => {
+      events.push('navigate')
+    },
+  })
+
+  await controller.start()
+  await controller.returnToOrbit()
+
+  assert.deepEqual(events, ['unsubscribe', 'dispose', 'mount-clear'])
+  assert.equal(controller.getSnapshot().status, 'failed')
+  assert.equal(controller.getSnapshot().recovery, 'reload-required')
+  assert.equal(guard.getSnapshot().activeLeaseCount, 1)
+})
+
+test('dispose return and retry invoked inside the factory wait for the returned port cleanup', async () => {
+  for (const action of ['dispose', 'return', 'retry'] as const) {
+    const cleanupGate = createDeferred()
+    const guard = new RuntimeOwnershipGuard()
+    const events: string[] = []
+    let factoryCalls = 0
+    let supersedingOperation: Promise<void> | undefined
+    const controller = new SpaceHostController({
+      initialIntent: exploreIntent,
+      runtimeFactory: () => {
+        factoryCalls += 1
+        const first = factoryCalls === 1
+        if (first) {
+          supersedingOperation =
+            action === 'dispose'
+              ? controller.dispose()
+              : action === 'return'
+                ? controller.returnToOrbit()
+                : controller.retry()
+        }
+        return createControlledPort({
+          dispose: first
+            ? async () => {
+                events.push('dispose-start')
+                await cleanupGate.promise
+                events.push('dispose-finish')
+              }
+            : undefined,
+        })
+      },
+      runtimeMount: {
+        attach: () => undefined,
+        clear: () => {
+          events.push('mount-clear')
+        },
+      },
+      runtimeOwnership: guard,
+      navigateToOrbit: () => {
+        events.push('navigate')
+      },
+    })
+
+    const starting = controller.start()
+    for (
+      let turn = 0;
+      turn < 16 && !events.includes('dispose-start');
+      turn += 1
+    ) {
+      await new Promise<void>((resolve) => setImmediate(resolve))
+    }
+    assert.ok(supersedingOperation)
+    let supersedingSettled = false
+    void supersedingOperation.then(() => {
+      supersedingSettled = true
+    })
+    await new Promise<void>((resolve) => setImmediate(resolve))
+    assert.equal(supersedingSettled, false)
+    assert.equal(events.includes('navigate'), false)
+    assert.equal(guard.getSnapshot().activeLeaseCount, 1)
+
+    cleanupGate.resolve()
+    await Promise.all([starting, supersedingOperation])
+
+    assert.ok(events.indexOf('dispose-finish') < events.indexOf('mount-clear'))
+    assert.equal(events.includes('navigate'), action === 'return')
+    assert.equal(factoryCalls, action === 'retry' ? 2 : 1)
+    assert.equal(
+      guard.getSnapshot().activeLeaseCount,
+      action === 'retry' ? 1 : 0,
+    )
+    await controller.dispose()
+  }
 })

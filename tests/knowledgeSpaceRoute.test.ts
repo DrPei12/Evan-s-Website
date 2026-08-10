@@ -41,6 +41,8 @@ test('space host is honest by default and keeps renderer candidates outside ship
   assert.match(host, /createSpaceRuntimeMount/)
   assert.match(host, /evaluateRuntimeCompatibility/)
   assert.match(host, /probeRuntimeFeatures/)
+  assert.match(host, /RuntimeOwnershipGuard/)
+  assert.match(host, /runtimeOwnership:/)
   assert.match(host, /runtimeFactory === null/)
   assert.match(host, /queueMicrotask/)
   assert.match(host, /data-space-recovery=\{snapshot\.recovery\}/)

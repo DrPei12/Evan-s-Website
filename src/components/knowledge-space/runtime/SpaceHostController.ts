@@ -1,5 +1,9 @@
 import { RuntimeLifecycleCoordinator } from '../../../lib/knowledge-space/runtime/RuntimeLifecycleCoordinator.ts'
 import type { RuntimeCompatibilityReport } from '../../../lib/knowledge-space/runtime/compatibility.ts'
+import type {
+  RuntimeOwnershipGuard,
+  RuntimeOwnershipLease,
+} from '../../../lib/knowledge-space/runtime/RuntimeOwnershipGuard.ts'
 import { isSpacePlanetId } from '../../../lib/knowledge-space/entityDefinitions.ts'
 import {
   LAUNCH_INTENT_VERSION,
@@ -28,6 +32,13 @@ type ActiveRuntime = {
   lifecycleStarted: boolean
   latestPublication: SpaceRuntimePublishedSnapshot | undefined
   retirementOperation: Promise<void> | undefined
+  ownershipLease: RuntimeOwnershipLease | undefined
+  subscriptionCleanupConfirmed: boolean
+}
+
+type PendingRuntimeCreation = {
+  retirementOperation: Promise<void>
+  finish: () => void
 }
 
 export type SpaceHostControllerOptions = Readonly<{
@@ -35,6 +46,7 @@ export type SpaceHostControllerOptions = Readonly<{
   runtimeFactory: SpaceRuntimeFactory | null
   preflight: SpaceRuntimePreflight | null
   runtimeMount?: SpaceRuntimeMount | null
+  runtimeOwnership?: RuntimeOwnershipGuard | null
   navigateToOrbit: () => void | Promise<void>
   reducedMotion?: boolean
 }>
@@ -49,6 +61,8 @@ const CLEANUP_FAILURE_MESSAGE = 'The Space runtime could not be cleaned up.'
 const NAVIGATION_FAILURE_MESSAGE = 'Orbit navigation could not be completed.'
 const MOUNT_FAILURE_MESSAGE = 'The Space runtime mount is unavailable.'
 const INVALID_LAUNCH_INTENT_MESSAGE = 'The Space host launch intent is invalid.'
+const OWNERSHIP_FAILURE_MESSAGE =
+  'Space runtime ownership is unavailable while another runtime is still active.'
 
 const EXPLORE_INTENT_KEYS = [
   'version',
@@ -323,6 +337,7 @@ export class SpaceHostController {
   private readonly initialIntent: LaunchIntent
   private readonly runtimeFactory: SpaceRuntimeFactory | null
   private readonly preflight: SpaceRuntimePreflight | null
+  private readonly runtimeOwnership: RuntimeOwnershipGuard | null
   private runtimeMount: SpaceRuntimeMount | null
   private readonly navigateToOrbit: () => void | Promise<void>
   private readonly subscribers = new Set<() => void>()
@@ -335,6 +350,7 @@ export class SpaceHostController {
   private returnOperation: Promise<void> | undefined
   private hostDisposeOperation: Promise<void> | undefined
   private runtimeDisposeOperation: Promise<void> | undefined
+  private pendingRuntimeCreation: PendingRuntimeCreation | undefined
   private returnCommitted = false
   private terminalDisposed = false
   private cleanupPoisoned = false
@@ -343,6 +359,7 @@ export class SpaceHostController {
     this.initialIntent = cloneLaunchIntent(options.initialIntent)
     this.runtimeFactory = options.runtimeFactory
     this.preflight = options.preflight
+    this.runtimeOwnership = options.runtimeOwnership ?? null
     this.runtimeMount = options.runtimeMount ?? null
     this.navigateToOrbit = options.navigateToOrbit
     this.reducedMotion = options.reducedMotion ?? false
@@ -596,7 +613,19 @@ export class SpaceHostController {
     }
 
     const generation = ++this.generation
+    let ownershipLease: RuntimeOwnershipLease | undefined
+    if (this.runtimeOwnership !== null) {
+      try {
+        ownershipLease = this.runtimeOwnership.acquire(
+          `space-route-${generation}`
+        )
+      } catch {
+        this.publishFailure(OWNERSHIP_FAILURE_MESSAGE)
+        return
+      }
+    }
     let port: SpaceRuntimePort
+    const pendingCreation = this.beginPendingRuntimeCreation()
     try {
       const created = this.runtimeFactory(Object.freeze({
         initialIntent: this.initialIntent,
@@ -611,9 +640,15 @@ export class SpaceHostController {
     } catch {
       try {
         mount.clear()
-        this.publishFailure(FACTORY_FAILURE_MESSAGE)
+        if (ownershipLease) {
+          this.poisonUnconfirmedRuntime(FACTORY_FAILURE_MESSAGE)
+        } else {
+          this.publishFailure(FACTORY_FAILURE_MESSAGE)
+        }
       } catch {
         this.poisonCleanupFailure()
+      } finally {
+        this.finishPendingRuntimeCreation(pendingCreation)
       }
       return
     }
@@ -623,9 +658,11 @@ export class SpaceHostController {
       generation !== this.generation
     ) {
       try {
-        await this.disposeUnownedRuntime(port, mount)
+        await this.disposeUnownedRuntime(port, mount, ownershipLease)
       } catch {
         this.poisonCleanupFailure()
+      } finally {
+        this.finishPendingRuntimeCreation(pendingCreation)
       }
       return
     }
@@ -640,8 +677,11 @@ export class SpaceHostController {
       lifecycleStarted: false,
       latestPublication: undefined,
       retirementOperation: undefined,
+      ownershipLease,
+      subscriptionCleanupConfirmed: false,
     }
     this.activeRuntime = active
+    this.finishPendingRuntimeCreation(pendingCreation)
     this.publish({
       ...this.snapshot,
       status: 'loading',
@@ -661,6 +701,7 @@ export class SpaceHostController {
         throw new TypeError('Space runtime subscription must return cleanup.')
       }
       active.unsubscribe = unsubscribe
+      active.subscriptionCleanupConfirmed = true
       if (this.activeRuntime !== active) {
         await active.retirementOperation
         return
@@ -790,7 +831,8 @@ export class SpaceHostController {
 
   private disposeUnownedRuntime(
     port: SpaceRuntimePort,
-    mount: SpaceRuntimeMount
+    mount: SpaceRuntimeMount,
+    ownershipLease: RuntimeOwnershipLease | undefined
   ): Promise<void> {
     const previousDisposal = this.runtimeDisposeOperation
     const operation = Promise.resolve().then(async () => {
@@ -809,6 +851,14 @@ export class SpaceHostController {
         disposalError ??= error
       }
 
+      if (disposalError === undefined) {
+        try {
+          ownershipLease?.release()
+        } catch (error) {
+          disposalError = error
+        }
+      }
+
       if (disposalError !== undefined) throw disposalError
     })
     return this.trackRuntimeDisposal(operation)
@@ -817,16 +867,22 @@ export class SpaceHostController {
   private disposeRuntime(): Promise<void> {
     if (this.runtimeDisposeOperation) return this.runtimeDisposeOperation
     const active = this.activeRuntime
-    if (!active) return Promise.resolve()
+    if (!active) {
+      return (
+        this.pendingRuntimeCreation?.retirementOperation ?? Promise.resolve()
+      )
+    }
 
     this.activeRuntime = undefined
     this.generation += 1
     active.acceptingPublications = false
 
     const operation = Promise.resolve().then(async () => {
-      let disposalError: unknown
+      let disposalError: unknown = active.subscriptionCleanupConfirmed
+        ? undefined
+        : new Error('Space runtime subscription cleanup was not confirmed.')
       try {
-        active.unsubscribe()
+        await active.unsubscribe()
       } catch (error) {
         disposalError = error
       }
@@ -841,6 +897,14 @@ export class SpaceHostController {
         active.mount.clear()
       } catch (error) {
         disposalError ??= error
+      }
+
+      if (disposalError === undefined) {
+        try {
+          active.ownershipLease?.release()
+        } catch (error) {
+          disposalError = error
+        }
       }
 
       if (disposalError !== undefined) throw disposalError
@@ -866,10 +930,45 @@ export class SpaceHostController {
     return operation
   }
 
+  private beginPendingRuntimeCreation(): PendingRuntimeCreation {
+    if (this.pendingRuntimeCreation) {
+      throw new Error('Space runtime creation is already pending.')
+    }
+    let resolveRetirement!: () => void
+    const retirementOperation = new Promise<void>((resolve) => {
+      resolveRetirement = resolve
+    })
+    let finished = false
+    const pending = {
+      retirementOperation,
+      finish: () => {
+        if (finished) return
+        finished = true
+        resolveRetirement()
+      },
+    }
+    this.pendingRuntimeCreation = pending
+    return pending
+  }
+
+  private finishPendingRuntimeCreation(pending: PendingRuntimeCreation): void {
+    pending.finish()
+    if (this.pendingRuntimeCreation === pending) {
+      this.pendingRuntimeCreation = undefined
+    }
+  }
+
   private poisonCleanupFailure(): void {
     this.cleanupPoisoned = true
     this.terminalDisposed = true
     this.publishFailure(CLEANUP_FAILURE_MESSAGE, 'reload-required')
+    this.releaseHostReferences()
+  }
+
+  private poisonUnconfirmedRuntime(message: string): void {
+    this.cleanupPoisoned = true
+    this.terminalDisposed = true
+    this.publishFailure(message, 'reload-required')
     this.releaseHostReferences()
   }
 
