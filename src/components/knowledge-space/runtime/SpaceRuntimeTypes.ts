@@ -6,6 +6,7 @@ import {
 } from '../../../lib/knowledge-space/entityDefinitions.ts'
 import type { LaunchIntent } from '../../../lib/knowledge-space/launchIntent.ts'
 import type { AutopilotPhase } from '../../../lib/knowledge-space/autopilotState.ts'
+import type { RuntimeCompatibilityReport } from '../../../lib/knowledge-space/runtime/compatibility.ts'
 import type { RuntimeLifecycleAdapter } from '../../../lib/knowledge-space/runtime/RuntimeLifecycleCoordinator.ts'
 
 export const SPACE_RUNTIME_SNAPSHOT_VERSION = 1 as const
@@ -85,8 +86,11 @@ export function createSpaceRuntimeMount(host: HTMLElement): SpaceRuntimeMount {
 export type SpaceRuntimeFactoryContext = Readonly<{
   initialIntent: LaunchIntent
   reducedMotion: boolean
+  compatibility: RuntimeCompatibilityReport
   mount: SpaceRuntimeMount
 }>
+
+export type SpaceRuntimePreflight = () => RuntimeCompatibilityReport
 
 export type SpaceRuntimePublicationListener = (snapshot: unknown) => void
 

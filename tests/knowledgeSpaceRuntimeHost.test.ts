@@ -5,12 +5,17 @@ import {
   SPACE_RUNTIME_SNAPSHOT_VERSION,
   createSpaceRuntimeMount,
   parseSpaceRuntimePublishedSnapshot,
+  type SpaceRuntimePreflight,
   type SpaceRuntimeFactory,
   type SpaceRuntimeMount,
   type SpaceRuntimePort,
   type SpaceRuntimePublishedSnapshot,
 } from '../src/components/knowledge-space/runtime/SpaceRuntimeTypes.ts'
-import { SpaceHostController } from '../src/components/knowledge-space/runtime/SpaceHostController.ts'
+import {
+  SpaceHostController as RuntimeSpaceHostController,
+  type SpaceHostControllerOptions,
+} from '../src/components/knowledge-space/runtime/SpaceHostController.ts'
+import type { RuntimeCompatibilityReport } from '../src/lib/knowledge-space/runtime/compatibility.ts'
 import type { LaunchIntent } from '../src/lib/knowledge-space/launchIntent.ts'
 
 const exploreIntent: LaunchIntent = Object.freeze({
@@ -58,6 +63,35 @@ const runtimeMount: SpaceRuntimeMount = Object.freeze({
   attach: () => undefined,
   clear: () => undefined,
 })
+
+const supportedCompatibilityReport: RuntimeCompatibilityReport = Object.freeze({
+  status: 'supported',
+  navigation: 'standard',
+  graphics: Object.freeze({ webgpu: true, webgl2: false }),
+  reasons: Object.freeze([
+    'Required desktop browser capabilities are available.',
+  ]),
+})
+
+const supportedPreflight: SpaceRuntimePreflight = () =>
+  supportedCompatibilityReport
+
+type TestHostControllerOptions = Omit<
+  SpaceHostControllerOptions,
+  'preflight'
+> &
+  Readonly<{ preflight?: SpaceRuntimePreflight | null }>
+
+class SpaceHostController extends RuntimeSpaceHostController {
+  constructor(options: TestHostControllerOptions) {
+    const preflight = Object.hasOwn(options, 'preflight')
+      ? (options.preflight ?? null)
+      : options.runtimeFactory === null
+        ? null
+        : supportedPreflight
+    super({ ...options, preflight })
+  }
+}
 
 test('runtime mount owns at most one attached node and can be reused after clear', () => {
   let children: HTMLElement[] = []
@@ -208,9 +242,14 @@ test('published runtime snapshots are exact, versioned, immutable semantic data'
 })
 
 test('an unconfigured shipping host explains the missing runtime and never claims ready', async () => {
+  let preflightCalls = 0
   const controller = new SpaceHostController({
     initialIntent: exploreIntent,
     runtimeFactory: null,
+    preflight: () => {
+      preflightCalls += 1
+      throw new Error('an unconfigured host must not probe')
+    },
     runtimeMount,
     navigateToOrbit: () => undefined,
   })
@@ -224,6 +263,249 @@ test('an unconfigured shipping host explains the missing runtime and never claim
   assert.equal(controller.getSnapshot().status, 'idle')
   assert.notEqual(controller.getSnapshot().status as string, 'ready')
   assert.match(controller.getSnapshot().message ?? '', /not connected/i)
+  assert.equal(preflightCalls, 0)
+})
+
+test('preflight runs before factory attach and lifecycle and passes a deep-frozen neutral report', async () => {
+  const events: string[] = []
+  const reports: RuntimeCompatibilityReport[] = [
+    {
+      status: 'degraded',
+      navigation: 'reduced-motion',
+      graphics: { webgpu: false, webgl2: true },
+      reasons: ['Reduced motion navigation is active.'],
+    },
+    {
+      status: 'supported',
+      navigation: 'standard',
+      graphics: { webgpu: true, webgl2: false },
+      reasons: ['Desktop requirements are available.'],
+    },
+  ]
+  const ports = [
+    createControlledPort({ events }),
+    createControlledPort({ events }),
+  ]
+  const observedReports: RuntimeCompatibilityReport[] = []
+  const observedReducedMotion: boolean[] = []
+  let preflightCalls = 0
+  let factoryCalls = 0
+  const controller = new SpaceHostController({
+    initialIntent: exploreIntent,
+    preflight: () => {
+      events.push(`preflight-${preflightCalls + 1}`)
+      return reports[preflightCalls++]
+    },
+    runtimeFactory: (context) => {
+      factoryCalls += 1
+      events.push(`factory-${factoryCalls}`)
+      observedReports.push(context.compatibility)
+      observedReducedMotion.push(context.reducedMotion)
+      assert.ok(Object.isFrozen(context.compatibility))
+      assert.ok(Object.isFrozen(context.compatibility.graphics))
+      assert.ok(Object.isFrozen(context.compatibility.reasons))
+      assert.equal(
+        Reflect.set(context.compatibility.graphics, 'webgpu', false),
+        false
+      )
+      context.mount.attach({} as HTMLElement)
+      events.push(`attach-${factoryCalls}`)
+      return ports[factoryCalls - 1]
+    },
+    runtimeMount: {
+      attach: () => undefined,
+      clear: () => events.push('mount-clear'),
+    },
+    navigateToOrbit: () => undefined,
+  })
+
+  await controller.start()
+  controller.setReducedMotion(true)
+  await controller.retry()
+
+  assert.equal(preflightCalls, 2)
+  assert.equal(factoryCalls, 2)
+  assert.deepEqual(
+    observedReports.map((report) => [report.status, report.navigation]),
+    [
+      ['degraded', 'reduced-motion'],
+      ['supported', 'standard'],
+    ]
+  )
+  assert.notEqual(observedReports[0], reports[0])
+  assert.notEqual(observedReports[1], reports[1])
+  assert.deepEqual(observedReducedMotion, [true, true])
+  assert.ok(events.indexOf('preflight-1') < events.indexOf('factory-1'))
+  assert.ok(events.indexOf('factory-1') < events.indexOf('attach-1'))
+  assert.ok(events.indexOf('attach-1') < events.indexOf('initialize'))
+  assert.ok(events.indexOf('preflight-2') < events.indexOf('factory-2'))
+  assert.equal(controller.getSnapshot().status, 'loading')
+})
+
+test('incompatible preflight exposes reasons without creating a runtime and retry probes again', async () => {
+  let preflightCalls = 0
+  let factoryCalls = 0
+  const controller = new SpaceHostController({
+    initialIntent: exploreIntent,
+    preflight: () => {
+      preflightCalls += 1
+      return preflightCalls === 1
+        ? {
+            status: 'incompatible',
+            navigation: 'standard',
+            graphics: { webgpu: false, webgl2: false },
+            reasons: [
+              'Pointer lock is required for flight navigation.',
+              'WebGPU or WebGL2 graphics support is required.',
+            ],
+          }
+        : supportedCompatibilityReport
+    },
+    runtimeFactory: () => {
+      factoryCalls += 1
+      return createControlledPort()
+    },
+    runtimeMount,
+    navigateToOrbit: () => undefined,
+  })
+
+  await controller.start()
+  assert.equal(controller.getSnapshot().status, 'incompatible')
+  assert.equal(controller.getSnapshot().recovery, 'retry-and-return')
+  assert.match(controller.getSnapshot().message ?? '', /pointer lock/i)
+  assert.match(controller.getSnapshot().message ?? '', /webgpu or webgl2/i)
+  assert.equal(factoryCalls, 0)
+
+  await controller.retry()
+  assert.equal(preflightCalls, 2)
+  assert.equal(factoryCalls, 1)
+  assert.equal(controller.getSnapshot().status, 'loading')
+})
+
+test('preflight failures are sanitized fail-closed and recover by probing again', async () => {
+  let preflightCalls = 0
+  let factoryCalls = 0
+  const controller = new SpaceHostController({
+    initialIntent: exploreIntent,
+    preflight: () => {
+      preflightCalls += 1
+      if (preflightCalls === 1) {
+        throw new Error('secret adapter and driver detail')
+      }
+      return supportedCompatibilityReport
+    },
+    runtimeFactory: () => {
+      factoryCalls += 1
+      return createControlledPort()
+    },
+    runtimeMount,
+    navigateToOrbit: () => undefined,
+  })
+
+  await controller.start()
+  assert.equal(controller.getSnapshot().status, 'failed')
+  assert.equal(controller.getSnapshot().recovery, 'retry-and-return')
+  assert.match(controller.getSnapshot().message ?? '', /compatibility check/i)
+  assert.doesNotMatch(controller.getSnapshot().message ?? '', /secret|driver/i)
+  assert.equal(factoryCalls, 0)
+
+  await controller.retry()
+  assert.equal(preflightCalls, 2)
+  assert.equal(factoryCalls, 1)
+  assert.equal(controller.getSnapshot().status, 'loading')
+})
+
+test('incoherent preflight reports fail closed before runtime creation', async () => {
+  const incoherentReports = [
+    {
+      status: 'supported',
+      navigation: 'standard',
+      graphics: { webgpu: false, webgl2: false },
+      reasons: ['Claims support without graphics.'],
+    },
+    {
+      status: 'supported',
+      navigation: 'reduced-motion',
+      graphics: { webgpu: true, webgl2: false },
+      reasons: ['Claims standard support with reduced navigation.'],
+    },
+    {
+      status: 'degraded',
+      navigation: 'standard',
+      graphics: { webgpu: true, webgl2: false },
+      reasons: ['Claims degradation without reduced navigation.'],
+    },
+  ] as const
+
+  for (const report of incoherentReports) {
+    let factoryCalls = 0
+    const controller = new SpaceHostController({
+      initialIntent: exploreIntent,
+      preflight: () => report as unknown as RuntimeCompatibilityReport,
+      runtimeFactory: () => {
+        factoryCalls += 1
+        return createControlledPort()
+      },
+      runtimeMount,
+      navigateToOrbit: () => undefined,
+    })
+
+    await controller.start()
+
+    assert.equal(factoryCalls, 0)
+    assert.equal(controller.getSnapshot().status, 'failed')
+    assert.match(
+      controller.getSnapshot().message ?? '',
+      /compatibility check/i
+    )
+    await controller.dispose()
+  }
+})
+
+test('dispose return and retry can supersede a reentrant preflight without overlap', async () => {
+  for (const action of ['dispose', 'return', 'retry'] as const) {
+    let preflightCalls = 0
+    let factoryCalls = 0
+    let navigationCalls = 0
+    let supersedingOperation: Promise<void> | undefined
+    let supersede = (): Promise<void> => Promise.resolve()
+    const controller = new SpaceHostController({
+      initialIntent: exploreIntent,
+      preflight: () => {
+        preflightCalls += 1
+        if (preflightCalls === 1) {
+          supersedingOperation = supersede()
+        }
+        return supportedCompatibilityReport
+      },
+      runtimeFactory: () => {
+        factoryCalls += 1
+        return createControlledPort()
+      },
+      runtimeMount,
+      navigateToOrbit: () => {
+        navigationCalls += 1
+      },
+    })
+    supersede = () =>
+      action === 'dispose'
+        ? controller.dispose()
+        : action === 'return'
+          ? controller.returnToOrbit()
+          : controller.retry()
+
+    await controller.start()
+    await supersedingOperation
+
+    assert.equal(preflightCalls, action === 'retry' ? 2 : 1)
+    assert.equal(factoryCalls, action === 'retry' ? 1 : 0)
+    assert.equal(navigationCalls, action === 'return' ? 1 : 0)
+    assert.equal(
+      controller.getSnapshot().status,
+      action === 'retry' ? 'loading' : 'disposed'
+    )
+    await controller.dispose()
+  }
 })
 
 test('the controller creates a port synchronously and awaits initialize before start', async () => {

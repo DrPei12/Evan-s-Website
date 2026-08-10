@@ -1,4 +1,5 @@
 import { RuntimeLifecycleCoordinator } from '../../../lib/knowledge-space/runtime/RuntimeLifecycleCoordinator.ts'
+import type { RuntimeCompatibilityReport } from '../../../lib/knowledge-space/runtime/compatibility.ts'
 import { isSpacePlanetId } from '../../../lib/knowledge-space/entityDefinitions.ts'
 import {
   LAUNCH_INTENT_VERSION,
@@ -13,6 +14,7 @@ import {
   type SpaceRuntimeFactory,
   type SpaceRuntimeMount,
   type SpaceRuntimePort,
+  type SpaceRuntimePreflight,
   type SpaceRuntimePublishedSnapshot,
 } from './SpaceRuntimeTypes.ts'
 
@@ -31,6 +33,7 @@ type ActiveRuntime = {
 export type SpaceHostControllerOptions = Readonly<{
   initialIntent: LaunchIntent
   runtimeFactory: SpaceRuntimeFactory | null
+  preflight: SpaceRuntimePreflight | null
   runtimeMount?: SpaceRuntimeMount | null
   navigateToOrbit: () => void | Promise<void>
   reducedMotion?: boolean
@@ -39,6 +42,8 @@ export type SpaceHostControllerOptions = Readonly<{
 const INVALID_PUBLICATION_MESSAGE =
   'The Space runtime published an invalid semantic snapshot.'
 const FACTORY_FAILURE_MESSAGE = 'The Space runtime could not be created.'
+const PREFLIGHT_FAILURE_MESSAGE =
+  'The Space runtime compatibility check could not be completed.'
 const LIFECYCLE_FAILURE_MESSAGE = 'The Space runtime could not be started.'
 const CLEANUP_FAILURE_MESSAGE = 'The Space runtime could not be cleaned up.'
 const NAVIGATION_FAILURE_MESSAGE = 'Orbit navigation could not be completed.'
@@ -52,6 +57,15 @@ const EXPLORE_INTENT_KEYS = [
   'source',
 ] as const
 const TARGETED_INTENT_KEYS = [...EXPLORE_INTENT_KEYS, 'targetId'] as const
+const COMPATIBILITY_REPORT_KEYS = [
+  'status',
+  'navigation',
+  'graphics',
+  'reasons',
+] as const
+const COMPATIBILITY_GRAPHICS_KEYS = ['webgpu', 'webgl2'] as const
+const COMPATIBILITY_REASON_LIMIT = 8
+const COMPATIBILITY_REASON_LENGTH_LIMIT = 300
 
 function hasExactKeys(
   keys: readonly string[],
@@ -133,6 +147,138 @@ function cloneLaunchIntent(value: unknown): LaunchIntent {
   }
 }
 
+function readExactDataObject(
+  value: unknown,
+  expectedKeys: readonly string[]
+): Readonly<Record<string, unknown>> {
+  if (
+    value === null ||
+    typeof value !== 'object' ||
+    Array.isArray(value) ||
+    Object.getPrototypeOf(value) !== Object.prototype
+  ) {
+    throw new TypeError(PREFLIGHT_FAILURE_MESSAGE)
+  }
+
+  const descriptors = Object.getOwnPropertyDescriptors(value)
+  const ownKeys = Reflect.ownKeys(descriptors)
+  if (ownKeys.some((key) => typeof key !== 'string')) {
+    throw new TypeError(PREFLIGHT_FAILURE_MESSAGE)
+  }
+  const stringKeys = ownKeys as string[]
+  if (
+    !hasExactKeys(stringKeys, expectedKeys) ||
+    stringKeys.some((key) => {
+      const descriptor = descriptors[key]
+      return descriptor.enumerable !== true || !('value' in descriptor)
+    })
+  ) {
+    throw new TypeError(PREFLIGHT_FAILURE_MESSAGE)
+  }
+
+  return Object.fromEntries(
+    expectedKeys.map((key) => [key, descriptors[key].value])
+  )
+}
+
+function cloneCompatibilityReasons(value: unknown): readonly string[] {
+  if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) {
+    throw new TypeError(PREFLIGHT_FAILURE_MESSAGE)
+  }
+
+  const descriptors = Object.getOwnPropertyDescriptors(value) as Record<
+    string,
+    PropertyDescriptor
+  >
+  const lengthDescriptor = descriptors.length
+  const length = lengthDescriptor?.value
+  if (
+    typeof length !== 'number' ||
+    !Number.isInteger(length) ||
+    length < 1 ||
+    length > COMPATIBILITY_REASON_LIMIT
+  ) {
+    throw new TypeError(PREFLIGHT_FAILURE_MESSAGE)
+  }
+
+  const expectedKeys = [
+    ...Array.from({ length }, (_, index) => String(index)),
+    'length',
+  ]
+  const ownKeys = Reflect.ownKeys(descriptors)
+  if (
+    ownKeys.some((key) => typeof key !== 'string') ||
+    !hasExactKeys(ownKeys as string[], expectedKeys)
+  ) {
+    throw new TypeError(PREFLIGHT_FAILURE_MESSAGE)
+  }
+
+  const reasons: string[] = []
+  for (let index = 0; index < length; index += 1) {
+    const descriptor = descriptors[String(index)]
+    const reason = descriptor?.value
+    if (
+      descriptor?.enumerable !== true ||
+      !('value' in descriptor) ||
+      typeof reason !== 'string' ||
+      reason.trim().length === 0 ||
+      reason.length > COMPATIBILITY_REASON_LENGTH_LIMIT
+    ) {
+      throw new TypeError(PREFLIGHT_FAILURE_MESSAGE)
+    }
+    reasons.push(reason)
+  }
+  return Object.freeze(reasons)
+}
+
+function cloneCompatibilityReport(value: unknown): RuntimeCompatibilityReport {
+  const report = readExactDataObject(value, COMPATIBILITY_REPORT_KEYS)
+  if (
+    report.status !== 'supported' &&
+    report.status !== 'degraded' &&
+    report.status !== 'incompatible'
+  ) {
+    throw new TypeError(PREFLIGHT_FAILURE_MESSAGE)
+  }
+  if (
+    report.navigation !== 'standard' &&
+    report.navigation !== 'reduced-motion'
+  ) {
+    throw new TypeError(PREFLIGHT_FAILURE_MESSAGE)
+  }
+
+  const graphics = readExactDataObject(
+    report.graphics,
+    COMPATIBILITY_GRAPHICS_KEYS
+  )
+  if (
+    typeof graphics.webgpu !== 'boolean' ||
+    typeof graphics.webgl2 !== 'boolean'
+  ) {
+    throw new TypeError(PREFLIGHT_FAILURE_MESSAGE)
+  }
+  if (
+    (report.status !== 'incompatible' &&
+      !graphics.webgpu &&
+      !graphics.webgl2) ||
+    (report.status === 'supported' && report.navigation !== 'standard') ||
+    (report.status === 'degraded' &&
+      report.navigation !== 'reduced-motion')
+  ) {
+    throw new TypeError(PREFLIGHT_FAILURE_MESSAGE)
+  }
+
+  return Object.freeze({
+    status: report.status,
+    navigation: report.navigation,
+    graphics: Object.freeze({
+      webgpu: graphics.webgpu,
+      webgl2: graphics.webgl2,
+    }),
+    reasons: cloneCompatibilityReasons(report.reasons),
+  })
+}
+
 function freezeSnapshot(snapshot: SpaceHostSnapshot): SpaceHostSnapshot {
   return Object.freeze({ ...snapshot })
 }
@@ -176,6 +322,7 @@ function assertRuntimePort(value: unknown): asserts value is SpaceRuntimePort {
 export class SpaceHostController {
   private readonly initialIntent: LaunchIntent
   private readonly runtimeFactory: SpaceRuntimeFactory | null
+  private readonly preflight: SpaceRuntimePreflight | null
   private runtimeMount: SpaceRuntimeMount | null
   private readonly navigateToOrbit: () => void | Promise<void>
   private readonly subscribers = new Set<() => void>()
@@ -195,6 +342,7 @@ export class SpaceHostController {
   constructor(options: SpaceHostControllerOptions) {
     this.initialIntent = cloneLaunchIntent(options.initialIntent)
     this.runtimeFactory = options.runtimeFactory
+    this.preflight = options.preflight
     this.runtimeMount = options.runtimeMount ?? null
     this.navigateToOrbit = options.navigateToOrbit
     this.reducedMotion = options.reducedMotion ?? false
@@ -419,14 +567,45 @@ export class SpaceHostController {
       return
     }
 
+    let compatibility: RuntimeCompatibilityReport
+    try {
+      if (this.preflight === null) {
+        throw new TypeError(PREFLIGHT_FAILURE_MESSAGE)
+      }
+      compatibility = cloneCompatibilityReport(this.preflight())
+    } catch {
+      if (!this.isStartSuperseded(ownedByRetry, mount)) {
+        this.publishPreflightFailure()
+      }
+      return
+    }
+
+    if (this.isStartSuperseded(ownedByRetry, mount)) return
+    if (compatibility.status === 'incompatible') {
+      this.publish({
+        ...this.snapshot,
+        status: 'incompatible',
+        speedMetersPerSecond: 0,
+        autopilotPhase: null,
+        entryReady: false,
+        message: `This device cannot start the Space runtime: ${compatibility.reasons.join(' ')}`,
+        adapterKind: 'unconfigured',
+        recovery: 'retry-and-return',
+      })
+      return
+    }
+
     const generation = ++this.generation
     let port: SpaceRuntimePort
     try {
-      const created = this.runtimeFactory({
+      const created = this.runtimeFactory(Object.freeze({
         initialIntent: this.initialIntent,
-        reducedMotion: this.reducedMotion,
+        reducedMotion:
+          this.reducedMotion ||
+          compatibility.navigation === 'reduced-motion',
+        compatibility,
         mount,
-      })
+      }))
       assertRuntimePort(created)
       port = created
     } catch {
@@ -440,12 +619,8 @@ export class SpaceHostController {
     }
 
     if (
-      this.terminalDisposed ||
-      this.cleanupPoisoned ||
-      this.returnCommitted ||
-      (!ownedByRetry && this.retryOperation !== undefined) ||
-      generation !== this.generation ||
-      this.runtimeMount !== mount
+      this.isStartSuperseded(ownedByRetry, mount) ||
+      generation !== this.generation
     ) {
       try {
         await this.disposeUnownedRuntime(port, mount)
@@ -585,6 +760,19 @@ export class SpaceHostController {
     )
   }
 
+  private isStartSuperseded(
+    ownedByRetry: boolean,
+    mount: SpaceRuntimeMount
+  ): boolean {
+    return (
+      this.terminalDisposed ||
+      this.cleanupPoisoned ||
+      this.returnCommitted ||
+      (!ownedByRetry && this.retryOperation !== undefined) ||
+      this.runtimeMount !== mount
+    )
+  }
+
   private isTerminalPublication(): boolean {
     return (
       this.snapshot.status === 'failed' ||
@@ -697,6 +885,19 @@ export class SpaceHostController {
       entryReady: false,
       message,
       recovery,
+    })
+  }
+
+  private publishPreflightFailure(): void {
+    this.publish({
+      ...this.snapshot,
+      status: 'failed',
+      speedMetersPerSecond: 0,
+      autopilotPhase: null,
+      entryReady: false,
+      message: PREFLIGHT_FAILURE_MESSAGE,
+      adapterKind: 'unconfigured',
+      recovery: 'retry-and-return',
     })
   }
 

@@ -14,6 +14,8 @@ import {
   buildSpaceHref,
   type LaunchIntent,
 } from '@/lib/knowledge-space/launchIntent'
+import { evaluateRuntimeCompatibility } from '@/lib/knowledge-space/runtime/compatibility'
+import { probeRuntimeFeatures } from '@/lib/knowledge-space/runtime/compatibilityProbe'
 
 import KnowledgeSpaceHud from './KnowledgeSpaceHud'
 import LaunchContinuationOverlay from './LaunchContinuationOverlay'
@@ -22,18 +24,24 @@ import { SpaceHostController } from './runtime/SpaceHostController'
 import {
   createSpaceRuntimeMount,
   type SpaceRuntimeFactory,
+  type SpaceRuntimePreflight,
 } from './runtime/SpaceRuntimeTypes'
+
+const runBrowserRuntimePreflight: SpaceRuntimePreflight = () =>
+  evaluateRuntimeCompatibility(probeRuntimeFeatures)
 
 export type KnowledgeSpacePageProps = Readonly<{
   initialIntent: LaunchIntent
   initialWarning?: string
   runtimeFactory?: SpaceRuntimeFactory | null
+  runtimePreflight?: SpaceRuntimePreflight
 }>
 
 export default function KnowledgeSpacePage({
   initialIntent,
   initialWarning,
   runtimeFactory = null,
+  runtimePreflight = runBrowserRuntimePreflight,
 }: KnowledgeSpacePageProps) {
   const router = useRouter()
   const reducedMotion = usePrefersReducedMotion()
@@ -44,6 +52,7 @@ export default function KnowledgeSpacePage({
       new SpaceHostController({
         initialIntent,
         runtimeFactory,
+        preflight: runtimeFactory === null ? null : runtimePreflight,
         navigateToOrbit: () => router.push('/knowledge'),
       })
   )
