@@ -101,6 +101,76 @@ These entries are dated snapshots, not current gate claims. Evidence-chain v3
 leaves the current Space human review pending as described above; the dated
 reports remain unchanged.
 
+## Live execution checkpoint — 2026-08-10
+
+Current state: `PARTIALLY_COMPLETE`.
+
+The checkout-portability failure is fixed on both active branches. The
+production verifier now resolves canonical tool locators relative to the
+checkout or a re-provisioned tool root, validates trusted distribution and
+executable pins before execution, binds reproducibility evidence to source
+inputs, tool identities, and output hashes, and emits actionable missing-tool
+errors. Active manifests and tooling no longer depend on the deleted legacy
+renderer Gate worktree.
+
+The pre-decision renderer-neutral layer now includes:
+
+- strict versioned `LaunchIntent`, entity IDs, semantic runtime snapshots, and
+  safe session serialization/storage contracts;
+- normalized keyboard/mouse input with pointer-lock ownership and cleanup;
+- flight forces, camera targets, fixed frame phases, flight orchestration,
+  target selection, and semantic navigation/autopilot state;
+- lifecycle coordination, route-local host/HUD recovery, compatibility probes,
+  renderer facade contracts, and logical residency/ownership guards;
+- fail-closed handling for reentrancy, cleanup failure, late publications,
+  listener failure, and stale runtime generations.
+
+This is foundation code, not Candidate S. The shipping Space page still passes
+`runtimeFactory = null` and therefore presents an honest unconfigured shell.
+There is no production renderer backend, real Space flight adapter, Surface
+Spark runtime, Rapier world, or browser playability evidence in this checkpoint.
+The logical ownership/residency tests are not proof of real canvas or GPU
+runtime counts.
+
+Fresh acceptance results at this checkpoint:
+
+- root tests: **444/444 passed**;
+- root lint: **exit 0**;
+- production build: **exit 0**, **265/265** static pages;
+- renderer-spike tests: **33/33 passed**;
+- renderer-spike build: **exit 0**;
+- R0 evidence verifier: **exit 0**;
+- automated Asset Readiness: **351/351 checks confirmed** over **10** Space
+  assets;
+- combined Asset Readiness gate: **exit 1**, blocked only by
+  `space-human-approval`, `surface-final-assets`, and
+  `surface-human-approval`;
+- R1 verifier: **exit 1**, `gate-r1-summary-missing`;
+- renderer-decision verifier: **exit 1**, `renderer-decision-missing`.
+
+The 33 current Space captures decode and match the bound capture manifest.
+Agent visual inspection found readable ship and station silhouettes, meaningful
+coarse-to-fine changes, material/macro detail, true-black on the required views,
+and a readable collider overlay. Human approval remains pending. Review contact
+sheets are:
+
+- `output/atlas-renderer-decision/space-review-contact-sheets/ship-contact.png`
+- `output/atlas-renderer-decision/space-review-contact-sheets/station-turntable-contact.png`
+- `output/atlas-renderer-decision/space-review-contact-sheets/station-review-contact.png`
+
+On `codex/atlas-surface-assets`, the exact Spark `v2.1.0` / commit
+`f22236f95fdd8078f0c12e3aab479523d401daf6` RAD toolchain and SPZ conversion
+entry are pinned and smoke-tested with isolated build directories and
+input/output evidence. These smoke outputs are explicitly ineligible for Asset
+Readiness. All 16 production-intent Surface deliverables remain missing because
+there is no approved AI Research landing-basin design/capture source.
+
+The full checkpoint report is
+`reports/candidate-s-r1-execution-report.md`. Work may continue after the two
+genuine external inputs are supplied: user approval of the exact Space review
+package, and approval or provision of the real Surface design/capture source.
+R1 and the renderer decision remain downstream and must not be requested yet.
+
 ## Delivery rules
 
 1. Commit scene, interaction, and runtime work only to `codex/atlas`.
