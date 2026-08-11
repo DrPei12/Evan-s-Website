@@ -56,6 +56,7 @@ export function renderCandidateToText(
 export function mountDeepSpaceCandidateShell(
   host: HTMLElement,
 ): CandidateShellController {
+  let destroyed = false
   let snapshot = createCandidateShellSnapshot(
     'compatibility',
     'Renderer compatibility has not been evaluated',
@@ -110,12 +111,17 @@ export function mountDeepSpaceCandidateShell(
     getSnapshot: () => snapshot,
     renderText: () => renderCandidateToText(snapshot),
     setState: (transition) => {
+      if (destroyed) {
+        throw new Error('Cannot update a destroyed Deep Space candidate shell')
+      }
       snapshot = transitionCandidateShell(snapshot, transition)
       publish()
       return snapshot
     },
     destroy: () => {
-      host.replaceChildren()
+      if (destroyed) return
+      destroyed = true
+      if (shell.parentNode === host) shell.remove()
     },
   }
 }

@@ -109,3 +109,63 @@ test('the shell reserves one empty canvas boundary without creating a renderer',
   assert.doesNotMatch(combined, /createElement\(['"]canvas['"]\)/)
   assert.doesNotMatch(combined, /appendChild\([^)]*canvas/)
 })
+
+test('a stale controller cannot destroy a newer shell mounted into the same host', async () => {
+  class FakeElement {
+    readonly children: FakeElement[] = []
+    readonly dataset: Record<string, string> = {}
+    parentNode: FakeElement | null = null
+    className = ''
+    textContent = ''
+    innerHTML = ''
+
+    append(...children: FakeElement[]) {
+      for (const child of children) {
+        child.parentNode = this
+        this.children.push(child)
+      }
+    }
+
+    replaceChildren(...children: FakeElement[]) {
+      for (const child of this.children) child.parentNode = null
+      this.children.length = 0
+      this.append(...children)
+    }
+
+    setAttribute() {}
+
+    remove() {
+      if (!this.parentNode) return
+      const index = this.parentNode.children.indexOf(this)
+      if (index >= 0) this.parentNode.children.splice(index, 1)
+      this.parentNode = null
+    }
+  }
+
+  const originalDocument = globalThis.document
+  Object.defineProperty(globalThis, 'document', {
+    configurable: true,
+    value: { createElement: () => new FakeElement() },
+  })
+
+  try {
+    const candidate = await import(candidateModuleUrl.href)
+    const host = new FakeElement()
+    const first = candidate.mountDeepSpaceCandidateShell(
+      host as unknown as HTMLElement,
+    )
+    candidate.mountDeepSpaceCandidateShell(host as unknown as HTMLElement)
+    const newerShell = host.children[0]
+
+    first.destroy()
+    first.destroy()
+
+    assert.equal(host.children.length, 1)
+    assert.equal(host.children[0], newerShell)
+  } finally {
+    Object.defineProperty(globalThis, 'document', {
+      configurable: true,
+      value: originalDocument,
+    })
+  }
+})
