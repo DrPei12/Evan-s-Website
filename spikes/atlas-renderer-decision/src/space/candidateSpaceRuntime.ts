@@ -5,9 +5,10 @@ import {
   Color,
   DirectionalLight,
   Float32BufferAttribute,
-  Group,
+  HemisphereLight,
   Object3D,
   PerspectiveCamera,
+  PointLight,
   Points,
   PointsNodeMaterial,
   Scene,
@@ -23,7 +24,10 @@ import {
   type AutopilotTargetSample,
   type AutopilotTuning,
 } from '../../../../src/lib/knowledge-space/autopilotState.ts'
-import { computeChaseCameraTarget } from '../../../../src/lib/knowledge-space/cameraModel.ts'
+import {
+  computeChaseCameraTarget,
+  type ChaseCameraTuning,
+} from '../../../../src/lib/knowledge-space/cameraModel.ts'
 import type { SpaceEntityId } from '../../../../src/lib/knowledge-space/entityDefinitions.ts'
 import type { FlightInput } from '../../../../src/lib/knowledge-space/inputMapping.ts'
 import { LAUNCH_INTENT_VERSION } from '../../../../src/lib/knowledge-space/launchIntent.ts'
@@ -40,6 +44,10 @@ import {
   createCandidatePlanetVisual,
 } from './candidatePlanetVisual.ts'
 import {
+  createCandidateShipVisual,
+  type CandidateShipVisualSnapshot,
+} from './candidateShipVisual.ts'
+import {
   computeProjectedDiameterPx,
   createPlanetLodPresentation,
   updatePlanetLodPresentation,
@@ -47,6 +55,10 @@ import {
   type PlanetLodPresentation,
   type PlanetLodWeights,
 } from './planetLod.ts'
+import {
+  createCandidateFlightView,
+  type CandidateFlightViewSnapshot,
+} from './candidateFlightView.ts'
 import {
   createStrictCandidateWebGpuRenderer,
   type CandidateGpuNavigator,
@@ -70,6 +82,17 @@ const STATION_ASSET_URL = '/mesh-pages/navigation-relic/coarse.glb'
 const FIXED_STEP_MS = CANDIDATE_FLIGHT_FIXED_STEP_SECONDS * 1000
 const PUBLICATION_INTERVAL_MS = 100
 const MATERIAL_SOURCE = 'procedural-candidate' as const
+
+export const CANDIDATE_CHASE_CAMERA_TUNING: ChaseCameraTuning = Object.freeze({
+  baseDistanceMeters: 15,
+  speedDistanceGainMeters: 8,
+  heightMeters: 5,
+  baseLookAheadMeters: 14,
+  speedLookAheadGainMeters: 18,
+  minFovDegrees: 44,
+  maxFovDegrees: 64,
+  speedForMaximumEffectMetersPerSecond: 5000,
+})
 
 const NEUTRAL_INPUT: FlightInput = Object.freeze({
   thrust: 0,
@@ -114,6 +137,8 @@ export type CandidateSpaceRuntimeSnapshot = Readonly<{
   weights: PlanetLodWeights
   canvasCount: number
   materialSource: typeof MATERIAL_SOURCE
+  vehicleVisual: CandidateShipVisualSnapshot | null
+  viewVisual: CandidateFlightViewSnapshot | null
   message: string
 }>
 
@@ -137,11 +162,23 @@ export type CandidateSpaceAsset = Readonly<{
 export type CandidateSpaceAssetSlot = 'ship' | 'station'
 
 export type CandidateSpaceWorld = Readonly<{
-  scene: unknown
-  camera: unknown
+  scene: Scene
+  camera: PerspectiveCamera
   attachAsset(slot: CandidateSpaceAssetSlot, asset: CandidateSpaceAsset): void
-  updateShip(state: CandidateFlightState): void
-  updateCamera(state: CandidateFlightState): void
+  updateShip(
+    state: CandidateFlightState,
+    appliedInput: FlightInput,
+    deltaSeconds: number,
+    elapsedSeconds: number,
+    reducedMotion: boolean,
+  ): CandidateShipVisualSnapshot
+  updateCamera(
+    state: CandidateFlightState,
+    appliedInput: FlightInput,
+    deltaSeconds: number,
+    elapsedSeconds: number,
+    reducedMotion: boolean,
+  ): CandidateFlightViewSnapshot
   resize(width: number, height: number, pixelRatio: number): void
   applyPlanetPresentation(
     presentation: PlanetLodPresentation,
@@ -317,13 +354,17 @@ function normalizeAsset(root: Object3D, maximumDimension: number): void {
   }
 }
 
-function createDefaultWorld(): CandidateSpaceWorld {
+export function createCandidateSpaceWorld(): CandidateSpaceWorld {
   const scene = new Scene()
   scene.background = new Color(0x000000)
   const camera = new PerspectiveCamera(50, 16 / 9, 0.1, 100000)
-  const shipRoot = new Group()
-  shipRoot.name = 'candidate-space-ship-root'
-  scene.add(shipRoot)
+  const flightView = createCandidateFlightView(camera)
+  scene.add(camera)
+  const cameraFill = new PointLight(0xb8dcff, 85, 90, 1.8)
+  cameraFill.name = 'candidate-ship-camera-fill'
+  cameraFill.position.set(-4, 6, 12)
+  camera.add(cameraFill)
+  let shipVisual: ReturnType<typeof createCandidateShipVisual> | undefined
 
   const planet = createCandidatePlanetVisual()
   planet.group.position.set(
@@ -333,10 +374,13 @@ function createDefaultWorld(): CandidateSpaceWorld {
   )
   scene.add(planet.group)
 
-  const ambient = new AmbientLight(0x6f86a8, 1.4)
-  const keyLight = new DirectionalLight(0xd7e9ff, 4.2)
-  keyLight.position.set(-120, 80, 150)
-  scene.add(ambient, keyLight)
+  const ambient = new AmbientLight(0x5d7292, 0.38)
+  const hemisphere = new HemisphereLight(0xa9d9ff, 0x06101e, 1.05)
+  const keyLight = new DirectionalLight(0xe1efff, 5.2)
+  keyLight.position.set(-140, 85, 135)
+  const rimLight = new DirectionalLight(0x3c8dff, 1.65)
+  rimLight.position.set(90, -30, -160)
+  scene.add(ambient, hemisphere, keyLight, rimLight)
 
   const random = seededRandom(0x41544c41)
   const starPositions = new Float32Array(2400 * 3)
@@ -374,8 +418,12 @@ function createDefaultWorld(): CandidateSpaceWorld {
         throw new TypeError(`Candidate ${slot} asset must expose a Three Object3D root.`)
       }
       if (slot === 'ship') {
+        if (shipVisual !== undefined) {
+          throw new Error('Candidate Space ship visual is already attached.')
+        }
         normalizeAsset(asset.root, 11)
-        shipRoot.add(asset.root)
+        shipVisual = createCandidateShipVisual(asset.root)
+        scene.add(shipVisual.root)
         return
       }
       normalizeAsset(asset.root, 48)
@@ -386,45 +434,47 @@ function createDefaultWorld(): CandidateSpaceWorld {
       )
       scene.add(asset.root)
     },
-    updateShip(state: CandidateFlightState) {
-      shipRoot.position.set(state.position.x, state.position.y, state.position.z)
-      shipRoot.quaternion.set(
-        state.orientation.x,
-        state.orientation.y,
-        state.orientation.z,
-        state.orientation.w,
-      )
+    updateShip(
+      state: CandidateFlightState,
+      appliedInput: FlightInput,
+      deltaSeconds: number,
+      elapsedSeconds: number,
+      reducedMotion: boolean,
+    ) {
+      if (shipVisual === undefined) {
+        throw new Error('Candidate Space ship visual is unavailable.')
+      }
+      return shipVisual.update({
+        state,
+        input: appliedInput,
+        deltaSeconds,
+        elapsedSeconds,
+        reducedMotion,
+      })
     },
-    updateCamera(state: CandidateFlightState) {
+    updateCamera(
+      state: CandidateFlightState,
+      appliedInput: FlightInput,
+      deltaSeconds: number,
+      elapsedSeconds: number,
+      reducedMotion: boolean,
+    ) {
       const target = computeChaseCameraTarget({
         shipPositionMeters: state.position,
         shipVelocityMetersPerSecond: state.velocity,
         shipBasis: state.basis,
-        tuning: {
-          baseDistanceMeters: 19,
-          speedDistanceGainMeters: 18,
-          heightMeters: 7,
-          baseLookAheadMeters: 18,
-          speedLookAheadGainMeters: 30,
-          minFovDegrees: 44,
-          maxFovDegrees: 68,
-          speedForMaximumEffectMetersPerSecond: 5000,
-        },
+        tuning: CANDIDATE_CHASE_CAMERA_TUNING,
       })
-      camera.position.set(
-        target.positionMeters.x,
-        target.positionMeters.y,
-        target.positionMeters.z,
-      )
-      camera.lookAt(
-        target.lookAtMeters.x,
-        target.lookAtMeters.y,
-        target.lookAtMeters.z,
-      )
-      if (camera.fov !== target.fovDegrees) {
-        camera.fov = target.fovDegrees
-        camera.updateProjectionMatrix()
-      }
+      const viewSnapshot = flightView.update({
+        target,
+        input: appliedInput,
+        speedMetersPerSecond: state.speed,
+        deltaSeconds,
+        elapsedSeconds,
+        reducedMotion,
+      })
+      starField.position.copy(camera.position)
+      return viewSnapshot
     },
     resize(width: number, height: number, pixelRatio: number) {
       camera.aspect = width / height
@@ -452,6 +502,9 @@ function createDefaultWorld(): CandidateSpaceWorld {
     dispose() {
       if (disposed) return
       disposed = true
+      shipVisual?.dispose()
+      shipVisual = undefined
+      flightView.dispose()
       planet.dispose()
       starGeometry.dispose()
       starMaterial.dispose()
@@ -479,7 +532,7 @@ function browserDependencies(options: CandidateSpaceRuntimeOptions): CandidateSp
     createInput: (canvas) => new InputSystem(canvas, {
       reducedMotion: options.reducedMotion ?? false,
     }),
-    createWorld: createDefaultWorld,
+    createWorld: createCandidateSpaceWorld,
     loadAsset: loadCandidateGlb,
     requestAnimationFrame: (callback) => window.requestAnimationFrame(callback),
     cancelAnimationFrame: (handle) => window.cancelAnimationFrame(handle),
@@ -498,10 +551,31 @@ function browserDependencies(options: CandidateSpaceRuntimeOptions): CandidateSp
 }
 
 function freezeSnapshot(snapshot: CandidateSpaceRuntimeSnapshot): CandidateSpaceRuntimeSnapshot {
+  const canonicalNumber = (value: number): number => Object.is(value, -0) ? 0 : value
   return Object.freeze({
     ...snapshot,
     position: copyVector(snapshot.position),
     weights: Object.freeze({ ...snapshot.weights }),
+    vehicleVisual: snapshot.vehicleVisual === null
+      ? null
+      : Object.freeze({
+          ...snapshot.vehicleVisual,
+          visualBankRadians: canonicalNumber(snapshot.vehicleVisual.visualBankRadians),
+          visualPitchRadians: canonicalNumber(snapshot.vehicleVisual.visualPitchRadians),
+          wingSweepRadians: canonicalNumber(snapshot.vehicleVisual.wingSweepRadians),
+          airbrakeDeployment: canonicalNumber(snapshot.vehicleVisual.airbrakeDeployment),
+          engineIntensity: canonicalNumber(snapshot.vehicleVisual.engineIntensity),
+          plumeLength: canonicalNumber(snapshot.vehicleVisual.plumeLength),
+          speedRatio: canonicalNumber(snapshot.vehicleVisual.speedRatio),
+        }),
+    viewVisual: snapshot.viewVisual === null
+      ? null
+      : Object.freeze({
+          ...snapshot.viewVisual,
+          cameraLagMeters: canonicalNumber(snapshot.viewVisual.cameraLagMeters),
+          cameraRollRadians: canonicalNumber(snapshot.viewVisual.cameraRollRadians),
+          speedReferenceStrength: canonicalNumber(snapshot.viewVisual.speedReferenceStrength),
+        }),
   })
 }
 
@@ -541,6 +615,9 @@ export function createCandidateSpaceRuntime(
     CANDIDATE_AI_RESEARCH_POSITION.z,
   )
   let rawManualInput = NEUTRAL_INPUT
+  let lastAppliedInput = NEUTRAL_INPUT
+  let vehicleVisual: CandidateShipVisualSnapshot | null = null
+  let viewVisual: CandidateFlightViewSnapshot | null = null
   let accumulatorMs = 0
   let elapsedMs = 0
   let lastPublishedAtMs = Number.NEGATIVE_INFINITY
@@ -587,6 +664,8 @@ export function createCandidateSpaceRuntime(
       weights: lodPresentation.weights,
       canvasCount,
       materialSource: MATERIAL_SOURCE,
+      vehicleVisual,
+      viewVisual,
       message,
     })
   }
@@ -709,7 +788,14 @@ export function createCandidateSpaceRuntime(
     rawManualInput = copyInput(input.read())
     navigation.update()
     const state = simulation.stepFixed()
-    world.updateShip(state)
+    lastAppliedInput = simulation.getLastAppliedInput()
+    vehicleVisual = world.updateShip(
+      state,
+      lastAppliedInput,
+      CANDIDATE_FLIGHT_FIXED_STEP_SECONDS,
+      state.step * CANDIDATE_FLIGHT_FIXED_STEP_SECONDS,
+      reducedMotion,
+    )
   }
 
   const renderFrame = (deltaMs: number): void => {
@@ -724,16 +810,7 @@ export function createCandidateSpaceRuntime(
       shipPositionMeters: state.position,
       shipVelocityMetersPerSecond: state.velocity,
       shipBasis: state.basis,
-      tuning: {
-        baseDistanceMeters: 19,
-        speedDistanceGainMeters: 18,
-        heightMeters: 7,
-        baseLookAheadMeters: 18,
-        speedLookAheadGainMeters: 30,
-        minFovDegrees: 44,
-        maxFovDegrees: 68,
-        speedForMaximumEffectMetersPerSecond: 5000,
-      },
+      tuning: CANDIDATE_CHASE_CAMERA_TUNING,
     })
     projectedDiameter = computeProjectedDiameterPx({
       radius: CANDIDATE_PLANET_RADIUS_METERS,
@@ -746,7 +823,13 @@ export function createCandidateSpaceRuntime(
       incomingCoarseResident: true,
       deltaMs,
     })
-    world.updateCamera(state)
+    viewVisual = world.updateCamera(
+      state,
+      lastAppliedInput,
+      deltaMs / 1000,
+      state.step * CANDIDATE_FLIGHT_FIXED_STEP_SECONDS,
+      reducedMotion,
+    )
     world.applyPlanetPresentation(lodPresentation, reducedMotion)
     world.updatePlanetRotation(deltaMs / 1000)
     world.render(ownedRenderer.renderer)
@@ -915,7 +998,13 @@ export function createCandidateSpaceRuntime(
           }
         }
 
-        world.updateShip(simulation.getState())
+        vehicleVisual = world.updateShip(
+          simulation.getState(),
+          NEUTRAL_INPUT,
+          0,
+          0,
+          reducedMotion,
+        )
         resize()
         renderFrame(0)
         dependencies.resizeTarget.addEventListener('resize', handleResize)

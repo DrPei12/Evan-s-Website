@@ -77,19 +77,100 @@ body,
 .candidate-shell__canvas-mount {
   position: relative;
   min-height: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+.candidate-space-runtime__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  cursor: crosshair;
+}
+
+.candidate-shell__hud {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  gap: 0.75rem;
+  align-items: end;
+  justify-content: space-between;
+  padding: 1rem;
+  pointer-events: none;
+}
+
+.candidate-shell__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  max-width: 38rem;
+  pointer-events: auto;
+}
+
+.candidate-shell__control {
+  padding: 0.55rem 0.7rem;
+  color: #bfd8e8;
+  font: 600 0.65rem/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: 0.07em;
+  border: 1px solid rgb(124 216 255 / 28%);
+  border-radius: 0.15rem;
+  background: rgb(0 10 18 / 78%);
+  cursor: pointer;
+}
+
+.candidate-shell__control:hover,
+.candidate-shell__control:focus-visible {
+  color: #fff;
+  border-color: rgb(124 216 255 / 72%);
+  outline: none;
+}
+
+.candidate-shell__telemetry {
+  min-width: 0;
+  width: min(44rem, 52vw);
+  max-width: min(44rem, 52vw);
+  pointer-events: auto;
 }
 
 .candidate-shell__observability {
-  position: absolute;
-  right: 1rem;
-  bottom: 1rem;
-  max-width: min(42rem, calc(100% - 2rem));
   margin: 0;
   padding: 0.65rem 0.8rem;
-  overflow: hidden;
+  max-height: 8rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
   color: #718392;
   font-size: 0.65rem;
   white-space: pre-wrap;
   border: 1px solid rgb(138 209 255 / 12%);
-  background: rgb(0 5 10 / 68%);
+  background: rgb(0 5 10 / 76%);
+}
+
+@media (max-width: 760px) {
+  .candidate-shell__header {
+    padding: 0.8rem;
+  }
+
+  .candidate-shell__isolation {
+    display: none;
+  }
+
+  .candidate-shell__hud {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 0.75rem;
+  }
+
+  .candidate-shell__telemetry {
+    width: auto;
+    max-width: none;
+  }
+
+  .candidate-shell__observability {
+    max-height: 5rem;
+  }
 }

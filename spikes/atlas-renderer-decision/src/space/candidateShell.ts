@@ -14,11 +14,25 @@ export interface CandidateShellTransition {
   readonly message: string
 }
 
+export type CandidateShellControl = Pick<
+  HTMLButtonElement,
+  'addEventListener' | 'blur' | 'removeEventListener'
+>
+
+export interface CandidateShellControls {
+  readonly approach: CandidateShellControl
+  readonly fullscreen: CandidateShellControl
+  readonly manual: CandidateShellControl
+  readonly pointerLock: CandidateShellControl
+}
+
 export interface CandidateShellController {
   readonly canvasMount: HTMLElement
+  readonly controls: CandidateShellControls
   getSnapshot(): CandidateShellSnapshot
   renderText(): string
   setState(transition: CandidateShellTransition): CandidateShellSnapshot
+  setRuntimeText(text: string): void
   destroy(): void
 }
 
@@ -61,6 +75,7 @@ export function mountDeepSpaceCandidateShell(
     'compatibility',
     'Renderer compatibility has not been evaluated',
   )
+  let runtimeText: string | undefined
 
   const shell = document.createElement('section')
   shell.className = 'candidate-shell'
@@ -92,24 +107,63 @@ export function mountDeepSpaceCandidateShell(
   canvasMount.dataset.atlasCanvasMount = 'reserved'
   canvasMount.setAttribute('aria-label', 'Deep Space renderer mount')
 
+  const hud = document.createElement('aside')
+  hud.className = 'candidate-shell__hud'
+
+  const telemetry = document.createElement('div')
+  telemetry.className = 'candidate-shell__telemetry'
+
   const observability = document.createElement('pre')
   observability.className = 'candidate-shell__observability'
   observability.dataset.atlasTextObservability = 'v1'
 
-  shell.append(header, canvasMount, observability)
+  const controlsRoot = document.createElement('div')
+  controlsRoot.className = 'candidate-shell__controls'
+  controlsRoot.setAttribute('aria-label', 'Deep Space candidate controls')
+
+  const createControl = (
+    action: string,
+    label: string,
+    title: string,
+  ): HTMLButtonElement => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'candidate-shell__control'
+    button.dataset.candidateAction = action
+    button.textContent = label
+    button.setAttribute('title', title)
+    return button
+  }
+  const controls = Object.freeze({
+    pointerLock: createControl('pointer-lock', 'FLIGHT CONTROL', 'Capture mouse for flight control'),
+    approach: createControl('approach', 'APPROACH AI RESEARCH', 'Select AI Research and resume autopilot'),
+    manual: createControl('manual', 'MANUAL', 'Take manual flight control'),
+    fullscreen: createControl('fullscreen', 'FULLSCREEN', 'Toggle fullscreen'),
+  })
+  controlsRoot.append(
+    controls.pointerLock,
+    controls.approach,
+    controls.manual,
+    controls.fullscreen,
+  )
+  telemetry.append(observability)
+  hud.append(controlsRoot, telemetry)
+
+  shell.append(header, canvasMount, hud)
   host.replaceChildren(shell)
 
   const publish = () => {
     shell.dataset.candidateStatus = snapshot.status
     status.textContent = `${snapshot.status.toUpperCase()} / ${snapshot.message}`
-    observability.textContent = renderCandidateToText(snapshot)
+    observability.textContent = runtimeText ?? renderCandidateToText(snapshot)
   }
   publish()
 
   return {
     canvasMount,
+    controls,
     getSnapshot: () => snapshot,
-    renderText: () => renderCandidateToText(snapshot),
+    renderText: () => runtimeText ?? renderCandidateToText(snapshot),
     setState: (transition) => {
       if (destroyed) {
         throw new Error('Cannot update a destroyed Deep Space candidate shell')
@@ -117,6 +171,13 @@ export function mountDeepSpaceCandidateShell(
       snapshot = transitionCandidateShell(snapshot, transition)
       publish()
       return snapshot
+    },
+    setRuntimeText: (text) => {
+      if (destroyed) {
+        throw new Error('Cannot update a destroyed Deep Space candidate shell')
+      }
+      runtimeText = text
+      publish()
     },
     destroy: () => {
       if (destroyed) return

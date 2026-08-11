@@ -39,6 +39,7 @@ test('Vite exposes R0 and Deep Space as separate HTML entries', () => {
   assert.match(config, /fs:\s*{[\s\S]*allow:/)
   assert.match(deepSpaceHtml, /id="deep-space-candidate"/)
   assert.match(deepSpaceHtml, /src="\/src\/space\/main\.ts"/)
+  assert.match(deepSpaceHtml, /rel="icon" href="data:,"/)
   assert.doesNotMatch(deepSpaceHtml, /src\/r0\/main/)
 })
 
@@ -88,26 +89,37 @@ test('candidate shell snapshots cover explicit observable states immutably', asy
   })
 })
 
-test('the shell reserves one empty canvas boundary without creating a renderer', () => {
+test('the shell reserves one empty canvas boundary and stays renderer neutral', () => {
   assert.equal(
     existsSync(fileURLToPath(candidateModuleUrl)),
     true,
     'candidateShell.ts must exist',
   )
   const shell = read('../src/space/candidateShell.ts')
-  const main = read('../src/space/main.ts')
-  const combined = `${shell}\n${main}`
-
   assert.match(shell, /atlasDeepSpaceCandidate/)
   assert.match(shell, /canvasMount/)
   assert.match(shell, /rendererDecisionIsolation/)
-  assert.match(main, /window\.render_game_to_text/)
   assert.doesNotMatch(
-    combined,
+    shell,
     /@sparkjsdev\/spark|@dimforge\/rapier|three\/webgpu|WebGPURenderer|WebGLRenderer/,
   )
-  assert.doesNotMatch(combined, /createElement\(['"]canvas['"]\)/)
-  assert.doesNotMatch(combined, /appendChild\([^)]*canvas/)
+  assert.doesNotMatch(shell, /createElement\(['"]canvas['"]\)/)
+  assert.doesNotMatch(shell, /appendChild\([^)]*canvas/)
+})
+
+test('the Deep Space entry boots the strict runtime and exposes deterministic browser hooks', () => {
+  const main = read('../src/space/main.ts')
+
+  assert.match(main, /createCandidateSpaceRuntime/)
+  assert.match(main, /connectCandidateSpacePage/)
+  assert.match(main, /window\.render_game_to_text/)
+  assert.match(main, /window\.advanceTime/)
+  assert.match(main, /pagehide/)
+  assert.match(main, /beforeunload/)
+  assert.doesNotMatch(
+    main,
+    /@sparkjsdev\/spark|@dimforge\/rapier|WebGLRenderer|knowledge-surface/i,
+  )
 })
 
 test('a stale controller cannot destroy a newer shell mounted into the same host', async () => {
@@ -168,4 +180,97 @@ test('a stale controller cannot destroy a newer shell mounted into the same host
       value: originalDocument,
     })
   }
+})
+
+test('the shell exposes explicit flight controls and runtime-authored observability', async () => {
+  class FakeElement {
+    readonly children: FakeElement[] = []
+    readonly dataset: Record<string, string> = {}
+    parentNode: FakeElement | null = null
+    className = ''
+    textContent = ''
+    innerHTML = ''
+    type = ''
+
+    append(...children: FakeElement[]) {
+      for (const child of children) {
+        child.parentNode = this
+        this.children.push(child)
+      }
+    }
+
+    replaceChildren(...children: FakeElement[]) {
+      for (const child of this.children) child.parentNode = null
+      this.children.length = 0
+      this.append(...children)
+    }
+
+    setAttribute() {}
+
+    remove() {
+      if (!this.parentNode) return
+      const index = this.parentNode.children.indexOf(this)
+      if (index >= 0) this.parentNode.children.splice(index, 1)
+      this.parentNode = null
+    }
+  }
+
+  const originalDocument = globalThis.document
+  Object.defineProperty(globalThis, 'document', {
+    configurable: true,
+    value: { createElement: () => new FakeElement() },
+  })
+
+  try {
+    const candidate = await import(candidateModuleUrl.href)
+    const host = new FakeElement()
+    const shell = candidate.mountDeepSpaceCandidateShell(
+      host as unknown as HTMLElement,
+    )
+
+    assert.deepEqual(Object.keys(shell.controls).sort(), [
+      'approach',
+      'fullscreen',
+      'manual',
+      'pointerLock',
+    ])
+    for (const control of Object.values(shell.controls) as FakeElement[]) {
+      assert.equal(control.type, 'button')
+    }
+
+    const runtimeText = JSON.stringify({
+      schemaVersion: 'atlas-deep-space-candidate-runtime/v1',
+      runtime: { status: 'running', lod: 'sphere' },
+    })
+    shell.setRuntimeText(runtimeText)
+
+    assert.equal(shell.renderText(), runtimeText)
+    const containsText = (element: FakeElement): boolean =>
+      element.textContent === runtimeText || element.children.some(containsText)
+    assert.equal(containsText(host), true)
+    shell.destroy()
+    assert.throws(() => shell.setRuntimeText('{}'), /destroyed/i)
+  } finally {
+    Object.defineProperty(globalThis, 'document', {
+      configurable: true,
+      value: originalDocument,
+    })
+  }
+})
+
+test('candidate HUD contains long telemetry without creating page-level horizontal overflow', () => {
+  const css = read('../src/space/space.css')
+
+  assert.match(
+    css,
+    /\.candidate-shell__telemetry\s*{[^}]*min-width:\s*0;/s,
+  )
+  assert.match(
+    css,
+    /\.candidate-shell__observability\s*{[^}]*overflow-wrap:\s*anywhere;/s,
+  )
+  assert.match(
+    css,
+    /\.candidate-shell__observability\s*{[^}]*overflow-x:\s*hidden;/s,
+  )
 })

@@ -4,12 +4,32 @@ import test from 'node:test'
 
 import type { FlightInput } from '../../../src/lib/knowledge-space/inputMapping.ts'
 import {
+  CANDIDATE_CHASE_CAMERA_TUNING,
   createCandidateSpaceRuntime,
   type CandidateSpaceAsset,
   type CandidateSpaceInputPort,
   type CandidateSpaceRuntimeDependencies,
   type CandidateSpaceWorld,
 } from '../src/space/candidateSpaceRuntime.ts'
+
+test('keeps the animated ship readable at maximum visual speed', () => {
+  assert.deepEqual(CANDIDATE_CHASE_CAMERA_TUNING, {
+    baseDistanceMeters: 15,
+    speedDistanceGainMeters: 8,
+    heightMeters: 5,
+    baseLookAheadMeters: 14,
+    speedLookAheadGainMeters: 18,
+    minFovDegrees: 44,
+    maxFovDegrees: 64,
+    speedForMaximumEffectMetersPerSecond: 5000,
+  })
+  assert.equal(
+    CANDIDATE_CHASE_CAMERA_TUNING.baseDistanceMeters
+      + CANDIDATE_CHASE_CAMERA_TUNING.speedDistanceGainMeters
+      <= 23,
+    true,
+  )
+})
 
 const neutralInput: FlightInput = Object.freeze({
   thrust: 0,
@@ -52,6 +72,8 @@ function harness({
     raf: 0,
     cancelRaf: 0,
   }
+  const shipInputs: FlightInput[] = []
+  const cameraInputs: FlightInput[] = []
   const renderer = {
     backend: { isWebGPUBackend: true },
     domElement: canvas,
@@ -90,11 +112,27 @@ function harness({
     attachAsset(slot) {
       events.push(`asset:attach:${slot}`)
     },
-    updateShip() {
+    updateShip(_state, appliedInput) {
       events.push('world:ship')
+      shipInputs.push(appliedInput)
+      return Object.freeze({
+        visualBankRadians: -appliedInput.yaw * 0.2,
+        visualPitchRadians: appliedInput.pitch * 0.1,
+        wingSweepRadians: Math.max(0, appliedInput.thrust) * 0.15,
+        airbrakeDeployment: appliedInput.brake,
+        engineIntensity: 0.8 + Math.max(0, appliedInput.thrust) * 6,
+        plumeLength: Math.max(0, appliedInput.thrust) * 2,
+        speedRatio: 0.5,
+      })
     },
-    updateCamera() {
+    updateCamera(_state, appliedInput) {
       events.push('world:camera')
+      cameraInputs.push(appliedInput)
+      return Object.freeze({
+        cameraLagMeters: 4,
+        cameraRollRadians: -appliedInput.yaw * 0.05,
+        speedReferenceStrength: 0.5,
+      })
     },
     resize(width, height, pixelRatio) {
       events.push(`world:resize:${width}x${height}@${pixelRatio}`)
@@ -191,6 +229,8 @@ function harness({
     counts,
     events,
     loadedUrls,
+    shipInputs,
+    cameraInputs,
     getFrame: () => frame,
     resizeListeners,
   }
@@ -247,6 +287,11 @@ test('deterministic advance runs input/navigation/flight before visual and autho
   assert.equal(subject.events.indexOf('world:camera') > subject.events.indexOf('world:ship'), true)
   assert.equal(subject.events.some((event) => event.startsWith('world:lod:')), true)
   assert.equal(subject.events.at(-1), 'world:render')
+  assert.equal((subject.shipInputs.at(-1)?.thrust ?? 0) > 0, true)
+  assert.equal((subject.cameraInputs.at(-1)?.thrust ?? 0) > 0, true)
+  assert.equal((snapshot.vehicleVisual?.plumeLength ?? 0) > 0, true)
+  assert.equal((snapshot.vehicleVisual?.wingSweepRadians ?? 0) > 0, true)
+  assert.equal((snapshot.viewVisual?.cameraLagMeters ?? 0) > 0, true)
 
   const rendered = JSON.parse(subject.runtime.renderText()) as Record<string, unknown>
   assert.equal(rendered.schemaVersion, 'atlas-deep-space-candidate-runtime/v1')
@@ -440,4 +485,13 @@ test('candidate runtime stays isolated from Spark, Surface, and WebGL fallback i
   assert.doesNotMatch(source, /@sparkjsdev|WebGLRenderer|knowledge-surface/i)
   assert.match(source, /createStrictCandidateWebGpuRenderer/)
   assert.match(source, /InputSystem/)
+})
+
+test('the seeded star backdrop remains camera-centered throughout the long approach', async () => {
+  const source = await readFile(
+    new URL('../src/space/candidateSpaceRuntime.ts', import.meta.url),
+    'utf8',
+  )
+
+  assert.match(source, /starField\.position\.copy\(camera\.position\)/)
 })

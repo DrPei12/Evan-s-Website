@@ -14,6 +14,7 @@ import {
 
 import {
   CANDIDATE_PLANET_RADIUS_METERS,
+  CANDIDATE_PLANET_VISUAL_TUNING,
   createCandidatePlanetVisual,
 } from '../src/space/candidatePlanetVisual.ts'
 import {
@@ -104,6 +105,40 @@ test('uses procedural candidate node materials and the required atmosphere rende
   )
 
   visual.dispose()
+})
+
+test('surface and near bands expose layered terrain, relief, and research-light nodes', () => {
+  const visual = createCandidatePlanetVisual()
+  for (const layer of [visual.layers.surface, visual.layers.near]) {
+    const material = materialsFor(layer)[0]! as Material & {
+      positionNode?: unknown
+      roughnessNode?: unknown
+      emissiveNode?: unknown
+    }
+    assert.notEqual(material.positionNode, null)
+    assert.notEqual(material.positionNode, undefined)
+    assert.notEqual(material.roughnessNode, null)
+    assert.notEqual(material.roughnessNode, undefined)
+    assert.notEqual(material.emissiveNode, null)
+    assert.notEqual(material.emissiveNode, undefined)
+    assert.deepEqual(material.userData.surfaceFeatures, [
+      'deep-ocean',
+      'continental-shelf',
+      'highlands',
+      'polar-ice',
+      'research-emissive',
+      'meter-scale-relief',
+    ])
+  }
+  visual.dispose()
+})
+
+test('caps procedural highlights to a sparse, controlled showpiece budget', () => {
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.researchThresholdStart >= 0.88, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.researchThresholdEnd >= 0.94, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.researchEmissiveGain <= 0.42, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.oceanRoughness >= 0.4, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.cloudOpacityGain <= 0.5, true)
 })
 
 test('maps a settled semantic band to nonblank visibility and opacity', () => {
@@ -231,4 +266,25 @@ test('contains no renderer-locking or fake production asset escape hatch', () =>
   assert.match(source, /from 'three\/tsl'/)
   assert.match(source, /materialOpacity/)
   assert.equal((source.match(/\.mul\(candidateMaterialOpacity\)/g) ?? []).length, 2)
+})
+
+test('uses multi-octave spatial noise instead of visible coordinate sine bands', () => {
+  const source = readFileSync(SOURCE_URL, 'utf8')
+
+  assert.match(source, /mx_fractal_noise_float/)
+  assert.equal((source.match(/mx_fractal_noise_float/g) ?? []).length >= 5, true)
+  assert.doesNotMatch(source, /\.mul\(Math\.PI \* 7\)[\s\S]{0,40}\.sin\(\)/)
+  assert.doesNotMatch(source, /\.mul\(38\)[\s\S]{0,40}\.sin\(\)/)
+})
+
+test('builds thresholded macro terrain instead of one uniformly mixed noise field', () => {
+  const source = readFileSync(SOURCE_URL, 'utf8')
+
+  assert.match(source, /normalLocal/)
+  assert.equal((source.match(/\.smoothstep\(/g) ?? []).length >= 6, true)
+  assert.equal((source.match(/\.positionNode\s*=/g) ?? []).length, 2)
+  assert.equal((source.match(/\.roughnessNode\s*=/g) ?? []).length, 2)
+  assert.equal((source.match(/\.emissiveNode\s*=/g) ?? []).length, 2)
+  assert.match(source, /continentalShelf/)
+  assert.match(source, /researchSignal/)
 })

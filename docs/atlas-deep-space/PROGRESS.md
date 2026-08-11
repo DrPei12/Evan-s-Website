@@ -171,6 +171,64 @@ genuine external inputs are supplied: user approval of the exact Space review
 package, and approval or provision of the real Surface design/capture source.
 R1 and the renderer decision remain downstream and must not be requested yet.
 
+## Deep Space visual candidate checkpoint — 2026-08-11
+
+Current state remains `PARTIALLY_COMPLETE`.
+
+Work is now intentionally focused on Deep Space through the close-approach
+visual effect; Surface production remains paused. The shipping
+`/knowledge/space` route is still renderer-neutral and unconfigured. A real,
+strict-WebGPU candidate now runs only inside the renderer-decision spike at
+`/deep-space/`; this does not select or lock the production renderer.
+
+The first browser presentation was rejected after user review because the
+planet read as coarse and the ship appeared static. Inspection confirmed that
+the traceable Atlas scout contains 37 authored mesh objects but no animation
+clips. The candidate now adds code-driven visual-vehicle behavior around that
+asset without changing the authoritative flight transform:
+
+- 60 Hz fixed-step movement, manual flight, target selection, and autopilot;
+- responsive wing sweep, two main thrust plumes, directional RCS visibility,
+  11 sequenced dorsal airbrakes, engine response, and reduced-motion scaling;
+- an explicit authored-axis adapter and strict required-node validation;
+- elastic chase-camera position/look response, bounded lag, view roll,
+  speed-dependent FOV/framing, and deterministic speed references;
+- a four-band `point -> sphere -> atmosphere -> near` planet presentation with
+  deep ocean, continental shelf, highlands, polar ice, sparse research
+  emissive detail, clouds, atmosphere, roughness variation, and geometric
+  relief.
+
+A real Chrome WebGPU replay also exposed and fixed the actual reason manual
+keyboard flight appeared dead: after clicking `MANUAL`, focus remained on the
+button and the input safety boundary correctly suppressed W/A/D/E/Shift. The
+page now releases action-button focus before returning flight control.
+
+Fresh current-checkout results:
+
+- root tests: **457/457 passed**;
+- renderer-spike tests: **126/126 passed**;
+- root lint: **exit 0**;
+- production build: **exit 0**;
+- renderer-spike build: **exit 0**;
+- real Chrome candidate: strict `webgpu`, all four approach bands observed,
+  fullscreen and pointer-lock exercised, five reload cycles returned one
+  canvas, and console/page errors were **0**;
+- powered manual-flight replay near the planet measured a visible thrust
+  plume, **3.80 degrees** wing sweep, **-5.57 degrees** ship bank, and
+  **-1.01 degrees** camera roll;
+- braking replay measured **99.20%** dorsal-airbrake deployment and a zero
+  main-plume state;
+- headed evidence is under `output/web-game/deep-space-chrome/`, including
+  `page-manual-powered-bank.png`, `page-manual-braking.png`, and
+  `vehicle-animation.json`.
+
+This checkpoint fixes the static-ship interaction defect and materially raises
+the close-approach presentation. It does not claim full parity with Bruno
+Simon's authored vehicle art and mature physics/animation stack. The current
+ship is still the Atlas scout with deterministic candidate articulation; a
+separate authored hero-ship refinement would be required for that higher art
+bar. User visual approval of the new direction is still pending.
+
 ## Delivery rules
 
 1. Commit scene, interaction, and runtime work only to `codex/atlas`.

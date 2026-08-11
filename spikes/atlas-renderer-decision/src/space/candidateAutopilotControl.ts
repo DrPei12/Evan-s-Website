@@ -183,7 +183,7 @@ export function computeCandidateAutopilotInput({
   )
   const alignmentError = Math.acos(forwardAlignment)
   let yaw = -dot(direction, state.basis.right) * tuning.steeringGain
-  let pitch = dot(direction, state.basis.up) * tuning.steeringGain
+  const pitch = dot(direction, state.basis.up) * tuning.steeringGain
   if (
     forwardAlignment < -1 + BASIS_TOLERANCE &&
     Math.abs(yaw) < BASIS_TOLERANCE &&

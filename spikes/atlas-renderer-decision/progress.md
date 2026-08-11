@@ -9,11 +9,26 @@ Original prompt: 继续推进吧（当前优先 Deep Space，做到接近星球�
 - Read-only contract audit confirmed the actual planet renderer is still absent; current ship/station assets do not include authored planet textures.
 - Candidate may use deterministic procedural planet material only when labeled `procedural-candidate`; it does not close Plan 03 asset readiness or human visual approval.
 - Three `0.184.0` requires `RenderPipeline` rather than the deprecated `PostProcessing`; true Candidate WebGPU support must verify `renderer.backend.isWebGPUBackend === true` after `renderer.init()`.
+- Added and committed the isolated `/deep-space/` MPA shell, hysteretic planet LOD, strict WebGPU ownership boundary, deterministic 60 Hz candidate flight simulation, and stale-shell ownership fix.
+- Added and committed the layered procedural-candidate planet visual (`point -> sphere -> atmosphere -> near`) and fail-closed approach controller. Focused visual/control verification is 17/17 and the spike production build passes at this checkpoint.
+- The remaining delivery for a useful demo is the browser runtime integration, page controls/HUD, real browser visual inspection, and lifecycle replay.
+- Integrated the strict candidate runtime into `/deep-space/` with explicit target/autopilot, manual, pointer-lock, fullscreen, deterministic time, and authoritative text-state controls.
+- The mandatory shared web-game client ran successfully and confirmed its bundled Chromium/SwiftShader path fails closed with `could not acquire a WebGPU adapter`; it does not silently fall back to WebGL.
+- A headed run with the installed Chrome and `--enable-unsafe-webgpu` acquired the real WebGPU backend, loaded one canvas plus the scout/relic GLBs, and captured all four settled approach bands under `output/web-game/deep-space-chrome/`.
+- Browser controls passed: manual takeover, autopilot resume, fullscreen enter/exit, and pointer-lock enter/exit. Five page reload cycles each returned `running`, `backend=webgpu`, and exactly one canvas; the run recorded zero console/page errors.
+- Visual inspection rejected the first striped procedural planet. It was replaced with multi-octave 3D procedural noise, HUD overflow was removed, and the star backdrop was camera-centered so the approach does not lose its deep-space field.
+- User review then rejected the coarse planet treatment and the apparently static ship, using Bruno Simon's vehicle presentation as the expected modeling/animation direction. This is an acceptance gap, not a completed visual review.
+- Source inspection found the scout is an authored 37-mesh Blender/GLB asset but has zero animation clips. Three GLTFLoader also sanitizes authored node names, and the original authored +X nose needed an explicit adapter to match the simulation -Z forward axis.
+- Added a strict visual-vehicle rig around the existing traceable asset: authoritative transform and visual response are separate; main thrust, speed, braking, yaw/roll RCS, wing sweep, and 11 sequenced dorsal airbrakes now update deterministically. Missing required rig nodes fail closed.
+- Added a separate elastic flight-view controller with speed-dependent framing/FOV, bounded camera lag, steering roll, deterministic speed references, reduced-motion behavior, and ownership-safe cleanup. Camera tuning now keeps the ship readable at maximum candidate speed instead of pulling it into a small static silhouette.
+- Reworked the planet candidate material into deep ocean, continental shelf, highlands, polar ice, sparse research emissive detail, near-band micro detail, roughness variation, geometric relief, clouds, and Fresnel atmosphere. It remains procedural candidate evidence, not an authored production planet.
+- A real Chrome WebGPU keyboard run exposed that clicking `MANUAL` left focus on the button, causing the PC input system to suppress W/A/D/E/Shift. The page boundary now blurs action controls before flight input resumes; a focused regression test and real-browser replay cover the defect.
+- Latest real-browser replay reached the settled atmosphere band and then applied W+D+E followed by Shift. It measured visible thrust plume, engine response, 3.80-degree wing sweep, -5.57-degree ship bank, -1.01-degree camera roll, 99.20% airbrake deployment, zero plume while braking, one canvas, and zero browser errors. Evidence and screenshots are under `output/web-game/deep-space-chrome/`.
+- This closes the "ship does not move" defect for the candidate, but it does not claim full Bruno Simon art/physics parity: the present ship still uses the Atlas scout asset and code-driven articulation rather than a newly authored hero-vehicle asset set.
 
 ## TODO
 
-- Add a separate Vite candidate entry without changing the Gate R0 page.
-- Implement and test hysteretic planet LOD plus deterministic transition state.
-- Assemble a candidate WebGPU runtime with explicit compatibility and lifecycle cleanup.
-- Wire keyboard/mouse flight, targeting, approach state, and text observability.
-- Run the shared web-game Playwright client, inspect screenshots, and record console/lifecycle results.
+- Present the current approach plus powered-bank/braking captures for user review; visual approval remains a normal human decision.
+- If the new direction is approved, the next visual-quality slice is authored hero-ship refinement (materials, nozzle/interior detail, and more deliberate secondary motion), not Surface work.
+- Keep the procedural planet explicitly candidate-only; authored production planet textures and renderer selection remain unresolved.
+- Candidate Surface, reference-PC R1, 20-minute soak, and renderer decision remain outside this Deep Space checkpoint.

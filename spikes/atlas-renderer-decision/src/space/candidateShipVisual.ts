@@ -1,0 +1,317 @@
+import {
+  AdditiveBlending,
+  ConeGeometry,
+  Group,
+  Material,
+  Mesh,
+  MeshBasicNodeMaterial,
+  Object3D,
+  PropertyBinding,
+} from 'three/webgpu'
+
+import type { FlightInput } from '../../../../src/lib/knowledge-space/inputMapping.ts'
+import type { CandidateFlightState } from './candidateFlightSimulation.ts'
+
+const AUTHORED_FORWARD_CORRECTION_RADIANS = Math.PI / 2
+const MAX_VISUAL_BANK_RADIANS = 0.24
+const MAX_VISUAL_PITCH_RADIANS = 0.12
+const MAX_WING_SWEEP_RADIANS = 0.18
+const VISUAL_RESPONSE_PER_SECOND = 8
+const SPEED_FOR_MAXIMUM_EFFECT_METERS_PER_SECOND = 5000
+
+const REQUIRED_RIG_NODES = Object.freeze([
+  'Hull',
+  'Canopy',
+  'Wing.Left',
+  'Wing.Right',
+  'Engine.Main.Left',
+  'Engine.Main.Right',
+  'RCS.Pitch.Down',
+  'RCS.Pitch.Up',
+  'RCS.Roll.Left',
+  'RCS.Roll.Right',
+  'RCS.Yaw.Left',
+  'RCS.Yaw.Right',
+  ...Array.from(
+    { length: 11 },
+    (_, index) => `Hull.DorsalPlate.${String(index).padStart(2, '0')}`,
+  ),
+])
+
+export type CandidateShipVisualFrame = Readonly<{
+  state: CandidateFlightState
+  input: FlightInput
+  deltaSeconds: number
+  elapsedSeconds: number
+  reducedMotion: boolean
+}>
+
+export type CandidateShipVisualSnapshot = Readonly<{
+  visualBankRadians: number
+  visualPitchRadians: number
+  wingSweepRadians: number
+  airbrakeDeployment: number
+  engineIntensity: number
+  plumeLength: number
+  speedRatio: number
+}>
+
+export type CandidateShipVisual = Readonly<{
+  root: Group
+  modelRoot: Group
+  rigNodes: ReadonlyMap<string, Object3D>
+  effects: Readonly<{
+    mainPlumes: readonly Mesh<ConeGeometry, MeshBasicNodeMaterial>[]
+  }>
+  update: (frame: CandidateShipVisualFrame) => CandidateShipVisualSnapshot
+  dispose: () => void
+}>
+
+type NodeBaseline = Readonly<{
+  rotationX: number
+  rotationY: number
+  rotationZ: number
+  positionZ: number
+}>
+
+function assertFiniteUnit(name: string, value: number): void {
+  if (!Number.isFinite(value) || value < -1 || value > 1) {
+    throw new RangeError(`${name} must be finite and between -1 and 1`)
+  }
+}
+
+function assertFrame(frame: CandidateShipVisualFrame): void {
+  if (!Number.isFinite(frame.deltaSeconds) || frame.deltaSeconds < 0) {
+    throw new RangeError('deltaSeconds must be finite and non-negative')
+  }
+  if (!Number.isFinite(frame.elapsedSeconds) || frame.elapsedSeconds < 0) {
+    throw new RangeError('elapsedSeconds must be finite and non-negative')
+  }
+  if (typeof frame.reducedMotion !== 'boolean') {
+    throw new TypeError('reducedMotion must be a boolean')
+  }
+  for (const [name, value] of Object.entries(frame.input)) {
+    assertFiniteUnit(`input.${name}`, value)
+  }
+}
+
+function responseAlpha(deltaSeconds: number, response = VISUAL_RESPONSE_PER_SECOND): number {
+  return 1 - Math.exp(-response * deltaSeconds)
+}
+
+function collectRigNodes(assetRoot: Object3D): Map<string, Object3D> {
+  const nodes = new Map<string, Object3D>()
+  for (const name of REQUIRED_RIG_NODES) {
+    const node = assetRoot.getObjectByName(name)
+      ?? assetRoot.getObjectByName(PropertyBinding.sanitizeNodeName(name))
+    if (node === undefined) {
+      throw new Error(`Candidate ship rig is missing required node ${name}.`)
+    }
+    nodes.set(name, node)
+  }
+  return nodes
+}
+
+function createMainPlume(name: string, y: number): Mesh<ConeGeometry, MeshBasicNodeMaterial> {
+  const geometry = new ConeGeometry(0.62, 3.8, 20, 1, true)
+  const material = new MeshBasicNodeMaterial({
+    color: 0x65e9ff,
+    transparent: true,
+    opacity: 0.82,
+    depthWrite: false,
+    blending: AdditiveBlending,
+    side: 2,
+  })
+  material.userData.materialSource = 'procedural-candidate-flight-effect'
+  const plume = new Mesh(geometry, material)
+  plume.name = name
+  plume.position.set(-9.7, y, 0)
+  plume.rotation.z = Math.PI / 2
+  plume.visible = false
+  plume.renderOrder = 4
+  return plume
+}
+
+function forEachMaterial(node: Object3D, visit: (material: Material) => void): void {
+  node.traverse((child) => {
+    const material = (child as Mesh).material
+    if (material === undefined) return
+    const materials = Array.isArray(material) ? material : [material]
+    for (const item of materials) visit(item)
+  })
+}
+
+export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVisual {
+  if (!(assetRoot instanceof Object3D)) {
+    throw new TypeError('Candidate ship visual requires a Three Object3D asset root.')
+  }
+
+  const rigNodes = collectRigNodes(assetRoot)
+  const baselines = new Map<string, NodeBaseline>()
+  for (const [name, node] of rigNodes) {
+    baselines.set(name, Object.freeze({
+      rotationX: node.rotation.x,
+      rotationY: node.rotation.y,
+      rotationZ: node.rotation.z,
+      positionZ: node.position.z,
+    }))
+  }
+
+  const root = new Group()
+  root.name = 'candidate-ship-authoritative-root'
+  const motionRoot = new Group()
+  motionRoot.name = 'candidate-ship-visual-motion'
+  const modelRoot = new Group()
+  modelRoot.name = 'candidate-ship-authored-axis-adapter'
+  modelRoot.rotation.y = AUTHORED_FORWARD_CORRECTION_RADIANS
+  root.add(motionRoot)
+  motionRoot.add(modelRoot)
+  modelRoot.add(assetRoot)
+
+  const mainPlumes = Object.freeze([
+    createMainPlume('candidate-main-plume-left', 4.35),
+    createMainPlume('candidate-main-plume-right', -4.35),
+  ])
+  assetRoot.add(...mainPlumes)
+
+  const ownedGeometries = mainPlumes.map((plume) => plume.geometry)
+  const ownedMaterials = mainPlumes.map((plume) => plume.material)
+  const effects = Object.freeze({ mainPlumes })
+  const rcsNodes = Object.freeze({
+    pitchDown: rigNodes.get('RCS.Pitch.Down')!,
+    pitchUp: rigNodes.get('RCS.Pitch.Up')!,
+    rollLeft: rigNodes.get('RCS.Roll.Left')!,
+    rollRight: rigNodes.get('RCS.Roll.Right')!,
+    yawLeft: rigNodes.get('RCS.Yaw.Left')!,
+    yawRight: rigNodes.get('RCS.Yaw.Right')!,
+  })
+
+  let disposed = false
+  let visualBankRadians = 0
+  let visualPitchRadians = 0
+  let wingSweepRadians = 0
+  let airbrakeDeployment = 0
+
+  const update = (frame: CandidateShipVisualFrame): CandidateShipVisualSnapshot => {
+    if (disposed) throw new Error('Candidate ship visual is disposed.')
+    assertFrame(frame)
+
+    root.position.set(
+      frame.state.position.x,
+      frame.state.position.y,
+      frame.state.position.z,
+    )
+    root.quaternion.set(
+      frame.state.orientation.x,
+      frame.state.orientation.y,
+      frame.state.orientation.z,
+      frame.state.orientation.w,
+    )
+
+    const speed = Math.hypot(
+      frame.state.velocity.x,
+      frame.state.velocity.y,
+      frame.state.velocity.z,
+    )
+    const speedRatio = Math.min(1, speed / SPEED_FOR_MAXIMUM_EFFECT_METERS_PER_SECOND)
+    const alpha = responseAlpha(frame.deltaSeconds)
+    const motionScale = frame.reducedMotion ? 0.35 : 1
+    const targetBank = (
+      -frame.input.yaw * MAX_VISUAL_BANK_RADIANS
+      - frame.input.roll * MAX_VISUAL_BANK_RADIANS * 0.55
+    ) * motionScale
+    const targetPitch = (
+      frame.input.pitch * MAX_VISUAL_PITCH_RADIANS
+      - frame.input.strafeY * MAX_VISUAL_PITCH_RADIANS * 0.35
+    ) * motionScale
+    const targetWingSweep = (
+      speedRatio * MAX_WING_SWEEP_RADIANS
+      + Math.max(0, frame.input.thrust) * MAX_WING_SWEEP_RADIANS * 0.35
+      + frame.input.brake * MAX_WING_SWEEP_RADIANS * 0.55
+    ) * motionScale
+
+    visualBankRadians += (targetBank - visualBankRadians) * alpha
+    visualPitchRadians += (targetPitch - visualPitchRadians) * alpha
+    wingSweepRadians += (targetWingSweep - wingSweepRadians) * alpha
+    airbrakeDeployment += (frame.input.brake - airbrakeDeployment) * responseAlpha(
+      frame.deltaSeconds,
+      10,
+    )
+
+    motionRoot.rotation.z = visualBankRadians
+    motionRoot.rotation.x = visualPitchRadians
+
+    const leftWing = rigNodes.get('Wing.Left')!
+    const rightWing = rigNodes.get('Wing.Right')!
+    leftWing.rotation.z = baselines.get('Wing.Left')!.rotationZ + wingSweepRadians
+    rightWing.rotation.z = baselines.get('Wing.Right')!.rotationZ - wingSweepRadians
+
+    for (let index = 0; index < 11; index += 1) {
+      const name = `Hull.DorsalPlate.${String(index).padStart(2, '0')}`
+      const plate = rigNodes.get(name)!
+      const sequence = (index + 1) / 11
+      plate.position.z = baselines.get(name)!.positionZ
+        + airbrakeDeployment * sequence * 0.42
+      plate.rotation.y = baselines.get(name)!.rotationY
+        + airbrakeDeployment * sequence * 0.08
+    }
+
+    const thrust = frame.input.brake > 0.05 ? 0 : Math.max(0, frame.input.thrust)
+    const deterministicPulse = frame.reducedMotion
+      ? 1
+      : 0.94 + Math.sin(frame.elapsedSeconds * 37) * 0.06
+    const plumeLength = thrust === 0
+      ? 0
+      : thrust * (1 + speedRatio * 1.8) * deterministicPulse
+    const engineIntensity = 0.8 + thrust * (2.2 + speedRatio * 2)
+    for (const plume of mainPlumes) {
+      plume.visible = plumeLength > 0.01
+      plume.scale.set(0.72 + thrust * 0.52, Math.max(0.001, plumeLength), 0.72 + thrust * 0.52)
+      plume.material.opacity = Math.min(0.92, 0.35 + thrust * 0.57)
+    }
+    for (const name of ['Engine.Main.Left', 'Engine.Main.Right']) {
+      forEachMaterial(rigNodes.get(name)!, (material) => {
+        const emissiveMaterial = material as Material & { emissiveIntensity?: number }
+        if ('emissiveIntensity' in emissiveMaterial) {
+          emissiveMaterial.emissiveIntensity = engineIntensity
+        }
+      })
+    }
+
+    rcsNodes.pitchDown.visible = frame.input.pitch > 0.05
+    rcsNodes.pitchUp.visible = frame.input.pitch < -0.05
+    rcsNodes.rollLeft.visible = frame.input.roll > 0.05
+    rcsNodes.rollRight.visible = frame.input.roll < -0.05
+    rcsNodes.yawLeft.visible = frame.input.yaw > 0.05
+    rcsNodes.yawRight.visible = frame.input.yaw < -0.05
+
+    return Object.freeze({
+      visualBankRadians: visualBankRadians === 0 ? 0 : visualBankRadians,
+      visualPitchRadians: visualPitchRadians === 0 ? 0 : visualPitchRadians,
+      wingSweepRadians: wingSweepRadians === 0 ? 0 : wingSweepRadians,
+      airbrakeDeployment: airbrakeDeployment === 0 ? 0 : airbrakeDeployment,
+      engineIntensity: engineIntensity === 0 ? 0 : engineIntensity,
+      plumeLength: plumeLength === 0 ? 0 : plumeLength,
+      speedRatio: speedRatio === 0 ? 0 : speedRatio,
+    })
+  }
+
+  const dispose = (): void => {
+    if (disposed) return
+    disposed = true
+    for (const plume of mainPlumes) plume.removeFromParent()
+    for (const geometry of ownedGeometries) geometry.dispose()
+    for (const material of ownedMaterials) material.dispose()
+    assetRoot.removeFromParent()
+    root.clear()
+  }
+
+  return Object.freeze({
+    root,
+    modelRoot,
+    rigNodes,
+    effects,
+    update,
+    dispose,
+  })
+}

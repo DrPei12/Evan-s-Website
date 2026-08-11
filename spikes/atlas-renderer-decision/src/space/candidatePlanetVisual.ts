@@ -17,6 +17,8 @@ import {
   float,
   materialOpacity,
   mix,
+  mx_fractal_noise_float,
+  normalLocal,
   normalView,
   positionLocal,
   positionViewDirection,
@@ -25,6 +27,14 @@ import {
 import type { PlanetLod, PlanetLodPresentation } from './planetLod.ts'
 
 export const CANDIDATE_PLANET_RADIUS_METERS = 64
+export const CANDIDATE_PLANET_VISUAL_TUNING = Object.freeze({
+  researchThresholdStart: 0.9,
+  researchThresholdEnd: 0.965,
+  researchEmissiveGain: 0.34,
+  oceanRoughness: 0.44,
+  landRoughness: 0.84,
+  cloudOpacityGain: 0.46,
+})
 
 const SURFACE_SEGMENTS = 128
 const NEAR_SEGMENTS = 192
@@ -81,13 +91,67 @@ function createSurfaceLayer(): SphereLayer {
     metalness: 0.04,
     transparent: true,
   }))
-  const latitude = positionLocal.y
+  material.userData.surfaceFeatures = [
+    'deep-ocean',
+    'continental-shelf',
+    'highlands',
+    'polar-ice',
+    'research-emissive',
+    'meter-scale-relief',
+  ]
+  const surfaceCoordinates = positionLocal.div(CANDIDATE_PLANET_RADIUS_METERS)
+  const continents = mx_fractal_noise_float(
+    surfaceCoordinates.mul(2.25),
+    5,
+    2.05,
+    0.52,
+  ).mul(0.5).add(0.5).clamp(0, 1)
+  const terrain = mx_fractal_noise_float(
+    surfaceCoordinates.mul(10.5),
+    4,
+    2.1,
+    0.48,
+  ).mul(0.5).add(0.5).clamp(0, 1)
+  const continentalShelf = continents
+    .mul(0.84)
+    .add(terrain.mul(0.16))
+    .smoothstep(0.47, 0.59)
+  const highlands = terrain.smoothstep(0.55, 0.82).mul(continentalShelf)
+  const polarIce = positionLocal.y
     .div(CANDIDATE_PLANET_RADIUS_METERS)
-    .mul(Math.PI * 7)
-    .sin()
-    .mul(0.5)
-    .add(0.5)
-  material.colorNode = mix(color(0x101c35), color(0x315f82), latitude)
+    .abs()
+    .smoothstep(0.69, 0.9)
+  const oceanDepth = terrain.smoothstep(0.18, 0.52)
+  const oceanColor = mix(color(0x01050f), color(0x062b43), oceanDepth)
+  const continentalColor = mix(color(0x123f3f), color(0x738173), highlands)
+  const oceanAndLand = mix(oceanColor, continentalColor, continentalShelf)
+  material.colorNode = mix(oceanAndLand, color(0xd5e6e6), polarIce)
+  material.roughnessNode = mix(
+    float(CANDIDATE_PLANET_VISUAL_TUNING.oceanRoughness),
+    float(CANDIDATE_PLANET_VISUAL_TUNING.landRoughness),
+    continentalShelf,
+  )
+    .add(highlands.mul(0.1))
+    .clamp(0.24, 0.92)
+  const researchSignal = mx_fractal_noise_float(
+    surfaceCoordinates.mul(48),
+    3,
+    2.1,
+    0.48,
+  ).mul(0.5).add(0.5)
+    .smoothstep(
+      CANDIDATE_PLANET_VISUAL_TUNING.researchThresholdStart,
+      CANDIDATE_PLANET_VISUAL_TUNING.researchThresholdEnd,
+    )
+    .mul(continentalShelf)
+    .mul(polarIce.oneMinus())
+  material.emissiveNode = color(0x36d8ff).mul(
+    researchSignal.mul(CANDIDATE_PLANET_VISUAL_TUNING.researchEmissiveGain),
+  )
+  const relief = continentalShelf
+    .mul(terrain.mul(0.42).add(highlands.mul(0.58)))
+    .mul(0.72)
+  material.positionNode = positionLocal.add(normalLocal.mul(relief))
 
   const surface = new Mesh(
     new SphereGeometry(
@@ -106,17 +170,27 @@ function createCloudLayer(): SphereLayer {
     transparent: true,
     depthWrite: false,
   }))
-  const cloudBands = positionLocal.x
-    .add(positionLocal.z.mul(0.61))
-    .div(CANDIDATE_PLANET_RADIUS_METERS)
-    .mul(13)
-    .sin()
-    .mul(0.5)
-    .add(0.5)
-  material.colorNode = mix(color(0x36506d), color(0xdcecff), cloudBands)
-  material.opacityNode = cloudBands
-    .mul(0.42)
-    .add(0.05)
+  const cloudCoordinates = positionLocal.div(CANDIDATE_PLANET_RADIUS_METERS)
+  const cloudMass = mx_fractal_noise_float(
+    cloudCoordinates.mul(3.8),
+    5,
+    2.15,
+    0.52,
+  ).mul(0.5).add(0.5).clamp(0, 1)
+  const cloudDetail = mx_fractal_noise_float(
+    cloudCoordinates.mul(16),
+    3,
+    2,
+    0.45,
+  ).mul(0.5).add(0.5).clamp(0, 1)
+  const cloudDensity = cloudMass
+    .mul(0.78)
+    .add(cloudDetail.mul(0.22))
+    .smoothstep(0.54, 0.7)
+  material.colorNode = mix(color(0x88a9b9), color(0xf2fbfa), cloudDensity)
+  material.opacityNode = cloudDensity
+    .mul(CANDIDATE_PLANET_VISUAL_TUNING.cloudOpacityGain)
+    .add(-0.1)
     .clamp(0, 1)
     .mul(candidateMaterialOpacity)
 
@@ -170,15 +244,88 @@ function createNearLayer(): SphereLayer {
     metalness: 0.08,
     transparent: true,
   }))
-  const ridges = positionLocal.x
-    .add(positionLocal.y.mul(0.37))
-    .add(positionLocal.z.mul(0.71))
+  material.userData.surfaceFeatures = [
+    'deep-ocean',
+    'continental-shelf',
+    'highlands',
+    'polar-ice',
+    'research-emissive',
+    'meter-scale-relief',
+  ]
+  const nearCoordinates = positionLocal.div(CANDIDATE_PLANET_RADIUS_METERS)
+  const nearMacro = mx_fractal_noise_float(
+    nearCoordinates.mul(2.25),
+    5,
+    2.05,
+    0.52,
+  ).mul(0.5).add(0.5).clamp(0, 1)
+  const nearTerrain = mx_fractal_noise_float(
+    nearCoordinates.mul(10.5),
+    4,
+    2.1,
+    0.48,
+  ).mul(0.5).add(0.5).clamp(0, 1)
+  const nearMicro = mx_fractal_noise_float(
+    nearCoordinates.mul(42),
+    4,
+    2.2,
+    0.46,
+  ).mul(0.5).add(0.5).clamp(0, 1)
+  const continentalShelf = nearMacro
+    .mul(0.84)
+    .add(nearTerrain.mul(0.16))
+    .smoothstep(0.47, 0.59)
+  const highlands = nearTerrain
+    .mul(0.72)
+    .add(nearMicro.mul(0.28))
+    .smoothstep(0.56, 0.8)
+    .mul(continentalShelf)
+  const polarIce = positionLocal.y
     .div(CANDIDATE_PLANET_RADIUS_METERS)
-    .mul(38)
-    .sin()
-    .mul(0.5)
-    .add(0.5)
-  material.colorNode = mix(color(0x172942), color(0x5b91ad), ridges)
+    .abs()
+    .smoothstep(0.69, 0.9)
+  const oceanColor = mix(
+    color(0x01040d),
+    color(0x07334d),
+    nearTerrain.smoothstep(0.16, 0.54),
+  )
+  const continentalColor = mix(
+    color(0x103b3c),
+    color(0x8d9383),
+    highlands,
+  )
+  material.colorNode = mix(
+    mix(oceanColor, continentalColor, continentalShelf),
+    color(0xe1eeee),
+    polarIce,
+  )
+  material.roughnessNode = mix(
+    float(CANDIDATE_PLANET_VISUAL_TUNING.oceanRoughness),
+    float(CANDIDATE_PLANET_VISUAL_TUNING.landRoughness),
+    continentalShelf,
+  )
+    .add(nearMicro.mul(0.08))
+    .clamp(0.22, 0.94)
+  const researchSignal = mx_fractal_noise_float(
+    nearCoordinates.mul(52),
+    3,
+    2.15,
+    0.47,
+  ).mul(0.5).add(0.5)
+    .smoothstep(
+      CANDIDATE_PLANET_VISUAL_TUNING.researchThresholdStart,
+      CANDIDATE_PLANET_VISUAL_TUNING.researchThresholdEnd,
+    )
+    .mul(continentalShelf)
+    .mul(polarIce.oneMinus())
+  material.emissiveNode = color(0x2cd8ff).mul(
+    researchSignal.mul(CANDIDATE_PLANET_VISUAL_TUNING.researchEmissiveGain),
+  )
+  const relief = continentalShelf
+    .mul(nearTerrain.mul(0.4).add(highlands.mul(0.6)))
+    .add(nearMicro.mul(0.05))
+    .mul(0.95)
+  material.positionNode = positionLocal.add(normalLocal.mul(relief))
 
   const near = new Mesh(
     new SphereGeometry(
