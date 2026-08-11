@@ -1,0 +1,1024 @@
+import {
+  AmbientLight,
+  Box3,
+  BufferGeometry,
+  Color,
+  DirectionalLight,
+  Float32BufferAttribute,
+  Group,
+  Object3D,
+  PerspectiveCamera,
+  Points,
+  PointsNodeMaterial,
+  Scene,
+  Vector3,
+} from 'three/webgpu'
+import { color } from 'three/tsl'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+
+import { InputSystem } from '../../../../src/components/knowledge-space/runtime/input/InputSystem.ts'
+import {
+  type AutopilotControlMode,
+  type AutopilotPhase,
+  type AutopilotTargetSample,
+  type AutopilotTuning,
+} from '../../../../src/lib/knowledge-space/autopilotState.ts'
+import { computeChaseCameraTarget } from '../../../../src/lib/knowledge-space/cameraModel.ts'
+import type { SpaceEntityId } from '../../../../src/lib/knowledge-space/entityDefinitions.ts'
+import type { FlightInput } from '../../../../src/lib/knowledge-space/inputMapping.ts'
+import { LAUNCH_INTENT_VERSION } from '../../../../src/lib/knowledge-space/launchIntent.ts'
+import { NavigationSystem } from '../../../../src/lib/knowledge-space/runtime/NavigationSystem.ts'
+import type { Vec3 } from '../../../../src/lib/knowledge-space/vectorMath.ts'
+import { computeCandidateAutopilotInput } from './candidateAutopilotControl.ts'
+import {
+  CANDIDATE_FLIGHT_FIXED_STEP_SECONDS,
+  CandidateFlightSimulation,
+  type CandidateFlightState,
+} from './candidateFlightSimulation.ts'
+import {
+  CANDIDATE_PLANET_RADIUS_METERS,
+  createCandidatePlanetVisual,
+} from './candidatePlanetVisual.ts'
+import {
+  computeProjectedDiameterPx,
+  createPlanetLodPresentation,
+  updatePlanetLodPresentation,
+  type PlanetLod,
+  type PlanetLodPresentation,
+  type PlanetLodWeights,
+} from './planetLod.ts'
+import {
+  createStrictCandidateWebGpuRenderer,
+  type CandidateGpuNavigator,
+  type CandidateRenderer,
+  type OwnedCandidateWebGpuRenderer,
+} from './candidateWebGpuRenderer.ts'
+
+export const CANDIDATE_AI_RESEARCH_POSITION: Vec3 = Object.freeze({
+  x: 0,
+  y: 0,
+  z: -75000,
+})
+
+const CANDIDATE_STATION_POSITION: Vec3 = Object.freeze({
+  x: 140,
+  y: 35,
+  z: -280,
+})
+const SHIP_ASSET_URL = '/models/atlas-spike-scout.glb'
+const STATION_ASSET_URL = '/mesh-pages/navigation-relic/coarse.glb'
+const FIXED_STEP_MS = CANDIDATE_FLIGHT_FIXED_STEP_SECONDS * 1000
+const PUBLICATION_INTERVAL_MS = 100
+const MATERIAL_SOURCE = 'procedural-candidate' as const
+
+const NEUTRAL_INPUT: FlightInput = Object.freeze({
+  thrust: 0,
+  strafeX: 0,
+  strafeY: 0,
+  pitch: 0,
+  yaw: 0,
+  roll: 0,
+  brake: 0,
+})
+
+const NAVIGATION_TUNING: AutopilotTuning = Object.freeze({
+  alignmentErrorThreshold: 0.06,
+  cruiseDistance: 25000,
+  approachBrakingDistance: 5000,
+  nearOrbitDistance: 220,
+  cruiseSpeed: 5000,
+  nearOrbitMaxSpeed: 60,
+  manualTakeoverThreshold: 0.25,
+})
+
+export type CandidateSpaceRuntimeStatus =
+  | 'created'
+  | 'initializing'
+  | 'ready'
+  | 'running'
+  | 'error'
+  | 'disposed'
+
+export type CandidateSpaceRuntimeSnapshot = Readonly<{
+  backend: 'webgpu' | 'uninitialized'
+  status: CandidateSpaceRuntimeStatus
+  position: Vec3
+  speed: number
+  controlMode: AutopilotControlMode
+  phase: AutopilotPhase | null
+  target: SpaceEntityId | null
+  distance: number
+  projectedDiameter: number
+  lod: PlanetLod
+  incomingLod: PlanetLod | null
+  weights: PlanetLodWeights
+  canvasCount: number
+  materialSource: typeof MATERIAL_SOURCE
+  message: string
+}>
+
+export type CandidateSpaceRuntimeListener = (
+  snapshot: CandidateSpaceRuntimeSnapshot,
+) => void
+
+export type CandidateSpaceInputPort = Readonly<{
+  start(): void
+  read(): FlightInput
+  requestPointerLock(): Promise<void>
+  setReducedMotion(reducedMotion: boolean): void
+  dispose(): void
+}>
+
+export type CandidateSpaceAsset = Readonly<{
+  root: unknown
+  dispose(): void
+}>
+
+export type CandidateSpaceAssetSlot = 'ship' | 'station'
+
+export type CandidateSpaceWorld = Readonly<{
+  scene: unknown
+  camera: unknown
+  attachAsset(slot: CandidateSpaceAssetSlot, asset: CandidateSpaceAsset): void
+  updateShip(state: CandidateFlightState): void
+  updateCamera(state: CandidateFlightState): void
+  resize(width: number, height: number, pixelRatio: number): void
+  applyPlanetPresentation(
+    presentation: PlanetLodPresentation,
+    reducedMotion: boolean,
+  ): void
+  updatePlanetRotation(deltaSeconds: number): void
+  render(renderer: CandidateRenderer): void
+  dispose(): void
+}>
+
+type CanvasOwnership = Readonly<{
+  count: number
+  callerOwned: boolean
+}>
+
+type Viewport = Readonly<{
+  width: number
+  height: number
+  pixelRatio: number
+}>
+
+type ResizeTarget = Pick<EventTarget, 'addEventListener' | 'removeEventListener'>
+
+export type CandidateSpaceRuntimeDependencies = Readonly<{
+  createCanvas(): HTMLCanvasElement
+  removeCanvas(mount: HTMLElement, canvas: HTMLCanvasElement): void
+  inspectCanvasOwnership(
+    mount: HTMLElement,
+    canvas: HTMLCanvasElement,
+  ): CanvasOwnership
+  createRenderer(input: Readonly<{
+    canvas: HTMLCanvasElement
+    navigator?: CandidateGpuNavigator
+  }>): Promise<OwnedCandidateWebGpuRenderer>
+  createInput(canvas: HTMLCanvasElement): CandidateSpaceInputPort
+  createWorld(): CandidateSpaceWorld
+  loadAsset(input: Readonly<{
+    url: string
+    signal: AbortSignal
+  }>): Promise<CandidateSpaceAsset>
+  requestAnimationFrame(callback: FrameRequestCallback): number
+  cancelAnimationFrame(handle: number): void
+  viewport(): Viewport
+  resizeTarget: ResizeTarget
+}>
+
+export type CandidateSpaceRuntimeOptions = Readonly<{
+  mount: HTMLElement
+  navigator?: CandidateGpuNavigator
+  reducedMotion?: boolean
+  dependencies?: Partial<CandidateSpaceRuntimeDependencies>
+}>
+
+export type CandidateSpaceRuntime = Readonly<{
+  initialize(): Promise<void>
+  start(): void
+  advanceTime(milliseconds: number): void
+  renderText(): string
+  getSnapshot(): CandidateSpaceRuntimeSnapshot
+  subscribe(listener: CandidateSpaceRuntimeListener): () => void
+  requestPointerLock(): Promise<void>
+  selectAiResearch(): void
+  resumeAutopilot(): void
+  setManual(): void
+  dispose(): void
+}>
+
+function assertFiniteNonNegative(label: string, value: number): void {
+  if (!Number.isFinite(value) || value < 0) {
+    throw new RangeError(`${label} must be finite and non-negative.`)
+  }
+}
+
+function copyInput(input: FlightInput): FlightInput {
+  return Object.freeze({
+    thrust: input.thrust,
+    strafeX: input.strafeX,
+    strafeY: input.strafeY,
+    pitch: input.pitch,
+    yaw: input.yaw,
+    roll: input.roll,
+    brake: input.brake,
+  })
+}
+
+function copyVector(vector: Vec3): Vec3 {
+  return Object.freeze({ x: vector.x, y: vector.y, z: vector.z })
+}
+
+function safeMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
+function createAbortError(): Error {
+  return new DOMException('Candidate Space initialization was aborted.', 'AbortError')
+}
+
+function disposeObjectGraph(root: Object3D): void {
+  root.removeFromParent()
+  root.traverse((object) => {
+    const renderable = object as Object3D & {
+      geometry?: { dispose?: () => void }
+      material?: unknown
+    }
+    renderable.geometry?.dispose?.()
+    const materials = Array.isArray(renderable.material)
+      ? renderable.material
+      : renderable.material === undefined
+        ? []
+        : [renderable.material]
+    for (const material of materials) {
+      if (typeof material !== 'object' || material === null) continue
+      for (const value of Object.values(material)) {
+        if (
+          typeof value === 'object' &&
+          value !== null &&
+          (value as { isTexture?: unknown }).isTexture === true
+        ) {
+          ;(value as { dispose(): void }).dispose()
+        }
+      }
+      ;(material as { dispose?: () => void }).dispose?.()
+    }
+  })
+}
+
+async function loadCandidateGlb({
+  url,
+  signal,
+}: Readonly<{
+  url: string
+  signal: AbortSignal
+}>): Promise<CandidateSpaceAsset> {
+  const response = await fetch(url, { signal })
+  if (!response.ok) {
+    throw new Error(`Candidate Space asset request failed (${response.status}) for ${url}`)
+  }
+  const bytes = await response.arrayBuffer()
+  if (signal.aborted) throw createAbortError()
+
+  const basePath = new URL('.', new URL(url, globalThis.location?.href ?? 'http://localhost/')).href
+  const gltf = await new GLTFLoader().parseAsync(bytes, basePath)
+  if (signal.aborted) {
+    disposeObjectGraph(gltf.scene)
+    throw createAbortError()
+  }
+
+  let disposed = false
+  return Object.freeze({
+    root: gltf.scene,
+    dispose() {
+      if (disposed) return
+      disposed = true
+      disposeObjectGraph(gltf.scene)
+    },
+  })
+}
+
+function seededRandom(seed: number): () => number {
+  let state = seed >>> 0
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0
+    return state / 0x100000000
+  }
+}
+
+function normalizeAsset(root: Object3D, maximumDimension: number): void {
+  root.updateMatrixWorld(true)
+  const size = new Box3().setFromObject(root).getSize(new Vector3())
+  const largest = Math.max(size.x, size.y, size.z)
+  if (Number.isFinite(largest) && largest > 0) {
+    root.scale.multiplyScalar(maximumDimension / largest)
+  }
+}
+
+function createDefaultWorld(): CandidateSpaceWorld {
+  const scene = new Scene()
+  scene.background = new Color(0x000000)
+  const camera = new PerspectiveCamera(50, 16 / 9, 0.1, 100000)
+  const shipRoot = new Group()
+  shipRoot.name = 'candidate-space-ship-root'
+  scene.add(shipRoot)
+
+  const planet = createCandidatePlanetVisual()
+  planet.group.position.set(
+    CANDIDATE_AI_RESEARCH_POSITION.x,
+    CANDIDATE_AI_RESEARCH_POSITION.y,
+    CANDIDATE_AI_RESEARCH_POSITION.z,
+  )
+  scene.add(planet.group)
+
+  const ambient = new AmbientLight(0x6f86a8, 1.4)
+  const keyLight = new DirectionalLight(0xd7e9ff, 4.2)
+  keyLight.position.set(-120, 80, 150)
+  scene.add(ambient, keyLight)
+
+  const random = seededRandom(0x41544c41)
+  const starPositions = new Float32Array(2400 * 3)
+  for (let index = 0; index < starPositions.length; index += 3) {
+    const radius = 9000 + random() * 36000
+    const azimuth = random() * Math.PI * 2
+    const cosine = random() * 2 - 1
+    const sine = Math.sqrt(1 - cosine * cosine)
+    starPositions[index] = radius * sine * Math.cos(azimuth)
+    starPositions[index + 1] = radius * cosine
+    starPositions[index + 2] = radius * sine * Math.sin(azimuth)
+  }
+  const starGeometry = new BufferGeometry()
+  starGeometry.setAttribute('position', new Float32BufferAttribute(starPositions, 3))
+  const starMaterial = new PointsNodeMaterial({
+    size: 1.6,
+    sizeAttenuation: false,
+    transparent: true,
+    opacity: 0.88,
+    depthWrite: false,
+  })
+  starMaterial.colorNode = color(0xc5ddff)
+  starMaterial.userData.materialSource = MATERIAL_SOURCE
+  const starField = new Points(starGeometry, starMaterial)
+  starField.name = 'candidate-space-seeded-stars'
+  scene.add(starField)
+
+  let disposed = false
+  const world: CandidateSpaceWorld = {
+    scene,
+    camera,
+    attachAsset(slot: CandidateSpaceAssetSlot, asset: CandidateSpaceAsset) {
+      if (disposed) throw new Error('Candidate Space world is disposed.')
+      if (!(asset.root instanceof Object3D)) {
+        throw new TypeError(`Candidate ${slot} asset must expose a Three Object3D root.`)
+      }
+      if (slot === 'ship') {
+        normalizeAsset(asset.root, 11)
+        shipRoot.add(asset.root)
+        return
+      }
+      normalizeAsset(asset.root, 48)
+      asset.root.position.set(
+        CANDIDATE_STATION_POSITION.x,
+        CANDIDATE_STATION_POSITION.y,
+        CANDIDATE_STATION_POSITION.z,
+      )
+      scene.add(asset.root)
+    },
+    updateShip(state: CandidateFlightState) {
+      shipRoot.position.set(state.position.x, state.position.y, state.position.z)
+      shipRoot.quaternion.set(
+        state.orientation.x,
+        state.orientation.y,
+        state.orientation.z,
+        state.orientation.w,
+      )
+    },
+    updateCamera(state: CandidateFlightState) {
+      const target = computeChaseCameraTarget({
+        shipPositionMeters: state.position,
+        shipVelocityMetersPerSecond: state.velocity,
+        shipBasis: state.basis,
+        tuning: {
+          baseDistanceMeters: 19,
+          speedDistanceGainMeters: 18,
+          heightMeters: 7,
+          baseLookAheadMeters: 18,
+          speedLookAheadGainMeters: 30,
+          minFovDegrees: 44,
+          maxFovDegrees: 68,
+          speedForMaximumEffectMetersPerSecond: 5000,
+        },
+      })
+      camera.position.set(
+        target.positionMeters.x,
+        target.positionMeters.y,
+        target.positionMeters.z,
+      )
+      camera.lookAt(
+        target.lookAtMeters.x,
+        target.lookAtMeters.y,
+        target.lookAtMeters.z,
+      )
+      if (camera.fov !== target.fovDegrees) {
+        camera.fov = target.fovDegrees
+        camera.updateProjectionMatrix()
+      }
+    },
+    resize(width: number, height: number, pixelRatio: number) {
+      camera.aspect = width / height
+      camera.updateProjectionMatrix()
+      void pixelRatio
+    },
+    applyPlanetPresentation(
+      presentation: PlanetLodPresentation,
+      reducedMotion: boolean,
+    ) {
+      planet.applyPresentation(presentation, reducedMotion)
+    },
+    updatePlanetRotation(deltaSeconds: number) {
+      planet.updateRotation(deltaSeconds)
+    },
+    render(renderer: CandidateRenderer) {
+      const render = (renderer as CandidateRenderer & {
+        render(scene: Scene, camera: PerspectiveCamera): void
+      }).render
+      if (typeof render !== 'function') {
+        throw new TypeError('Candidate WebGPU renderer does not expose render().')
+      }
+      render.call(renderer, scene, camera)
+    },
+    dispose() {
+      if (disposed) return
+      disposed = true
+      planet.dispose()
+      starGeometry.dispose()
+      starMaterial.dispose()
+      scene.clear()
+    },
+  }
+  return Object.freeze(world)
+}
+
+function browserDependencies(options: CandidateSpaceRuntimeOptions): CandidateSpaceRuntimeDependencies {
+  return {
+    createCanvas: () => document.createElement('canvas'),
+    removeCanvas: (mount, canvas) => {
+      if (canvas.parentElement === mount) canvas.remove()
+    },
+    inspectCanvasOwnership: (mount, canvas) => {
+      const canvases = [...mount.querySelectorAll('canvas')]
+      return Object.freeze({
+        count: canvases.length,
+        callerOwned: canvases.length === 1 && canvases[0] === canvas,
+      })
+    },
+    createRenderer: ({ canvas, navigator }) =>
+      createStrictCandidateWebGpuRenderer({ canvas, navigator }),
+    createInput: (canvas) => new InputSystem(canvas, {
+      reducedMotion: options.reducedMotion ?? false,
+    }),
+    createWorld: createDefaultWorld,
+    loadAsset: loadCandidateGlb,
+    requestAnimationFrame: (callback) => window.requestAnimationFrame(callback),
+    cancelAnimationFrame: (handle) => window.cancelAnimationFrame(handle),
+    viewport: () => ({
+      width: Math.max(1, options.mount.clientWidth || window.innerWidth),
+      height: Math.max(1, options.mount.clientHeight || window.innerHeight),
+      pixelRatio: Math.min(2, Math.max(1, window.devicePixelRatio || 1)),
+    }),
+    resizeTarget: typeof window === 'undefined'
+      ? {
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+        }
+      : window,
+  }
+}
+
+function freezeSnapshot(snapshot: CandidateSpaceRuntimeSnapshot): CandidateSpaceRuntimeSnapshot {
+  return Object.freeze({
+    ...snapshot,
+    position: copyVector(snapshot.position),
+    weights: Object.freeze({ ...snapshot.weights }),
+  })
+}
+
+export function createCandidateSpaceRuntime(
+  options: CandidateSpaceRuntimeOptions,
+): CandidateSpaceRuntime {
+  if (
+    typeof options.mount !== 'object' ||
+    options.mount === null ||
+    typeof options.mount.replaceChildren !== 'function'
+  ) {
+    throw new TypeError('Candidate Space requires a canvas mount.')
+  }
+
+  const dependencies: CandidateSpaceRuntimeDependencies = Object.freeze({
+    ...browserDependencies(options),
+    ...options.dependencies,
+  })
+  const reducedMotion = options.reducedMotion ?? false
+  const listeners = new Set<CandidateSpaceRuntimeListener>()
+  const assets: CandidateSpaceAsset[] = []
+  let status: CandidateSpaceRuntimeStatus = 'created'
+  let message = 'Candidate Space has not initialized.'
+  let canvas: HTMLCanvasElement | undefined
+  let ownedRenderer: OwnedCandidateWebGpuRenderer | undefined
+  let input: CandidateSpaceInputPort | undefined
+  let world: CandidateSpaceWorld | undefined
+  let simulation: CandidateFlightSimulation | undefined
+  let navigation: NavigationSystem | undefined
+  let initialization: Promise<void> | undefined
+  let abortController: AbortController | undefined
+  let lodPresentation = createPlanetLodPresentation('point')
+  let projectedDiameter = 0
+  let distance = Math.hypot(
+    CANDIDATE_AI_RESEARCH_POSITION.x,
+    CANDIDATE_AI_RESEARCH_POSITION.y,
+    CANDIDATE_AI_RESEARCH_POSITION.z,
+  )
+  let rawManualInput = NEUTRAL_INPUT
+  let accumulatorMs = 0
+  let elapsedMs = 0
+  let lastPublishedAtMs = Number.NEGATIVE_INFINITY
+  let rafHandle: number | undefined
+  let lastRafTimestamp: number | undefined
+  let canvasCount = 0
+  let cleaned = false
+  let resizeBound = false
+  let clickBound = false
+
+  const assertOperational = (operation: string): void => {
+    if (status === 'disposed') {
+      throw new Error(`Cannot ${operation}; Candidate Space runtime is disposed.`)
+    }
+    if (status !== 'ready' && status !== 'running') {
+      throw new Error(`Cannot ${operation}; Candidate Space runtime is ${status}.`)
+    }
+  }
+
+  const currentFlightState = (): CandidateFlightState | undefined => {
+    if (!simulation || status === 'disposed') return undefined
+    try {
+      return simulation.getState()
+    } catch {
+      return undefined
+    }
+  }
+
+  const getSnapshot = (): CandidateSpaceRuntimeSnapshot => {
+    const flight = currentFlightState()
+    const nav = navigation?.getSnapshot().state
+    return freezeSnapshot({
+      backend: ownedRenderer?.backend ?? 'uninitialized',
+      status,
+      position: flight?.position ?? { x: 0, y: 0, z: 0 },
+      speed: flight?.speed ?? 0,
+      controlMode: nav?.controlMode ?? 'manual',
+      phase: nav?.autopilotPhase ?? null,
+      target: nav?.selectedTargetId ?? null,
+      distance,
+      projectedDiameter,
+      lod: lodPresentation.current,
+      incomingLod: lodPresentation.incoming,
+      weights: lodPresentation.weights,
+      canvasCount,
+      materialSource: MATERIAL_SOURCE,
+      message,
+    })
+  }
+
+  const publish = (force: boolean): void => {
+    if (!force && elapsedMs - lastPublishedAtMs < PUBLICATION_INTERVAL_MS) return
+    lastPublishedAtMs = elapsedMs
+    const snapshot = getSnapshot()
+    for (const listener of [...listeners]) {
+      try {
+        listener(snapshot)
+      } catch {
+        // Publications are observational. A HUD consumer cannot break the
+        // renderer, navigation, or cleanup state machines.
+      }
+    }
+  }
+
+  const updateCanvasOwnership = (): void => {
+    if (!canvas) {
+      canvasCount = 0
+      return
+    }
+    const ownership = dependencies.inspectCanvasOwnership(options.mount, canvas)
+    if (!Number.isSafeInteger(ownership.count) || ownership.count < 0) {
+      throw new TypeError('Canvas ownership count must be a non-negative integer.')
+    }
+    canvasCount = ownership.count
+    if (ownership.count !== 1 || !ownership.callerOwned) {
+      throw new Error(
+        `Candidate Space requires exactly one runtime-owned canvas; observed ${ownership.count}.`,
+      )
+    }
+  }
+
+  const resize = (): void => {
+    if (!canvas || !world || !ownedRenderer) return
+    const viewport = dependencies.viewport()
+    assertFiniteNonNegative('viewport.width', viewport.width)
+    assertFiniteNonNegative('viewport.height', viewport.height)
+    assertFiniteNonNegative('viewport.pixelRatio', viewport.pixelRatio)
+    if (viewport.width === 0 || viewport.height === 0 || viewport.pixelRatio === 0) {
+      throw new RangeError('Candidate Space viewport dimensions must be positive.')
+    }
+    canvas.width = Math.round(viewport.width * viewport.pixelRatio)
+    canvas.height = Math.round(viewport.height * viewport.pixelRatio)
+    const renderer = ownedRenderer.renderer as CandidateRenderer & {
+      setPixelRatio?: (ratio: number) => void
+      setSize?: (width: number, height: number, updateStyle?: boolean) => void
+    }
+    renderer.setPixelRatio?.(viewport.pixelRatio)
+    renderer.setSize?.(viewport.width, viewport.height, false)
+    world.resize(viewport.width, viewport.height, viewport.pixelRatio)
+  }
+
+  const handleResize: EventListener = () => {
+    try {
+      resize()
+    } catch (error) {
+      message = `Resize failed: ${safeMessage(error)}`
+      publish(true)
+    }
+  }
+
+  const handleCanvasClick: EventListener = () => {
+    void input?.requestPointerLock().catch((error: unknown) => {
+      message = `Pointer lock unavailable: ${safeMessage(error)}`
+      publish(true)
+    })
+  }
+
+  const targetSample = (targetId: SpaceEntityId): AutopilotTargetSample => {
+    if (!simulation) throw new Error('Candidate flight simulation is unavailable.')
+    const target = targetId === 'ai-research'
+      ? CANDIDATE_AI_RESEARCH_POSITION
+      : CANDIDATE_STATION_POSITION
+    const sample = simulation.sampleTarget(target)
+    return Object.freeze({
+      targetId,
+      targetResolved: true,
+      distanceToTarget: sample.distanceToTarget,
+      alignmentError: sample.alignmentError,
+      speed: sample.speed,
+    })
+  }
+
+  const effectiveInput = (): FlightInput => {
+    if (!simulation || !navigation) return rawManualInput
+    const state = navigation.getSnapshot().state
+    if (
+      state.controlMode !== 'autopilot' ||
+      state.selectedTargetId === null ||
+      state.autopilotPhase === null
+    ) {
+      return rawManualInput
+    }
+    const target = state.selectedTargetId === 'ai-research'
+      ? CANDIDATE_AI_RESEARCH_POSITION
+      : CANDIDATE_STATION_POSITION
+    return computeCandidateAutopilotInput({
+      state: simulation.getState(),
+      targetPosition: target,
+      phase: state.autopilotPhase,
+      tuning: {
+        steeringGain: 1.9,
+        alignmentGateRadians: NAVIGATION_TUNING.alignmentErrorThreshold,
+        cruiseThrust: 0.62,
+        cruiseSpeed: NAVIGATION_TUNING.cruiseSpeed,
+        approachSpeedPerMeter: 0.32,
+        nearOrbitDistance: NAVIGATION_TUNING.nearOrbitDistance,
+        nearOrbitMaxSpeed: NAVIGATION_TUNING.nearOrbitMaxSpeed,
+      },
+    })
+  }
+
+  const stepFixed = (): void => {
+    if (!input || !simulation || !navigation || !world) {
+      throw new Error('Candidate Space fixed step ran before initialization.')
+    }
+    rawManualInput = copyInput(input.read())
+    navigation.update()
+    const state = simulation.stepFixed()
+    world.updateShip(state)
+  }
+
+  const renderFrame = (deltaMs: number): void => {
+    if (!simulation || !world || !ownedRenderer) {
+      throw new Error('Candidate Space render ran before initialization.')
+    }
+    const state = simulation.getState()
+    const target = simulation.sampleTarget(CANDIDATE_AI_RESEARCH_POSITION)
+    distance = target.distanceToTarget
+    const viewport = dependencies.viewport()
+    const cameraTarget = computeChaseCameraTarget({
+      shipPositionMeters: state.position,
+      shipVelocityMetersPerSecond: state.velocity,
+      shipBasis: state.basis,
+      tuning: {
+        baseDistanceMeters: 19,
+        speedDistanceGainMeters: 18,
+        heightMeters: 7,
+        baseLookAheadMeters: 18,
+        speedLookAheadGainMeters: 30,
+        minFovDegrees: 44,
+        maxFovDegrees: 68,
+        speedForMaximumEffectMetersPerSecond: 5000,
+      },
+    })
+    projectedDiameter = computeProjectedDiameterPx({
+      radius: CANDIDATE_PLANET_RADIUS_METERS,
+      distance: Math.max(Number.EPSILON, distance),
+      verticalFovRadians: cameraTarget.fovDegrees * Math.PI / 180,
+      viewportHeightPx: viewport.height,
+    })
+    lodPresentation = updatePlanetLodPresentation(lodPresentation, {
+      projectedDiameterPx: projectedDiameter,
+      incomingCoarseResident: true,
+      deltaMs,
+    })
+    world.updateCamera(state)
+    world.applyPlanetPresentation(lodPresentation, reducedMotion)
+    world.updatePlanetRotation(deltaMs / 1000)
+    world.render(ownedRenderer.renderer)
+  }
+
+  const advance = (milliseconds: number, publishFrame = true): void => {
+    assertFiniteNonNegative('milliseconds', milliseconds)
+    accumulatorMs += milliseconds
+    elapsedMs += milliseconds
+    while (accumulatorMs + 1e-9 >= FIXED_STEP_MS) {
+      stepFixed()
+      accumulatorMs -= FIXED_STEP_MS
+    }
+    if (Math.abs(accumulatorMs) < 1e-9) accumulatorMs = 0
+    renderFrame(milliseconds)
+    if (publishFrame) publish(false)
+  }
+
+  const stopRaf = (): void => {
+    if (rafHandle === undefined) return
+    const handle = rafHandle
+    rafHandle = undefined
+    dependencies.cancelAnimationFrame(handle)
+  }
+
+  const frame: FrameRequestCallback = (timestamp) => {
+    if (status !== 'running') return
+    try {
+      const delta = lastRafTimestamp === undefined
+        ? 0
+        : Math.min(250, Math.max(0, timestamp - lastRafTimestamp))
+      lastRafTimestamp = timestamp
+      advance(delta)
+      rafHandle = dependencies.requestAnimationFrame(frame)
+    } catch (error) {
+      status = 'error'
+      message = `Candidate Space frame failed: ${safeMessage(error)}`
+      rafHandle = undefined
+      publish(true)
+    }
+  }
+
+  const cleanup = (): unknown[] => {
+    if (cleaned) return []
+    cleaned = true
+    const errors: unknown[] = []
+    const attempt = (action: () => void): void => {
+      try {
+        action()
+      } catch (error) {
+        errors.push(error)
+      }
+    }
+    abortController?.abort()
+    attempt(stopRaf)
+    if (clickBound && canvas) {
+      attempt(() => canvas?.removeEventListener('click', handleCanvasClick))
+      clickBound = false
+    }
+    if (resizeBound) {
+      attempt(() => dependencies.resizeTarget.removeEventListener('resize', handleResize))
+      resizeBound = false
+    }
+    attempt(() => input?.dispose())
+    attempt(() => navigation?.dispose())
+    attempt(() => simulation?.dispose())
+    for (const asset of assets.splice(0).reverse()) attempt(() => asset.dispose())
+    attempt(() => world?.dispose())
+    attempt(() => ownedRenderer?.dispose())
+    if (canvas) attempt(() => dependencies.removeCanvas(options.mount, canvas!))
+    canvasCount = 0
+    return errors
+  }
+
+  const initialize = (): Promise<void> => {
+    if (status === 'ready' || status === 'running') return Promise.resolve()
+    if (status === 'initializing' && initialization) return initialization
+    if (status === 'disposed') {
+      return Promise.reject(new Error('Cannot initialize a disposed Candidate Space runtime.'))
+    }
+    if (status === 'error') {
+      return Promise.reject(new Error(`Cannot retry failed Candidate Space runtime: ${message}`))
+    }
+
+    status = 'initializing'
+    message = 'Checking strict WebGPU compatibility and loading candidate assets.'
+    publish(true)
+    initialization = (async () => {
+      try {
+        abortController = new AbortController()
+        canvas = dependencies.createCanvas()
+        canvas.className = 'candidate-space-runtime__canvas'
+        canvas.tabIndex = 0
+        canvas.setAttribute?.('aria-label', 'Atlas Deep Space Candidate S runtime')
+        options.mount.replaceChildren(canvas)
+        updateCanvasOwnership()
+
+        ownedRenderer = await dependencies.createRenderer({
+          canvas,
+          navigator: options.navigator,
+        })
+        if (abortController.signal.aborted) throw createAbortError()
+
+        world = dependencies.createWorld()
+        input = dependencies.createInput(canvas)
+        input.setReducedMotion(reducedMotion)
+        input.start()
+        simulation = new CandidateFlightSimulation({
+          input: { read: effectiveInput },
+          tuning: {
+            mainThrust: 4000,
+            strafeThrust: 900,
+            torque: 2.6,
+            linearDamping: 0.08,
+            angularDamping: 0.72,
+            brakeForce: 7.5,
+            mass: 1,
+            angularInertia: 1,
+          },
+        })
+        navigation = new NavigationSystem({
+          initialIntent: {
+            version: LAUNCH_INTENT_VERSION,
+            mode: 'targeted',
+            targetId: 'ai-research',
+            autopilot: true,
+            source: 'orbit-hub',
+          },
+          tuning: NAVIGATION_TUNING,
+          targetSamples: { sample: targetSample },
+          manualInput: { getLastAppliedInput: () => rawManualInput },
+        })
+
+        const pendingAssets = [
+          { slot: 'ship' as const, url: SHIP_ASSET_URL },
+          { slot: 'station' as const, url: STATION_ASSET_URL },
+        ].map(async ({ slot, url }) => {
+          let asset: CandidateSpaceAsset
+          try {
+            asset = await dependencies.loadAsset({
+              url,
+              signal: abortController!.signal,
+            })
+          } catch (error) {
+            abortController!.abort()
+            throw error
+          }
+          if (abortController!.signal.aborted) {
+            asset.dispose()
+            throw createAbortError()
+          }
+          assets.push(asset)
+          return { slot, asset }
+        })
+        const settled = await Promise.allSettled(pendingAssets)
+        const failed = settled.find(
+          (result): result is PromiseRejectedResult => result.status === 'rejected',
+        )
+        if (failed) {
+          abortController.abort()
+          throw failed.reason
+        }
+        for (const result of settled) {
+          if (result.status === 'fulfilled') {
+            world.attachAsset(result.value.slot, result.value.asset)
+          }
+        }
+
+        world.updateShip(simulation.getState())
+        resize()
+        renderFrame(0)
+        dependencies.resizeTarget.addEventListener('resize', handleResize)
+        resizeBound = true
+        if (typeof canvas.addEventListener === 'function') {
+          canvas.addEventListener('click', handleCanvasClick)
+          clickBound = true
+        }
+        status = 'ready'
+        message = 'Strict WebGPU candidate ready; AI Research autopilot selected.'
+        publish(true)
+      } catch (error) {
+        const cleanupErrors = cleanup()
+        const disposedDuringInitialization = (): boolean => status === 'disposed'
+        if (!disposedDuringInitialization()) {
+          status = 'error'
+          message = `Candidate Space initialization failed: ${safeMessage(error)}`
+          publish(true)
+        }
+        if (cleanupErrors.length > 0) {
+          throw new AggregateError(
+            [error, ...cleanupErrors],
+            'Candidate Space initialization and cleanup failed.',
+          )
+        }
+        throw error
+      }
+    })()
+    return initialization
+  }
+
+  const mutateNavigation = (action: () => void): void => {
+    assertOperational('change navigation')
+    action()
+    message = 'Candidate Space navigation updated.'
+    publish(true)
+  }
+
+  return Object.freeze({
+    initialize,
+    start() {
+      assertOperational('start')
+      if (status === 'running') return
+      status = 'running'
+      message = 'Candidate Space flight loop is running.'
+      lastRafTimestamp = undefined
+      publish(true)
+      rafHandle = dependencies.requestAnimationFrame(frame)
+    },
+    advanceTime(milliseconds) {
+      assertOperational('advance time')
+      advance(milliseconds)
+    },
+    renderText() {
+      return JSON.stringify({
+        schemaVersion: 'atlas-deep-space-candidate-runtime/v1',
+        runtime: getSnapshot(),
+      })
+    },
+    getSnapshot,
+    subscribe(listener) {
+      if (typeof listener !== 'function') {
+        throw new TypeError('Candidate Space listener must be a function.')
+      }
+      if (status === 'disposed') {
+        throw new Error('Cannot subscribe to a disposed Candidate Space runtime.')
+      }
+      try {
+        listener(getSnapshot())
+      } catch {
+        // Initial publication follows the same observational contract as
+        // subsequent frame and navigation publications.
+      }
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    requestPointerLock() {
+      assertOperational('request pointer lock')
+      if (!input) return Promise.reject(new Error('Candidate Space input is unavailable.'))
+      return input.requestPointerLock()
+    },
+    selectAiResearch() {
+      mutateNavigation(() => navigation!.selectTarget('ai-research'))
+    },
+    resumeAutopilot() {
+      mutateNavigation(() => navigation!.resumeAutopilot())
+    },
+    setManual() {
+      mutateNavigation(() => {
+        const selected = navigation!.getSnapshot().state.selectedTargetId
+        if (selected !== null) navigation!.selectTarget(selected)
+      })
+    },
+    dispose() {
+      if (status === 'disposed') return
+      status = 'disposed'
+      message = 'Candidate Space runtime disposed.'
+      const errors = cleanup()
+      listeners.clear()
+      if (errors.length === 1) throw errors[0]
+      if (errors.length > 1) {
+        throw new AggregateError(errors, 'Candidate Space cleanup failed.')
+      }
+    },
+  })
+}
