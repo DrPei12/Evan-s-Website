@@ -24,6 +24,15 @@ export default defineConfig({
   plugins: [atlasR0LedgerPlugin()],
   build: {
     chunkSizeWarningLimit: 6_000,
+    rollupOptions: {
+      input: {
+        r0: resolve(import.meta.dirname, 'index.html'),
+        deepSpace: resolve(
+          import.meta.dirname,
+          'deep-space/index.html',
+        ),
+      },
+    },
   },
   css: {
     postcss: {
@@ -32,6 +41,9 @@ export default defineConfig({
   },
   server: {
     strictPort: true,
+    fs: {
+      allow: [resolve(import.meta.dirname, '../..')],
+    },
   },
   preview: {
     strictPort: true,
