@@ -229,6 +229,50 @@ ship is still the Atlas scout with deterministic candidate articulation; a
 separate authored hero-ship refinement would be required for that higher art
 bar. User visual approval of the new direction is still pending.
 
+## Deep Space rotation, signal typography, and art-source checkpoint — 2026-08-12
+
+Current state remains `PARTIALLY_COMPLETE`.
+
+After a second user visual review, the current scripted Atlas scout remains
+rejected for launch-test hero art. Work did not relabel it as complete or use a
+low-poly public asset as a substitute. The new source-channel review is
+recorded in `evidence/vehicle-art-source-review.md`; it concludes that the
+reliable next step is a professionally authored editable ship with explicit
+web-distribution rights, followed by an Atlas-specific rig and light palette.
+The Bruno vehicle was inspected as an architecture reference, not copied.
+
+Two independent visual improvements that do not depend on the replacement
+ship are now implemented in the isolated candidate:
+
+- the planet has a visible 23.4-degree axial tilt, deterministic surface
+  rotation, and faster differential cloud rotation;
+- the former all-uppercase diagnostic HUD is now mixed case, uses a pinned
+  local Oxanium variable font with its OFL license, and adds restrained
+  emissive/flow effects with a reduced-motion fallback. Renderer and lifecycle
+  observability remains available to automation but is visually hidden.
+
+Fresh verification for this checkpoint:
+
+- focused planet/HUD tests: **23/23 passed**;
+- root tests: **458/458 passed**;
+- root lint: **exit 0**;
+- production build: **exit 0**, **265/265** static pages;
+- renderer-spike tests: **149/149 passed**;
+- renderer-spike build: **exit 0**;
+- real Chrome candidate: strict `webgpu`, local Oxanium loaded, **one canvas**,
+  no console/page error, and a deterministic 30-second approach advanced the
+  differentially rotating planet to the atmosphere band;
+- `git diff --check`: **exit 0** before commits.
+
+Commits:
+
+- `415483f feat(atlas): make planetary rotation legible`
+- `bab78d3 feat(atlas): animate deep space signal typography`
+
+This checkpoint does not approve the current ship. A third-party or
+commissioned asset cannot be integrated until the editable source and its
+license are actually acquired and audited.
+
 ## Delivery rules
 
 1. Commit scene, interaction, and runtime work only to `codex/atlas`.
