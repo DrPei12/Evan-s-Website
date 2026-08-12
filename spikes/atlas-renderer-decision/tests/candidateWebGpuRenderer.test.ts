@@ -2,9 +2,22 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
+  CANDIDATE_COLOR_PIPELINE,
   CandidateRendererCompatibilityError,
   createStrictCandidateWebGpuRenderer,
 } from '../src/space/candidateWebGpuRenderer.ts'
+
+test('candidate renderer uses a filmic display pipeline for authored PBR materials', () => {
+  assert.deepEqual(CANDIDATE_COLOR_PIPELINE, {
+    toneMapping: 'aces-filmic',
+    exposure: 1.05,
+    outputColorSpace: 'srgb',
+    bloomStrength: 0.14,
+    bloomRadius: 0.24,
+    bloomThreshold: 1.15,
+  })
+  assert.equal(Object.isFrozen(CANDIDATE_COLOR_PIPELINE), true)
+})
 
 type FakeRenderer = {
   backend: { isWebGPUBackend: boolean }

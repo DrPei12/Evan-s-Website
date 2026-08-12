@@ -1,0 +1,28 @@
+{
+  "version": "atlas-candidate-hero-scout/v1",
+  "deterministicClaim": false,
+  "provenance": {
+    "source": "Atlas-owned scout authoring source",
+    "license": "original-project-asset",
+    "intent": "renderer-decision-isolated hero vehicle candidate"
+  },
+  "source": {
+    "path": "assets/source/atlas-candidate-hero-scout.blend",
+    "sha256": "99fb955f45b5b7eeac10ebd8592b2163a2ab5c4a6971e2060adb3a2398fa813e",
+    "bytes": 5435058
+  },
+  "artifact": {
+    "path": "public/models/atlas-candidate-hero-scout.glb",
+    "sha256": "c1e4288ec9eb7d2f9b2b518f80beba56cc971054fb4b093841296bfac7ed38b1",
+    "bytes": 2813372
+  },
+  "authoringScript": {
+    "path": "scripts/author-atlas-candidate-hero-scout.py",
+    "sha256": "08ecbcdf24303e4c1fb4d80b588e331ebb6272efe1b0c2cd2460ff3576f40af1"
+  },
+  "metrics": {
+    "meshes": 170,
+    "materials": 8,
+    "vertices": 42306
+  }
+}

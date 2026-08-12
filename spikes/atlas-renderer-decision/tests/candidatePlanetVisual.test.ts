@@ -138,7 +138,11 @@ test('caps procedural highlights to a sparse, controlled showpiece budget', () =
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.researchThresholdEnd >= 0.94, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.researchEmissiveGain <= 0.42, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.oceanRoughness >= 0.4, true)
-  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.cloudOpacityGain <= 0.5, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.cloudOpacityGain <= 0.3, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.cloudDetailContribution <= 0.18, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.terrainDetailFrequency <= 9, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.surfaceReliefMeters <= 0.42, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.nearReliefMeters <= 0.62, true)
 })
 
 test('maps a settled semantic band to nonblank visibility and opacity', () => {

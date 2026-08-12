@@ -1,4 +1,14 @@
+import { ACESFilmicToneMapping, SRGBColorSpace } from 'three'
 import { WebGPURenderer } from 'three/webgpu'
+
+export const CANDIDATE_COLOR_PIPELINE = Object.freeze({
+  toneMapping: 'aces-filmic' as const,
+  exposure: 1.05,
+  outputColorSpace: 'srgb' as const,
+  bloomStrength: 0.14,
+  bloomRadius: 0.24,
+  bloomThreshold: 1.15,
+})
 
 export type CandidateRendererCompatibilityCode =
   | 'webgpu-api-missing'
@@ -61,14 +71,18 @@ function defaultRendererFactory({
   canvas: object
   device: CandidateGpuDevice
 }>): CandidateRenderer {
-  return new WebGPURenderer(
+  const renderer = new WebGPURenderer(
     {
       canvas: canvas as HTMLCanvasElement,
       device,
       antialias: true,
       alpha: false,
     } as ConstructorParameters<typeof WebGPURenderer>[0]
-  ) as unknown as CandidateRenderer
+  )
+  renderer.toneMapping = ACESFilmicToneMapping
+  renderer.toneMappingExposure = CANDIDATE_COLOR_PIPELINE.exposure
+  renderer.outputColorSpace = SRGBColorSpace
+  return renderer as unknown as CandidateRenderer
 }
 
 function defaultNavigator(): CandidateGpuNavigator {

@@ -195,6 +195,7 @@ test('the real candidate world renders camera-owned motion references from appli
     speed: 5000,
   })
   world.updateCamera(parkedState, neutralInput, 0, 0, false)
+  assert.equal(world.camera.position.x, 8)
   world.updateCamera(
     movingState,
     { ...neutralInput, thrust: 1, yaw: 0.8 },

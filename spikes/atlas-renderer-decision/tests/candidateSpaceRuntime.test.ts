@@ -4,6 +4,7 @@ import test from 'node:test'
 
 import type { FlightInput } from '../../../src/lib/knowledge-space/inputMapping.ts'
 import {
+  CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS,
   CANDIDATE_CHASE_CAMERA_TUNING,
   createCandidateSpaceRuntime,
   type CandidateSpaceAsset,
@@ -13,22 +14,30 @@ import {
 } from '../src/space/candidateSpaceRuntime.ts'
 
 test('keeps the animated ship readable at maximum visual speed', () => {
+  assert.equal(CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS, 8)
   assert.deepEqual(CANDIDATE_CHASE_CAMERA_TUNING, {
-    baseDistanceMeters: 15,
-    speedDistanceGainMeters: 8,
-    heightMeters: 5,
-    baseLookAheadMeters: 14,
-    speedLookAheadGainMeters: 18,
+    baseDistanceMeters: 12,
+    speedDistanceGainMeters: 4,
+    heightMeters: 4,
+    baseLookAheadMeters: 4,
+    speedLookAheadGainMeters: 7,
     minFovDegrees: 44,
-    maxFovDegrees: 64,
+    maxFovDegrees: 56,
     speedForMaximumEffectMetersPerSecond: 5000,
   })
   assert.equal(
     CANDIDATE_CHASE_CAMERA_TUNING.baseDistanceMeters
       + CANDIDATE_CHASE_CAMERA_TUNING.speedDistanceGainMeters
-      <= 23,
+      <= 16,
     true,
   )
+})
+
+test('real world owns a WebGPU render pipeline rather than a direct renderer pass', async () => {
+  const source = await readFile(new URL('../src/space/candidateSpaceRuntime.ts', import.meta.url), 'utf8')
+  assert.match(source, /new RenderPipeline\(/)
+  assert.match(source, /bloom\(\s*sceneColor/)
+  assert.doesNotMatch(source, /render\.call\(renderer, scene, camera\)/)
 })
 
 const neutralInput: FlightInput = Object.freeze({
@@ -249,7 +258,7 @@ test('initialize creates exactly one caller canvas and loads the two traceable G
   assert.deepEqual(subject.mount.children, [subject.canvas])
   assert.deepEqual(subject.loadedUrls.sort(), [
     '/mesh-pages/navigation-relic/coarse.glb',
-    '/models/atlas-spike-scout.glb',
+    '/models/atlas-candidate-hero-scout.glb',
   ])
   assert.equal(subject.counts.inputStart, 1)
   assert.equal(subject.counts.resizeAdd, 1)

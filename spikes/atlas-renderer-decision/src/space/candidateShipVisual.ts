@@ -1,12 +1,15 @@
 import {
   AdditiveBlending,
   ConeGeometry,
+  DoubleSide,
   Group,
   Material,
   Mesh,
   MeshBasicNodeMaterial,
   Object3D,
   PropertyBinding,
+  SphereGeometry,
+  Vector3,
 } from 'three/webgpu'
 
 import type { FlightInput } from '../../../../src/lib/knowledge-space/inputMapping.ts'
@@ -16,6 +19,8 @@ const AUTHORED_FORWARD_CORRECTION_RADIANS = Math.PI / 2
 const MAX_VISUAL_BANK_RADIANS = 0.24
 const MAX_VISUAL_PITCH_RADIANS = 0.12
 const MAX_WING_SWEEP_RADIANS = 0.18
+const MAX_ENGINE_GIMBAL_PITCH_RADIANS = 0.09
+const MAX_ENGINE_GIMBAL_YAW_RADIANS = 0.065
 const VISUAL_RESPONSE_PER_SECOND = 8
 const SPEED_FOR_MAXIMUM_EFFECT_METERS_PER_SECOND = 5000
 
@@ -26,6 +31,16 @@ const REQUIRED_RIG_NODES = Object.freeze([
   'Wing.Right',
   'Engine.Main.Left',
   'Engine.Main.Right',
+  'Hero.EngineCore.Left',
+  'Hero.EngineCore.Right',
+  'Hero.EngineGimbal.Left',
+  'Hero.EngineGimbal.Right',
+  'Hero.NozzleRing.Left',
+  'Hero.NozzleRing.Right',
+  'Hero.Wingtip.Left',
+  'Hero.Wingtip.Right',
+  'Hero.CanopyFrame.Center',
+  'Hero.Sensor.Array',
   'RCS.Pitch.Down',
   'RCS.Pitch.Up',
   'RCS.Roll.Left',
@@ -61,7 +76,7 @@ export type CandidateShipVisual = Readonly<{
   modelRoot: Group
   rigNodes: ReadonlyMap<string, Object3D>
   effects: Readonly<{
-    mainPlumes: readonly Mesh<ConeGeometry, MeshBasicNodeMaterial>[]
+    mainPlumes: readonly Group[]
   }>
   update: (frame: CandidateShipVisualFrame) => CandidateShipVisualSnapshot
   dispose: () => void
@@ -112,24 +127,52 @@ function collectRigNodes(assetRoot: Object3D): Map<string, Object3D> {
   return nodes
 }
 
-function createMainPlume(name: string, y: number): Mesh<ConeGeometry, MeshBasicNodeMaterial> {
-  const geometry = new ConeGeometry(0.62, 3.8, 20, 1, true)
-  const material = new MeshBasicNodeMaterial({
+function createMainPlume(name: string): Group {
+  const group = new Group()
+  group.name = name
+  group.rotation.z = Math.PI / 2
+  group.visible = false
+  group.renderOrder = 4
+
+  const outerMaterial = new MeshBasicNodeMaterial({
     color: 0x65e9ff,
     transparent: true,
-    opacity: 0.82,
+    opacity: 0.4,
     depthWrite: false,
     blending: AdditiveBlending,
-    side: 2,
+    side: DoubleSide,
   })
-  material.userData.materialSource = 'procedural-candidate-flight-effect'
-  const plume = new Mesh(geometry, material)
-  plume.name = name
-  plume.position.set(-9.7, y, 0)
-  plume.rotation.z = Math.PI / 2
-  plume.visible = false
-  plume.renderOrder = 4
-  return plume
+  outerMaterial.userData.materialSource = 'procedural-candidate-flight-effect'
+  const outer = new Mesh(new ConeGeometry(0.68, 4.6, 32, 1, true), outerMaterial)
+  outer.name = `${name}-outer`
+  outer.position.y = 2.25
+
+  const coreMaterial = new MeshBasicNodeMaterial({
+    color: 0xe8fbff,
+    transparent: true,
+    opacity: 0.78,
+    depthWrite: false,
+    blending: AdditiveBlending,
+    side: DoubleSide,
+  })
+  coreMaterial.userData.materialSource = 'procedural-candidate-flight-effect'
+  const core = new Mesh(new ConeGeometry(0.29, 2.9, 24, 1, true), coreMaterial)
+  core.name = `${name}-core`
+  core.position.y = 1.42
+
+  const haloMaterial = new MeshBasicNodeMaterial({
+    color: 0x9cf4ff,
+    transparent: true,
+    opacity: 0.62,
+    depthWrite: false,
+    blending: AdditiveBlending,
+  })
+  haloMaterial.userData.materialSource = 'procedural-candidate-flight-effect'
+  const halo = new Mesh(new SphereGeometry(0.52, 20, 12), haloMaterial)
+  halo.name = `${name}-nozzle-halo`
+
+  group.add(outer, core, halo)
+  return group
 }
 
 function forEachMaterial(node: Object3D, visit: (material: Material) => void): void {
@@ -169,13 +212,28 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
   modelRoot.add(assetRoot)
 
   const mainPlumes = Object.freeze([
-    createMainPlume('candidate-main-plume-left', 4.35),
-    createMainPlume('candidate-main-plume-right', -4.35),
+    createMainPlume('candidate-main-plume-left'),
+    createMainPlume('candidate-main-plume-right'),
   ])
-  assetRoot.add(...mainPlumes)
+  assetRoot.updateMatrixWorld(true)
+  const plumeAnchor = new Vector3()
+  for (const [index, label] of ['Left', 'Right'].entries()) {
+    const gimbal = rigNodes.get(`Hero.EngineGimbal.${label}`)!
+    rigNodes.get(`Hero.EngineCore.${label}`)!.getWorldPosition(plumeAnchor)
+    gimbal.worldToLocal(plumeAnchor)
+    mainPlumes[index]!.position.copy(plumeAnchor)
+    gimbal.add(mainPlumes[index]!)
+  }
 
-  const ownedGeometries = mainPlumes.map((plume) => plume.geometry)
-  const ownedMaterials = mainPlumes.map((plume) => plume.material)
+  const ownedGeometries: Array<ConeGeometry | SphereGeometry> = []
+  const ownedMaterials: MeshBasicNodeMaterial[] = []
+  for (const plume of mainPlumes) {
+    plume.traverse((child) => {
+      if (!(child instanceof Mesh)) return
+      ownedGeometries.push(child.geometry as ConeGeometry | SphereGeometry)
+      ownedMaterials.push(child.material as MeshBasicNodeMaterial)
+    })
+  }
   const effects = Object.freeze({ mainPlumes })
   const rcsNodes = Object.freeze({
     pitchDown: rigNodes.get('RCS.Pitch.Down')!,
@@ -246,6 +304,18 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
     leftWing.rotation.z = baselines.get('Wing.Left')!.rotationZ + wingSweepRadians
     rightWing.rotation.z = baselines.get('Wing.Right')!.rotationZ - wingSweepRadians
 
+    for (const label of ['Left', 'Right']) {
+      const name = `Hero.EngineGimbal.${label}`
+      const gimbal = rigNodes.get(name)!
+      const baseline = baselines.get(name)!
+      const targetGimbalPitch = baseline.rotationY
+        + frame.input.pitch * MAX_ENGINE_GIMBAL_PITCH_RADIANS * motionScale
+      const targetGimbalYaw = baseline.rotationZ
+        + frame.input.yaw * MAX_ENGINE_GIMBAL_YAW_RADIANS * motionScale
+      gimbal.rotation.y += (targetGimbalPitch - gimbal.rotation.y) * alpha
+      gimbal.rotation.z += (targetGimbalYaw - gimbal.rotation.z) * alpha
+    }
+
     for (let index = 0; index < 11; index += 1) {
       const name = `Hull.DorsalPlate.${String(index).padStart(2, '0')}`
       const plate = rigNodes.get(name)!
@@ -266,8 +336,11 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
     const engineIntensity = 0.8 + thrust * (2.2 + speedRatio * 2)
     for (const plume of mainPlumes) {
       plume.visible = plumeLength > 0.01
-      plume.scale.set(0.72 + thrust * 0.52, Math.max(0.001, plumeLength), 0.72 + thrust * 0.52)
-      plume.material.opacity = Math.min(0.92, 0.35 + thrust * 0.57)
+      plume.scale.set(
+        0.68 + thrust * 0.42,
+        Math.max(0.001, plumeLength),
+        0.68 + thrust * 0.42,
+      )
     }
     for (const name of ['Engine.Main.Left', 'Engine.Main.Right']) {
       forEachMaterial(rigNodes.get(name)!, (material) => {

@@ -53,12 +53,25 @@ function assetFixture(): Group {
   const asset = new Group()
   asset.name = 'Ship.Root'
   const material = new MeshStandardMaterial({ color: 0xffffff })
-  const add = (name: string, x = 0, y = 0, z = 0): Mesh => {
+  const add = (
+    name: string,
+    x = 0,
+    y = 0,
+    z = 0,
+    parent: Object3D = asset,
+  ): Mesh => {
     const mesh = new Mesh(new BoxGeometry(1, 1, 1), material.clone())
     mesh.name = name
     mesh.position.set(x, y, z)
-    asset.add(mesh)
+    parent.add(mesh)
     return mesh
+  }
+  const addGroup = (name: string, x = 0, y = 0, z = 0): Group => {
+    const group = new Group()
+    group.name = name
+    group.position.set(x, y, z)
+    asset.add(group)
+    return group
   }
 
   add('Hull')
@@ -67,6 +80,16 @@ function assetFixture(): Group {
   add('Wing.Right')
   add('Engine.Main.Left', -8.05, 4.35, 0)
   add('Engine.Main.Right', -8.05, -4.35, 0)
+  const leftGimbal = addGroup('Hero.EngineGimbal.Left', -8.72, 4.35, 0)
+  const rightGimbal = addGroup('Hero.EngineGimbal.Right', -8.72, -4.35, 0)
+  add('Hero.EngineCore.Left', -0.22, 0, 0, leftGimbal)
+  add('Hero.EngineCore.Right', -0.22, 0, 0, rightGimbal)
+  add('Hero.NozzleRing.Left', -0.06, 0, 0, leftGimbal)
+  add('Hero.NozzleRing.Right', -0.06, 0, 0, rightGimbal)
+  add('Hero.Wingtip.Left', -3.25, 8.15, 0.25)
+  add('Hero.Wingtip.Right', -3.25, -8.15, 0.25)
+  add('Hero.CanopyFrame.Center', 2.3, 0, 2.34)
+  add('Hero.Sensor.Array', 7.72, 0, 0)
   add('RCS.Pitch.Down')
   add('RCS.Pitch.Up')
   add('RCS.Roll.Left')
@@ -105,6 +128,16 @@ test('fails closed when the authored ship rig is missing a required moving part'
   assert.throws(
     () => createCandidateShipVisual(asset),
     /Engine\.Main\.Right/,
+  )
+})
+
+test('fails closed when the hero detail rig is replaced by the old static asset', () => {
+  const asset = assetFixture()
+  asset.getObjectByName('Hero.EngineCore.Right')!.removeFromParent()
+
+  assert.throws(
+    () => createCandidateShipVisual(asset),
+    /Hero\.EngineCore\.Right/,
   )
 })
 
@@ -154,6 +187,61 @@ test('separates authoritative flight transform from responsive visual motion', (
       !== visual.rigNodes.get('RCS.Yaw.Right')!.visible,
     true,
   )
+  visual.dispose()
+})
+
+test('anchors layered exhaust to authored hero engine cores', () => {
+  const visual = createCandidateShipVisual(assetFixture())
+  visual.update(frame({
+    input: { ...neutralInput, thrust: 1 },
+    deltaSeconds: 0.25,
+  }))
+
+  const leftCore = visual.rigNodes.get('Hero.EngineCore.Left')!
+  const rightCore = visual.rigNodes.get('Hero.EngineCore.Right')!
+  const [leftPlume, rightPlume] = visual.effects.mainPlumes
+  assert.equal(leftPlume!.parent, visual.rigNodes.get('Hero.EngineGimbal.Left'))
+  assert.equal(rightPlume!.parent, visual.rigNodes.get('Hero.EngineGimbal.Right'))
+  leftCore.updateWorldMatrix(true, false)
+  rightCore.updateWorldMatrix(true, false)
+  leftPlume!.updateWorldMatrix(true, false)
+  rightPlume!.updateWorldMatrix(true, false)
+
+  const leftAnchor = new Vector3()
+  const rightAnchor = new Vector3()
+  const leftEffect = new Vector3()
+  const rightEffect = new Vector3()
+  leftCore.getWorldPosition(leftAnchor)
+  rightCore.getWorldPosition(rightAnchor)
+  leftPlume!.getWorldPosition(leftEffect)
+  rightPlume!.getWorldPosition(rightEffect)
+  assert.equal(Math.abs(leftAnchor.y - leftEffect.y) < 1e-6, true)
+  assert.equal(Math.abs(leftAnchor.z - leftEffect.z) < 1e-6, true)
+  assert.equal(Math.abs(rightAnchor.y - rightEffect.y) < 1e-6, true)
+  assert.equal(Math.abs(rightAnchor.z - rightEffect.z) < 1e-6, true)
+  assert.equal(leftPlume!.children.length >= 2, true)
+  assert.equal(rightPlume!.children.length >= 2, true)
+  visual.dispose()
+})
+
+test('articulates authored engine gimbals and their exhaust with pitch and yaw input', () => {
+  const visual = createCandidateShipVisual(assetFixture())
+  const leftGimbal = visual.rigNodes.get('Hero.EngineGimbal.Left')!
+  const rightGimbal = visual.rigNodes.get('Hero.EngineGimbal.Right')!
+  const leftBaseline = leftGimbal.rotation.clone()
+  const rightBaseline = rightGimbal.rotation.clone()
+
+  visual.update(frame({
+    input: { ...neutralInput, thrust: 1, pitch: 0.8, yaw: -0.6 },
+    deltaSeconds: 0.25,
+  }))
+
+  assert.equal(Math.abs(leftGimbal.rotation.y - leftBaseline.y) > 0.02, true)
+  assert.equal(Math.abs(rightGimbal.rotation.y - rightBaseline.y) > 0.02, true)
+  assert.equal(Math.abs(leftGimbal.rotation.z - leftBaseline.z) > 0.01, true)
+  assert.equal(Math.abs(rightGimbal.rotation.z - rightBaseline.z) > 0.01, true)
+  assert.equal(visual.effects.mainPlumes[0]!.parent, leftGimbal)
+  assert.equal(visual.effects.mainPlumes[1]!.parent, rightGimbal)
   visual.dispose()
 })
 
@@ -250,6 +338,11 @@ test('uses controlled planetary contrast plus a camera-owned ship detail light',
   assert.equal(ambient[0]!.intensity <= 0.6, true)
   assert.equal(hemispheres.length, 1)
   assert.equal(directionals.length >= 2, true)
-  assert.equal(cameraFills.length, 1)
+  assert.equal(cameraFills.length, 2)
+  assert.deepEqual(
+    cameraFills.map((light) => light.name).sort(),
+    ['candidate-ship-camera-fill', 'candidate-ship-camera-warm-rim'],
+  )
+  assert.equal(cameraFills.every((light) => light.intensity >= 100), true)
   world.dispose()
 })

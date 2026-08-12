@@ -33,7 +33,11 @@ export const CANDIDATE_PLANET_VISUAL_TUNING = Object.freeze({
   researchEmissiveGain: 0.34,
   oceanRoughness: 0.44,
   landRoughness: 0.84,
-  cloudOpacityGain: 0.46,
+  cloudOpacityGain: 0.27,
+  cloudDetailContribution: 0.16,
+  terrainDetailFrequency: 8.5,
+  surfaceReliefMeters: 0.38,
+  nearReliefMeters: 0.54,
 })
 
 const SURFACE_SEGMENTS = 128
@@ -107,14 +111,14 @@ function createSurfaceLayer(): SphereLayer {
     0.52,
   ).mul(0.5).add(0.5).clamp(0, 1)
   const terrain = mx_fractal_noise_float(
-    surfaceCoordinates.mul(10.5),
+    surfaceCoordinates.mul(CANDIDATE_PLANET_VISUAL_TUNING.terrainDetailFrequency),
     4,
     2.1,
     0.48,
   ).mul(0.5).add(0.5).clamp(0, 1)
   const continentalShelf = continents
-    .mul(0.84)
-    .add(terrain.mul(0.16))
+    .mul(0.9)
+    .add(terrain.mul(0.1))
     .smoothstep(0.47, 0.59)
   const highlands = terrain.smoothstep(0.55, 0.82).mul(continentalShelf)
   const polarIce = positionLocal.y
@@ -150,7 +154,7 @@ function createSurfaceLayer(): SphereLayer {
   )
   const relief = continentalShelf
     .mul(terrain.mul(0.42).add(highlands.mul(0.58)))
-    .mul(0.72)
+    .mul(CANDIDATE_PLANET_VISUAL_TUNING.surfaceReliefMeters)
   material.positionNode = positionLocal.add(normalLocal.mul(relief))
 
   const surface = new Mesh(
@@ -172,25 +176,25 @@ function createCloudLayer(): SphereLayer {
   }))
   const cloudCoordinates = positionLocal.div(CANDIDATE_PLANET_RADIUS_METERS)
   const cloudMass = mx_fractal_noise_float(
-    cloudCoordinates.mul(3.8),
+    cloudCoordinates.mul(3.25),
     5,
     2.15,
     0.52,
   ).mul(0.5).add(0.5).clamp(0, 1)
   const cloudDetail = mx_fractal_noise_float(
-    cloudCoordinates.mul(16),
+    cloudCoordinates.mul(21),
     3,
     2,
     0.45,
   ).mul(0.5).add(0.5).clamp(0, 1)
   const cloudDensity = cloudMass
-    .mul(0.78)
-    .add(cloudDetail.mul(0.22))
-    .smoothstep(0.54, 0.7)
+    .mul(1 - CANDIDATE_PLANET_VISUAL_TUNING.cloudDetailContribution)
+    .add(cloudDetail.mul(CANDIDATE_PLANET_VISUAL_TUNING.cloudDetailContribution))
+    .smoothstep(0.58, 0.75)
   material.colorNode = mix(color(0x88a9b9), color(0xf2fbfa), cloudDensity)
   material.opacityNode = cloudDensity
     .mul(CANDIDATE_PLANET_VISUAL_TUNING.cloudOpacityGain)
-    .add(-0.1)
+    .add(-0.065)
     .clamp(0, 1)
     .mul(candidateMaterialOpacity)
 
@@ -260,24 +264,24 @@ function createNearLayer(): SphereLayer {
     0.52,
   ).mul(0.5).add(0.5).clamp(0, 1)
   const nearTerrain = mx_fractal_noise_float(
-    nearCoordinates.mul(10.5),
+    nearCoordinates.mul(CANDIDATE_PLANET_VISUAL_TUNING.terrainDetailFrequency),
     4,
     2.1,
     0.48,
   ).mul(0.5).add(0.5).clamp(0, 1)
   const nearMicro = mx_fractal_noise_float(
-    nearCoordinates.mul(42),
+    nearCoordinates.mul(28),
     4,
     2.2,
     0.46,
   ).mul(0.5).add(0.5).clamp(0, 1)
   const continentalShelf = nearMacro
-    .mul(0.84)
-    .add(nearTerrain.mul(0.16))
+    .mul(0.9)
+    .add(nearTerrain.mul(0.1))
     .smoothstep(0.47, 0.59)
   const highlands = nearTerrain
-    .mul(0.72)
-    .add(nearMicro.mul(0.28))
+    .mul(0.82)
+    .add(nearMicro.mul(0.18))
     .smoothstep(0.56, 0.8)
     .mul(continentalShelf)
   const polarIce = positionLocal.y
@@ -324,7 +328,7 @@ function createNearLayer(): SphereLayer {
   const relief = continentalShelf
     .mul(nearTerrain.mul(0.4).add(highlands.mul(0.6)))
     .add(nearMicro.mul(0.05))
-    .mul(0.95)
+    .mul(CANDIDATE_PLANET_VISUAL_TUNING.nearReliefMeters)
   material.positionNode = positionLocal.add(normalLocal.mul(relief))
 
   const near = new Mesh(

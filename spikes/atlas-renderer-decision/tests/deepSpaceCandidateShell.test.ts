@@ -258,19 +258,22 @@ test('the shell exposes explicit flight controls and runtime-authored observabil
   }
 })
 
-test('candidate HUD contains long telemetry without creating page-level horizontal overflow', () => {
+test('candidate HUD preserves observability without covering the hero composition', () => {
   const css = read('../src/space/space.css')
 
   assert.match(
     css,
-    /\.candidate-shell__telemetry\s*{[^}]*min-width:\s*0;/s,
+    /\.candidate-shell\s*{[^}]*display:\s*block;/s,
   )
   assert.match(
     css,
-    /\.candidate-shell__observability\s*{[^}]*overflow-wrap:\s*anywhere;/s,
+    /\.candidate-shell__header\s*{[^}]*position:\s*absolute;/s,
   )
   assert.match(
     css,
-    /\.candidate-shell__observability\s*{[^}]*overflow-x:\s*hidden;/s,
+    /\.candidate-shell__controls\s*{[^}]*border-radius:\s*999px;/s,
   )
+  assert.match(css, /\.candidate-shell__telemetry\s*{[^}]*clip-path:\s*inset\(50%\);/s)
+  assert.match(css, /\.candidate-shell__canvas-mount\s*{[^}]*height:\s*100%;/s)
+  assert.doesNotMatch(css, /\bInter\b/)
 })

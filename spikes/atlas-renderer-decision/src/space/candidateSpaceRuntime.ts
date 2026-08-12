@@ -11,11 +11,14 @@ import {
   PointLight,
   Points,
   PointsNodeMaterial,
+  RenderPipeline,
   Scene,
   Vector3,
+  WebGPURenderer,
 } from 'three/webgpu'
-import { color } from 'three/tsl'
+import { color, pass } from 'three/tsl'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { bloom } from 'three/examples/jsm/tsl/display/BloomNode.js'
 
 import { InputSystem } from '../../../../src/components/knowledge-space/runtime/input/InputSystem.ts'
 import {
@@ -60,6 +63,7 @@ import {
   type CandidateFlightViewSnapshot,
 } from './candidateFlightView.ts'
 import {
+  CANDIDATE_COLOR_PIPELINE,
   createStrictCandidateWebGpuRenderer,
   type CandidateGpuNavigator,
   type CandidateRenderer,
@@ -72,25 +76,27 @@ export const CANDIDATE_AI_RESEARCH_POSITION: Vec3 = Object.freeze({
   z: -75000,
 })
 
+export const CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS = 8
+
 const CANDIDATE_STATION_POSITION: Vec3 = Object.freeze({
   x: 140,
   y: 35,
   z: -280,
 })
-const SHIP_ASSET_URL = '/models/atlas-spike-scout.glb'
+const SHIP_ASSET_URL = '/models/atlas-candidate-hero-scout.glb'
 const STATION_ASSET_URL = '/mesh-pages/navigation-relic/coarse.glb'
 const FIXED_STEP_MS = CANDIDATE_FLIGHT_FIXED_STEP_SECONDS * 1000
 const PUBLICATION_INTERVAL_MS = 100
 const MATERIAL_SOURCE = 'procedural-candidate' as const
 
 export const CANDIDATE_CHASE_CAMERA_TUNING: ChaseCameraTuning = Object.freeze({
-  baseDistanceMeters: 15,
-  speedDistanceGainMeters: 8,
-  heightMeters: 5,
-  baseLookAheadMeters: 14,
-  speedLookAheadGainMeters: 18,
+  baseDistanceMeters: 12,
+  speedDistanceGainMeters: 4,
+  heightMeters: 4,
+  baseLookAheadMeters: 4,
+  speedLookAheadGainMeters: 7,
   minFovDegrees: 44,
-  maxFovDegrees: 64,
+  maxFovDegrees: 56,
   speedForMaximumEffectMetersPerSecond: 5000,
 })
 
@@ -360,11 +366,16 @@ export function createCandidateSpaceWorld(): CandidateSpaceWorld {
   const camera = new PerspectiveCamera(50, 16 / 9, 0.1, 100000)
   const flightView = createCandidateFlightView(camera)
   scene.add(camera)
-  const cameraFill = new PointLight(0xb8dcff, 85, 90, 1.8)
+  const cameraFill = new PointLight(0xc6e6ff, 210, 90, 1.55)
   cameraFill.name = 'candidate-ship-camera-fill'
-  cameraFill.position.set(-4, 6, 12)
-  camera.add(cameraFill)
+  cameraFill.position.set(-5.5, 7.5, 10)
+  const cameraWarmRim = new PointLight(0xff7b3d, 125, 85, 1.65)
+  cameraWarmRim.name = 'candidate-ship-camera-warm-rim'
+  cameraWarmRim.position.set(7, -3.5, 8)
+  camera.add(cameraFill, cameraWarmRim)
   let shipVisual: ReturnType<typeof createCandidateShipVisual> | undefined
+  let renderPipeline: RenderPipeline | undefined
+  let pipelineRenderer: CandidateRenderer | undefined
 
   const planet = createCandidatePlanetVisual()
   planet.group.position.set(
@@ -374,11 +385,11 @@ export function createCandidateSpaceWorld(): CandidateSpaceWorld {
   )
   scene.add(planet.group)
 
-  const ambient = new AmbientLight(0x5d7292, 0.38)
-  const hemisphere = new HemisphereLight(0xa9d9ff, 0x06101e, 1.05)
-  const keyLight = new DirectionalLight(0xe1efff, 5.2)
+  const ambient = new AmbientLight(0x5d7292, 0.46)
+  const hemisphere = new HemisphereLight(0xa9d9ff, 0x06101e, 1.28)
+  const keyLight = new DirectionalLight(0xe1efff, 6.1)
   keyLight.position.set(-140, 85, 135)
-  const rimLight = new DirectionalLight(0x3c8dff, 1.65)
+  const rimLight = new DirectionalLight(0x3c8dff, 2.4)
   rimLight.position.set(90, -30, -160)
   scene.add(ambient, hemisphere, keyLight, rimLight)
 
@@ -465,8 +476,24 @@ export function createCandidateSpaceWorld(): CandidateSpaceWorld {
         shipBasis: state.basis,
         tuning: CANDIDATE_CHASE_CAMERA_TUNING,
       })
+      const shoulderedTarget = Object.freeze({
+        ...target,
+        positionMeters: Object.freeze({
+          x: target.positionMeters.x
+            + state.basis.right.x * CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS,
+          y: target.positionMeters.y
+            + state.basis.right.y * CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS,
+          z: target.positionMeters.z
+            + state.basis.right.z * CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS,
+        }),
+        lookAtMeters: Object.freeze({
+          x: target.lookAtMeters.x - state.basis.right.x * 1.8,
+          y: target.lookAtMeters.y - state.basis.right.y * 1.8,
+          z: target.lookAtMeters.z - state.basis.right.z * 1.8,
+        }),
+      })
       const viewSnapshot = flightView.update({
-        target,
+        target: shoulderedTarget,
         input: appliedInput,
         speedMetersPerSecond: state.speed,
         deltaSeconds,
@@ -491,19 +518,33 @@ export function createCandidateSpaceWorld(): CandidateSpaceWorld {
       planet.updateRotation(deltaSeconds)
     },
     render(renderer: CandidateRenderer) {
-      const render = (renderer as CandidateRenderer & {
-        render(scene: Scene, camera: PerspectiveCamera): void
-      }).render
-      if (typeof render !== 'function') {
-        throw new TypeError('Candidate WebGPU renderer does not expose render().')
+      if (renderPipeline === undefined) {
+        const webGpuRenderer = renderer as unknown as WebGPURenderer
+        const scenePass = pass(scene, camera)
+        const sceneColor = scenePass.getTextureNode('output')
+        const bloomPass = bloom(
+          sceneColor,
+          CANDIDATE_COLOR_PIPELINE.bloomStrength,
+          CANDIDATE_COLOR_PIPELINE.bloomRadius,
+          CANDIDATE_COLOR_PIPELINE.bloomThreshold,
+        )
+        renderPipeline = new RenderPipeline(webGpuRenderer)
+        renderPipeline.outputNode = sceneColor.add(bloomPass)
+        pipelineRenderer = renderer
       }
-      render.call(renderer, scene, camera)
+      if (pipelineRenderer !== renderer) {
+        throw new Error('Candidate Space render pipeline cannot change renderer ownership.')
+      }
+      renderPipeline.render()
     },
     dispose() {
       if (disposed) return
       disposed = true
       shipVisual?.dispose()
       shipVisual = undefined
+      renderPipeline?.dispose()
+      renderPipeline = undefined
+      pipelineRenderer = undefined
       flightView.dispose()
       planet.dispose()
       starGeometry.dispose()
