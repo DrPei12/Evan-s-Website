@@ -99,11 +99,12 @@ def reparent_preserving_world(obj: bpy.types.Object, parent: bpy.types.Object) -
     obj.matrix_world = matrix_world
 
 
-def apply_bevel(obj: bpy.types.Object, width: float, segments: int = 3) -> None:
+def apply_bevel(obj: bpy.types.Object, width: float, segments: int = 4) -> None:
     modifier = obj.modifiers.new("Hero.EdgeSoftening", "BEVEL")
     modifier.width = width
     modifier.segments = segments
     modifier.limit_method = "ANGLE"
+    modifier.harden_normals = True
     bpy.context.view_layer.objects.active = obj
     obj.select_set(True)
     bpy.ops.object.modifier_apply(modifier=modifier.name)
@@ -117,6 +118,21 @@ def smooth(obj: bpy.types.Object) -> None:
         polygon.use_smooth = True
 
 
+def soften_source_geometry() -> int:
+    softened = 0
+    for obj in list(bpy.context.scene.objects):
+        if obj.type != "MESH" or obj.name == "Collision.Hull":
+            continue
+        dimensions = [dimension for dimension in obj.dimensions if dimension > 1e-4]
+        if not dimensions:
+            continue
+        width = min(0.14, max(0.025, min(dimensions) * 0.12))
+        apply_bevel(obj, width, 5)
+        smooth(obj)
+        softened += 1
+    return softened
+
+
 def box(
     name: str,
     location: tuple[float, float, float],
@@ -125,7 +141,7 @@ def box(
     parent: bpy.types.Object,
     *,
     rotation: tuple[float, float, float] = (0.0, 0.0, 0.0),
-    bevel: float = 0.06,
+    bevel: float = 0.09,
 ) -> bpy.types.Object:
     bpy.ops.mesh.primitive_cube_add(location=location, rotation=rotation)
     obj = bpy.context.object
@@ -133,7 +149,7 @@ def box(
     obj.dimensions = dimensions
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     if bevel > 0:
-        apply_bevel(obj, bevel)
+        apply_bevel(obj, bevel, 5)
     assign_material(obj, material)
     return set_parent(obj, parent)
 
@@ -247,7 +263,7 @@ def wing_wedge(
     mesh.update()
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(obj)
-    apply_bevel(obj, min(0.09, thickness * 0.38), 3)
+    apply_bevel(obj, min(0.14, thickness * 0.56), 5)
     assign_material(obj, material)
     return set_parent(obj, parent)
 
@@ -657,55 +673,57 @@ def main() -> None:
 
     materials = {
         "ceramic": principled(
-            "Hero.Ceramic", (0.24, 0.34, 0.47, 1), metallic=0.44, roughness=0.28, coat=0.46
+            "Hero.Ceramic", (0.78, 0.84, 0.86, 1), metallic=0.16, roughness=0.34, coat=0.52
         ),
         "graphite": principled(
-            "Hero.Graphite", (0.009, 0.015, 0.024, 1), metallic=0.86, roughness=0.24, coat=0.25
+            "Hero.Graphite", (0.56, 0.64, 0.68, 1), metallic=0.34, roughness=0.38, coat=0.3
         ),
         "carbon": principled(
-            "Hero.Carbon", (0.055, 0.075, 0.105, 1), metallic=0.42, roughness=0.48
+            "Hero.Carbon", (0.62, 0.69, 0.71, 1), metallic=0.18, roughness=0.5
         ),
         "orange": principled(
             "Hero.Accent.Orange",
-            (0.95, 0.12, 0.018, 1),
-            metallic=0.18,
-            roughness=0.31,
-            emission=(1.0, 0.035, 0.005, 1),
-            emission_strength=0.18,
+            (0.96, 0.43, 0.3, 1),
+            metallic=0.08,
+            roughness=0.38,
+            emission=(1.0, 0.2, 0.1, 1),
+            emission_strength=0.1,
         ),
         "glass": principled(
             "Hero.Glass",
-            (0.004, 0.024, 0.045, 1),
-            metallic=0.12,
-            roughness=0.11,
-            transmission=0.42,
+            (0.54, 0.73, 0.8, 1),
+            metallic=0.04,
+            roughness=0.16,
+            transmission=0.5,
             coat=0.85,
         ),
         "nozzle": principled(
             "Hero.Nozzle",
-            (0.018, 0.03, 0.045, 1),
-            metallic=0.96,
-            roughness=0.17,
+            (0.42, 0.48, 0.5, 1),
+            metallic=0.76,
+            roughness=0.25,
             emission=(0.01, 0.12, 0.18, 1),
             emission_strength=0.12,
         ),
         "cyan": principled(
             "Hero.Emissive.Cyan",
-            (0.015, 0.24, 0.5, 1),
-            metallic=0.2,
-            roughness=0.2,
-            emission=(0.02, 0.68, 1.0, 1),
-            emission_strength=5.5,
+            (0.34, 0.72, 0.82, 1),
+            metallic=0.08,
+            roughness=0.25,
+            emission=(0.18, 0.78, 1.0, 1),
+            emission_strength=4.4,
         ),
         "warm": principled(
             "Hero.Emissive.Warm",
-            (0.72, 0.055, 0.008, 1),
-            metallic=0.12,
-            roughness=0.24,
-            emission=(1.0, 0.12, 0.01, 1),
-            emission_strength=4.2,
+            (0.94, 0.38, 0.24, 1),
+            metallic=0.06,
+            roughness=0.3,
+            emission=(1.0, 0.28, 0.16, 1),
+            emission_strength=3.8,
         ),
     }
+
+    softened_meshes = soften_source_geometry()
 
     remap = {
         "Hull": "carbon",
@@ -728,7 +746,7 @@ def main() -> None:
 
     add_hero_geometry(root, materials)
     root["atlas_candidate_asset"] = "hero-scout/v1"
-    root["art_direction"] = "stylized-machined-spacecraft"
+    root["art_direction"] = "soft-minimal-pastel-spacecraft"
     root["animation_strategy"] = "code-driven-visual-vehicle"
     root["source_asset"] = "atlas-scout.blend"
 
@@ -752,6 +770,11 @@ def main() -> None:
     manifest = {
         "version": "atlas-candidate-hero-scout/v1",
         "deterministicClaim": False,
+        "artDirection": "soft-minimal-pastel-spacecraft",
+        "palette": {
+            "family": "ivory-mist-coral",
+            "bodyLightnessFloor": 0.55,
+        },
         "provenance": {
             "source": "Atlas-owned scout authoring source",
             "license": "original-project-asset",
@@ -775,6 +798,7 @@ def main() -> None:
             "meshes": len(mesh_objects),
             "materials": len({slot.name for obj in mesh_objects for slot in obj.data.materials}),
             "vertices": vertex_count,
+            "softenedMeshes": softened_meshes,
         },
     }
     manifest_output.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

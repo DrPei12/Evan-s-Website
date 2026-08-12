@@ -1,6 +1,11 @@
 {
   "version": "atlas-candidate-hero-scout/v1",
   "deterministicClaim": false,
+  "artDirection": "soft-minimal-pastel-spacecraft",
+  "palette": {
+    "family": "ivory-mist-coral",
+    "bodyLightnessFloor": 0.55
+  },
   "provenance": {
     "source": "Atlas-owned scout authoring source",
     "license": "original-project-asset",
@@ -8,21 +13,22 @@
   },
   "source": {
     "path": "assets/source/atlas-candidate-hero-scout.blend",
-    "sha256": "99fb955f45b5b7eeac10ebd8592b2163a2ab5c4a6971e2060adb3a2398fa813e",
-    "bytes": 5435058
+    "sha256": "8022b31cba93b202e9a880b9f21e579f29eb0130911ef484d94a9cbb0de92032",
+    "bytes": 8094602
   },
   "artifact": {
     "path": "public/models/atlas-candidate-hero-scout.glb",
-    "sha256": "c1e4288ec9eb7d2f9b2b518f80beba56cc971054fb4b093841296bfac7ed38b1",
-    "bytes": 2813372
+    "sha256": "d39976067be5d1f5e0026faf9976ab5c36d65f3f6b4022295e52b59b1770e610",
+    "bytes": 4055840
   },
   "authoringScript": {
     "path": "scripts/author-atlas-candidate-hero-scout.py",
-    "sha256": "08ecbcdf24303e4c1fb4d80b588e331ebb6272efe1b0c2cd2460ff3576f40af1"
+    "sha256": "4f512b0d41982c4a7fa2b9617897656be02dad9c8b8d7f92ed3ff0f6de49632b"
   },
   "metrics": {
     "meshes": 170,
     "materials": 8,
-    "vertices": 42306
+    "vertices": 61772,
+    "softenedMeshes": 36
   }
 }

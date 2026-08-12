@@ -43,22 +43,31 @@ test('hero scout is a traceable authored asset with a complete visual rig', asyn
     source: { path: string; sha256: string; bytes: number }
     artifact: { path: string; sha256: string; bytes: number }
     authoringScript: { path: string; sha256: string }
-    metrics: { meshes: number; materials: number; vertices: number }
+    artDirection: string
+    palette: { family: string; bodyLightnessFloor: number }
+    metrics: { meshes: number; materials: number; vertices: number; softenedMeshes: number }
   }
   assert.equal(manifest.version, 'atlas-candidate-hero-scout/v1')
   assert.equal(manifest.deterministicClaim, false)
+  assert.equal(manifest.artDirection, 'soft-minimal-pastel-spacecraft')
+  assert.equal(manifest.palette.family, 'ivory-mist-coral')
+  assert.equal(manifest.palette.bodyLightnessFloor >= 0.55, true)
   assert.equal(manifest.artifact.path, 'public/models/atlas-candidate-hero-scout.glb')
   assert.equal(manifest.artifact.bytes, glbBytes.length)
   assert.equal(manifest.artifact.sha256, sha256(glbBytes))
   assert.equal(manifest.metrics.meshes >= 80, true)
   assert.equal(manifest.metrics.materials >= 8, true)
   assert.equal(manifest.metrics.vertices >= 20_000, true)
+  assert.equal(manifest.metrics.softenedMeshes >= 20, true)
 
   const document = parseGlbJson(glbBytes) as {
     asset?: { generator?: string }
     nodes?: Array<{ name?: string }>
     meshes?: unknown[]
-    materials?: Array<{ name?: string }>
+    materials?: Array<{
+      name?: string
+      pbrMetallicRoughness?: { baseColorFactor?: number[] }
+    }>
   }
   const nodeNames = new Set((document.nodes ?? []).map((node) => node.name))
   const materialNames = new Set((document.materials ?? []).map((material) => material.name))
@@ -103,4 +112,14 @@ test('hero scout is a traceable authored asset with a complete visual rig', asyn
     assert.equal(materialNames.has(materialName), true, `missing ${materialName}`)
   }
   assert.equal((document.meshes ?? []).length >= 80, true)
+  for (const materialName of ['Hero.Ceramic', 'Hero.Graphite', 'Hero.Carbon']) {
+    const material = (document.materials ?? []).find((candidate) => candidate.name === materialName)
+    const rgb = material?.pbrMetallicRoughness?.baseColorFactor?.slice(0, 3) ?? []
+    assert.equal(rgb.length, 3, `${materialName} must expose a PBR base color`)
+    assert.equal(
+      rgb.reduce((sum, channel) => sum + channel, 0) / 3 >= 0.55,
+      true,
+      `${materialName} must stay in the light minimal palette`,
+    )
+  }
 })

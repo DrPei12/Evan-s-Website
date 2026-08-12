@@ -24,3 +24,27 @@ Boundary
 
 - This is an original Atlas candidate/spike art direction and interaction proof, not a copy of Bruno Simon's vehicle or a production-renderer decision.
 - Surface work, Candidate S completion, PC R1, and renderer decision remain outside this visual pass.
+
+2026-08-12 Keyboard/mouse, stability, target-finding, and soft-art correction
+
+- User reported six concrete defects: visible ship/camera twitch, unclear controller-like input, a lost planet target, ambiguous WASD semantics, inverted Shift behavior, and an overly dark/sharp vehicle.
+- Root causes reproduced in code: pointer input was sampled independently by each fixed step, ship visuals were updated inside every fixed step, display frames had no presentation projection between 60 Hz steps, Shift was mapped to brake, and the exhaust used a high-frequency 37 Hz pulse.
+- Input mapping now states the intended PC contract: mouse aims; W/S move forward/back; A/D strafe; Space ascends; Ctrl descends; Shift boosts; X brakes; Q/E roll.
+- A display frame now samples input once, runs any required fixed simulation steps, and updates one projected ship/camera presentation once. The high-frequency exhaust pulse was removed.
+- Shift boost now multiplies forward force and opens a separate large central reactor plume; normal W thrust keeps the two smaller gimballed plumes.
+- Added a persistent AI Research target label and a camera-space ring that clamps to the screen edge when the planet is off-screen.
+- Re-authored the Atlas-owned hero scout as a pastel ivory/mist/coral vehicle, applying five-segment edge softening to 36 source meshes. Current asset: 170 meshes, 61,772 vertices.
+
+Verification and visual acceptance
+
+- The required shared Playwright client was rerun. Its headless Chromium build has no WebGPU adapter, so the candidate correctly stopped at the explicit compatibility state without creating a fallback canvas.
+- Headed real Chrome WebGPU exercised mouse aim, W thrust, Shift boost, Ctrl descent, manual takeover, target discovery, idle stability, and the near-planet composition. All browser assertions passed with one canvas and zero browser errors.
+- Inspected captures show the central boost plume leaving the authored rear reactor, the planet guide clamped on-screen when the target is outside the view, and the final pale vehicle against the atmosphere approach.
+- Root tests: 458/458 passed. Root lint passed with zero warnings. Root production build generated 265/265 pages.
+- Deep Space spike tests: 137/137 passed. The spike build generated both R0 and `/deep-space/` entries.
+- `git diff --check` passed. Candidate source remains isolated from Spark, Surface, and WebGL fallback imports.
+
+Boundary
+
+- This correction addresses the six reported Deep Space defects and is ready for direct user review. Art quality remains a visual judgment; it is not represented as proof of Bruno Simon equivalence.
+- Surface work, Candidate S completion, PC R1, and the renderer decision remain separate and incomplete.
