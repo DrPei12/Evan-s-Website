@@ -92,6 +92,10 @@ function assetFixture(): Group {
   add('Hero.CanopyFrame.Center', 2.3, 0, 2.34)
   add('Hero.Sensor.Array', 7.72, 0, 0)
   add('Hero.ReactorCore', -8.55, 0, 0)
+  for (let index = 0; index < 6; index += 1) {
+    add(`Hero.SensorIris.${String(index).padStart(2, '0')}`, 7.72, 0, 0)
+    add(`Hero.ReactorCell.${String(index).padStart(2, '0')}`, -8.55, 0, 0)
+  }
   add('RCS.Pitch.Down')
   add('RCS.Pitch.Up')
   add('RCS.Roll.Left')
@@ -181,7 +185,7 @@ test('separates authoritative flight transform from responsive visual motion', (
   assert.equal(Math.abs(first.visualBankRadians) > 0.04, true)
   assert.equal(first.engineIntensity > 1, true)
   assert.equal(first.engineIntensity <= 5, true)
-  assert.equal(first.plumeLength > 1, true)
+  assert.equal(first.plumeLength > 0.7, true)
   assert.equal(first.wingSweepRadians > 0, true)
   assert.equal(visual.effects.mainPlumes.every((plume) => plume.visible), true)
   assert.equal(
@@ -308,6 +312,30 @@ test('Shift boost opens the large central reactor plume behind the ship', () => 
   visual.dispose()
 })
 
+test('thrust and steering drive the reactor sequence and sensor iris', () => {
+  const visual = createCandidateShipVisual(assetFixture())
+
+  const idle = visual.update(frame({ state: state(0) }))
+  const active = visual.update(frame({
+    state: state(80_000),
+    input: { ...neutralInput, thrust: 1, yaw: -0.8, boost: 1 },
+    elapsedSeconds: 2.75,
+    deltaSeconds: 0.4,
+  }))
+
+  assert.equal(idle.reactorEnergySequence, 0)
+  assert.ok(active.reactorEnergySequence > 0.5)
+  assert.ok(active.sensorIrisDeployment > 0.5)
+  const cellScales = Array.from(
+    { length: 6 },
+    (_, index) => visual.rigNodes.get(
+      `Hero.ReactorCell.${String(index).padStart(2, '0')}`,
+    )!.scale.y,
+  )
+  assert.ok(new Set(cellScales.map((scale) => scale.toFixed(4))).size > 1)
+  visual.dispose()
+})
+
 test('visual response is deterministic and disposal releases only owned effects', () => {
   const assetA = assetFixture()
   const assetB = assetFixture()
@@ -367,7 +395,7 @@ test('uses controlled planetary contrast plus a camera-owned ship detail light',
   )
 
   assert.equal(ambient.length, 1)
-  assert.equal(ambient[0]!.intensity <= 0.6, true)
+  assert.equal(ambient[0]!.intensity <= 0.65, true)
   assert.equal(hemispheres.length, 1)
   assert.equal(directionals.length >= 2, true)
   assert.equal(cameraFills.length, 2)
@@ -375,6 +403,9 @@ test('uses controlled planetary contrast plus a camera-owned ship detail light',
     cameraFills.map((light) => light.name).sort(),
     ['candidate-ship-camera-fill', 'candidate-ship-camera-warm-rim'],
   )
-  assert.equal(cameraFills.every((light) => light.intensity >= 100), true)
+  assert.equal(
+    cameraFills.every((light) => light.intensity >= 20 && light.intensity <= 80),
+    true,
+  )
   world.dispose()
 })

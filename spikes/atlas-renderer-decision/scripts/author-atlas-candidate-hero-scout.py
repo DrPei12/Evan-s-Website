@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Author the renderer-spike hero scout from the traceable Atlas scout source.
+"""Author the original Atlas candidate hero scout from the traceable source.
 
-This is a production-intent candidate asset, but it is not part of the approved
-Space asset evidence set. Blender files are not claimed whole-file deterministic.
+The v2 vehicle deliberately uses a small set of continuous primary forms rather
+than primitive kitbash. It follows the physics/visual separation principle seen
+in high-quality interactive vehicle work without copying any third-party model,
+topology, texture, animation, or source code.
 """
 
 from __future__ import annotations
@@ -36,26 +38,25 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def principled(
+def material(
     name: str,
     base: tuple[float, float, float, float],
     *,
     metallic: float,
     roughness: float,
+    coat: float = 0.0,
+    transmission: float = 0.0,
     emission: tuple[float, float, float, float] | None = None,
     emission_strength: float = 0.0,
-    transmission: float = 0.0,
-    coat: float = 0.0,
 ) -> bpy.types.Material:
-    material = bpy.data.materials.get(name) or bpy.data.materials.new(name)
-    material.use_nodes = True
-    material.diffuse_color = base
-    material.metallic = metallic
-    material.roughness = roughness
-    nodes = material.node_tree.nodes
-    shader = nodes.get("Principled BSDF")
+    result = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    result.use_nodes = True
+    result.diffuse_color = base
+    result.metallic = metallic
+    result.roughness = roughness
+    shader = result.node_tree.nodes.get("Principled BSDF")
     if shader is None:
-        raise RuntimeError(f"{name} has no Principled BSDF")
+        raise RuntimeError(f"{name} is missing Principled BSDF")
     shader.inputs["Base Color"].default_value = base
     shader.inputs["Metallic"].default_value = metallic
     shader.inputs["Roughness"].default_value = roughness
@@ -64,94 +65,138 @@ def principled(
     if emission is not None:
         shader.inputs["Emission Color"].default_value = emission
         shader.inputs["Emission Strength"].default_value = emission_strength
-    material["atlas_candidate_material"] = "hero-scout/v1"
-    return material
+    result["atlas_candidate_material"] = "hero-scout/v2"
+    return result
 
 
-def assign_material(obj: bpy.types.Object, material: bpy.types.Material) -> None:
-    if obj.type != "MESH":
-        raise TypeError(f"cannot assign material to {obj.name} ({obj.type})")
+def assign(obj: bpy.types.Object, source: bpy.types.Material) -> None:
     obj.data.materials.clear()
-    obj.data.materials.append(material)
+    obj.data.materials.append(source)
 
 
-def set_parent(obj: bpy.types.Object, parent: bpy.types.Object) -> bpy.types.Object:
-    obj.parent = parent
+def parent(obj: bpy.types.Object, target: bpy.types.Object) -> bpy.types.Object:
+    obj.parent = target
     return obj
 
 
 def empty(
     name: str,
     location: tuple[float, float, float],
-    parent: bpy.types.Object,
+    target: bpy.types.Object,
 ) -> bpy.types.Object:
     obj = bpy.data.objects.new(name, None)
     obj.empty_display_type = "ARROWS"
-    obj.empty_display_size = 0.45
+    obj.empty_display_size = 0.36
     obj.location = location
     bpy.context.collection.objects.link(obj)
-    return set_parent(obj, parent)
+    return parent(obj, target)
 
 
-def reparent_preserving_world(obj: bpy.types.Object, parent: bpy.types.Object) -> None:
-    matrix_world = obj.matrix_world.copy()
-    obj.parent = parent
-    obj.matrix_world = matrix_world
+def mesh_object(
+    name: str,
+    vertices: list[tuple[float, float, float]],
+    faces: list[tuple[int, ...]],
+    source: bpy.types.Material,
+    target: bpy.types.Object,
+    *,
+    smooth: bool = True,
+) -> bpy.types.Object:
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(vertices, [], faces)
+    mesh.update(calc_edges=True)
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    assign(obj, source)
+    parent(obj, target)
+    if smooth:
+        for polygon in mesh.polygons:
+            polygon.use_smooth = True
+    return obj
 
 
-def apply_bevel(obj: bpy.types.Object, width: float, segments: int = 4) -> None:
-    modifier = obj.modifiers.new("Hero.EdgeSoftening", "BEVEL")
+def bevel(obj: bpy.types.Object, width: float, segments: int = 4) -> None:
+    modifier = obj.modifiers.new("Atlas.FunctionalEdge", "BEVEL")
     modifier.width = width
     modifier.segments = segments
     modifier.limit_method = "ANGLE"
-    modifier.harden_normals = True
     bpy.context.view_layer.objects.active = obj
     obj.select_set(True)
     bpy.ops.object.modifier_apply(modifier=modifier.name)
     obj.select_set(False)
 
 
-def smooth(obj: bpy.types.Object) -> None:
-    if obj.type != "MESH":
-        return
-    for polygon in obj.data.polygons:
-        polygon.use_smooth = True
-
-
-def soften_source_geometry() -> int:
-    softened = 0
-    for obj in list(bpy.context.scene.objects):
-        if obj.type != "MESH" or obj.name == "Collision.Hull":
-            continue
-        dimensions = [dimension for dimension in obj.dimensions if dimension > 1e-4]
-        if not dimensions:
-            continue
-        width = min(0.14, max(0.025, min(dimensions) * 0.12))
-        apply_bevel(obj, width, 5)
-        smooth(obj)
-        softened += 1
-    return softened
-
-
 def box(
     name: str,
     location: tuple[float, float, float],
     dimensions: tuple[float, float, float],
-    material: bpy.types.Material,
-    parent: bpy.types.Object,
+    source: bpy.types.Material,
+    target: bpy.types.Object,
     *,
     rotation: tuple[float, float, float] = (0.0, 0.0, 0.0),
-    bevel: float = 0.09,
+    edge: float = 0.06,
 ) -> bpy.types.Object:
     bpy.ops.mesh.primitive_cube_add(location=location, rotation=rotation)
     obj = bpy.context.object
     obj.name = name
+    obj.data.name = name
     obj.dimensions = dimensions
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    if bevel > 0:
-        apply_bevel(obj, bevel, 5)
-    assign_material(obj, material)
-    return set_parent(obj, parent)
+    if edge > 0:
+        bevel(obj, edge, 5)
+    assign(obj, source)
+    return parent(obj, target)
+
+
+def prism_xz(
+    name: str,
+    center_y: float,
+    points: list[tuple[float, float]],
+    thickness: float,
+    source: bpy.types.Material,
+    target: bpy.types.Object,
+) -> bpy.types.Object:
+    vertices = [
+        (x, center_y + side * thickness * 0.5, z)
+        for side in (-1, 1)
+        for x, z in points
+    ]
+    count = len(points)
+    faces: list[tuple[int, ...]] = [
+        tuple(reversed(range(count))),
+        tuple(count + index for index in range(count)),
+    ]
+    for index in range(count):
+        following = (index + 1) % count
+        faces.append((index, following, following + count, index + count))
+    obj = mesh_object(name, vertices, faces, source, target, smooth=False)
+    bevel(obj, min(0.075, thickness * 0.32), 4)
+    return obj
+
+
+def prism_xy(
+    name: str,
+    points: list[tuple[float, float]],
+    center_z: float,
+    thickness: float,
+    source: bpy.types.Material,
+    target: bpy.types.Object,
+) -> bpy.types.Object:
+    vertices = [
+        (x, y, center_z + side * thickness * 0.5)
+        for side in (-1, 1)
+        for x, y in points
+    ]
+    count = len(points)
+    faces: list[tuple[int, ...]] = [
+        tuple(reversed(range(count))),
+        tuple(count + index for index in range(count)),
+    ]
+    for index in range(count):
+        following = (index + 1) % count
+        faces.append((index, following, following + count, index + count))
+    obj = mesh_object(name, vertices, faces, source, target, smooth=False)
+    bevel(obj, min(0.055, thickness * 0.4), 3)
+    return obj
 
 
 def cylinder(
@@ -159,13 +204,11 @@ def cylinder(
     location: tuple[float, float, float],
     radius: float,
     depth: float,
-    material: bpy.types.Material,
-    parent: bpy.types.Object,
+    source: bpy.types.Material,
+    target: bpy.types.Object,
     *,
     vertices: int = 48,
-    rotation: tuple[float, float, float] = (0.0, math.pi / 2, 0.0),
     scale: tuple[float, float, float] = (1.0, 1.0, 1.0),
-    bevel: float = 0.04,
 ) -> bpy.types.Object:
     bpy.ops.mesh.primitive_cylinder_add(
         vertices=vertices,
@@ -173,38 +216,18 @@ def cylinder(
         depth=depth,
         end_fill_type="NGON",
         location=location,
-        rotation=rotation,
+        rotation=(0.0, math.pi / 2, 0.0),
     )
     obj = bpy.context.object
     obj.name = name
+    obj.data.name = name
     obj.scale = scale
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    if bevel > 0:
-        apply_bevel(obj, bevel, 2)
-    assign_material(obj, material)
-    smooth(obj)
-    return set_parent(obj, parent)
-
-
-def sphere(
-    name: str,
-    location: tuple[float, float, float],
-    scale: tuple[float, float, float],
-    material: bpy.types.Material,
-    parent: bpy.types.Object,
-) -> bpy.types.Object:
-    bpy.ops.mesh.primitive_uv_sphere_add(
-        segments=64,
-        ring_count=32,
-        location=location,
-    )
-    obj = bpy.context.object
-    obj.name = name
-    obj.scale = scale
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    assign_material(obj, material)
-    smooth(obj)
-    return set_parent(obj, parent)
+    bevel(obj, min(0.08, max(0.018, depth * 0.1)), 3)
+    assign(obj, source)
+    for polygon in obj.data.polygons:
+        polygon.use_smooth = True
+    return parent(obj, target)
 
 
 def torus(
@@ -212,444 +235,404 @@ def torus(
     location: tuple[float, float, float],
     major_radius: float,
     minor_radius: float,
-    material: bpy.types.Material,
-    parent: bpy.types.Object,
-    *,
-    rotation: tuple[float, float, float] = (0.0, math.pi / 2, 0.0),
+    source: bpy.types.Material,
+    target: bpy.types.Object,
 ) -> bpy.types.Object:
     bpy.ops.mesh.primitive_torus_add(
         major_radius=major_radius,
         minor_radius=minor_radius,
-        major_segments=64,
+        major_segments=56,
         minor_segments=12,
         location=location,
-        rotation=rotation,
+        rotation=(0.0, math.pi / 2, 0.0),
     )
     obj = bpy.context.object
     obj.name = name
-    assign_material(obj, material)
-    smooth(obj)
-    return set_parent(obj, parent)
+    obj.data.name = name
+    assign(obj, source)
+    for polygon in obj.data.polygons:
+        polygon.use_smooth = True
+    return parent(obj, target)
 
 
-def wing_wedge(
+def sphere(
     name: str,
-    side: float,
-    material: bpy.types.Material,
-    parent: bpy.types.Object,
-    *,
-    inset: float = 0.0,
-    z: float = 0.0,
-    thickness: float = 0.22,
-) -> bpy.types.Object:
-    outline = [
-        (3.1 - inset, side * (1.45 + inset)),
-        (1.0 - inset, side * (5.8 - inset)),
-        (-3.0 + inset, side * (8.45 - inset)),
-        (-5.65 + inset, side * (7.15 - inset)),
-        (-6.35 + inset, side * (4.0 + inset)),
-        (-3.9 + inset, side * (1.7 + inset)),
-    ]
-    half = thickness / 2
-    vertices = [(x, y, z - half) for x, y in outline]
-    vertices += [(x, y, z + half) for x, y in outline]
-    count = len(outline)
-    faces = [tuple(range(count)), tuple(reversed(range(count, count * 2)))]
-    for index in range(count):
-        nxt = (index + 1) % count
-        faces.append((index, nxt, count + nxt, count + index))
-    mesh = bpy.data.meshes.new(f"{name}.Mesh")
-    mesh.from_pydata(vertices, [], faces)
-    mesh.update()
-    obj = bpy.data.objects.new(name, mesh)
-    bpy.context.collection.objects.link(obj)
-    apply_bevel(obj, min(0.14, thickness * 0.56), 5)
-    assign_material(obj, material)
-    return set_parent(obj, parent)
-
-
-def text_mark(
-    name: str,
-    body: str,
     location: tuple[float, float, float],
-    scale_value: float,
-    material: bpy.types.Material,
-    parent: bpy.types.Object,
-    *,
-    rotation_z: float = 0.0,
+    dimensions: tuple[float, float, float],
+    source: bpy.types.Material,
+    target: bpy.types.Object,
 ) -> bpy.types.Object:
-    bpy.ops.object.text_add(location=location, rotation=(0.0, 0.0, rotation_z))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, location=location)
     obj = bpy.context.object
     obj.name = name
-    obj.data.body = body
-    obj.data.align_x = "CENTER"
-    obj.data.align_y = "CENTER"
-    obj.data.size = scale_value
-    obj.data.extrude = 0.012
-    obj.data.bevel_depth = 0.004
-    obj.data.materials.append(material)
-    bpy.ops.object.convert(target="MESH")
-    return set_parent(obj, parent)
+    obj.data.name = name
+    obj.scale = dimensions
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    assign(obj, source)
+    for polygon in obj.data.polygons:
+        polygon.use_smooth = True
+    return parent(obj, target)
 
 
-def add_hero_geometry(root: bpy.types.Object, materials: dict[str, bpy.types.Material]) -> None:
-    left_wing = bpy.data.objects["Wing.Left"]
-    right_wing = bpy.data.objects["Wing.Right"]
-    wing_wedge("Hero.WingBlade.Left", 1, materials["ceramic"], left_wing)
-    wing_wedge("Hero.WingBlade.Right", -1, materials["ceramic"], right_wing)
-    wing_wedge(
-        "Hero.WingInset.Left",
-        1,
-        materials["carbon"],
-        left_wing,
-        inset=0.48,
-        z=0.13,
-        thickness=0.09,
-    )
-    wing_wedge(
-        "Hero.WingInset.Right",
-        -1,
-        materials["carbon"],
-        right_wing,
-        inset=0.48,
-        z=0.13,
-        thickness=0.09,
-    )
-    for side, label, wing in [(1, "Left", left_wing), (-1, "Right", right_wing)]:
-        box(
-            f"Hero.WingSpar.{label}",
-            (-1.5, side * 4.7, 0.2),
-            (7.1, 0.18, 0.08),
-            materials["orange"],
-            wing,
-            rotation=(0.0, 0.0, side * -0.12),
-            bevel=0.025,
-        )
-        cylinder(
-            f"Hero.Wingtip.{label}",
-            (-3.25, side * 8.15, 0.25),
-            0.34,
-            1.6,
-            materials["graphite"],
-            wing,
-            rotation=(math.pi / 2, 0.0, 0.0),
-            scale=(1.0, 0.55, 1.0),
-        )
-        cylinder(
-            f"Hero.WingtipLight.{label}",
-            (-3.25, side * 8.46, 0.25),
-            0.15,
-            0.18,
-            materials["warm" if side > 0 else "cyan"],
-            wing,
-            rotation=(math.pi / 2, 0.0, 0.0),
-            bevel=0.02,
-        )
-        text_mark(
-            f"Hero.Mark.ATLAS.{label}",
-            "ATLAS",
-            (-1.2, side * 4.2, 0.275),
-            0.52,
-            materials["ceramic"],
-            wing,
-            rotation_z=math.pi if side < 0 else 0.0,
-        )
-        text_mark(
-            f"Hero.Mark.07.{label}",
-            "07",
-            (-3.3, side * 5.4, 0.275),
-            0.38,
-            materials["orange"],
-            wing,
-            rotation_z=math.pi if side < 0 else 0.0,
-        )
-
-    for side, label in [(1, "Left"), (-1, "Right")]:
-        y = side * 4.35
-        gimbal = empty(f"Hero.EngineGimbal.{label}", (-8.72, y, 0.0), root)
-        gimbal_parts: list[bpy.types.Object] = []
-        cylinder(
-            f"Hero.NacelleFairing.{label}",
-            (-3.4, y, 0.0),
-            1.38,
-            9.2,
-            materials["graphite"],
-            root,
-            vertices=64,
-            scale=(1.0, 1.0, 0.84),
-            bevel=0.08,
-        )
-        for index, x in enumerate((-6.6, -4.2, -1.8, 0.4)):
-            torus(
-                f"Hero.NacelleBand.{label}.{index:02d}",
-                (x, y, 0.0),
-                1.22,
-                0.09,
-                materials["orange" if index in (0, 3) else "ceramic"],
-                root,
+def loft(
+    name: str,
+    profiles: list[tuple[float, float, float, float, float]],
+    source: bpy.types.Material,
+    target: bpy.types.Object,
+    *,
+    segments: int = 64,
+) -> bpy.types.Object:
+    vertices: list[tuple[float, float, float]] = []
+    for x, center_y, center_z, radius_y, radius_z in profiles:
+        for index in range(segments):
+            angle = math.tau * index / segments
+            vertices.append(
+                (
+                    x,
+                    center_y + math.cos(angle) * radius_y,
+                    center_z + math.sin(angle) * radius_z,
+                )
             )
-        gimbal_parts.append(torus(
-            f"Hero.NozzleRing.{label}",
-            (-8.78, y, 0.0),
-            1.02,
-            0.19,
-            materials["nozzle"],
-            root,
-        ))
-        gimbal_parts.append(torus(
-            f"Hero.NozzleGlowRing.{label}",
-            (-8.91, y, 0.0),
-            0.72,
-            0.055,
-            materials["cyan"],
-            root,
-        ))
-        gimbal_parts.append(cylinder(
-            f"Hero.EngineCore.{label}",
-            (-8.94, y, 0.0),
-            0.56,
-            0.22,
-            materials["cyan"],
-            root,
-            vertices=64,
-            bevel=0.025,
-        ))
-        torus(
-            f"Hero.IntakeRing.{label}",
-            (1.1, y, 0.0),
-            1.01,
-            0.11,
-            materials["ceramic"],
-            root,
-        )
-        for vane in range(8):
-            angle = vane * math.tau / 8
-            gimbal_parts.append(box(
-                f"Hero.NozzleVane.{label}.{vane:02d}",
-                (-8.97, y + math.cos(angle) * 0.78, math.sin(angle) * 0.78),
-                (0.18, 0.48, 0.13),
-                materials["nozzle"],
-                root,
-                rotation=(angle, 0.0, 0.0),
-                bevel=0.025,
-            ))
-        for part in gimbal_parts:
-            reparent_preserving_world(part, gimbal)
+    faces: list[tuple[int, ...]] = []
+    for ring in range(len(profiles) - 1):
+        for index in range(segments):
+            next_index = (index + 1) % segments
+            current = ring * segments + index
+            following = ring * segments + next_index
+            next_ring = (ring + 1) * segments + index
+            next_ring_following = (ring + 1) * segments + next_index
+            faces.append((current, next_ring, next_ring_following, following))
+    faces.append(tuple(reversed(range(segments))))
+    last = (len(profiles) - 1) * segments
+    faces.append(tuple(last + index for index in range(segments)))
+    return mesh_object(name, vertices, faces, source, target)
 
-    cylinder(
-        "Hero.RearBulkhead",
-        (-7.68, 0.0, 0.0),
-        2.08,
-        0.54,
-        materials["nozzle"],
-        root,
-        vertices=72,
-        scale=(1.0, 1.0, 0.92),
-        bevel=0.065,
-    )
-    torus(
-        "Hero.RearArmorRing",
-        (-8.02, 0.0, 0.0),
-        1.72,
-        0.17,
-        materials["ceramic"],
-        root,
-    )
-    cylinder(
-        "Hero.ReactorCore",
-        (-8.18, 0.0, 0.0),
-        1.04,
-        0.3,
-        materials["warm"],
-        root,
-        vertices=64,
-        bevel=0.025,
-    )
-    torus(
-        "Hero.ReactorGlowRing",
-        (-8.38, 0.0, 0.0),
-        1.18,
-        0.11,
-        materials["warm"],
-        root,
-    )
-    sphere(
-        "Hero.ReactorDome",
-        (-8.53, 0.0, 0.0),
-        (0.42, 0.92, 0.92),
-        materials["cyan"],
-        root,
-    )
-    for vane in range(12):
-        angle = vane * math.tau / 12
-        box(
-            f"Hero.RearVane.{vane:02d}",
-            (-8.16, math.cos(angle) * 1.48, math.sin(angle) * 1.48),
-            (0.24, 0.54, 0.12),
-            materials["orange" if vane % 3 == 0 else "graphite"],
-            root,
-            rotation=(angle, 0.0, 0.0),
-            bevel=0.025,
-        )
-    for side, label in [(1, "Left"), (-1, "Right")]:
-        box(
-            f"Hero.EngineYoke.{label}",
-            (-6.18, side * 2.92, 0.0),
-            (2.7, 1.2, 0.72),
-            materials["ceramic"],
-            root,
-            rotation=(0.0, side * 0.035, side * 0.08),
-            bevel=0.13,
-        )
-    box(
-        "Hero.Stabilizer.Dorsal",
-        (-3.5, 0.0, 2.75),
-        (4.2, 0.28, 1.25),
-        materials["carbon"],
-        root,
-        rotation=(0.0, 0.13, 0.0),
-        bevel=0.12,
-    )
-    box(
-        "Hero.Stabilizer.Signal",
-        (-3.45, 0.0, 3.36),
-        (3.15, 0.31, 0.08),
-        materials["orange"],
-        root,
-        rotation=(0.0, 0.13, 0.0),
-        bevel=0.025,
-    )
 
-    for side, label in [(1, "Left"), (-1, "Right")]:
-        for index, x in enumerate((4.7, 2.9, 1.1, -0.7, -2.5, -4.3)):
-            box(
-                f"Hero.SidePanel.{label}.{index:02d}",
-                (x, side * (2.86 + (0.08 if index % 2 else 0.0)), 0.25),
-                (1.18, 0.13, 1.08),
-                materials["ceramic" if index % 3 else "carbon"],
-                root,
-                rotation=(0.0, 0.0, side * 0.03),
-                bevel=0.09,
-            )
-            box(
-                f"Hero.SideVent.{label}.{index:02d}",
-                (x - 0.28, side * 2.97, 0.28),
-                (0.42, 0.08, 0.56),
-                materials["orange" if index in (1, 4) else "graphite"],
-                root,
-                bevel=0.025,
-            )
+def airfoil(
+    name: str,
+    side: int,
+    source: bpy.types.Material,
+    target: bpy.types.Object,
+) -> bpy.types.Object:
+    chord_sections = 13
+    span_sections = 9
+    vertices: list[tuple[float, float, float]] = []
+    for surface in (1.0, -1.0):
+        for span_index in range(span_sections):
+            span = span_index / (span_sections - 1)
+            y = side * (2.15 + span * 6.25)
+            leading = 4.1 - span * 5.65
+            trailing = -5.25 - span * 0.65
+            for chord_index in range(chord_sections):
+                chord = chord_index / (chord_sections - 1)
+                x = leading + (trailing - leading) * chord
+                camber = 0.18 * math.sin(math.pi * chord) * (1.0 - span * 0.35)
+                thickness = (
+                    0.12
+                    + 0.38 * math.sin(math.pi * chord)
+                ) * (1.0 - span * 0.48)
+                z = camber + surface * thickness * 0.5
+                vertices.append((x, y, z))
+    faces: list[tuple[int, ...]] = []
+    layer_size = chord_sections * span_sections
+    for layer in range(2):
+        base = layer * layer_size
+        for span_index in range(span_sections - 1):
+            for chord_index in range(chord_sections - 1):
+                a = base + span_index * chord_sections + chord_index
+                b = a + 1
+                c = a + chord_sections + 1
+                d = a + chord_sections
+                faces.append((a, d, c, b) if layer == 0 else (a, b, c, d))
+    for span_index in range(span_sections - 1):
+        for chord_index in (0, chord_sections - 1):
+            a = span_index * chord_sections + chord_index
+            b = (span_index + 1) * chord_sections + chord_index
+            faces.append((a, a + layer_size, b + layer_size, b))
+    for span_index in (0, span_sections - 1):
+        for chord_index in range(chord_sections - 1):
+            a = span_index * chord_sections + chord_index
+            b = a + 1
+            faces.append((a, b, b + layer_size, a + layer_size))
+    return mesh_object(name, vertices, faces, source, target)
 
-    for index, x in enumerate((5.0, 3.7, 2.4, 1.1, -0.2, -1.5, -2.8, -4.1)):
-        box(
-            f"Hero.DorsalRib.{index:02d}",
-            (x, 0.0, 2.03 + math.sin(index * 0.55) * 0.12),
-            (0.72, 1.7, 0.18),
-            materials["carbon" if index % 2 else "ceramic"],
+
+def reset_to_traceable_root() -> bpy.types.Object:
+    root = bpy.data.objects.get("Ship.Root")
+    if root is None:
+        raise RuntimeError("source ship is missing Ship.Root")
+    for obj in list(bpy.context.scene.objects):
+        if obj is root:
+            continue
+        bpy.data.objects.remove(obj, do_unlink=True)
+    root.parent = None
+    root.location = (0.0, 0.0, 0.0)
+    root.rotation_euler = (0.0, 0.0, 0.0)
+    root.scale = (1.0, 1.0, 1.0)
+    for key in list(root.keys()):
+        if key != "_RNA_UI":
+            del root[key]
+    return root
+
+
+def author_vehicle(root: bpy.types.Object, materials: dict[str, bpy.types.Material]) -> None:
+    hull_profiles = [
+        (-8.7, 0.0, 0.0, 0.36, 0.36),
+        (-8.2, 0.0, 0.0, 1.18, 1.02),
+        (-7.25, 0.0, 0.02, 1.94, 1.55),
+        (-5.7, 0.0, 0.08, 2.52, 1.88),
+        (-3.5, 0.0, 0.13, 2.82, 2.04),
+        (-0.8, 0.0, 0.18, 2.96, 2.10),
+        (1.8, 0.0, 0.16, 2.76, 1.96),
+        (4.0, 0.0, 0.08, 2.38, 1.64),
+        (5.8, 0.0, 0.0, 1.72, 1.13),
+        (7.15, 0.0, -0.02, 0.94, 0.62),
+        (8.05, 0.0, -0.01, 0.42, 0.28),
+        (8.62, 0.0, 0.0, 0.09, 0.08),
+    ]
+    loft("Hull", hull_profiles, materials["ceramic"], root)
+    ventral_profiles = [
+        (-6.8, 0.0, -1.72, 0.58, 0.16),
+        (-5.4, 0.0, -2.0, 1.02, 0.34),
+        (-2.8, 0.0, -2.28, 1.24, 0.42),
+        (0.2, 0.0, -2.34, 1.34, 0.44),
+        (3.2, 0.0, -2.1, 1.0, 0.32),
+        (5.3, 0.0, -1.55, 0.35, 0.12),
+    ]
+    loft("Hero.VentralKeel", ventral_profiles, materials["silver"], root, segments=40)
+    for index, (x, radius_y, radius_z) in enumerate(
+        ((-5.7, 2.54, 1.90), (-0.8, 2.98, 2.12), (4.0, 2.40, 1.66))
+    ):
+        loft(
+            f"Hero.HullBand.{index:02d}",
+            [
+                (x - 0.045, 0.0, 0.1, radius_y, radius_z),
+                (x + 0.045, 0.0, 0.1, radius_y, radius_z),
+            ],
+            materials["apricot" if index == 1 else "silver"],
             root,
-            bevel=0.05,
+            segments=64,
         )
 
-    for index, x in enumerate((4.45, 2.7, 0.95, -0.8, -2.55, -4.3)):
-        width = 2.6 + (1.0 - abs(index - 2.5) / 3.0) * 0.75
-        box(
-            f"Hero.HullPlate.Dorsal.{index:02d}",
-            (x, 0.0, 1.68 + math.sin(index * 0.65) * 0.1),
-            (1.24, width, 0.16),
-            materials["ceramic"],
-            root,
-            rotation=(0.0, -0.025 + index * 0.009, 0.0),
-            bevel=0.11,
-        )
-        if index in (1, 4):
-            box(
-                f"Hero.HullPlate.Signal.{index:02d}",
-                (x, 0.0, 1.79),
-                (0.68, width * 0.56, 0.045),
-                materials["orange"],
-                root,
-                bevel=0.018,
-            )
+    loft(
+        "Hero.DorsalRibbon",
+        [
+            (-6.0, 0.0, 1.92, 0.24, 0.10),
+            (-3.5, 0.0, 2.16, 0.34, 0.12),
+            (-0.5, 0.0, 2.26, 0.38, 0.13),
+            (2.7, 0.0, 2.02, 0.34, 0.12),
+            (5.2, 0.0, 1.38, 0.20, 0.08),
+        ],
+        materials["apricot"],
+        root,
+        segments=32,
+    )
 
-    for side, label in [(1, "Left"), (-1, "Right")]:
-        box(
-            f"Hero.HullBelt.{label}",
-            (-0.5, side * 2.62, -0.18),
-            (10.2, 0.18, 0.34),
-            materials["orange"],
-            root,
-            rotation=(0.0, 0.0, side * 0.015),
-            bevel=0.04,
-        )
-        for index, x in enumerate((4.8, 2.5, 0.2, -2.1, -4.4)):
-            cylinder(
-                f"Hero.ServiceLight.{label}.{index:02d}",
-                (x, side * 2.78, 0.82),
-                0.08,
-                0.06,
-                materials["cyan" if index % 2 == 0 else "warm"],
-                root,
-                vertices=20,
-                rotation=(math.pi / 2, 0.0, 0.0),
-                bevel=0.01,
-            )
-
+    canopy_profiles = [
+        (0.4, 0.0, 1.72, 1.55, 0.20),
+        (1.1, 0.0, 2.0, 1.7, 0.54),
+        (2.2, 0.0, 2.32, 1.62, 0.78),
+        (3.4, 0.0, 2.42, 1.42, 0.82),
+        (4.5, 0.0, 2.28, 1.08, 0.67),
+        (5.35, 0.0, 1.98, 0.62, 0.36),
+        (5.82, 0.0, 1.78, 0.12, 0.08),
+    ]
+    loft("Canopy", canopy_profiles, materials["glass"], root, segments=48)
     box(
         "Hero.CanopyFrame.Center",
-        (2.3, 0.0, 2.34),
-        (4.7, 0.12, 0.12),
-        materials["ceramic"],
+        (3.0, 0.0, 2.72),
+        (5.0, 0.11, 0.11),
+        materials["apricot"],
         root,
-        rotation=(0.0, -0.14, 0.0),
-        bevel=0.035,
+        rotation=(0.0, -0.1, 0.0),
+        edge=0.035,
     )
-    for side, label in [(1, "Left"), (-1, "Right")]:
-        box(
-            f"Hero.CanopyFrame.{label}",
-            (2.2, side * 1.47, 1.93),
-            (4.15, 0.1, 0.11),
-            materials["orange"],
-            root,
-            rotation=(0.0, -0.14, side * 0.04),
-            bevel=0.025,
+
+    for side, label in ((1, "Left"), (-1, "Right")):
+        wing_root = empty(f"Wing.{label}", (0.0, 0.0, 0.0), root)
+        airfoil(f"Hero.Airfoil.{label}", side, materials["pearl"], wing_root)
+        airfoil(f"Hero.WingInlay.{label}", side, materials["apricot"], wing_root).scale = (
+            0.82,
+            0.82,
+            0.62,
+        )
+        sphere(
+            f"Hero.Wingtip.{label}",
+            (-2.0, side * 8.48, 0.02),
+            (0.72, 0.34, 0.32),
+            materials["emitter"],
+            wing_root,
+        )
+        prism_xy(
+            f"Hero.WingPanel.{label}",
+            [
+                (2.2, side * 2.7),
+                (0.5, side * 3.25),
+                (-2.6, side * 7.3),
+                (-3.35, side * 7.05),
+                (-1.2, side * 3.1),
+            ],
+            0.34,
+            0.065,
+            materials["silver"],
+            wing_root,
         )
 
-    torus(
-        "Hero.Sensor.Array",
-        (7.72, 0.0, 0.0),
-        0.72,
-        0.12,
-        materials["ceramic"],
-        root,
-    )
-    cylinder(
-        "Hero.Sensor.Core",
-        (7.82, 0.0, 0.0),
-        0.47,
-        0.18,
-        materials["warm"],
-        root,
-        vertices=48,
-    )
-    for index, angle in enumerate((0.0, math.pi / 2, math.pi, math.pi * 1.5)):
+        nacelle_profiles = [
+            (-8.35, side * 4.35, 0.0, 0.46, 0.36),
+            (-7.85, side * 4.35, 0.0, 0.92, 0.70),
+            (-6.5, side * 4.35, 0.02, 1.08, 0.78),
+            (-4.2, side * 4.3, 0.08, 1.16, 0.84),
+            (-1.7, side * 4.15, 0.12, 1.02, 0.72),
+            (0.35, side * 3.85, 0.1, 0.68, 0.50),
+            (1.25, side * 3.62, 0.06, 0.20, 0.15),
+        ]
+        loft(f"Hero.Nacelle.{label}", nacelle_profiles, materials["pearl"], root, segments=40)
+
+        gimbal = empty(f"Hero.EngineGimbal.{label}", (-8.58, side * 4.45, 0.0), root)
+        cylinder(
+            f"Hero.NozzleRing.{label}",
+            (0.0, 0.0, 0.0),
+            0.78,
+            0.34,
+            materials["silver"],
+            gimbal,
+            vertices=56,
+            scale=(1.0, 1.0, 0.82),
+        )
+        cylinder(
+            f"Engine.Main.{label}",
+            (-0.19, 0.0, 0.0),
+            0.56,
+            0.18,
+            materials["nozzle"],
+            gimbal,
+            vertices=56,
+            scale=(1.0, 1.0, 0.82),
+        )
+        cylinder(
+            f"Hero.EngineCore.{label}",
+            (-0.31, 0.0, 0.0),
+            0.22,
+            0.12,
+            materials["emitter"],
+            gimbal,
+            vertices=48,
+            scale=(1.0, 1.0, 0.82),
+        )
+        for petal_index in range(8):
+            angle = math.tau * petal_index / 8
+            box(
+                f"Hero.NozzlePetal.{label}.{petal_index:02d}",
+                (
+                    -0.33,
+                    math.cos(angle) * 0.42,
+                    math.sin(angle) * 0.34,
+                ),
+                (0.16, 0.13, 0.34),
+                materials["nozzle"],
+                gimbal,
+                rotation=(angle, 0.0, 0.0),
+                edge=0.025,
+            )
+
+    reactor = empty("Hero.ReactorAssembly", (-8.55, 0.0, 0.0), root)
+    cylinder("Hero.ReactorShroud", (0.02, 0.0, 0.0), 0.94, 0.40, materials["nozzle"], reactor, vertices=64)
+    cylinder("Hero.ReactorCore", (-0.22, 0.0, 0.0), 0.42, 0.16, materials["emitter"], reactor, vertices=64)
+    torus("Hero.ReactorGlowRing", (-0.24, 0.0, 0.0), 0.66, 0.055, materials["apricot"], reactor)
+    for index in range(6):
+        angle = math.tau * index / 6
+        cylinder(
+            f"Hero.ReactorCell.{index:02d}",
+            (-0.27, math.cos(angle) * 0.76, math.sin(angle) * 0.76),
+            0.085,
+            0.22,
+            materials["emitter"],
+            reactor,
+            vertices=24,
+            scale=(1.0, 0.8, 0.8),
+        )
+
+    sensor = empty("Hero.Sensor.Array", (8.34, 0.0, 0.0), root)
+    sphere("Hero.SensorDome", (0.0, 0.0, 0.0), (0.54, 0.72, 0.72), materials["silver"], sensor)
+    for index in range(6):
+        angle = math.tau * index / 6
         box(
-            f"Hero.SensorFin.{index:02d}",
-            (7.3, math.cos(angle) * 0.72, math.sin(angle) * 0.72),
-            (1.0, 0.13, 0.34),
-            materials["graphite"],
-            root,
+            f"Hero.SensorIris.{index:02d}",
+            (0.42, math.cos(angle) * 0.43, math.sin(angle) * 0.43),
+            (0.2, 0.38, 0.075),
+            materials["apricot" if index % 2 == 0 else "emitter"],
+            sensor,
             rotation=(angle, 0.0, 0.0),
-            bevel=0.025,
+            edge=0.025,
         )
 
-    for index, x in enumerate((3.3, 0.6, -2.1, -4.8)):
-        box(
-            f"Hero.VentralSkid.{index:02d}",
-            (x, 0.0, -2.05),
-            (1.5, 1.0, 0.22),
-            materials["graphite"],
+    for side, label in ((1, "Left"), (-1, "Right")):
+        prism_xz(
+            f"Hero.TailFin.{label}",
+            side * 2.05,
+            [
+                (-6.55, 1.16),
+                (-3.25, 1.32),
+                (-3.85, 2.30),
+                (-4.65, 2.68),
+                (-5.62, 2.52),
+                (-6.48, 1.92),
+            ],
+            0.20,
+            materials["pearl"],
             root,
-            bevel=0.08,
+        )
+        prism_xz(
+            f"Hero.TailFinInlay.{label}",
+            side * 2.05,
+            [
+                (-5.92, 1.45),
+                (-3.78, 1.53),
+                (-4.18, 2.12),
+                (-4.78, 2.38),
+                (-5.50, 2.22),
+            ],
+            0.22,
+            materials["apricot"],
+            root,
+        )
+
+    for index in range(11):
+        x = 4.2 - index * 0.82
+        side = -1 if index % 2 == 0 else 1
+        width = 0.42 + math.sin(math.pi * (index + 1) / 12) * 0.24
+        box(
+            f"Hull.DorsalPlate.{index:02d}",
+            (x, side * 0.52, 2.43 + math.sin(index * 0.35) * 0.07),
+            (0.42, width, 0.06),
+            materials["apricot" if index == 5 else "silver"],
+            root,
+            rotation=(0.0, -0.03 + index * 0.005, 0.0),
+            edge=0.045,
+        )
+
+    rcs = {
+        "RCS.Pitch.Down": (4.8, 0.0, -1.75),
+        "RCS.Pitch.Up": (-3.4, 0.0, 2.42),
+        "RCS.Roll.Left": (-1.8, 2.88, 0.1),
+        "RCS.Roll.Right": (-1.8, -2.88, 0.1),
+        "RCS.Yaw.Left": (5.0, 1.72, 0.0),
+        "RCS.Yaw.Right": (5.0, -1.72, 0.0),
+    }
+    for name, location in rcs.items():
+        node = sphere(name, location, (0.16, 0.16, 0.16), materials["emitter"], root)
+        node.hide_render = False
+
+    for side, label in ((1, "Left"), (-1, "Right")):
+        box(
+            f"Hero.BodyAccent.{label}",
+            (1.0, side * 2.54, 0.18),
+            (7.2, 0.09, 0.16),
+            materials["apricot"],
+            root,
+            rotation=(0.0, 0.0, side * 0.018),
+            edge=0.04,
         )
 
 
@@ -667,93 +650,27 @@ def main() -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
 
     bpy.ops.wm.open_mainfile(filepath=str(input_path))
-    root = bpy.data.objects.get("Ship.Root")
-    if root is None:
-        raise RuntimeError("source ship is missing Ship.Root")
-
+    root = reset_to_traceable_root()
     materials = {
-        "ceramic": principled(
-            "Hero.Ceramic", (0.78, 0.84, 0.86, 1), metallic=0.16, roughness=0.34, coat=0.52
-        ),
-        "graphite": principled(
-            "Hero.Graphite", (0.56, 0.64, 0.68, 1), metallic=0.34, roughness=0.38, coat=0.3
-        ),
-        "carbon": principled(
-            "Hero.Carbon", (0.62, 0.69, 0.71, 1), metallic=0.18, roughness=0.5
-        ),
-        "orange": principled(
-            "Hero.Accent.Orange",
-            (0.96, 0.43, 0.3, 1),
-            metallic=0.08,
-            roughness=0.38,
-            emission=(1.0, 0.2, 0.1, 1),
-            emission_strength=0.1,
-        ),
-        "glass": principled(
-            "Hero.Glass",
-            (0.54, 0.73, 0.8, 1),
-            metallic=0.04,
-            roughness=0.16,
-            transmission=0.5,
-            coat=0.85,
-        ),
-        "nozzle": principled(
-            "Hero.Nozzle",
-            (0.42, 0.48, 0.5, 1),
-            metallic=0.76,
-            roughness=0.25,
-            emission=(0.01, 0.12, 0.18, 1),
-            emission_strength=0.12,
-        ),
-        "cyan": principled(
-            "Hero.Emissive.Cyan",
-            (0.34, 0.72, 0.82, 1),
-            metallic=0.08,
-            roughness=0.25,
-            emission=(0.18, 0.78, 1.0, 1),
-            emission_strength=4.4,
-        ),
-        "warm": principled(
-            "Hero.Emissive.Warm",
-            (0.94, 0.38, 0.24, 1),
-            metallic=0.06,
-            roughness=0.3,
-            emission=(1.0, 0.28, 0.16, 1),
-            emission_strength=3.8,
-        ),
+        "ceramic": material("Hero.Ceramic", (0.62, 0.71, 0.75, 1), metallic=0.06, roughness=0.40, coat=0.32),
+        "pearl": material("Hero.Pearl", (0.78, 0.83, 0.84, 1), metallic=0.08, roughness=0.43, coat=0.28),
+        "silver": material("Hero.Silver", (0.38, 0.48, 0.52, 1), metallic=0.48, roughness=0.31, coat=0.16),
+        "apricot": material("Hero.Accent.Apricot", (0.96, 0.48, 0.28, 1), metallic=0.02, roughness=0.42, emission=(0.82, 0.10, 0.025, 1), emission_strength=0.045),
+        "glass": material("Hero.Glass", (0.055, 0.22, 0.31, 1), metallic=0.08, roughness=0.15, coat=0.78, transmission=0.18),
+        "nozzle": material("Hero.Nozzle", (0.16, 0.22, 0.24, 1), metallic=0.74, roughness=0.28),
+        "emitter": material("Hero.Emissive.Cyan", (0.16, 0.55, 0.68, 1), metallic=0.02, roughness=0.28, emission=(0.06, 0.52, 0.72, 1), emission_strength=1.15),
     }
-
-    softened_meshes = soften_source_geometry()
-
-    remap = {
-        "Hull": "carbon",
-        "Canopy": "glass",
-        "Wing.Left": "graphite",
-        "Wing.Right": "graphite",
-        "Nacelle.Left": "carbon",
-        "Nacelle.Right": "carbon",
-        "Engine.Main.Left": "nozzle",
-        "Engine.Main.Right": "nozzle",
-        "Hull.VentralSpine": "graphite",
-    }
-    for name, material_key in remap.items():
-        assign_material(bpy.data.objects[name], materials[material_key])
-    for obj in bpy.context.scene.objects:
-        if obj.name.startswith("Armor.") or obj.name.startswith("Hull.DorsalPlate."):
-            assign_material(obj, materials["carbon"])
-        elif obj.name.startswith("RCS."):
-            assign_material(obj, materials["nozzle"])
-
-    add_hero_geometry(root, materials)
-    root["atlas_candidate_asset"] = "hero-scout/v1"
-    root["art_direction"] = "soft-minimal-pastel-spacecraft"
+    author_vehicle(root, materials)
+    root["atlas_candidate_asset"] = "hero-scout/v2"
+    root["art_direction"] = "cohesive-lightweight-spaceplane"
     root["animation_strategy"] = "code-driven-visual-vehicle"
     root["source_asset"] = "atlas-scout.blend"
 
+    bpy.ops.object.select_all(action="DESELECT")
     for obj in bpy.context.scene.objects:
-        obj.select_set(obj.type in {"MESH", "EMPTY"} and obj.name != "Collision.Hull")
+        if obj.type in {"MESH", "EMPTY"}:
+            obj.select_set(True)
     bpy.context.view_layer.objects.active = root
-
     bpy.ops.wm.save_as_mainfile(filepath=str(blend_output), check_existing=False)
     bpy.ops.export_scene.gltf(
         filepath=str(glb_output),
@@ -765,20 +682,32 @@ def main() -> None:
         export_apply=True,
     )
 
-    mesh_objects = [obj for obj in bpy.context.scene.objects if obj.type == "MESH" and obj.name != "Collision.Hull"]
-    vertex_count = sum(len(obj.data.vertices) for obj in mesh_objects)
+    meshes = [obj for obj in bpy.context.scene.objects if obj.type == "MESH"]
     manifest = {
-        "version": "atlas-candidate-hero-scout/v1",
+        "version": "atlas-candidate-hero-scout/v2",
         "deterministicClaim": False,
-        "artDirection": "soft-minimal-pastel-spacecraft",
-        "palette": {
-            "family": "ivory-mist-coral",
-            "bodyLightnessFloor": 0.55,
-        },
+        "artDirection": "cohesive-lightweight-spaceplane",
+        "palette": {"family": "porcelain-sky-apricot", "bodyLightnessFloor": 0.58},
+        "primaryForms": [
+            "continuous-lofted-fuselage",
+            "sectioned-airfoil-wings",
+            "integrated-canopy",
+            "tapered-engine-nacelles",
+        ],
+        "motionSystems": [
+            "assisted-body-response",
+            "variable-sweep-wings",
+            "dual-engine-gimbals",
+            "sequential-dorsal-airbrakes",
+            "reactor-energy-sequence",
+            "sensor-iris",
+            "main-and-boost-exhaust",
+        ],
         "provenance": {
             "source": "Atlas-owned scout authoring source",
             "license": "original-project-asset",
-            "intent": "renderer-decision-isolated hero vehicle candidate",
+            "intent": "renderer-decision-isolated original hero vehicle candidate",
+            "benchmarkNote": "Interaction and visual-system principles were studied; no third-party vehicle asset or topology was copied.",
         },
         "source": {
             "path": "assets/source/atlas-candidate-hero-scout.blend",
@@ -795,10 +724,9 @@ def main() -> None:
             "sha256": sha256(script_path),
         },
         "metrics": {
-            "meshes": len(mesh_objects),
-            "materials": len({slot.name for obj in mesh_objects for slot in obj.data.materials}),
-            "vertices": vertex_count,
-            "softenedMeshes": softened_meshes,
+            "meshes": len(meshes),
+            "materials": len({slot.name for obj in meshes for slot in obj.data.materials}),
+            "vertices": sum(len(obj.data.vertices) for obj in meshes),
         },
     }
     manifest_output.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

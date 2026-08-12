@@ -1,34 +1,49 @@
 {
-  "version": "atlas-candidate-hero-scout/v1",
+  "version": "atlas-candidate-hero-scout/v2",
   "deterministicClaim": false,
-  "artDirection": "soft-minimal-pastel-spacecraft",
+  "artDirection": "cohesive-lightweight-spaceplane",
   "palette": {
-    "family": "ivory-mist-coral",
-    "bodyLightnessFloor": 0.55
+    "family": "porcelain-sky-apricot",
+    "bodyLightnessFloor": 0.58
   },
+  "primaryForms": [
+    "continuous-lofted-fuselage",
+    "sectioned-airfoil-wings",
+    "integrated-canopy",
+    "tapered-engine-nacelles"
+  ],
+  "motionSystems": [
+    "assisted-body-response",
+    "variable-sweep-wings",
+    "dual-engine-gimbals",
+    "sequential-dorsal-airbrakes",
+    "reactor-energy-sequence",
+    "sensor-iris",
+    "main-and-boost-exhaust"
+  ],
   "provenance": {
     "source": "Atlas-owned scout authoring source",
     "license": "original-project-asset",
-    "intent": "renderer-decision-isolated hero vehicle candidate"
+    "intent": "renderer-decision-isolated original hero vehicle candidate",
+    "benchmarkNote": "Interaction and visual-system principles were studied; no third-party vehicle asset or topology was copied."
   },
   "source": {
     "path": "assets/source/atlas-candidate-hero-scout.blend",
-    "sha256": "8022b31cba93b202e9a880b9f21e579f29eb0130911ef484d94a9cbb0de92032",
-    "bytes": 8094602
+    "sha256": "c75abdb557567bdeb639aa31fd518adc2d701cd6969c33ccafab4d5ec21d1885",
+    "bytes": 3607101
   },
   "artifact": {
     "path": "public/models/atlas-candidate-hero-scout.glb",
-    "sha256": "d39976067be5d1f5e0026faf9976ab5c36d65f3f6b4022295e52b59b1770e610",
-    "bytes": 4055840
+    "sha256": "b3149709782a20a860231805a0f6094ab84f5bc4365cb3afab2d117a62e9b9ac",
+    "bytes": 1993096
   },
   "authoringScript": {
     "path": "scripts/author-atlas-candidate-hero-scout.py",
-    "sha256": "4f512b0d41982c4a7fa2b9617897656be02dad9c8b8d7f92ed3ff0f6de49632b"
+    "sha256": "f6d5891976f88d7bb8e4d3c85708e8dc771e4fe417dab961d119c9b8cac17d63"
   },
   "metrics": {
-    "meshes": 170,
-    "materials": 8,
-    "vertices": 61772,
-    "softenedMeshes": 36
+    "meshes": 79,
+    "materials": 7,
+    "vertices": 27542
   }
 }

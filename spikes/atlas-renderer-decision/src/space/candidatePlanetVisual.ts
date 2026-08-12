@@ -36,6 +36,8 @@ export const CANDIDATE_PLANET_VISUAL_TUNING = Object.freeze({
   cloudOpacityGain: 0.27,
   cloudDetailContribution: 0.16,
   terrainDetailFrequency: 8.5,
+  nearTerrainFrequency: 2_200,
+  nearMicroFrequency: 18_000,
   surfaceReliefMeters: 0.38,
   nearReliefMeters: 0.54,
 })
@@ -264,13 +266,13 @@ function createNearLayer(): SphereLayer {
     0.52,
   ).mul(0.5).add(0.5).clamp(0, 1)
   const nearTerrain = mx_fractal_noise_float(
-    nearCoordinates.mul(CANDIDATE_PLANET_VISUAL_TUNING.terrainDetailFrequency),
+    nearCoordinates.mul(CANDIDATE_PLANET_VISUAL_TUNING.nearTerrainFrequency),
     4,
     2.1,
     0.48,
   ).mul(0.5).add(0.5).clamp(0, 1)
   const nearMicro = mx_fractal_noise_float(
-    nearCoordinates.mul(28),
+    nearCoordinates.mul(CANDIDATE_PLANET_VISUAL_TUNING.nearMicroFrequency),
     4,
     2.2,
     0.46,
@@ -412,13 +414,15 @@ export function createCandidatePlanetVisual(): CandidatePlanetVisual {
 
     const surfaceWeight =
       presentation.weights.sphere + presentation.weights.atmosphere
-    const shellWeight =
-      presentation.weights.atmosphere + presentation.weights.near
+    const cloudWeight =
+      presentation.weights.atmosphere + presentation.weights.near * 0.28
+    const atmosphereWeight =
+      presentation.weights.atmosphere + presentation.weights.near * 0.14
 
     applyLayerWeight(layers.point, presentation.weights.point, reducedMotion)
     applyLayerWeight(layers.surface, surfaceWeight, reducedMotion)
-    applyLayerWeight(layers.cloud, shellWeight, reducedMotion)
-    applyLayerWeight(layers.atmosphere, shellWeight, reducedMotion)
+    applyLayerWeight(layers.cloud, cloudWeight, reducedMotion)
+    applyLayerWeight(layers.atmosphere, atmosphereWeight, reducedMotion)
     applyLayerWeight(layers.near, presentation.weights.near, reducedMotion)
   }
 

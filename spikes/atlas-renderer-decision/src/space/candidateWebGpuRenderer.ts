@@ -3,11 +3,11 @@ import { WebGPURenderer } from 'three/webgpu'
 
 export const CANDIDATE_COLOR_PIPELINE = Object.freeze({
   toneMapping: 'aces-filmic' as const,
-  exposure: 1.05,
+  exposure: 0.82,
   outputColorSpace: 'srgb' as const,
-  bloomStrength: 0.14,
-  bloomRadius: 0.24,
-  bloomThreshold: 1.15,
+  bloomStrength: 0.065,
+  bloomRadius: 0.18,
+  bloomThreshold: 1.35,
 })
 
 export type CandidateRendererCompatibilityCode =

@@ -45,25 +45,46 @@ test('hero scout is a traceable authored asset with a complete visual rig', asyn
     authoringScript: { path: string; sha256: string }
     artDirection: string
     palette: { family: string; bodyLightnessFloor: number }
-    metrics: { meshes: number; materials: number; vertices: number; softenedMeshes: number }
+    primaryForms: string[]
+    motionSystems: string[]
+    metrics: { meshes: number; materials: number; vertices: number }
   }
-  assert.equal(manifest.version, 'atlas-candidate-hero-scout/v1')
+  assert.equal(manifest.version, 'atlas-candidate-hero-scout/v2')
   assert.equal(manifest.deterministicClaim, false)
-  assert.equal(manifest.artDirection, 'soft-minimal-pastel-spacecraft')
-  assert.equal(manifest.palette.family, 'ivory-mist-coral')
-  assert.equal(manifest.palette.bodyLightnessFloor >= 0.55, true)
+  assert.equal(manifest.artDirection, 'cohesive-lightweight-spaceplane')
+  assert.equal(manifest.palette.family, 'porcelain-sky-apricot')
+  assert.equal(manifest.palette.bodyLightnessFloor >= 0.58, true)
   assert.equal(manifest.artifact.path, 'public/models/atlas-candidate-hero-scout.glb')
   assert.equal(manifest.artifact.bytes, glbBytes.length)
   assert.equal(manifest.artifact.sha256, sha256(glbBytes))
-  assert.equal(manifest.metrics.meshes >= 80, true)
-  assert.equal(manifest.metrics.materials >= 8, true)
-  assert.equal(manifest.metrics.vertices >= 20_000, true)
-  assert.equal(manifest.metrics.softenedMeshes >= 20, true)
+  assert.equal(manifest.metrics.meshes >= 24, true)
+  assert.equal(manifest.metrics.meshes <= 96, true)
+  assert.equal(manifest.metrics.materials >= 7, true)
+  assert.equal(manifest.metrics.vertices >= 3_000, true)
+  assert.deepEqual(manifest.primaryForms, [
+    'continuous-lofted-fuselage',
+    'sectioned-airfoil-wings',
+    'integrated-canopy',
+    'tapered-engine-nacelles',
+  ])
+  assert.deepEqual(manifest.motionSystems, [
+    'assisted-body-response',
+    'variable-sweep-wings',
+    'dual-engine-gimbals',
+    'sequential-dorsal-airbrakes',
+    'reactor-energy-sequence',
+    'sensor-iris',
+    'main-and-boost-exhaust',
+  ])
 
   const document = parseGlbJson(glbBytes) as {
     asset?: { generator?: string }
     nodes?: Array<{ name?: string }>
-    meshes?: unknown[]
+    meshes?: Array<{
+      name?: string
+      primitives?: Array<{ attributes?: { POSITION?: number } }>
+    }>
+    accessors?: Array<{ count?: number }>
     materials?: Array<{
       name?: string
       pbrMetallicRoughness?: { baseColorFactor?: number[] }
@@ -77,49 +98,67 @@ test('hero scout is a traceable authored asset with a complete visual rig', asyn
     'Wing.Right',
     'Engine.Main.Left',
     'Engine.Main.Right',
-    'Hero.WingBlade.Left',
-    'Hero.WingBlade.Right',
+    'Hero.Airfoil.Left',
+    'Hero.Airfoil.Right',
     'Hero.EngineCore.Left',
     'Hero.EngineCore.Right',
     'Hero.EngineGimbal.Left',
     'Hero.EngineGimbal.Right',
     'Hero.NozzleRing.Left',
     'Hero.NozzleRing.Right',
+    'Hero.NozzlePetal.Left.00',
+    'Hero.NozzlePetal.Right.07',
+    'Hero.ReactorShroud',
+    'Hero.DorsalRibbon',
+    'Hero.WingPanel.Left',
+    'Hero.WingPanel.Right',
+    'Hero.TailFin.Left',
+    'Hero.TailFin.Right',
     'Hero.Wingtip.Left',
     'Hero.Wingtip.Right',
     'Hero.CanopyFrame.Center',
     'Hero.Sensor.Array',
-    'Hero.HullPlate.Dorsal.00',
-    'Hero.HullBelt.Left',
-    'Hero.RearBulkhead',
     'Hero.ReactorCore',
-    'Hero.ReactorDome',
     'Hero.ReactorGlowRing',
-    'Hero.RearVane.00',
+    'Hero.ReactorCell.00',
+    'Hero.ReactorCell.05',
+    'Hero.SensorIris.00',
+    'Hero.SensorIris.05',
   ]) {
     assert.equal(nodeNames.has(nodeName), true, `missing hero node ${nodeName}`)
   }
   for (const materialName of [
     'Hero.Ceramic',
-    'Hero.Graphite',
-    'Hero.Carbon',
-    'Hero.Accent.Orange',
+    'Hero.Pearl',
+    'Hero.Silver',
+    'Hero.Accent.Apricot',
     'Hero.Glass',
     'Hero.Nozzle',
     'Hero.Emissive.Cyan',
-    'Hero.Emissive.Warm',
   ]) {
     assert.equal(materialNames.has(materialName), true, `missing ${materialName}`)
   }
-  assert.equal((document.meshes ?? []).length >= 80, true)
-  for (const materialName of ['Hero.Ceramic', 'Hero.Graphite', 'Hero.Carbon']) {
+  assert.equal((document.meshes ?? []).length <= 96, true)
+  for (const materialName of ['Hero.Ceramic', 'Hero.Pearl', 'Hero.Silver']) {
     const material = (document.materials ?? []).find((candidate) => candidate.name === materialName)
     const rgb = material?.pbrMetallicRoughness?.baseColorFactor?.slice(0, 3) ?? []
     assert.equal(rgb.length, 3, `${materialName} must expose a PBR base color`)
     assert.equal(
-      rgb.reduce((sum, channel) => sum + channel, 0) / 3 >= 0.55,
+      rgb.reduce((sum, channel) => sum + channel, 0) / 3 >= 0.45,
       true,
       `${materialName} must stay in the light minimal palette`,
     )
   }
+
+  const accessorCount = (meshName: string): number => {
+    const mesh = (document.meshes ?? []).find((candidate) => candidate.name === meshName)
+    const positionAccessor = mesh?.primitives?.[0]?.attributes?.POSITION
+    return positionAccessor === undefined
+      ? 0
+      : document.accessors?.[positionAccessor]?.count ?? 0
+  }
+  assert.ok(accessorCount('Hull') >= 700, 'main hull must be a continuous authored loft')
+  assert.ok(accessorCount('Hero.Airfoil.Left') >= 180, 'left wing must use sectioned airfoil topology')
+  assert.ok(accessorCount('Hero.Airfoil.Right') >= 180, 'right wing must use sectioned airfoil topology')
+  assert.ok(accessorCount('Canopy') >= 250, 'canopy must be an integrated curved form')
 })

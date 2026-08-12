@@ -42,6 +42,7 @@ import type { Vec3 } from '../../../../src/lib/knowledge-space/vectorMath.ts'
 import { computeCandidateAutopilotInput } from './candidateAutopilotControl.ts'
 import {
   CANDIDATE_ASSISTED_FLIGHT_TUNING,
+  CandidateManualSteeringLatch,
   computeCandidateAssistedFlightInput,
   type CandidateAssistedFlightResult,
 } from './candidateAssistedFlightControl.ts'
@@ -98,14 +99,14 @@ const PUBLICATION_INTERVAL_MS = 100
 const MATERIAL_SOURCE = 'procedural-candidate' as const
 
 export const CANDIDATE_CHASE_CAMERA_TUNING: ChaseCameraTuning = Object.freeze({
-  baseDistanceMeters: 12,
-  speedDistanceGainMeters: 4,
-  heightMeters: 4,
-  baseLookAheadMeters: 4,
-  speedLookAheadGainMeters: 7,
+  baseDistanceMeters: 18,
+  speedDistanceGainMeters: 8,
+  heightMeters: 6.5,
+  baseLookAheadMeters: 5,
+  speedLookAheadGainMeters: 9,
   minFovDegrees: 44,
   maxFovDegrees: 56,
-  speedForMaximumEffectMetersPerSecond: 500_000,
+  speedForMaximumEffectMetersPerSecond: 80_000,
 })
 
 const NEUTRAL_INPUT: FlightInput = Object.freeze({
@@ -408,10 +409,10 @@ export function createCandidateSpaceWorld(): CandidateSpaceWorld {
   camera.add(targetGuide)
   const targetGuideProjection = new Vector3()
   const targetGuideCameraSpace = new Vector3()
-  const cameraFill = new PointLight(0xc6e6ff, 210, 90, 1.55)
+  const cameraFill = new PointLight(0xdaf4ff, 72, 100, 1.5)
   cameraFill.name = 'candidate-ship-camera-fill'
   cameraFill.position.set(-5.5, 7.5, 10)
-  const cameraWarmRim = new PointLight(0xff7b3d, 125, 85, 1.65)
+  const cameraWarmRim = new PointLight(0xffaa78, 34, 90, 1.6)
   cameraWarmRim.name = 'candidate-ship-camera-warm-rim'
   cameraWarmRim.position.set(7, -3.5, 8)
   camera.add(cameraFill, cameraWarmRim)
@@ -429,11 +430,11 @@ export function createCandidateSpaceWorld(): CandidateSpaceWorld {
   )
   scene.add(planet.group)
 
-  const ambient = new AmbientLight(0x5d7292, 0.46)
-  const hemisphere = new HemisphereLight(0xa9d9ff, 0x06101e, 1.28)
-  const keyLight = new DirectionalLight(0xe1efff, 6.1)
+  const ambient = new AmbientLight(0x91a9bd, 0.32)
+  const hemisphere = new HemisphereLight(0xd8efff, 0x122033, 0.86)
+  const keyLight = new DirectionalLight(0xf5fbff, 3.1)
   keyLight.position.set(-140, 85, 135)
-  const rimLight = new DirectionalLight(0x3c8dff, 2.4)
+  const rimLight = new DirectionalLight(0x8fc9ff, 1.15)
   rimLight.position.set(90, -30, -160)
   scene.add(ambient, hemisphere, keyLight, rimLight)
 
@@ -701,6 +702,12 @@ function freezeSnapshot(snapshot: CandidateSpaceRuntimeSnapshot): CandidateSpace
           plumeLength: canonicalNumber(snapshot.vehicleVisual.plumeLength),
           boostPlumeLength: canonicalNumber(snapshot.vehicleVisual.boostPlumeLength),
           speedRatio: canonicalNumber(snapshot.vehicleVisual.speedRatio),
+          reactorEnergySequence: canonicalNumber(
+            snapshot.vehicleVisual.reactorEnergySequence,
+          ),
+          sensorIrisDeployment: canonicalNumber(
+            snapshot.vehicleVisual.sensorIrisDeployment,
+          ),
         }),
     viewVisual: snapshot.viewVisual === null
       ? null
@@ -749,6 +756,7 @@ export function createCandidateSpaceRuntime(
     CANDIDATE_AI_RESEARCH_POSITION.z,
   )
   let rawManualInput = NEUTRAL_INPUT
+  const manualSteeringLatch = new CandidateManualSteeringLatch()
   let lastAppliedInput = NEUTRAL_INPUT
   let lastAssistedFlight: CandidateAssistedFlightResult | undefined
   let vehicleVisual: CandidateShipVisualSnapshot | null = null
@@ -999,7 +1007,10 @@ export function createCandidateSpaceRuntime(
     elapsedMs += milliseconds
     if (accumulatorMs + 1e-9 >= FIXED_STEP_MS) {
       if (!input) throw new Error('Candidate Space input is unavailable.')
-      rawManualInput = copyInput(input.read())
+      rawManualInput = manualSteeringLatch.sample(
+        copyInput(input.read()),
+        Math.min(milliseconds / 1000, 0.25),
+      )
     }
     while (accumulatorMs + 1e-9 >= FIXED_STEP_MS) {
       stepFixed()
@@ -1056,6 +1067,7 @@ export function createCandidateSpaceRuntime(
       resizeBound = false
     }
     attempt(() => input?.dispose())
+    manualSteeringLatch.reset()
     attempt(() => navigation?.dispose())
     attempt(() => simulation?.dispose())
     for (const asset of assets.splice(0).reverse()) attempt(() => asset.dispose())
@@ -1102,7 +1114,7 @@ export function createCandidateSpaceRuntime(
         simulation = new CandidateFlightSimulation({
           input: { read: effectiveInput },
           tuning: {
-            mainThrust: 120_000,
+            mainThrust: 18_000,
             strafeThrust: 60_000,
             torque: 48,
             linearDamping: 0.03,
@@ -1251,7 +1263,11 @@ export function createCandidateSpaceRuntime(
       mutateNavigation(() => navigation!.selectTarget('ai-research'))
     },
     resumeAutopilot() {
-      mutateNavigation(() => navigation!.resumeAutopilot())
+      mutateNavigation(() => {
+        manualSteeringLatch.reset()
+        rawManualInput = NEUTRAL_INPUT
+        navigation!.resumeAutopilot()
+      })
     },
     setManual() {
       mutateNavigation(() => {

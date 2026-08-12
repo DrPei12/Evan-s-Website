@@ -57,3 +57,30 @@ Boundary
 - New scale contract: physics uses planet-local semantic meters with a planetary-radius target, while rendering uses a ship-relative floating origin. Approach speed is bounded by altitude/stopping distance, and an explicit spherical exclusion boundary must prevent surface tunneling.
 - New art contract: replace repeated box/ring/rib decoration with continuous lofted fuselage, airfoil wings, integrated canopy and tapered nacelles. Motion must remain functionally driven by steering, thrust, boost, braking and attitude; no Bruno model or source code is copied into Atlas.
 - No demonstration is ready at this checkpoint. A demo may be offered only after browser evidence confirms the corrected controls, approach scale, collision boundary, visual coherence and functional animation.
+
+2026-08-12 Planetary assisted-flight and original vehicle v2 checkpoint
+
+- Rebuilt the renderer-candidate vehicle from the traceable Atlas Blender source rather than retaining the previous 170-part kitbash. The v2 GLB has 79 meshes, 7 materials and 27,542 vertices organized around a continuous lofted fuselage, sectioned airfoils, integrated canopy, tapered nacelles, low twin tail fins, wing panels, nozzle petals and a shrouded rear reactor.
+- Retained functional visual causality: variable wing sweep, twin gimballed engines, sequenced dorsal airbrakes, six reactor energy cells, six sensor-iris blades, normal exhaust and a distinct Shift-driven central boost plume.
+- Replaced one-frame pointer impulse with a decaying assisted-steering latch. Browser evidence after a rightward mouse gesture retained negative yaw after 700 ms and produced positive X displacement; A/D use the same right-turn sign. Normal flight keeps automatic roll leveling and lateral/angular damping.
+- Reduced ordinary cruise from 500 km/s to 80 km/s and boost from 1,500 km/s to 350 km/s. Runtime thrust is 18 km/s^2. The altitude/stopping-distance envelope and swept exclusion sphere remain authoritative, so the visual planet cannot be crossed between fixed steps.
+- The AI Research body is an Earth-scale 6,371,000 m radius target in semantic meters. Rendering remains ship-relative through a floating origin. The real Chrome route reached `near-orbit-hold` 13,816.9 m above the surface with approximately zero residual speed and no collision or browser error.
+- Fixed a real interaction race: resuming autopilot after mouse steering now clears the latched manual command before the next flight step, rather than immediately returning to manual mode.
+- Rebalanced the light palette with lower exposure/bloom and lower camera/key lights so canopy, hull, wing and nozzle layers remain visible. Near-planet terrain now uses kilometer/sub-kilometer procedural frequencies; near cloud and atmosphere weights are reduced to keep the surface readable.
+
+Fresh verification
+
+- Root tests: 458/458 passed.
+- Deep Space spike tests: 148/148 passed.
+- Focused assisted-flight/asset/visual/runtime/color tests: 47/47 passed; focused planet/runtime tests: 32/32 passed.
+- Root lint: passed with zero warnings.
+- Root production build: passed; 265/265 pages generated.
+- Deep Space spike build: passed; R0 and `/deep-space/` entries generated.
+- Production isolation: 4/4 passed; `git diff --check` passed.
+- Shared headless Playwright client correctly failed closed with `webgpu-adapter-unavailable`, zero canvases and no WebGL fallback. Headed Chrome 147 used a real WebGPU backend with one canvas and no captured browser errors.
+
+Honest boundary
+
+- The control, scale, collision and approach-visual defects reported in the latest review are now reproduced and corrected in the renderer candidate.
+- The original Atlas vehicle implements the same kind of physics/visual separation and input-causal response system studied in Bruno Simon's official project, but visual equivalence to Bruno is a human art judgment and is not claimed by tests, mesh counts or this checkpoint. No formal demo is offered yet.
+- Production renderer selection, Surface, Candidate S completion, reference-PC R1 and the renderer decision remain incomplete.

@@ -177,6 +177,8 @@ test('atmosphere and near bands retain an opaque planet with persistent shells',
   assert.equal(materialsFor(visual.layers.near)[0]!.opacity, 1)
   assert.equal(visual.layers.cloud.visible, true)
   assert.equal(visual.layers.atmosphere.visible, true)
+  assert.equal(materialsFor(visual.layers.cloud)[0]!.opacity, 0.28)
+  assert.equal(materialsFor(visual.layers.atmosphere)[0]!.opacity, 0.14)
 
   visual.dispose()
 })

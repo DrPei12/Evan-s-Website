@@ -10,11 +10,11 @@ import {
 test('candidate renderer uses a filmic display pipeline for authored PBR materials', () => {
   assert.deepEqual(CANDIDATE_COLOR_PIPELINE, {
     toneMapping: 'aces-filmic',
-    exposure: 1.05,
+    exposure: 0.82,
     outputColorSpace: 'srgb',
-    bloomStrength: 0.14,
-    bloomRadius: 0.24,
-    bloomThreshold: 1.15,
+    bloomStrength: 0.065,
+    bloomRadius: 0.18,
+    bloomThreshold: 1.35,
   })
   assert.equal(Object.isFrozen(CANDIDATE_COLOR_PIPELINE), true)
 })

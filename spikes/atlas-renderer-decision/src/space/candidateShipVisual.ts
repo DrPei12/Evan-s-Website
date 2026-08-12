@@ -41,7 +41,15 @@ const REQUIRED_RIG_NODES = Object.freeze([
   'Hero.Wingtip.Right',
   'Hero.CanopyFrame.Center',
   'Hero.Sensor.Array',
+  ...Array.from(
+    { length: 6 },
+    (_, index) => `Hero.SensorIris.${String(index).padStart(2, '0')}`,
+  ),
   'Hero.ReactorCore',
+  ...Array.from(
+    { length: 6 },
+    (_, index) => `Hero.ReactorCell.${String(index).padStart(2, '0')}`,
+  ),
   'RCS.Pitch.Down',
   'RCS.Pitch.Up',
   'RCS.Roll.Left',
@@ -71,6 +79,8 @@ export type CandidateShipVisualSnapshot = Readonly<{
   plumeLength: number
   boostPlumeLength: number
   speedRatio: number
+  reactorEnergySequence: number
+  sensorIrisDeployment: number
 }>
 
 export type CandidateShipVisual = Readonly<{
@@ -90,6 +100,9 @@ type NodeBaseline = Readonly<{
   rotationY: number
   rotationZ: number
   positionZ: number
+  scaleX: number
+  scaleY: number
+  scaleZ: number
 }>
 
 function assertFiniteUnit(name: string, value: number): void {
@@ -140,33 +153,33 @@ function createMainPlume(name: string): Group {
   const outerMaterial = new MeshBasicNodeMaterial({
     color: 0x65e9ff,
     transparent: true,
-    opacity: 0.4,
+    opacity: 0.22,
     depthWrite: false,
     blending: AdditiveBlending,
     side: DoubleSide,
   })
   outerMaterial.userData.materialSource = 'procedural-candidate-flight-effect'
-  const outer = new Mesh(new ConeGeometry(0.68, 4.6, 32, 1, true), outerMaterial)
+  const outer = new Mesh(new ConeGeometry(0.58, 3.8, 32, 1, true), outerMaterial)
   outer.name = `${name}-outer`
   outer.position.y = 2.25
 
   const coreMaterial = new MeshBasicNodeMaterial({
     color: 0xe8fbff,
     transparent: true,
-    opacity: 0.78,
+    opacity: 0.54,
     depthWrite: false,
     blending: AdditiveBlending,
     side: DoubleSide,
   })
   coreMaterial.userData.materialSource = 'procedural-candidate-flight-effect'
-  const core = new Mesh(new ConeGeometry(0.29, 2.9, 24, 1, true), coreMaterial)
+  const core = new Mesh(new ConeGeometry(0.23, 2.35, 24, 1, true), coreMaterial)
   core.name = `${name}-core`
   core.position.y = 1.42
 
   const haloMaterial = new MeshBasicNodeMaterial({
     color: 0x9cf4ff,
     transparent: true,
-    opacity: 0.62,
+    opacity: 0.36,
     depthWrite: false,
     blending: AdditiveBlending,
   })
@@ -200,6 +213,9 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
       rotationY: node.rotation.y,
       rotationZ: node.rotation.z,
       positionZ: node.position.z,
+      scaleX: node.scale.x,
+      scaleY: node.scale.y,
+      scaleZ: node.scale.z,
     }))
   }
 
@@ -257,6 +273,8 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
   let visualPitchRadians = 0
   let wingSweepRadians = 0
   let airbrakeDeployment = 0
+  let smoothedThrust = 0
+  let smoothedBoost = 0
 
   const update = (frame: CandidateShipVisualFrame): CandidateShipVisualSnapshot => {
     if (disposed) throw new Error('Candidate ship visual is disposed.')
@@ -282,10 +300,7 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
     const speedRatio = Math.min(1, speed / SPEED_FOR_MAXIMUM_EFFECT_METERS_PER_SECOND)
     const alpha = responseAlpha(frame.deltaSeconds)
     const motionScale = frame.reducedMotion ? 0.35 : 1
-    const targetBank = (
-      -frame.input.yaw * MAX_VISUAL_BANK_RADIANS
-      - frame.input.roll * MAX_VISUAL_BANK_RADIANS * 0.55
-    ) * motionScale
+    const targetBank = -frame.input.yaw * MAX_VISUAL_BANK_RADIANS * motionScale
     const targetPitch = (
       frame.input.pitch * MAX_VISUAL_PITCH_RADIANS
       - frame.input.strafeY * MAX_VISUAL_PITCH_RADIANS * 0.35
@@ -303,6 +318,12 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
       frame.deltaSeconds,
       10,
     )
+    smoothedThrust += (
+      Math.max(0, frame.input.thrust) - smoothedThrust
+    ) * responseAlpha(frame.deltaSeconds, 7)
+    smoothedBoost += (
+      frame.input.boost - smoothedBoost
+    ) * responseAlpha(frame.deltaSeconds, 5)
 
     motionRoot.rotation.z = visualBankRadians
     motionRoot.rotation.x = visualPitchRadians
@@ -338,12 +359,12 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
     const deterministicPulse = 1
     const plumeLength = thrust === 0
       ? 0
-      : thrust * (1 + speedRatio * 1.8) * deterministicPulse
+      : thrust * (0.72 + speedRatio * 0.72) * deterministicPulse
     const boost = thrust > 0 ? frame.input.boost : 0
     const boostPlumeLength = boost === 0
       ? 0
-      : (2.8 + speedRatio * 2.6) * boost
-    const engineIntensity = 0.8 + thrust * (2.2 + speedRatio * 2) + boost * 1.8
+      : (1.8 + speedRatio * 1.7) * boost
+    const engineIntensity = 0.55 + thrust * (1.25 + speedRatio * 0.8) + boost * 1.35
     for (const plume of mainPlumes) {
       plume.visible = plumeLength > 0.01
       plume.scale.set(
@@ -358,7 +379,12 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
       Math.max(0.001, boostPlumeLength),
       1.45 + boost * 0.65,
     )
-    for (const name of ['Engine.Main.Left', 'Engine.Main.Right']) {
+    for (const name of [
+      'Engine.Main.Left',
+      'Engine.Main.Right',
+      'Hero.EngineCore.Left',
+      'Hero.EngineCore.Right',
+    ]) {
       forEachMaterial(rigNodes.get(name)!, (material) => {
         const emissiveMaterial = material as Material & { emissiveIntensity?: number }
         if ('emissiveIntensity' in emissiveMaterial) {
@@ -369,9 +395,51 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
     forEachMaterial(rigNodes.get('Hero.ReactorCore')!, (material) => {
       const emissiveMaterial = material as Material & { emissiveIntensity?: number }
       if ('emissiveIntensity' in emissiveMaterial) {
-        emissiveMaterial.emissiveIntensity = 1.2 + boost * 5.8
+        emissiveMaterial.emissiveIntensity = 0.85 + boost * 3.2
       }
     })
+
+    const reactorEnergySequence = Math.max(
+      smoothedThrust * 0.35,
+      smoothedBoost,
+    )
+    for (let index = 0; index < 6; index += 1) {
+      const name = `Hero.ReactorCell.${String(index).padStart(2, '0')}`
+      const cell = rigNodes.get(name)!
+      const baseline = baselines.get(name)!
+      const phase = frame.elapsedSeconds * (1.4 + smoothedBoost * 2.4)
+        - index * 0.34
+      const charge = Math.max(0, Math.sin(phase)) * reactorEnergySequence
+      const scale = 0.72 + charge * 0.48
+      cell.scale.set(
+        baseline.scaleX * (0.9 + charge * 0.2),
+        baseline.scaleY * scale,
+        baseline.scaleZ * scale,
+      )
+      forEachMaterial(cell, (material) => {
+        const emissiveMaterial = material as Material & { emissiveIntensity?: number }
+        if ('emissiveIntensity' in emissiveMaterial) {
+          emissiveMaterial.emissiveIntensity = 0.75 + charge * 3.1
+        }
+      })
+    }
+
+    const sensorIrisDeployment = Math.min(
+      1,
+      Math.abs(frame.input.yaw) * 0.72
+        + Math.abs(frame.input.pitch) * 0.46
+        + smoothedBoost * 0.35,
+    )
+    for (let index = 0; index < 6; index += 1) {
+      const name = `Hero.SensorIris.${String(index).padStart(2, '0')}`
+      const iris = rigNodes.get(name)!
+      const baseline = baselines.get(name)!
+      const direction = index % 2 === 0 ? 1 : -1
+      iris.rotation.x = baseline.rotationX
+        + direction * sensorIrisDeployment * 0.22
+      iris.position.z = baseline.positionZ
+        + Math.sin(index * Math.PI / 3) * sensorIrisDeployment * 0.12
+    }
 
     rcsNodes.pitchDown.visible = frame.input.pitch > 0.05
     rcsNodes.pitchUp.visible = frame.input.pitch < -0.05
@@ -389,6 +457,10 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
       plumeLength: plumeLength === 0 ? 0 : plumeLength,
       boostPlumeLength: boostPlumeLength === 0 ? 0 : boostPlumeLength,
       speedRatio: speedRatio === 0 ? 0 : speedRatio,
+      reactorEnergySequence:
+        reactorEnergySequence === 0 ? 0 : reactorEnergySequence,
+      sensorIrisDeployment:
+        sensorIrisDeployment === 0 ? 0 : sensorIrisDeployment,
     })
   }
 

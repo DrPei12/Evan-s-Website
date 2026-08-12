@@ -4,6 +4,7 @@ import test from 'node:test'
 
 import {
   CANDIDATE_ASSISTED_FLIGHT_TUNING,
+  CandidateManualSteeringLatch,
   computeCandidateAssistedFlightInput,
 } from '../src/space/candidateAssistedFlightControl.ts'
 import type { CandidateFlightState } from '../src/space/candidateFlightSimulation.ts'
@@ -54,6 +55,18 @@ test('preserves correctly signed assisted mouse heading and removes manual roll'
   assert.ok(result.input.pitch > 0)
   assert.equal(result.input.roll, 0)
   assert.equal(result.mode, 'arcade-assisted')
+})
+
+test('manual mouse steering persists briefly and decays instead of vanishing after one sample', () => {
+  const latch = new CandidateManualSteeringLatch()
+  assert.equal(latch.sample({ ...neutralInput, yaw: -1 }, 1 / 60).yaw, -1)
+  const afterPointerFrame = latch.sample(neutralInput, 0.1)
+  assert.ok(afterPointerFrame.yaw < -0.7)
+  assert.equal(afterPointerFrame.roll, 0)
+  const settled = latch.sample(neutralInput, 3)
+  assert.ok(Math.abs(settled.yaw) < Math.abs(afterPointerFrame.yaw))
+  latch.reset()
+  assert.equal(latch.sample(neutralInput, 0).yaw, 0)
 })
 
 test('neutral input damps pitch and yaw rates while automatically leveling roll', () => {
@@ -124,8 +137,8 @@ test('planetary approach speed envelope distinguishes cruise, boost, and near su
     planetRadius,
   })
 
-  assert.equal(cruise.speedLimitMetersPerSecond, 500_000)
-  assert.equal(boost.speedLimitMetersPerSecond, 1_500_000)
+  assert.equal(cruise.speedLimitMetersPerSecond, 80_000)
+  assert.equal(boost.speedLimitMetersPerSecond, 350_000)
   assert.ok(near.speedLimitMetersPerSecond < 20_000)
   assert.ok(near.speedLimitMetersPerSecond >= CANDIDATE_ASSISTED_FLIGHT_TUNING.minimumApproachSpeed)
 })

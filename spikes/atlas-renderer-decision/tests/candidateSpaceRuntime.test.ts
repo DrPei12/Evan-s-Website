@@ -18,19 +18,19 @@ import { CANDIDATE_PLANET_RADIUS_METERS } from '../src/space/candidatePlanetVisu
 test('keeps the animated ship readable at maximum visual speed', () => {
   assert.equal(CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS, 8)
   assert.deepEqual(CANDIDATE_CHASE_CAMERA_TUNING, {
-    baseDistanceMeters: 12,
-    speedDistanceGainMeters: 4,
-    heightMeters: 4,
-    baseLookAheadMeters: 4,
-    speedLookAheadGainMeters: 7,
+    baseDistanceMeters: 18,
+    speedDistanceGainMeters: 8,
+    heightMeters: 6.5,
+    baseLookAheadMeters: 5,
+    speedLookAheadGainMeters: 9,
     minFovDegrees: 44,
     maxFovDegrees: 56,
-    speedForMaximumEffectMetersPerSecond: 500_000,
+    speedForMaximumEffectMetersPerSecond: 80_000,
   })
   assert.equal(
     CANDIDATE_CHASE_CAMERA_TUNING.baseDistanceMeters
       + CANDIDATE_CHASE_CAMERA_TUNING.speedDistanceGainMeters
-      <= 16,
+      <= 26,
     true,
   )
 })
@@ -59,7 +59,7 @@ function harness({
   loadAssetOverride,
   disposeFailure,
 }: {
-  input?: FlightInput
+  input?: FlightInput | (() => FlightInput)
   loadFailure?: Error
   loadAssetOverride?: CandidateSpaceRuntimeDependencies['loadAsset']
   disposeFailure?: 'input' | 'world' | 'renderer'
@@ -109,7 +109,7 @@ function harness({
     },
     read() {
       events.push('input:read')
-      return input
+      return typeof input === 'function' ? input() : input
     },
     requestPointerLock: async () => {
       events.push('input:pointer-lock')
@@ -143,6 +143,8 @@ function harness({
         plumeLength: Math.max(0, appliedInput.thrust) * 2,
         boostPlumeLength: appliedInput.boost * 5,
         speedRatio: 0.5,
+        reactorEnergySequence: appliedInput.boost,
+        sensorIrisDeployment: Math.abs(appliedInput.yaw),
       })
     },
     updateCamera(_state, appliedInput) {
@@ -355,8 +357,8 @@ test('the deterministic approach route crosses point, sphere, atmosphere, and ne
   const observed: string[] = ['point']
   let settledNear = false
 
-  for (let tick = 0; tick < 1800 && !settledNear; tick += 1) {
-    subject.runtime.advanceTime(100)
+  for (let tick = 0; tick < 1_600 && !settledNear; tick += 1) {
+    subject.runtime.advanceTime(1_000)
     const snapshot = subject.runtime.getSnapshot()
     for (const band of [snapshot.lod, snapshot.incomingLod]) {
       if (band !== null && !observed.includes(band)) observed.push(band)
@@ -395,6 +397,29 @@ test('manual assisted heading is not replaced by synthesized autopilot input dur
 
   await subject.runtime.requestPointerLock()
   assert.equal(subject.events.includes('input:pointer-lock'), true)
+  subject.runtime.dispose()
+})
+
+test('resuming autopilot clears latched pointer steering before the next flight step', async () => {
+  let pointerFrame = true
+  const subject = harness({
+    input: () => pointerFrame
+      ? { ...neutralInput, yaw: -1 }
+      : neutralInput,
+  })
+  await subject.runtime.initialize()
+  subject.runtime.advanceTime(1000 / 60)
+  pointerFrame = false
+  assert.equal(subject.runtime.getSnapshot().controlMode, 'manual')
+
+  subject.runtime.resumeAutopilot()
+  subject.runtime.advanceTime(1000 / 60)
+
+  assert.equal(subject.runtime.getSnapshot().controlMode, 'autopilot')
+  assert.ok(
+    subject.runtime.getSnapshot().appliedInput.yaw > 0,
+    'autopilot should counter-steer toward the selected target instead of replaying the latched right turn',
+  )
   subject.runtime.dispose()
 })
 

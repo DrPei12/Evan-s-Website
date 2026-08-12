@@ -3,17 +3,17 @@ import type { Vec3 } from '../../../../src/lib/knowledge-space/vectorMath.ts'
 import type { CandidateFlightState } from './candidateFlightSimulation.ts'
 
 export const CANDIDATE_ASSISTED_FLIGHT_TUNING = Object.freeze({
-  normalCruiseSpeed: 500_000,
-  boostCruiseSpeed: 1_500_000,
+  normalCruiseSpeed: 80_000,
+  boostCruiseSpeed: 350_000,
   minimumApproachSpeed: 120,
-  approachDeceleration: 120_000,
+  approachDeceleration: 30_000,
   stoppingSafetyFactor: 0.72,
   surfaceSafetyMargin: 250,
   pitchRateRadiansPerSecond: 1.1,
   yawRateRadiansPerSecond: 1.35,
   rollRateRadiansPerSecond: 0.9,
   rollLevelStrength: 0.85,
-  lateralDampingSpeed: 24_000,
+  lateralDampingSpeed: 10_000,
 })
 
 export type CandidateAssistedFlightResult = Readonly<{
@@ -24,6 +24,37 @@ export type CandidateAssistedFlightResult = Readonly<{
   stoppingDistanceMeters: number
   collisionAvoidanceActive: boolean
 }>
+
+export class CandidateManualSteeringLatch {
+  private yaw = 0
+  private pitch = 0
+
+  sample(rawInput: FlightInput, deltaSeconds: number): FlightInput {
+    validateInput(rawInput)
+    finite('deltaSeconds', deltaSeconds)
+    if (deltaSeconds < 0) throw new RangeError('deltaSeconds must be non-negative.')
+    const retention = Math.exp(-1.35 * Math.min(deltaSeconds, 0.25))
+    this.yaw = Math.abs(rawInput.yaw) > 1e-6
+      ? rawInput.yaw
+      : this.yaw * retention
+    this.pitch = Math.abs(rawInput.pitch) > 1e-6
+      ? rawInput.pitch
+      : this.pitch * retention
+    if (Math.abs(this.yaw) < 1e-4) this.yaw = 0
+    if (Math.abs(this.pitch) < 1e-4) this.pitch = 0
+    return Object.freeze({
+      ...rawInput,
+      yaw: this.yaw,
+      pitch: this.pitch,
+      roll: 0,
+    })
+  }
+
+  reset(): void {
+    this.yaw = 0
+    this.pitch = 0
+  }
+}
 
 type CandidateAssistedFlightOptions = Readonly<{
   rawInput: FlightInput
