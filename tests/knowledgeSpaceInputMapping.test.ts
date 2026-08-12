@@ -16,6 +16,7 @@ const ZERO_INPUT = {
   yaw: 0,
   roll: 0,
   brake: 0,
+  boost: 0,
 } satisfies FlightInput
 
 const baseState = {
@@ -30,7 +31,7 @@ const baseState = {
   reducedMotion: false,
 } satisfies FlightInputMappingState
 
-test('keyboard codes map to six-axis translation, roll, and brake', () => {
+test('keyboard codes map to mouse-flight translation, roll, brake, and boost', () => {
   const cases: Array<[readonly string[], Partial<FlightInput>]> = [
     [['KeyW'], { thrust: 1 }],
     [['KeyS'], { thrust: -1 }],
@@ -41,8 +42,9 @@ test('keyboard codes map to six-axis translation, roll, and brake', () => {
     [['ControlRight'], { strafeY: -1 }],
     [['KeyQ'], { roll: -1 }],
     [['KeyE'], { roll: 1 }],
-    [['ShiftLeft'], { brake: 1 }],
-    [['ShiftRight'], { brake: 1 }],
+    [['KeyX'], { brake: 1 }],
+    [['ShiftLeft'], { boost: 1 }],
+    [['ShiftRight'], { boost: 1 }],
   ]
 
   for (const [pressedKeys, expected] of cases) {
@@ -156,7 +158,8 @@ test('losing pointer lock clears rotation but preserves keyboard navigation', ()
     pitch: 0,
     yaw: 0,
     roll: 1,
-    brake: 1,
+    brake: 0,
+    boost: 1,
   })
 })
 

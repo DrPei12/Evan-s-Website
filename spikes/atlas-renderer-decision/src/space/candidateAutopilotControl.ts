@@ -152,6 +152,7 @@ function freezeInput({
     yaw: clamp(yaw, -1, 1),
     roll: 0,
     brake: clamp(brake),
+    boost: 0,
   })
 }
 

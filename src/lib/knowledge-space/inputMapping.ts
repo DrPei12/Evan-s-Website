@@ -6,6 +6,7 @@ export type FlightInput = Readonly<{
   yaw: number
   roll: number
   brake: number
+  boost: number
 }>
 
 export type FlightInputFocusOwner = 'none' | 'form-control' | 'star-map'
@@ -49,6 +50,7 @@ function zeroFlightInput(): FlightInput {
     yaw: 0,
     roll: 0,
     brake: 0,
+    boost: 0,
   }
 }
 
@@ -90,6 +92,7 @@ export function mapFlightInput(state: FlightInputMappingState): FlightInput {
     pitch,
     yaw,
     roll: pressed(keys, 'KeyE') - pressed(keys, 'KeyQ'),
-    brake: pressedAny(keys, ['ShiftLeft', 'ShiftRight']),
+    brake: pressed(keys, 'KeyX'),
+    boost: pressedAny(keys, ['ShiftLeft', 'ShiftRight']),
   }
 }

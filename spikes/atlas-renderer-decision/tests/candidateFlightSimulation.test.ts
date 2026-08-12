@@ -17,6 +17,7 @@ const neutralInput = {
   yaw: 0,
   roll: 0,
   brake: 0,
+  boost: 0,
 } satisfies FlightInput
 
 const tuning = {
@@ -28,6 +29,7 @@ const tuning = {
   brakeForce: 6,
   mass: 1,
   angularInertia: 1,
+  boostMultiplier: 2.5,
 } satisfies CandidateFlightSimulationOptions['tuning']
 
 function createSimulation(
@@ -96,6 +98,22 @@ test('samples normalized W input once, replaces forces, and advances position', 
   assert.ok(second.position.z < first.position.z)
   assert.deepEqual(simulation.getLastAppliedForces().force, { x: 0, y: 0, z: -60 })
   assert.equal(Object.isFrozen(simulation.getLastAppliedForces()), true)
+})
+
+test('Shift boost multiplies forward thrust without changing the steering axes', () => {
+  const cruise = createSimulation({
+    input: { read: () => ({ ...neutralInput, thrust: 1 }) },
+  })
+  const boosted = createSimulation({
+    input: { read: () => ({ ...neutralInput, thrust: 1, boost: 1 }) },
+  })
+
+  const cruiseState = cruise.stepFixed()
+  const boostedState = boosted.stepFixed()
+
+  assert.equal(boostedState.speed, cruiseState.speed * tuning.boostMultiplier)
+  assert.deepEqual(boostedState.basis, cruiseState.basis)
+  assert.equal(boosted.getLastAppliedInput().boost, 1)
 })
 
 test('brake input decreases existing speed without reversing it', () => {

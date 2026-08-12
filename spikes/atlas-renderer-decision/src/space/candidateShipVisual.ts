@@ -41,6 +41,7 @@ const REQUIRED_RIG_NODES = Object.freeze([
   'Hero.Wingtip.Right',
   'Hero.CanopyFrame.Center',
   'Hero.Sensor.Array',
+  'Hero.ReactorCore',
   'RCS.Pitch.Down',
   'RCS.Pitch.Up',
   'RCS.Roll.Left',
@@ -68,6 +69,7 @@ export type CandidateShipVisualSnapshot = Readonly<{
   airbrakeDeployment: number
   engineIntensity: number
   plumeLength: number
+  boostPlumeLength: number
   speedRatio: number
 }>
 
@@ -77,6 +79,7 @@ export type CandidateShipVisual = Readonly<{
   rigNodes: ReadonlyMap<string, Object3D>
   effects: Readonly<{
     mainPlumes: readonly Group[]
+    boostPlume: Group
   }>
   update: (frame: CandidateShipVisualFrame) => CandidateShipVisualSnapshot
   dispose: () => void
@@ -215,6 +218,7 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
     createMainPlume('candidate-main-plume-left'),
     createMainPlume('candidate-main-plume-right'),
   ])
+  const boostPlume = createMainPlume('candidate-boost-plume-central')
   assetRoot.updateMatrixWorld(true)
   const plumeAnchor = new Vector3()
   for (const [index, label] of ['Left', 'Right'].entries()) {
@@ -224,17 +228,21 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
     mainPlumes[index]!.position.copy(plumeAnchor)
     gimbal.add(mainPlumes[index]!)
   }
+  rigNodes.get('Hero.ReactorCore')!.getWorldPosition(plumeAnchor)
+  assetRoot.worldToLocal(plumeAnchor)
+  boostPlume.position.copy(plumeAnchor)
+  assetRoot.add(boostPlume)
 
   const ownedGeometries: Array<ConeGeometry | SphereGeometry> = []
   const ownedMaterials: MeshBasicNodeMaterial[] = []
-  for (const plume of mainPlumes) {
+  for (const plume of [...mainPlumes, boostPlume]) {
     plume.traverse((child) => {
       if (!(child instanceof Mesh)) return
       ownedGeometries.push(child.geometry as ConeGeometry | SphereGeometry)
       ownedMaterials.push(child.material as MeshBasicNodeMaterial)
     })
   }
-  const effects = Object.freeze({ mainPlumes })
+  const effects = Object.freeze({ mainPlumes, boostPlume })
   const rcsNodes = Object.freeze({
     pitchDown: rigNodes.get('RCS.Pitch.Down')!,
     pitchUp: rigNodes.get('RCS.Pitch.Up')!,
@@ -327,13 +335,15 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
     }
 
     const thrust = frame.input.brake > 0.05 ? 0 : Math.max(0, frame.input.thrust)
-    const deterministicPulse = frame.reducedMotion
-      ? 1
-      : 0.94 + Math.sin(frame.elapsedSeconds * 37) * 0.06
+    const deterministicPulse = 1
     const plumeLength = thrust === 0
       ? 0
       : thrust * (1 + speedRatio * 1.8) * deterministicPulse
-    const engineIntensity = 0.8 + thrust * (2.2 + speedRatio * 2)
+    const boost = thrust > 0 ? frame.input.boost : 0
+    const boostPlumeLength = boost === 0
+      ? 0
+      : (2.8 + speedRatio * 2.6) * boost
+    const engineIntensity = 0.8 + thrust * (2.2 + speedRatio * 2) + boost * 1.8
     for (const plume of mainPlumes) {
       plume.visible = plumeLength > 0.01
       plume.scale.set(
@@ -342,6 +352,12 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
         0.68 + thrust * 0.42,
       )
     }
+    boostPlume.visible = boostPlumeLength > 0.01
+    boostPlume.scale.set(
+      1.45 + boost * 0.65,
+      Math.max(0.001, boostPlumeLength),
+      1.45 + boost * 0.65,
+    )
     for (const name of ['Engine.Main.Left', 'Engine.Main.Right']) {
       forEachMaterial(rigNodes.get(name)!, (material) => {
         const emissiveMaterial = material as Material & { emissiveIntensity?: number }
@@ -350,6 +366,12 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
         }
       })
     }
+    forEachMaterial(rigNodes.get('Hero.ReactorCore')!, (material) => {
+      const emissiveMaterial = material as Material & { emissiveIntensity?: number }
+      if ('emissiveIntensity' in emissiveMaterial) {
+        emissiveMaterial.emissiveIntensity = 1.2 + boost * 5.8
+      }
+    })
 
     rcsNodes.pitchDown.visible = frame.input.pitch > 0.05
     rcsNodes.pitchUp.visible = frame.input.pitch < -0.05
@@ -365,6 +387,7 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
       airbrakeDeployment: airbrakeDeployment === 0 ? 0 : airbrakeDeployment,
       engineIntensity: engineIntensity === 0 ? 0 : engineIntensity,
       plumeLength: plumeLength === 0 ? 0 : plumeLength,
+      boostPlumeLength: boostPlumeLength === 0 ? 0 : boostPlumeLength,
       speedRatio: speedRatio === 0 ? 0 : speedRatio,
     })
   }
@@ -373,6 +396,7 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
     if (disposed) return
     disposed = true
     for (const plume of mainPlumes) plume.removeFromParent()
+    boostPlume.removeFromParent()
     for (const geometry of ownedGeometries) geometry.dispose()
     for (const material of ownedMaterials) material.dispose()
     assetRoot.removeFromParent()

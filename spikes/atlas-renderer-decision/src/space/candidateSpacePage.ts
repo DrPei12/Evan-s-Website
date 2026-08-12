@@ -91,6 +91,7 @@ export function connectCandidateSpacePage(
   }
   const handleManual = (): void => runAction(() => runtime.setManual())
   const handlePointerLock = (): void => {
+    runAction(() => runtime.setManual())
     void runtime.requestPointerLock().catch(reportActionError)
   }
   const handleFullscreen = (): void => {

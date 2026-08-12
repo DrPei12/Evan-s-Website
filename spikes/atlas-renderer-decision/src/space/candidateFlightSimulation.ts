@@ -36,6 +36,7 @@ export type CandidateTargetSample = Readonly<{
 export type CandidateFlightSimulationTuning = FlightTuning & Readonly<{
   mass: number
   angularInertia: number
+  boostMultiplier: number
 }>
 
 export type CandidateFlightInitialState = Readonly<{
@@ -208,12 +209,16 @@ function normalizeOrientation(
 function integrateOrientation(
   orientation: CandidateOrientation,
   angularVelocity: Vec3,
+  deltaSeconds = CANDIDATE_FLIGHT_FIXED_STEP_SECONDS,
 ): CandidateOrientation {
+  if (!Number.isFinite(deltaSeconds) || deltaSeconds < 0) {
+    throw new RangeError('orientation deltaSeconds must be finite and non-negative.')
+  }
   const angularSpeed = length(angularVelocity)
   assertFinite('integrated angular speed', angularSpeed)
   if (angularSpeed === 0) return copyOrientation(orientation)
 
-  const halfAngle = (angularSpeed * CANDIDATE_FLIGHT_FIXED_STEP_SECONDS) / 2
+  const halfAngle = (angularSpeed * deltaSeconds) / 2
   const sinHalfAngle = Math.sin(halfAngle)
   const axis = scale(angularVelocity, 1 / angularSpeed)
   const worldDelta = {
@@ -294,6 +299,7 @@ function freezeInput(input: FlightInput): FlightInput {
     yaw: input.yaw,
     roll: input.roll,
     brake: input.brake,
+    boost: input.boost,
   })
 }
 
@@ -316,9 +322,14 @@ function copyTuning(
     brakeForce: tuning.brakeForce,
     mass: tuning.mass,
     angularInertia: tuning.angularInertia,
+    boostMultiplier: tuning.boostMultiplier,
   }
   assertFinitePositive('tuning.mass', copy.mass)
   assertFinitePositive('tuning.angularInertia', copy.angularInertia)
+  assertFinitePositive('tuning.boostMultiplier', copy.boostMultiplier)
+  if (copy.boostMultiplier < 1) {
+    throw new RangeError('tuning.boostMultiplier cannot be less than one.')
+  }
 
   computeFlightForces({
     input: neutralFlightInput(),
@@ -339,6 +350,7 @@ function neutralFlightInput(): FlightInput {
     yaw: 0,
     roll: 0,
     brake: 0,
+    boost: 0,
   }
 }
 
@@ -381,6 +393,30 @@ export class CandidateFlightSimulation {
     return this.state
   }
 
+  getPresentationState(leadSeconds: number): CandidateFlightState {
+    this.assertActive('read presentation state')
+    if (
+      !Number.isFinite(leadSeconds) ||
+      leadSeconds < 0 ||
+      leadSeconds >= CANDIDATE_FLIGHT_FIXED_STEP_SECONDS + 1e-9
+    ) {
+      throw new RangeError(
+        'presentation leadSeconds must be within one fixed simulation step.',
+      )
+    }
+    return freezeState({
+      step: this.state.step,
+      position: add(this.state.position, scale(this.state.velocity, leadSeconds)),
+      velocity: this.state.velocity,
+      angularVelocity: this.state.angularVelocity,
+      orientation: integrateOrientation(
+        this.state.orientation,
+        this.state.angularVelocity,
+        leadSeconds,
+      ),
+    })
+  }
+
   getLastAppliedInput(): FlightInput {
     this.assertActive('read applied input')
     if (this.lastAppliedInput === undefined) {
@@ -420,7 +456,12 @@ export class CandidateFlightSimulation {
           velocity: this.state.velocity,
           angularVelocity: this.state.angularVelocity,
           basis: this.state.basis,
-          tuning: this.tuning,
+          tuning: {
+            ...this.tuning,
+            mainThrust:
+              this.tuning.mainThrust
+              * (1 + input.boost * (this.tuning.boostMultiplier - 1)),
+          },
         }),
       )
       const velocity = preventBrakeReversal(

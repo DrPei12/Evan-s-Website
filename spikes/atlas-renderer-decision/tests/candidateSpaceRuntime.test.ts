@@ -48,6 +48,7 @@ const neutralInput: FlightInput = Object.freeze({
   yaw: 0,
   roll: 0,
   brake: 0,
+  boost: 0,
 })
 
 function harness({
@@ -82,6 +83,7 @@ function harness({
     cancelRaf: 0,
   }
   const shipInputs: FlightInput[] = []
+  const shipStates: Array<Readonly<{ position: Readonly<{ x: number; y: number; z: number }> }>> = []
   const cameraInputs: FlightInput[] = []
   const renderer = {
     backend: { isWebGPUBackend: true },
@@ -121,8 +123,9 @@ function harness({
     attachAsset(slot) {
       events.push(`asset:attach:${slot}`)
     },
-    updateShip(_state, appliedInput) {
+    updateShip(state, appliedInput) {
       events.push('world:ship')
+      shipStates.push(state)
       shipInputs.push(appliedInput)
       return Object.freeze({
         visualBankRadians: -appliedInput.yaw * 0.2,
@@ -131,6 +134,7 @@ function harness({
         airbrakeDeployment: appliedInput.brake,
         engineIntensity: 0.8 + Math.max(0, appliedInput.thrust) * 6,
         plumeLength: Math.max(0, appliedInput.thrust) * 2,
+        boostPlumeLength: appliedInput.boost * 5,
         speedRatio: 0.5,
       })
     },
@@ -239,6 +243,7 @@ function harness({
     events,
     loadedUrls,
     shipInputs,
+    shipStates,
     cameraInputs,
     getFrame: () => frame,
     resizeListeners,
@@ -308,6 +313,27 @@ test('deterministic advance runs input/navigation/flight before visual and autho
   subject.runtime.dispose()
 })
 
+test('one rendered frame samples input and updates presentation once across multiple fixed steps', async () => {
+  const subject = harness()
+  await subject.runtime.initialize()
+  subject.events.length = 0
+  subject.shipStates.length = 0
+
+  subject.runtime.advanceTime(40)
+
+  assert.equal(subject.events.filter((event) => event === 'input:read').length, 1)
+  assert.equal(subject.events.filter((event) => event === 'world:ship').length, 1)
+  assert.equal(subject.events.filter((event) => event === 'world:camera').length, 1)
+  assert.equal(subject.shipStates.length, 1)
+  assert.equal(
+    subject.shipStates[0]!.position.z < subject.runtime.getSnapshot().position.z,
+    true,
+    'presentation should interpolate the remaining frame time instead of stair-stepping at 60 Hz',
+  )
+
+  subject.runtime.dispose()
+})
+
 test('the deterministic approach route crosses point, sphere, atmosphere, and near in order', async () => {
   const subject = harness()
   await subject.runtime.initialize()
@@ -345,6 +371,26 @@ test('manual input is not replaced by synthesized autopilot input during takeove
 
   await subject.runtime.requestPointerLock()
   assert.equal(subject.events.includes('input:pointer-lock'), true)
+  subject.runtime.dispose()
+})
+
+test('runtime text exposes the exact keyboard and mouse input applied to the ship', async () => {
+  const applied = Object.freeze({
+    ...neutralInput,
+    thrust: 1,
+    strafeY: -1,
+    yaw: 0.4,
+    boost: 1,
+  })
+  const subject = harness({ input: applied })
+  await subject.runtime.initialize()
+  subject.runtime.advanceTime(1000 / 60)
+
+  assert.deepEqual(subject.runtime.getSnapshot().appliedInput, applied)
+  const text = JSON.parse(subject.runtime.renderText()) as {
+    runtime: { appliedInput: FlightInput }
+  }
+  assert.deepEqual(text.runtime.appliedInput, applied)
   subject.runtime.dispose()
 })
 

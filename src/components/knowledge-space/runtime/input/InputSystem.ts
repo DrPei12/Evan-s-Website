@@ -46,6 +46,7 @@ const ZERO_FLIGHT_INPUT: FlightInput = Object.freeze({
   yaw: 0,
   roll: 0,
   brake: 0,
+  boost: 0,
 })
 
 type ListenerBinding = Readonly<{

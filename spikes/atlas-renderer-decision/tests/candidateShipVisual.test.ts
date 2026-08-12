@@ -31,6 +31,7 @@ const neutralInput: FlightInput = Object.freeze({
   yaw: 0,
   roll: 0,
   brake: 0,
+  boost: 0,
 })
 
 function state(speed = 0): CandidateFlightState {
@@ -90,6 +91,7 @@ function assetFixture(): Group {
   add('Hero.Wingtip.Right', -3.25, -8.15, 0.25)
   add('Hero.CanopyFrame.Center', 2.3, 0, 2.34)
   add('Hero.Sensor.Array', 7.72, 0, 0)
+  add('Hero.ReactorCore', -8.55, 0, 0)
   add('RCS.Pitch.Down')
   add('RCS.Pitch.Up')
   add('RCS.Roll.Left')
@@ -273,6 +275,36 @@ test('thrust visibly sweeps the wings before the ship has built speed', () => {
   }))
 
   assert.equal(poweredFromRest.wingSweepRadians > 0.04, true)
+  visual.dispose()
+})
+
+test('Shift boost opens the large central reactor plume behind the ship', () => {
+  const asset = assetFixture()
+  const visual = createCandidateShipVisual(asset)
+
+  visual.update(frame({
+    input: { ...neutralInput, thrust: 1 },
+    deltaSeconds: 0.25,
+  }))
+  assert.equal(visual.effects.boostPlume.visible, false)
+
+  const boosted = visual.update(frame({
+    input: { ...neutralInput, thrust: 1, boost: 1 },
+    deltaSeconds: 0.25,
+  }))
+  assert.equal(visual.effects.boostPlume.visible, true)
+  assert.equal(visual.effects.boostPlume.parent, asset)
+  const reactorPosition = new Vector3()
+  const plumePosition = new Vector3()
+  visual.rigNodes.get('Hero.ReactorCore')!.getWorldPosition(reactorPosition)
+  visual.effects.boostPlume.getWorldPosition(plumePosition)
+  assert.equal(reactorPosition.distanceTo(plumePosition) < 1e-6, true)
+  const plumeDirection = new Vector3(0, 1, 0)
+    .transformDirection(visual.effects.boostPlume.matrixWorld)
+  const authoredRearDirection = new Vector3(-1, 0, 0)
+    .transformDirection(asset.matrixWorld)
+  assert.equal(plumeDirection.dot(authoredRearDirection) > 0.999, true)
+  assert.equal(boosted.boostPlumeLength > boosted.plumeLength, true)
   visual.dispose()
 })
 

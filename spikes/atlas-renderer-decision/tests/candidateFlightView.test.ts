@@ -20,6 +20,7 @@ const neutralInput: FlightInput = Object.freeze({
   yaw: 0,
   roll: 0,
   brake: 0,
+  boost: 0,
 })
 
 const parkedTarget: ChaseCameraTarget = Object.freeze({
@@ -196,6 +197,10 @@ test('the real candidate world renders camera-owned motion references from appli
   })
   world.updateCamera(parkedState, neutralInput, 0, 0, false)
   assert.equal(world.camera.position.x, 8)
+  const targetGuide = world.scene.getObjectByName('candidate-ai-research-target-guide')
+  assert.equal(targetGuide?.parent, world.camera)
+  assert.equal(targetGuide?.visible, true)
+  assert.equal(targetGuide?.userData.targetEntityId, 'ai-research')
   world.updateCamera(
     movingState,
     { ...neutralInput, thrust: 1, yaw: 0.8 },
@@ -209,5 +214,7 @@ test('the real candidate world renders camera-owned motion references from appli
   assert.equal(references?.parent, world.camera)
   assert.equal(world.camera.parent, world.scene)
   assert.notDeepEqual(world.camera.position.toArray(), [18, 9, -363])
+  assert.equal(Math.abs(targetGuide?.position.x ?? 99) <= 1.65, true)
+  assert.equal(Math.abs(targetGuide?.position.y ?? 99) <= 0.92, true)
   world.dispose()
 })

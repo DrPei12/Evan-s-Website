@@ -17,6 +17,7 @@ const flightTuning = {
   brakeForce: 6,
   mass: 1,
   angularInertia: 1,
+  boostMultiplier: 2.5,
 }
 
 const tuning: CandidateAutopilotControlTuning = {
@@ -40,6 +41,7 @@ function state(overrides: ConstructorParameters<typeof CandidateFlightSimulation
         yaw: 0,
         roll: 0,
         brake: 0,
+        boost: 0,
       }),
     },
     tuning: flightTuning,

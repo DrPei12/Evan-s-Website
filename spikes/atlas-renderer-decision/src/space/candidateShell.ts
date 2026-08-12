@@ -107,6 +107,14 @@ export function mountDeepSpaceCandidateShell(
   canvasMount.dataset.atlasCanvasMount = 'reserved'
   canvasMount.setAttribute('aria-label', 'Deep Space renderer mount')
 
+  const targetGuide = document.createElement('div')
+  targetGuide.className = 'candidate-shell__target-guide'
+  targetGuide.textContent = '◎ AI RESEARCH · PLANET TARGET'
+
+  const inputGuide = document.createElement('div')
+  inputGuide.className = 'candidate-shell__input-guide'
+  inputGuide.textContent = 'MOUSE AIM · WASD MOVE · SHIFT BOOST · CTRL DESCEND'
+
   const hud = document.createElement('aside')
   hud.className = 'candidate-shell__hud'
 
@@ -149,7 +157,7 @@ export function mountDeepSpaceCandidateShell(
   telemetry.append(observability)
   hud.append(controlsRoot, telemetry)
 
-  shell.append(header, canvasMount, hud)
+  shell.append(header, canvasMount, targetGuide, inputGuide, hud)
   host.replaceChildren(shell)
 
   const publish = () => {

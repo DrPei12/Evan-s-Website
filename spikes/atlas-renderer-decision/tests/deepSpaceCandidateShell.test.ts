@@ -238,6 +238,15 @@ test('the shell exposes explicit flight controls and runtime-authored observabil
       assert.equal(control.type, 'button')
     }
 
+    const findByClass = (element: FakeElement, className: string): FakeElement | undefined =>
+      element.className === className
+        ? element
+        : element.children.map((child) => findByClass(child, className)).find(Boolean)
+    const targetGuide = findByClass(host, 'candidate-shell__target-guide')
+    const inputGuide = findByClass(host, 'candidate-shell__input-guide')
+    assert.match(targetGuide?.textContent ?? '', /AI RESEARCH/i)
+    assert.match(inputGuide?.textContent ?? '', /MOUSE.*WASD.*SHIFT.*CTRL/i)
+
     const runtimeText = JSON.stringify({
       schemaVersion: 'atlas-deep-space-candidate-runtime/v1',
       runtime: { status: 'running', lod: 'sphere' },
@@ -275,5 +284,7 @@ test('candidate HUD preserves observability without covering the hero compositio
   )
   assert.match(css, /\.candidate-shell__telemetry\s*{[^}]*clip-path:\s*inset\(50%\);/s)
   assert.match(css, /\.candidate-shell__canvas-mount\s*{[^}]*height:\s*100%;/s)
+  assert.match(css, /\.candidate-shell__target-guide\s*{[^}]*position:\s*absolute;/s)
+  assert.match(css, /\.candidate-shell__input-guide\s*{[^}]*position:\s*absolute;/s)
   assert.doesNotMatch(css, /\bInter\b/)
 })

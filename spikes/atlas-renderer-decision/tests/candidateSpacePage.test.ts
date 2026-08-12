@@ -226,3 +226,21 @@ test('fullscreen control toggles through the injected document boundary', async 
   assert.deepEqual(subject.fullscreenCalls, ['enter', 'exit'])
   page.dispose()
 })
+
+test('FLIGHT CONTROL always enters manual mouse flight before pointer lock', async () => {
+  const subject = harness()
+  const page = connectCandidateSpacePage({
+    shell: subject.shell,
+    runtime: subject.runtime,
+    fullscreenDocument: subject.fullscreenDocument,
+    fullscreenTarget: subject.fullscreenTarget,
+  })
+  await page.ready
+  const before = subject.calls.length
+
+  subject.controls.pointerLock.click()
+  await Promise.resolve()
+
+  assert.deepEqual(subject.calls.slice(before), ['manual', 'pointer-lock'])
+  page.dispose()
+})

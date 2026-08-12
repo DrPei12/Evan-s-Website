@@ -6,12 +6,15 @@ import {
   DirectionalLight,
   Float32BufferAttribute,
   HemisphereLight,
+  Mesh,
+  MeshBasicNodeMaterial,
   Object3D,
   PerspectiveCamera,
   PointLight,
   Points,
   PointsNodeMaterial,
   RenderPipeline,
+  RingGeometry,
   Scene,
   Vector3,
   WebGPURenderer,
@@ -108,6 +111,7 @@ const NEUTRAL_INPUT: FlightInput = Object.freeze({
   yaw: 0,
   roll: 0,
   brake: 0,
+  boost: 0,
 })
 
 const NAVIGATION_TUNING: AutopilotTuning = Object.freeze({
@@ -143,6 +147,7 @@ export type CandidateSpaceRuntimeSnapshot = Readonly<{
   weights: PlanetLodWeights
   canvasCount: number
   materialSource: typeof MATERIAL_SOURCE
+  appliedInput: FlightInput
   vehicleVisual: CandidateShipVisualSnapshot | null
   viewVisual: CandidateFlightViewSnapshot | null
   message: string
@@ -267,6 +272,7 @@ function copyInput(input: FlightInput): FlightInput {
     yaw: input.yaw,
     roll: input.roll,
     brake: input.brake,
+    boost: input.boost,
   })
 }
 
@@ -366,6 +372,24 @@ export function createCandidateSpaceWorld(): CandidateSpaceWorld {
   const camera = new PerspectiveCamera(50, 16 / 9, 0.1, 100000)
   const flightView = createCandidateFlightView(camera)
   scene.add(camera)
+  const targetGuideGeometry = new RingGeometry(0.035, 0.05, 48)
+  const targetGuideMaterial = new MeshBasicNodeMaterial({
+    color: 0xc9f4ff,
+    transparent: true,
+    opacity: 0.92,
+    depthTest: false,
+    depthWrite: false,
+  })
+  targetGuideMaterial.userData.materialSource = 'procedural-candidate-target-guide'
+  const targetGuide = new Mesh(targetGuideGeometry, targetGuideMaterial)
+  targetGuide.name = 'candidate-ai-research-target-guide'
+  targetGuide.position.z = -2
+  targetGuide.renderOrder = 30
+  targetGuide.frustumCulled = false
+  targetGuide.userData.targetEntityId = 'ai-research'
+  camera.add(targetGuide)
+  const targetGuideProjection = new Vector3()
+  const targetGuideCameraSpace = new Vector3()
   const cameraFill = new PointLight(0xc6e6ff, 210, 90, 1.55)
   cameraFill.name = 'candidate-ship-camera-fill'
   cameraFill.position.set(-5.5, 7.5, 10)
@@ -500,6 +524,36 @@ export function createCandidateSpaceWorld(): CandidateSpaceWorld {
         elapsedSeconds,
         reducedMotion,
       })
+      camera.updateMatrixWorld(true)
+      targetGuideProjection.set(
+        CANDIDATE_AI_RESEARCH_POSITION.x,
+        CANDIDATE_AI_RESEARCH_POSITION.y,
+        CANDIDATE_AI_RESEARCH_POSITION.z,
+      )
+      targetGuideCameraSpace.copy(targetGuideProjection).applyMatrix4(camera.matrixWorldInverse)
+      const targetIsAhead = targetGuideCameraSpace.z < 0
+      targetGuideProjection.project(camera)
+      let guideX = targetIsAhead ? targetGuideProjection.x : -targetGuideProjection.x
+      let guideY = targetIsAhead ? targetGuideProjection.y : -targetGuideProjection.y
+      if (!Number.isFinite(guideX) || !Number.isFinite(guideY)) {
+        guideX = 0
+        guideY = 0
+      }
+      const edgeScale = Math.min(
+        1,
+        0.84 / Math.max(Math.abs(guideX), 1e-9),
+        0.72 / Math.max(Math.abs(guideY), 1e-9),
+      )
+      guideX *= edgeScale
+      guideY *= edgeScale
+      const guideHalfHeight = Math.tan(camera.fov * Math.PI / 360) * 2
+      targetGuide.position.set(
+        guideX * guideHalfHeight * camera.aspect,
+        guideY * guideHalfHeight,
+        -2,
+      )
+      targetGuide.material.opacity = targetIsAhead && edgeScale === 1 ? 0.46 : 0.92
+      targetGuide.userData.offscreen = edgeScale < 1 || !targetIsAhead
       starField.position.copy(camera.position)
       return viewSnapshot
     },
@@ -546,6 +600,9 @@ export function createCandidateSpaceWorld(): CandidateSpaceWorld {
       renderPipeline = undefined
       pipelineRenderer = undefined
       flightView.dispose()
+      targetGuide.removeFromParent()
+      targetGuideGeometry.dispose()
+      targetGuideMaterial.dispose()
       planet.dispose()
       starGeometry.dispose()
       starMaterial.dispose()
@@ -596,6 +653,7 @@ function freezeSnapshot(snapshot: CandidateSpaceRuntimeSnapshot): CandidateSpace
   return Object.freeze({
     ...snapshot,
     position: copyVector(snapshot.position),
+    appliedInput: copyInput(snapshot.appliedInput),
     weights: Object.freeze({ ...snapshot.weights }),
     vehicleVisual: snapshot.vehicleVisual === null
       ? null
@@ -607,6 +665,7 @@ function freezeSnapshot(snapshot: CandidateSpaceRuntimeSnapshot): CandidateSpace
           airbrakeDeployment: canonicalNumber(snapshot.vehicleVisual.airbrakeDeployment),
           engineIntensity: canonicalNumber(snapshot.vehicleVisual.engineIntensity),
           plumeLength: canonicalNumber(snapshot.vehicleVisual.plumeLength),
+          boostPlumeLength: canonicalNumber(snapshot.vehicleVisual.boostPlumeLength),
           speedRatio: canonicalNumber(snapshot.vehicleVisual.speedRatio),
         }),
     viewVisual: snapshot.viewVisual === null
@@ -705,6 +764,7 @@ export function createCandidateSpaceRuntime(
       weights: lodPresentation.weights,
       canvasCount,
       materialSource: MATERIAL_SOURCE,
+      appliedInput: lastAppliedInput,
       vehicleVisual,
       viewVisual,
       message,
@@ -826,26 +886,22 @@ export function createCandidateSpaceRuntime(
     if (!input || !simulation || !navigation || !world) {
       throw new Error('Candidate Space fixed step ran before initialization.')
     }
-    rawManualInput = copyInput(input.read())
     navigation.update()
     const state = simulation.stepFixed()
     lastAppliedInput = simulation.getLastAppliedInput()
-    vehicleVisual = world.updateShip(
-      state,
-      lastAppliedInput,
-      CANDIDATE_FLIGHT_FIXED_STEP_SECONDS,
-      state.step * CANDIDATE_FLIGHT_FIXED_STEP_SECONDS,
-      reducedMotion,
-    )
+    void state
   }
 
   const renderFrame = (deltaMs: number): void => {
     if (!simulation || !world || !ownedRenderer) {
       throw new Error('Candidate Space render ran before initialization.')
     }
-    const state = simulation.getState()
-    const target = simulation.sampleTarget(CANDIDATE_AI_RESEARCH_POSITION)
-    distance = target.distanceToTarget
+    const state = simulation.getPresentationState(accumulatorMs / 1000)
+    distance = Math.hypot(
+      CANDIDATE_AI_RESEARCH_POSITION.x - state.position.x,
+      CANDIDATE_AI_RESEARCH_POSITION.y - state.position.y,
+      CANDIDATE_AI_RESEARCH_POSITION.z - state.position.z,
+    )
     const viewport = dependencies.viewport()
     const cameraTarget = computeChaseCameraTarget({
       shipPositionMeters: state.position,
@@ -864,6 +920,13 @@ export function createCandidateSpaceRuntime(
       incomingCoarseResident: true,
       deltaMs,
     })
+    vehicleVisual = world.updateShip(
+      state,
+      lastAppliedInput,
+      deltaMs / 1000,
+      elapsedMs / 1000,
+      reducedMotion,
+    )
     viewVisual = world.updateCamera(
       state,
       lastAppliedInput,
@@ -880,6 +943,10 @@ export function createCandidateSpaceRuntime(
     assertFiniteNonNegative('milliseconds', milliseconds)
     accumulatorMs += milliseconds
     elapsedMs += milliseconds
+    if (accumulatorMs + 1e-9 >= FIXED_STEP_MS) {
+      if (!input) throw new Error('Candidate Space input is unavailable.')
+      rawManualInput = copyInput(input.read())
+    }
     while (accumulatorMs + 1e-9 >= FIXED_STEP_MS) {
       stepFixed()
       accumulatorMs -= FIXED_STEP_MS
@@ -989,6 +1056,7 @@ export function createCandidateSpaceRuntime(
             brakeForce: 7.5,
             mass: 1,
             angularInertia: 1,
+            boostMultiplier: 2.5,
           },
         })
         navigation = new NavigationSystem({

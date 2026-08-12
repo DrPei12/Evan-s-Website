@@ -16,6 +16,7 @@ const ZERO_INPUT = Object.freeze({
   yaw: 0,
   roll: 0,
   brake: 0,
+  boost: 0,
 }) satisfies FlightInput
 
 class TestKeyboardEvent extends Event {
@@ -258,6 +259,22 @@ test('read maps keyboard state into cached immutable flight samples after start'
   const afterKeyUp = system.read()
   assert.deepEqual(afterKeyUp, { ...ZERO_INPUT, strafeX: 1 })
   assert.notEqual(afterKeyUp, active)
+})
+
+test('Shift is a held keyboard boost while Ctrl remains vertical descent', () => {
+  const { system, windowTarget } = createSystem()
+  system.start()
+
+  windowTarget.dispatchEvent(new TestKeyboardEvent('keydown', 'ShiftLeft'))
+  windowTarget.dispatchEvent(new TestKeyboardEvent('keydown', 'ControlLeft'))
+  assert.deepEqual(system.read(), {
+    ...ZERO_INPUT,
+    strafeY: -1,
+    boost: 1,
+  })
+
+  windowTarget.dispatchEvent(new TestKeyboardEvent('keyup', 'ShiftLeft'))
+  assert.deepEqual(system.read(), { ...ZERO_INPUT, strafeY: -1 })
 })
 
 test('keyboard events suppress form targets and contenteditable composed paths', () => {
