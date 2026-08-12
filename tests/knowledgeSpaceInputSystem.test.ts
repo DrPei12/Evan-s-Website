@@ -251,13 +251,13 @@ test('read maps keyboard state into cached immutable flight samples after start'
   windowTarget.dispatchEvent(new TestKeyboardEvent('keydown', 'KeyD'))
 
   const active = system.read()
-  assert.deepEqual(active, { ...ZERO_INPUT, thrust: 1, strafeX: 1 })
+  assert.deepEqual(active, { ...ZERO_INPUT, thrust: 1, yaw: -1 })
   assert.equal(Object.isFrozen(active), true)
   assert.equal(system.read(), active)
 
   windowTarget.dispatchEvent(new TestKeyboardEvent('keyup', 'KeyW'))
   const afterKeyUp = system.read()
-  assert.deepEqual(afterKeyUp, { ...ZERO_INPUT, strafeX: 1 })
+  assert.deepEqual(afterKeyUp, { ...ZERO_INPUT, yaw: -1 })
   assert.notEqual(afterKeyUp, active)
 })
 
@@ -295,7 +295,7 @@ test('keyboard events suppress form targets and contenteditable composed paths',
   assert.deepEqual(system.read(), {
     ...ZERO_INPUT,
     thrust: 1,
-    strafeX: 1,
+    yaw: -1,
   })
 
   windowTarget.dispatchEvent(
@@ -323,7 +323,7 @@ test('explicit owned pointer lock accumulates delta for exactly one read', async
     ...ZERO_INPUT,
     thrust: 1,
     pitch: 0.1,
-    yaw: 0.15,
+    yaw: -0.15,
   })
   assert.equal(Object.isFrozen(pointerFrame), true)
 
@@ -375,7 +375,7 @@ test('a stale request failure cannot clear confirmed owned pointer lock', async 
   assert.deepEqual(system.read(), {
     ...ZERO_INPUT,
     pitch: 0.05,
-    yaw: 0.1,
+    yaw: -0.1,
   })
 })
 
@@ -390,7 +390,7 @@ test('unrelated global pointer-lock error preserves established ownership', asyn
   assert.deepEqual(system.read(), {
     ...ZERO_INPUT,
     pitch: 0.05,
-    yaw: 0.1,
+    yaw: -0.1,
   })
 })
 
@@ -529,7 +529,7 @@ test('reduced motion preserves flight navigation without matchMedia ownership', 
     ...ZERO_INPUT,
     thrust: 1,
     pitch: 0.05,
-    yaw: 0.1,
+    yaw: -0.1,
   })
 
   system.setReducedMotion(false)
@@ -538,7 +538,7 @@ test('reduced motion preserves flight navigation without matchMedia ownership', 
     ...ZERO_INPUT,
     thrust: 1,
     pitch: 0.05,
-    yaw: 0.1,
+    yaw: -0.1,
   })
   assert.equal(windowTarget.matchMediaCalls, 0)
 })

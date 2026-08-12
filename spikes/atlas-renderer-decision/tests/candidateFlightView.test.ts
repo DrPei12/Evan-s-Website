@@ -192,8 +192,8 @@ test('the real candidate world renders camera-owned motion references from appli
     ...parkedState,
     step: 60,
     position: Object.freeze({ x: 18, y: 2, z: -400 }),
-    velocity: Object.freeze({ x: 0, y: 0, z: -5000 }),
-    speed: 5000,
+    velocity: Object.freeze({ x: 0, y: 0, z: -500_000 }),
+    speed: 500_000,
   })
   world.updateCamera(parkedState, neutralInput, 0, 0, false)
   assert.equal(world.camera.position.x, 8)

@@ -4,6 +4,7 @@ import test from 'node:test'
 
 import type { FlightInput } from '../../../src/lib/knowledge-space/inputMapping.ts'
 import {
+  CANDIDATE_AI_RESEARCH_POSITION,
   CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS,
   CANDIDATE_CHASE_CAMERA_TUNING,
   createCandidateSpaceRuntime,
@@ -12,6 +13,7 @@ import {
   type CandidateSpaceRuntimeDependencies,
   type CandidateSpaceWorld,
 } from '../src/space/candidateSpaceRuntime.ts'
+import { CANDIDATE_PLANET_RADIUS_METERS } from '../src/space/candidatePlanetVisual.ts'
 
 test('keeps the animated ship readable at maximum visual speed', () => {
   assert.equal(CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS, 8)
@@ -23,7 +25,7 @@ test('keeps the animated ship readable at maximum visual speed', () => {
     speedLookAheadGainMeters: 7,
     minFovDegrees: 44,
     maxFovDegrees: 56,
-    speedForMaximumEffectMetersPerSecond: 5000,
+    speedForMaximumEffectMetersPerSecond: 500_000,
   })
   assert.equal(
     CANDIDATE_CHASE_CAMERA_TUNING.baseDistanceMeters
@@ -84,6 +86,7 @@ function harness({
   }
   const shipInputs: FlightInput[] = []
   const shipStates: Array<Readonly<{ position: Readonly<{ x: number; y: number; z: number }> }>> = []
+  const floatingOrigins: Array<Readonly<{ x: number; y: number; z: number }>> = []
   const cameraInputs: FlightInput[] = []
   const renderer = {
     backend: { isWebGPUBackend: true },
@@ -122,6 +125,10 @@ function harness({
     camera: {},
     attachAsset(slot) {
       events.push(`asset:attach:${slot}`)
+    },
+    updateFloatingOrigin(origin) {
+      events.push('world:floating-origin')
+      floatingOrigins.push(origin)
     },
     updateShip(state, appliedInput) {
       events.push('world:ship')
@@ -244,6 +251,7 @@ function harness({
     loadedUrls,
     shipInputs,
     shipStates,
+    floatingOrigins,
     cameraInputs,
     getFrame: () => frame,
     resizeListeners,
@@ -269,7 +277,10 @@ test('initialize creates exactly one caller canvas and loads the two traceable G
   assert.equal(subject.counts.resizeAdd, 1)
   assert.equal(subject.runtime.getSnapshot().status, 'ready')
   assert.equal(subject.runtime.getSnapshot().lod, 'point')
-  assert.equal(subject.runtime.getSnapshot().projectedDiameter < 2, true)
+  assert.equal(CANDIDATE_PLANET_RADIUS_METERS, 6_371_000)
+  assert.equal(subject.runtime.getSnapshot().projectedDiameter > 90, true)
+  assert.equal(subject.runtime.getSnapshot().planetRadiusMeters, 6_371_000)
+  assert.equal(subject.runtime.getSnapshot().flightControlMode, 'arcade-assisted')
   assert.deepEqual(publications, ['created', 'initializing', 'ready'])
 
   unsubscribe()
@@ -292,13 +303,16 @@ test('deterministic advance runs input/navigation/flight before visual and autho
   assert.equal(snapshot.materialSource, 'procedural-candidate')
   assert.equal(snapshot.position.z < 0, true)
   assert.equal(snapshot.speed > 0, true)
-  assert.equal(snapshot.distance < 75000, true)
+  assert.equal(snapshot.distance < Math.abs(CANDIDATE_AI_RESEARCH_POSITION.z), true)
+  assert.equal(snapshot.surfaceAltitudeMeters, snapshot.distance - CANDIDATE_PLANET_RADIUS_METERS)
+  assert.ok(snapshot.speedLimitMetersPerSecond <= 500_000)
   assert.equal(snapshot.projectedDiameter > 0, true)
   assert.equal(Object.values(snapshot.weights).reduce((sum, value) => sum + value, 0), 1)
 
   assert.equal(subject.events[0], 'input:read')
   assert.equal(subject.events.indexOf('world:ship') > subject.events.indexOf('input:read'), true)
   assert.equal(subject.events.indexOf('world:camera') > subject.events.indexOf('world:ship'), true)
+  assert.equal(subject.events.indexOf('world:floating-origin') < subject.events.indexOf('world:ship'), true)
   assert.equal(subject.events.some((event) => event.startsWith('world:lod:')), true)
   assert.equal(subject.events.at(-1), 'world:render')
   assert.equal((subject.shipInputs.at(-1)?.thrust ?? 0) > 0, true)
@@ -325,10 +339,11 @@ test('one rendered frame samples input and updates presentation once across mult
   assert.equal(subject.events.filter((event) => event === 'world:ship').length, 1)
   assert.equal(subject.events.filter((event) => event === 'world:camera').length, 1)
   assert.equal(subject.shipStates.length, 1)
+  assert.deepEqual(subject.shipStates[0]!.position, { x: 0, y: 0, z: 0 })
   assert.equal(
-    subject.shipStates[0]!.position.z < subject.runtime.getSnapshot().position.z,
+    subject.floatingOrigins.at(-1)!.z < subject.runtime.getSnapshot().position.z,
     true,
-    'presentation should interpolate the remaining frame time instead of stair-stepping at 60 Hz',
+    'floating origin should use the interpolated presentation position',
   )
 
   subject.runtime.dispose()
@@ -350,13 +365,22 @@ test('the deterministic approach route crosses point, sphere, atmosphere, and ne
   }
 
   assert.deepEqual(observed, ['point', 'sphere', 'atmosphere', 'near'])
-  assert.equal(settledNear, true)
-  assert.equal(subject.runtime.getSnapshot().projectedDiameter >= 320, true)
+  assert.equal(
+    settledNear,
+    true,
+    JSON.stringify({ observed, snapshot: subject.runtime.getSnapshot() }),
+  )
+  assert.equal(
+    subject.runtime.getSnapshot().projectedDiameter >= 300,
+    true,
+    JSON.stringify(subject.runtime.getSnapshot()),
+  )
+  assert.ok(subject.runtime.getSnapshot().surfaceAltitudeMeters >= 0)
   subject.runtime.dispose()
 })
 
-test('manual input is not replaced by synthesized autopilot input during takeover', async () => {
-  const subject = harness({ input: { ...neutralInput, strafeX: 1 } })
+test('manual assisted heading is not replaced by synthesized autopilot input during takeover', async () => {
+  const subject = harness({ input: { ...neutralInput, yaw: -1 } })
   await subject.runtime.initialize()
   subject.runtime.advanceTime(1000 / 60)
 

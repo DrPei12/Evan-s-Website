@@ -41,6 +41,11 @@ import { NavigationSystem } from '../../../../src/lib/knowledge-space/runtime/Na
 import type { Vec3 } from '../../../../src/lib/knowledge-space/vectorMath.ts'
 import { computeCandidateAutopilotInput } from './candidateAutopilotControl.ts'
 import {
+  CANDIDATE_ASSISTED_FLIGHT_TUNING,
+  computeCandidateAssistedFlightInput,
+  type CandidateAssistedFlightResult,
+} from './candidateAssistedFlightControl.ts'
+import {
   CANDIDATE_FLIGHT_FIXED_STEP_SECONDS,
   CandidateFlightSimulation,
   type CandidateFlightState,
@@ -76,7 +81,7 @@ import {
 export const CANDIDATE_AI_RESEARCH_POSITION: Vec3 = Object.freeze({
   x: 0,
   y: 0,
-  z: -75000,
+  z: -76_452_000,
 })
 
 export const CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS = 8
@@ -100,7 +105,7 @@ export const CANDIDATE_CHASE_CAMERA_TUNING: ChaseCameraTuning = Object.freeze({
   speedLookAheadGainMeters: 7,
   minFovDegrees: 44,
   maxFovDegrees: 56,
-  speedForMaximumEffectMetersPerSecond: 5000,
+  speedForMaximumEffectMetersPerSecond: 500_000,
 })
 
 const NEUTRAL_INPUT: FlightInput = Object.freeze({
@@ -116,11 +121,11 @@ const NEUTRAL_INPUT: FlightInput = Object.freeze({
 
 const NAVIGATION_TUNING: AutopilotTuning = Object.freeze({
   alignmentErrorThreshold: 0.06,
-  cruiseDistance: 25000,
-  approachBrakingDistance: 5000,
-  nearOrbitDistance: 220,
-  cruiseSpeed: 5000,
-  nearOrbitMaxSpeed: 60,
+  cruiseDistance: 32_000_000,
+  approachBrakingDistance: 9_000_000,
+  nearOrbitDistance: CANDIDATE_PLANET_RADIUS_METERS + 20_000,
+  cruiseSpeed: CANDIDATE_ASSISTED_FLIGHT_TUNING.normalCruiseSpeed,
+  nearOrbitMaxSpeed: 5_000,
   manualTakeoverThreshold: 0.25,
 })
 
@@ -137,6 +142,11 @@ export type CandidateSpaceRuntimeSnapshot = Readonly<{
   status: CandidateSpaceRuntimeStatus
   position: Vec3
   speed: number
+  flightControlMode: 'arcade-assisted'
+  planetRadiusMeters: number
+  surfaceAltitudeMeters: number
+  speedLimitMetersPerSecond: number
+  collisionAvoidanceActive: boolean
   controlMode: AutopilotControlMode
   phase: AutopilotPhase | null
   target: SpaceEntityId | null
@@ -176,6 +186,7 @@ export type CandidateSpaceWorld = Readonly<{
   scene: Scene
   camera: PerspectiveCamera
   attachAsset(slot: CandidateSpaceAssetSlot, asset: CandidateSpaceAsset): void
+  updateFloatingOrigin(shipAbsolutePosition: Vec3): void
   updateShip(
     state: CandidateFlightState,
     appliedInput: FlightInput,
@@ -280,6 +291,13 @@ function copyVector(vector: Vec3): Vec3 {
   return Object.freeze({ x: vector.x, y: vector.y, z: vector.z })
 }
 
+function localPresentationState(state: CandidateFlightState): CandidateFlightState {
+  return Object.freeze({
+    ...state,
+    position: Object.freeze({ x: 0, y: 0, z: 0 }),
+  })
+}
+
 function safeMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
@@ -369,7 +387,7 @@ function normalizeAsset(root: Object3D, maximumDimension: number): void {
 export function createCandidateSpaceWorld(): CandidateSpaceWorld {
   const scene = new Scene()
   scene.background = new Color(0x000000)
-  const camera = new PerspectiveCamera(50, 16 / 9, 0.1, 100000)
+  const camera = new PerspectiveCamera(50, 16 / 9, 0.1, 250_000_000)
   const flightView = createCandidateFlightView(camera)
   scene.add(camera)
   const targetGuideGeometry = new RingGeometry(0.035, 0.05, 48)
@@ -400,6 +418,8 @@ export function createCandidateSpaceWorld(): CandidateSpaceWorld {
   let shipVisual: ReturnType<typeof createCandidateShipVisual> | undefined
   let renderPipeline: RenderPipeline | undefined
   let pipelineRenderer: CandidateRenderer | undefined
+  let stationRoot: Object3D | undefined
+  const floatingOrigin = new Vector3()
 
   const planet = createCandidatePlanetVisual()
   planet.group.position.set(
@@ -462,12 +482,30 @@ export function createCandidateSpaceWorld(): CandidateSpaceWorld {
         return
       }
       normalizeAsset(asset.root, 48)
-      asset.root.position.set(
-        CANDIDATE_STATION_POSITION.x,
-        CANDIDATE_STATION_POSITION.y,
-        CANDIDATE_STATION_POSITION.z,
+      stationRoot = asset.root
+      stationRoot.position.set(
+        CANDIDATE_STATION_POSITION.x - floatingOrigin.x,
+        CANDIDATE_STATION_POSITION.y - floatingOrigin.y,
+        CANDIDATE_STATION_POSITION.z - floatingOrigin.z,
       )
       scene.add(asset.root)
+    },
+    updateFloatingOrigin(shipAbsolutePosition) {
+      floatingOrigin.set(
+        shipAbsolutePosition.x,
+        shipAbsolutePosition.y,
+        shipAbsolutePosition.z,
+      )
+      planet.group.position.set(
+        CANDIDATE_AI_RESEARCH_POSITION.x - floatingOrigin.x,
+        CANDIDATE_AI_RESEARCH_POSITION.y - floatingOrigin.y,
+        CANDIDATE_AI_RESEARCH_POSITION.z - floatingOrigin.z,
+      )
+      stationRoot?.position.set(
+        CANDIDATE_STATION_POSITION.x - floatingOrigin.x,
+        CANDIDATE_STATION_POSITION.y - floatingOrigin.y,
+        CANDIDATE_STATION_POSITION.z - floatingOrigin.z,
+      )
     },
     updateShip(
       state: CandidateFlightState,
@@ -525,11 +563,7 @@ export function createCandidateSpaceWorld(): CandidateSpaceWorld {
         reducedMotion,
       })
       camera.updateMatrixWorld(true)
-      targetGuideProjection.set(
-        CANDIDATE_AI_RESEARCH_POSITION.x,
-        CANDIDATE_AI_RESEARCH_POSITION.y,
-        CANDIDATE_AI_RESEARCH_POSITION.z,
-      )
+      targetGuideProjection.copy(planet.group.position)
       targetGuideCameraSpace.copy(targetGuideProjection).applyMatrix4(camera.matrixWorldInverse)
       const targetIsAhead = targetGuideCameraSpace.z < 0
       targetGuideProjection.project(camera)
@@ -716,6 +750,7 @@ export function createCandidateSpaceRuntime(
   )
   let rawManualInput = NEUTRAL_INPUT
   let lastAppliedInput = NEUTRAL_INPUT
+  let lastAssistedFlight: CandidateAssistedFlightResult | undefined
   let vehicleVisual: CandidateShipVisualSnapshot | null = null
   let viewVisual: CandidateFlightViewSnapshot | null = null
   let accumulatorMs = 0
@@ -754,6 +789,14 @@ export function createCandidateSpaceRuntime(
       status,
       position: flight?.position ?? { x: 0, y: 0, z: 0 },
       speed: flight?.speed ?? 0,
+      flightControlMode: 'arcade-assisted',
+      planetRadiusMeters: CANDIDATE_PLANET_RADIUS_METERS,
+      surfaceAltitudeMeters: Math.max(0, distance - CANDIDATE_PLANET_RADIUS_METERS),
+      speedLimitMetersPerSecond:
+        lastAssistedFlight?.speedLimitMetersPerSecond
+        ?? CANDIDATE_ASSISTED_FLIGHT_TUNING.normalCruiseSpeed,
+      collisionAvoidanceActive:
+        lastAssistedFlight?.collisionAvoidanceActive ?? false,
       controlMode: nav?.controlMode ?? 'manual',
       phase: nav?.autopilotPhase ?? null,
       target: nav?.selectedTargetId ?? null,
@@ -856,30 +899,39 @@ export function createCandidateSpaceRuntime(
   const effectiveInput = (): FlightInput => {
     if (!simulation || !navigation) return rawManualInput
     const state = navigation.getSnapshot().state
+    let requestedInput: FlightInput
     if (
       state.controlMode !== 'autopilot' ||
       state.selectedTargetId === null ||
       state.autopilotPhase === null
     ) {
-      return rawManualInput
+      requestedInput = rawManualInput
+    } else {
+      const target = state.selectedTargetId === 'ai-research'
+        ? CANDIDATE_AI_RESEARCH_POSITION
+        : CANDIDATE_STATION_POSITION
+      requestedInput = computeCandidateAutopilotInput({
+        state: simulation.getState(),
+        targetPosition: target,
+        phase: state.autopilotPhase,
+        tuning: {
+          steeringGain: 1.9,
+          alignmentGateRadians: NAVIGATION_TUNING.alignmentErrorThreshold,
+          cruiseThrust: 0.62,
+          cruiseSpeed: NAVIGATION_TUNING.cruiseSpeed,
+          approachSpeedPerMeter: 0.32,
+          nearOrbitDistance: NAVIGATION_TUNING.nearOrbitDistance,
+          nearOrbitMaxSpeed: NAVIGATION_TUNING.nearOrbitMaxSpeed,
+        },
+      })
     }
-    const target = state.selectedTargetId === 'ai-research'
-      ? CANDIDATE_AI_RESEARCH_POSITION
-      : CANDIDATE_STATION_POSITION
-    return computeCandidateAutopilotInput({
+    lastAssistedFlight = computeCandidateAssistedFlightInput({
+      rawInput: requestedInput,
       state: simulation.getState(),
-      targetPosition: target,
-      phase: state.autopilotPhase,
-      tuning: {
-        steeringGain: 1.9,
-        alignmentGateRadians: NAVIGATION_TUNING.alignmentErrorThreshold,
-        cruiseThrust: 0.62,
-        cruiseSpeed: NAVIGATION_TUNING.cruiseSpeed,
-        approachSpeedPerMeter: 0.32,
-        nearOrbitDistance: NAVIGATION_TUNING.nearOrbitDistance,
-        nearOrbitMaxSpeed: NAVIGATION_TUNING.nearOrbitMaxSpeed,
-      },
+      targetCenter: CANDIDATE_AI_RESEARCH_POSITION,
+      planetRadius: CANDIDATE_PLANET_RADIUS_METERS,
     })
+    return lastAssistedFlight.input
   }
 
   const stepFixed = (): void => {
@@ -897,6 +949,8 @@ export function createCandidateSpaceRuntime(
       throw new Error('Candidate Space render ran before initialization.')
     }
     const state = simulation.getPresentationState(accumulatorMs / 1000)
+    world.updateFloatingOrigin(state.position)
+    const localState = localPresentationState(state)
     distance = Math.hypot(
       CANDIDATE_AI_RESEARCH_POSITION.x - state.position.x,
       CANDIDATE_AI_RESEARCH_POSITION.y - state.position.y,
@@ -921,14 +975,14 @@ export function createCandidateSpaceRuntime(
       deltaMs,
     })
     vehicleVisual = world.updateShip(
-      state,
+      localState,
       lastAppliedInput,
       deltaMs / 1000,
       elapsedMs / 1000,
       reducedMotion,
     )
     viewVisual = world.updateCamera(
-      state,
+      localState,
       lastAppliedInput,
       deltaMs / 1000,
       state.step * CANDIDATE_FLIGHT_FIXED_STEP_SECONDS,
@@ -1048,15 +1102,20 @@ export function createCandidateSpaceRuntime(
         simulation = new CandidateFlightSimulation({
           input: { read: effectiveInput },
           tuning: {
-            mainThrust: 4000,
-            strafeThrust: 900,
-            torque: 2.6,
-            linearDamping: 0.08,
-            angularDamping: 0.72,
-            brakeForce: 7.5,
+            mainThrust: 120_000,
+            strafeThrust: 60_000,
+            torque: 48,
+            linearDamping: 0.03,
+            angularDamping: 8,
+            brakeForce: 4,
             mass: 1,
             angularInertia: 1,
-            boostMultiplier: 2.5,
+            boostMultiplier: 3,
+          },
+          exclusionSphere: {
+            center: CANDIDATE_AI_RESEARCH_POSITION,
+            radius: CANDIDATE_PLANET_RADIUS_METERS,
+            clearance: 25,
           },
         })
         navigation = new NavigationSystem({
@@ -1107,13 +1166,6 @@ export function createCandidateSpaceRuntime(
           }
         }
 
-        vehicleVisual = world.updateShip(
-          simulation.getState(),
-          NEUTRAL_INPUT,
-          0,
-          0,
-          reducedMotion,
-        )
         resize()
         renderFrame(0)
         dependencies.resizeTarget.addEventListener('resize', handleResize)

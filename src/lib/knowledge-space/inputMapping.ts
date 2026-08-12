@@ -73,7 +73,9 @@ export function mapFlightInput(state: FlightInputMappingState): FlightInput {
   let yaw = 0
   if (state.pointer.locked) {
     const rawPitch = -state.pointer.deltaY * state.pointer.sensitivity
-    const rawYaw = state.pointer.deltaX * state.pointer.sensitivity
+    // Pointer right is a right turn. The candidate flight basis treats
+    // negative yaw as right, so screen-space X must be inverted here.
+    const rawYaw = -state.pointer.deltaX * state.pointer.sensitivity
     if (!Number.isFinite(rawPitch) || !Number.isFinite(rawYaw)) {
       return zeroFlightInput()
     }
@@ -85,13 +87,16 @@ export function mapFlightInput(state: FlightInputMappingState): FlightInput {
 
   return {
     thrust: pressed(keys, 'KeyW') - pressed(keys, 'KeyS'),
-    strafeX: pressed(keys, 'KeyD') - pressed(keys, 'KeyA'),
+    strafeX: 0,
     strafeY:
       pressed(keys, 'Space') -
       pressedAny(keys, ['ControlLeft', 'ControlRight']),
     pitch,
-    yaw,
-    roll: pressed(keys, 'KeyE') - pressed(keys, 'KeyQ'),
+    yaw:
+      yaw + pressed(keys, 'KeyA') - pressed(keys, 'KeyD') === 0
+        ? 0
+        : clampSigned(yaw + pressed(keys, 'KeyA') - pressed(keys, 'KeyD')),
+    roll: 0,
     brake: pressed(keys, 'KeyX'),
     boost: pressedAny(keys, ['ShiftLeft', 'ShiftRight']),
   }

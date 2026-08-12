@@ -245,7 +245,10 @@ test('the shell exposes explicit flight controls and runtime-authored observabil
     const targetGuide = findByClass(host, 'candidate-shell__target-guide')
     const inputGuide = findByClass(host, 'candidate-shell__input-guide')
     assert.match(targetGuide?.textContent ?? '', /AI RESEARCH/i)
-    assert.match(inputGuide?.textContent ?? '', /MOUSE.*WASD.*SHIFT.*CTRL/i)
+    assert.match(
+      inputGuide?.textContent ?? '',
+      /MOUSE STEER.*W\/S THROTTLE.*A\/D TURN.*SHIFT MAIN BOOST.*SPACE\/CTRL.*X BRAKE/i,
+    )
 
     const runtimeText = JSON.stringify({
       schemaVersion: 'atlas-deep-space-candidate-runtime/v1',

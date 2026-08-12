@@ -51,6 +51,11 @@ export type CandidateFlightSimulationOptions = Readonly<{
   tuning: CandidateFlightSimulationTuning
   initialState?: CandidateFlightInitialState
   onReplaceForces?: (forces: FlightForces) => void
+  exclusionSphere?: Readonly<{
+    center: Vec3
+    radius: number
+    clearance: number
+  }>
 }>
 
 const IDENTITY_ORIENTATION: CandidateOrientation = Object.freeze({
@@ -122,6 +127,50 @@ function normalize(value: Vec3): Vec3 {
   const magnitude = length(value)
   if (magnitude === 0) return { x: 0, y: 0, z: 0 }
   return scale(value, 1 / magnitude)
+}
+
+function resolveExclusionSphere({
+  previousPosition,
+  proposedPosition,
+  proposedVelocity,
+  sphere,
+}: Readonly<{
+  previousPosition: Vec3
+  proposedPosition: Vec3
+  proposedVelocity: Vec3
+  sphere: Readonly<{ center: Vec3; radius: number; clearance: number }>
+}>): Readonly<{ position: Vec3; velocity: Vec3 }> {
+  const minimumDistance = sphere.radius + sphere.clearance
+  const startOffset = subtract(previousPosition, sphere.center)
+  const endOffset = subtract(proposedPosition, sphere.center)
+  const motion = subtract(proposedPosition, previousPosition)
+  const motionLengthSquared = dot(motion, motion)
+  let collisionNormal: Vec3 | undefined
+
+  const endDistance = length(endOffset)
+  if (endDistance < minimumDistance) {
+    collisionNormal = normalize(endDistance > 1e-9 ? endOffset : startOffset)
+  } else if (motionLengthSquared > 0 && dot(startOffset, motion) < 0) {
+    const b = dot(startOffset, motion)
+    const c = dot(startOffset, startOffset) - minimumDistance * minimumDistance
+    const discriminant = b * b - motionLengthSquared * c
+    if (discriminant >= 0) {
+      const time = (-b - Math.sqrt(discriminant)) / motionLengthSquared
+      if (time >= 0 && time <= 1) {
+        collisionNormal = normalize(add(startOffset, scale(motion, time)))
+      }
+    }
+  }
+
+  if (collisionNormal === undefined || length(collisionNormal) === 0) {
+    return { position: proposedPosition, velocity: proposedVelocity }
+  }
+  const position = add(sphere.center, scale(collisionNormal, minimumDistance))
+  const inwardSpeed = dot(proposedVelocity, collisionNormal)
+  const velocity = inwardSpeed < 0
+    ? subtract(proposedVelocity, scale(collisionNormal, inwardSpeed))
+    : proposedVelocity
+  return { position, velocity }
 }
 
 function preventBrakeReversal(
@@ -358,6 +407,11 @@ export class CandidateFlightSimulation {
   private readonly input: CandidateFlightSimulationOptions['input']
   private readonly tuning: CandidateFlightSimulationTuning
   private readonly onReplaceForces: (forces: FlightForces) => void
+  private readonly exclusionSphere: Readonly<{
+    center: Vec3
+    radius: number
+    clearance: number
+  }> | undefined
   private state: CandidateFlightState
   private lastAppliedInput: FlightInput | undefined
   private lastAppliedForces: FlightForces | undefined
@@ -379,6 +433,19 @@ export class CandidateFlightSimulation {
     this.input = options.input
     this.tuning = copyTuning(options.tuning)
     this.onReplaceForces = options.onReplaceForces ?? (() => undefined)
+    if (options.exclusionSphere !== undefined) {
+      assertFiniteVector('exclusionSphere.center', options.exclusionSphere.center)
+      assertFinitePositive('exclusionSphere.radius', options.exclusionSphere.radius)
+      assertFinite('exclusionSphere.clearance', options.exclusionSphere.clearance)
+      if (options.exclusionSphere.clearance < 0) {
+        throw new RangeError('exclusionSphere.clearance must be non-negative.')
+      }
+      this.exclusionSphere = Object.freeze({
+        center: freezeVector(options.exclusionSphere.center),
+        radius: options.exclusionSphere.radius,
+        clearance: options.exclusionSphere.clearance,
+      })
+    }
     this.state = freezeState({
       step: 0,
       position: options.initialState?.position ?? ZERO_VECTOR,
@@ -464,7 +531,7 @@ export class CandidateFlightSimulation {
           },
         }),
       )
-      const velocity = preventBrakeReversal(
+      const unconstrainedVelocity = preventBrakeReversal(
         this.state.velocity,
         add(
           this.state.velocity,
@@ -482,13 +549,22 @@ export class CandidateFlightSimulation {
           CANDIDATE_FLIGHT_FIXED_STEP_SECONDS / this.tuning.angularInertia,
         ),
       )
+      const unconstrainedPosition = add(
+        this.state.position,
+        scale(unconstrainedVelocity, CANDIDATE_FLIGHT_FIXED_STEP_SECONDS),
+      )
+      const constrained = this.exclusionSphere === undefined
+        ? { position: unconstrainedPosition, velocity: unconstrainedVelocity }
+        : resolveExclusionSphere({
+            previousPosition: this.state.position,
+            proposedPosition: unconstrainedPosition,
+            proposedVelocity: unconstrainedVelocity,
+            sphere: this.exclusionSphere,
+          })
       const nextState = freezeState({
         step: this.state.step + 1,
-        position: add(
-          this.state.position,
-          scale(velocity, CANDIDATE_FLIGHT_FIXED_STEP_SECONDS),
-        ),
-        velocity,
+        position: constrained.position,
+        velocity: constrained.velocity,
         angularVelocity,
         orientation: integrateOrientation(this.state.orientation, angularVelocity),
       })

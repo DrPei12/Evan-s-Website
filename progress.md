@@ -48,3 +48,12 @@ Boundary
 
 - This correction addresses the six reported Deep Space defects and is ready for direct user review. Art quality remains a visual judgment; it is not represented as proof of Bruno Simon equivalence.
 - Surface work, Candidate S completion, PC R1, and the renderer decision remain separate and incomplete.
+
+2026-08-12 Assisted-flight, planetary-scale, and Bruno benchmark correction
+
+- The latest user review rejects the current candidate: mouse yaw is reversed and does not provide usable heading control; the 64 m visual planet and 4,000 m/s^2 candidate thrust allow a short input to cross the body; the 170-mesh scout still reads as repeated primitive kitbash rather than a coherent authored vehicle.
+- Official Bruno Simon source was inspected as a benchmark, not copied. Its quality comes from a staged physics/visual pipeline, top-speed attenuation and braking, a separate visual vehicle, suspension/steering/wheel/light/boost/energy-cell responses, and a camera that is not the vehicle steering model. Raw part or vertex count is therefore rejected as an art-quality acceptance proxy.
+- New control contract: assisted keyboard/mouse flight. W/S command forward/reverse, A/D command yaw, pointer-lock mouse provides correctly signed assisted yaw/pitch, Space/Ctrl translate vertically, Shift boosts the main rear engine, and X brakes. Manual roll is removed from the normal mapping; roll leveling and angular damping are automatic.
+- New scale contract: physics uses planet-local semantic meters with a planetary-radius target, while rendering uses a ship-relative floating origin. Approach speed is bounded by altitude/stopping distance, and an explicit spherical exclusion boundary must prevent surface tunneling.
+- New art contract: replace repeated box/ring/rib decoration with continuous lofted fuselage, airfoil wings, integrated canopy and tapered nacelles. Motion must remain functionally driven by steering, thrust, boost, braking and attitude; no Bruno model or source code is copied into Atlas.
+- No demonstration is ready at this checkpoint. A demo may be offered only after browser evidence confirms the corrected controls, approach scale, collision boundary, visual coherence and functional animation.

@@ -26,7 +26,7 @@ import {
 
 import type { PlanetLod, PlanetLodPresentation } from './planetLod.ts'
 
-export const CANDIDATE_PLANET_RADIUS_METERS = 64
+export const CANDIDATE_PLANET_RADIUS_METERS = 6_371_000
 export const CANDIDATE_PLANET_VISUAL_TUNING = Object.freeze({
   researchThresholdStart: 0.9,
   researchThresholdEnd: 0.965,

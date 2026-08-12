@@ -113,7 +113,7 @@ export function mountDeepSpaceCandidateShell(
 
   const inputGuide = document.createElement('div')
   inputGuide.className = 'candidate-shell__input-guide'
-  inputGuide.textContent = 'MOUSE AIM · WASD MOVE · SHIFT BOOST · CTRL DESCEND'
+  inputGuide.textContent = 'MOUSE STEER · W/S THROTTLE · A/D TURN · SHIFT MAIN BOOST · SPACE/CTRL ASCEND/DESCEND · X BRAKE'
 
   const hud = document.createElement('aside')
   hud.className = 'candidate-shell__hud'
@@ -143,7 +143,7 @@ export function mountDeepSpaceCandidateShell(
     return button
   }
   const controls = Object.freeze({
-    pointerLock: createControl('pointer-lock', 'FLIGHT CONTROL', 'Capture mouse for flight control'),
+    pointerLock: createControl('pointer-lock', 'ASSISTED FLIGHT', 'Capture mouse for assisted heading control'),
     approach: createControl('approach', 'APPROACH AI RESEARCH', 'Select AI Research and resume autopilot'),
     manual: createControl('manual', 'MANUAL', 'Take manual flight control'),
     fullscreen: createControl('fullscreen', 'FULLSCREEN', 'Toggle fullscreen'),

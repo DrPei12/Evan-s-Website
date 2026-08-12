@@ -37,7 +37,7 @@ function geometryParameters(mesh: Mesh): SphereGeometry['parameters'] {
 test('builds the five named candidate layers in one real THREE.Group', () => {
   const visual = createCandidatePlanetVisual()
 
-  assert.equal(CANDIDATE_PLANET_RADIUS_METERS, 64)
+  assert.equal(CANDIDATE_PLANET_RADIUS_METERS, 6_371_000)
   assert.deepEqual(Object.keys(visual.layers), [
     'point',
     'surface',
@@ -66,11 +66,11 @@ test('uses Plan 03 radii and sufficiently tessellated surface and near geometrie
   const atmosphere = geometryParameters(visual.layers.atmosphere)
   const near = geometryParameters(visual.layers.near)
 
-  assert.equal(surface.radius, 64)
+  assert.equal(surface.radius, 6_371_000)
   assert.ok(surface.widthSegments >= 128)
   assert.ok(surface.heightSegments >= 128)
-  assert.equal(cloud.radius, 64 * 1.006)
-  assert.equal(atmosphere.radius, 64 * 1.035)
+  assert.equal(cloud.radius, 6_371_000 * 1.006)
+  assert.equal(atmosphere.radius, 6_371_000 * 1.035)
   assert.ok(near.radius > surface.radius)
   assert.ok(near.radius < cloud.radius)
   assert.ok(near.widthSegments > surface.widthSegments)

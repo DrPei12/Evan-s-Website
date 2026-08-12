@@ -31,17 +31,17 @@ const baseState = {
   reducedMotion: false,
 } satisfies FlightInputMappingState
 
-test('keyboard codes map to mouse-flight translation, roll, brake, and boost', () => {
+test('keyboard codes map to assisted heading, vertical translation, brake, and boost', () => {
   const cases: Array<[readonly string[], Partial<FlightInput>]> = [
     [['KeyW'], { thrust: 1 }],
     [['KeyS'], { thrust: -1 }],
-    [['KeyA'], { strafeX: -1 }],
-    [['KeyD'], { strafeX: 1 }],
+    [['KeyA'], { yaw: 1 }],
+    [['KeyD'], { yaw: -1 }],
     [['Space'], { strafeY: 1 }],
     [['ControlLeft'], { strafeY: -1 }],
     [['ControlRight'], { strafeY: -1 }],
-    [['KeyQ'], { roll: -1 }],
-    [['KeyE'], { roll: 1 }],
+    [['KeyQ'], {}],
+    [['KeyE'], {}],
     [['KeyX'], { brake: 1 }],
     [['ShiftLeft'], { boost: 1 }],
     [['ShiftRight'], { boost: 1 }],
@@ -65,8 +65,6 @@ test('opposite keyboard controls cancel each axis', () => {
       'KeyD',
       'Space',
       'ControlLeft',
-      'KeyQ',
-      'KeyE',
     ],
   })
 
@@ -84,7 +82,7 @@ test('locked pointer delta maps to clamped pitch and yaw', () => {
         sensitivity: 0.02,
       },
     }),
-    { ...ZERO_INPUT, pitch: 0.5, yaw: 1 }
+    { ...ZERO_INPUT, pitch: 0.5, yaw: -1 }
   )
 
   assert.deepEqual(
@@ -97,14 +95,14 @@ test('locked pointer delta maps to clamped pitch and yaw', () => {
         sensitivity: 1,
       },
     }),
-    { ...ZERO_INPUT, pitch: -1, yaw: -1 }
+    { ...ZERO_INPUT, pitch: -1, yaw: 1 }
   )
 })
 
 test('reduced motion does not change flight navigation output', () => {
   const state = {
     ...baseState,
-    pressedKeys: ['KeyW', 'KeyD', 'Space', 'KeyE', 'ShiftLeft'],
+    pressedKeys: ['KeyW', 'KeyD', 'Space', 'ShiftLeft'],
     pointer: {
       locked: true,
       deltaX: 12,
@@ -122,7 +120,7 @@ test('reduced motion does not change flight navigation output', () => {
 test('form controls and the star map suppress every flight input', () => {
   const activeState = {
     ...baseState,
-    pressedKeys: ['KeyW', 'KeyD', 'Space', 'KeyE', 'ShiftLeft'],
+    pressedKeys: ['KeyW', 'KeyD', 'Space', 'ShiftLeft'],
     pointer: {
       locked: true,
       deltaX: 20,
@@ -142,7 +140,7 @@ test('form controls and the star map suppress every flight input', () => {
 test('losing pointer lock clears rotation but preserves keyboard navigation', () => {
   const result = mapFlightInput({
     ...baseState,
-    pressedKeys: ['KeyW', 'KeyD', 'Space', 'KeyE', 'ShiftLeft'],
+    pressedKeys: ['KeyW', 'KeyD', 'Space', 'ShiftLeft'],
     pointer: {
       locked: false,
       deltaX: 500,
@@ -153,11 +151,11 @@ test('losing pointer lock clears rotation but preserves keyboard navigation', ()
 
   assert.deepEqual(result, {
     thrust: 1,
-    strafeX: 1,
+    strafeX: 0,
     strafeY: 1,
     pitch: 0,
-    yaw: 0,
-    roll: 1,
+    yaw: -1,
+    roll: 0,
     brake: 0,
     boost: 1,
   })

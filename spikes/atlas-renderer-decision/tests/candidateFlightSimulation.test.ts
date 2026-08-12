@@ -147,6 +147,24 @@ test('large finite brake tuning stops instead of stepping through zero into reve
   assert.deepEqual(after.velocity, { x: 0, y: 0, z: 0 })
 })
 
+test('planet exclusion sphere prevents tunneling and removes inward velocity', () => {
+  const simulation = createSimulation({
+    initialState: {
+      position: { x: 0, y: 0, z: -103 },
+      velocity: { x: 0, y: 0, z: 20_000 },
+    },
+    exclusionSphere: {
+      center: { x: 0, y: 0, z: 0 },
+      radius: 100,
+      clearance: 2,
+    },
+  })
+
+  const after = simulation.stepFixed()
+  assert.equal(Math.hypot(after.position.x, after.position.y, after.position.z), 102)
+  assert.ok(after.velocity.z <= 0, 'inward velocity must be removed at the boundary')
+})
+
 test('integrates angular velocity into a normalized orientation and ship basis', () => {
   const simulation = createSimulation({
     input: { read: () => ({ ...neutralInput, yaw: 1 }) },
