@@ -14,6 +14,7 @@ import {
 
 import {
   CANDIDATE_PLANET_RADIUS_METERS,
+  CANDIDATE_PLANET_ROTATION,
   CANDIDATE_PLANET_VISUAL_TUNING,
   createCandidatePlanetVisual,
 } from '../src/space/candidatePlanetVisual.ts'
@@ -225,16 +226,21 @@ test('reduced motion preserves alpha blending while disabling the scale pump', (
   visual.dispose()
 })
 
-test('updates deterministic differential rotation from an explicit delta', () => {
+test('uses a visibly tilted axis and deterministic differential rotation', () => {
   const visual = createCandidatePlanetVisual()
 
-  visual.updateRotation(2)
+  assert.equal(
+    visual.group.rotation.z,
+    CANDIDATE_PLANET_ROTATION.axialTiltRadians,
+  )
+
+  visual.updateRotation(30)
   const surfaceRotation = visual.layers.surface.rotation.y
   const cloudRotation = visual.layers.cloud.rotation.y
-  assert.ok(surfaceRotation > 0)
+  assert.ok(surfaceRotation >= 0.3)
   assert.ok(cloudRotation > surfaceRotation)
 
-  visual.updateRotation(0.5)
+  visual.updateRotation(7.5)
   assert.ok(Math.abs(visual.layers.surface.rotation.y - surfaceRotation * 1.25) < 1e-12)
   assert.throws(() => visual.updateRotation(-1), /deltaSeconds/)
   assert.throws(() => visual.updateRotation(Number.NaN), /deltaSeconds/)

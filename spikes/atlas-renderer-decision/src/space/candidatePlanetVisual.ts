@@ -27,6 +27,12 @@ import {
 import type { PlanetLod, PlanetLodPresentation } from './planetLod.ts'
 
 export const CANDIDATE_PLANET_RADIUS_METERS = 6_371_000
+export const CANDIDATE_PLANET_ROTATION = Object.freeze({
+  axialTiltRadians: 23.4 * Math.PI / 180,
+  surfaceRadiansPerSecond: 0.012,
+  cloudRadiansPerSecond: 0.017,
+  atmosphereRadiansPerSecond: 0.004,
+})
 export const CANDIDATE_PLANET_VISUAL_TUNING = Object.freeze({
   researchThresholdStart: 0.9,
   researchThresholdEnd: 0.965,
@@ -390,6 +396,7 @@ function applyLayerWeight(
 export function createCandidatePlanetVisual(): CandidatePlanetVisual {
   const group = new Group()
   group.name = 'candidate-planet-visual'
+  group.rotation.z = CANDIDATE_PLANET_ROTATION.axialTiltRadians
 
   const layers: CandidatePlanetLayers = Object.freeze({
     point: createPointLayer(),
@@ -432,10 +439,14 @@ export function createCandidatePlanetVisual(): CandidatePlanetVisual {
       throw new RangeError('deltaSeconds must be finite and non-negative')
     }
 
-    layers.surface.rotation.y += deltaSeconds * 0.012
-    layers.near.rotation.y += deltaSeconds * 0.012
-    layers.cloud.rotation.y += deltaSeconds * 0.017
-    layers.atmosphere.rotation.y += deltaSeconds * 0.004
+    layers.surface.rotation.y +=
+      deltaSeconds * CANDIDATE_PLANET_ROTATION.surfaceRadiansPerSecond
+    layers.near.rotation.y +=
+      deltaSeconds * CANDIDATE_PLANET_ROTATION.surfaceRadiansPerSecond
+    layers.cloud.rotation.y +=
+      deltaSeconds * CANDIDATE_PLANET_ROTATION.cloudRadiansPerSecond
+    layers.atmosphere.rotation.y +=
+      deltaSeconds * CANDIDATE_PLANET_ROTATION.atmosphereRadiansPerSecond
   }
 
   const dispose = (): void => {
