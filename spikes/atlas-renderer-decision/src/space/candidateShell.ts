@@ -88,13 +88,13 @@ export function mountDeepSpaceCandidateShell(
   const identity = document.createElement('div')
   identity.className = 'candidate-shell__identity'
   identity.innerHTML = [
-    '<span class="candidate-shell__eyebrow">CANDIDATE S</span>',
-    '<strong>ATLAS / DEEP SPACE</strong>',
+    '<span class="candidate-shell__eyebrow">Atlas</span>',
+    '<strong>Deep Space</strong>',
   ].join('')
 
   const isolation = document.createElement('span')
   isolation.className = 'candidate-shell__isolation'
-  isolation.textContent = 'renderer-decision-isolated'
+  isolation.textContent = 'Candidate renderer study'
 
   const status = document.createElement('output')
   status.className = 'candidate-shell__status'
@@ -109,11 +109,11 @@ export function mountDeepSpaceCandidateShell(
 
   const targetGuide = document.createElement('div')
   targetGuide.className = 'candidate-shell__target-guide'
-  targetGuide.textContent = '◎ AI RESEARCH · PLANET TARGET'
+  targetGuide.textContent = 'AI Research · Planetary approach'
 
   const inputGuide = document.createElement('div')
   inputGuide.className = 'candidate-shell__input-guide'
-  inputGuide.textContent = 'MOUSE STEER · W/S THROTTLE · A/D TURN · SHIFT MAIN BOOST · SPACE/CTRL ASCEND/DESCEND · X BRAKE'
+  inputGuide.textContent = 'Mouse steer · W thrust · Shift boost · Ctrl descend · Space ascend · X brake'
 
   const hud = document.createElement('aside')
   hud.className = 'candidate-shell__hud'
@@ -143,10 +143,10 @@ export function mountDeepSpaceCandidateShell(
     return button
   }
   const controls = Object.freeze({
-    pointerLock: createControl('pointer-lock', 'ASSISTED FLIGHT', 'Capture mouse for assisted heading control'),
-    approach: createControl('approach', 'APPROACH AI RESEARCH', 'Select AI Research and resume autopilot'),
-    manual: createControl('manual', 'MANUAL', 'Take manual flight control'),
-    fullscreen: createControl('fullscreen', 'FULLSCREEN', 'Toggle fullscreen'),
+    pointerLock: createControl('pointer-lock', 'Assisted flight', 'Capture mouse for assisted heading control'),
+    approach: createControl('approach', 'Approach AI Research', 'Select AI Research and resume autopilot'),
+    manual: createControl('manual', 'Manual', 'Take manual flight control'),
+    fullscreen: createControl('fullscreen', 'Fullscreen', 'Toggle fullscreen'),
   })
   controlsRoot.append(
     controls.pointerLock,
@@ -162,7 +162,8 @@ export function mountDeepSpaceCandidateShell(
 
   const publish = () => {
     shell.dataset.candidateStatus = snapshot.status
-    status.textContent = `${snapshot.status.toUpperCase()} / ${snapshot.message}`
+    const statusLabel = snapshot.status[0]!.toUpperCase() + snapshot.status.slice(1)
+    status.textContent = `${statusLabel} · ${snapshot.message}`
     observability.textContent = runtimeText ?? renderCandidateToText(snapshot)
   }
   publish()

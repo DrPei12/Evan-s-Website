@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
@@ -244,11 +245,16 @@ test('the shell exposes explicit flight controls and runtime-authored observabil
         : element.children.map((child) => findByClass(child, className)).find(Boolean)
     const targetGuide = findByClass(host, 'candidate-shell__target-guide')
     const inputGuide = findByClass(host, 'candidate-shell__input-guide')
-    assert.match(targetGuide?.textContent ?? '', /AI RESEARCH/i)
+    assert.match(targetGuide?.textContent ?? '', /AI Research/)
     assert.match(
       inputGuide?.textContent ?? '',
-      /MOUSE STEER.*W\/S THROTTLE.*A\/D TURN.*SHIFT MAIN BOOST.*SPACE\/CTRL.*X BRAKE/i,
+      /Mouse steer.*W thrust.*Shift boost.*Ctrl descend.*Space ascend.*X brake/,
     )
+
+    const identity = findByClass(host, 'candidate-shell__identity')
+    assert.match(identity?.innerHTML ?? '', />Atlas</)
+    assert.match(identity?.innerHTML ?? '', />Deep Space</)
+    assert.doesNotMatch(identity?.innerHTML ?? '', /ATLAS|DEEP SPACE/)
 
     const runtimeText = JSON.stringify({
       schemaVersion: 'atlas-deep-space-candidate-runtime/v1',
@@ -289,5 +295,40 @@ test('candidate HUD preserves observability without covering the hero compositio
   assert.match(css, /\.candidate-shell__canvas-mount\s*{[^}]*height:\s*100%;/s)
   assert.match(css, /\.candidate-shell__target-guide\s*{[^}]*position:\s*absolute;/s)
   assert.match(css, /\.candidate-shell__input-guide\s*{[^}]*position:\s*absolute;/s)
+  assert.match(css, /@font-face\s*{[^}]*font-family:\s*"Oxanium"/s)
+  assert.match(css, /font-family:\s*"Oxanium"/)
+  assert.match(css, /background-clip:\s*text/)
+  assert.match(css, /@keyframes atlas-signal-flow/)
+  assert.match(css, /text-shadow:/)
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/)
+  assert.doesNotMatch(css, /text-transform:\s*uppercase/)
   assert.doesNotMatch(css, /\bInter\b/)
+})
+
+test('candidate typography is bundled from the pinned OFL source', () => {
+  const fontUrl = new URL(
+    '../public/fonts/oxanium/Oxanium-VariableFont_wght.ttf',
+    import.meta.url,
+  )
+  const licenseUrl = new URL(
+    '../public/fonts/oxanium/OFL.txt',
+    import.meta.url,
+  )
+  const provenanceUrl = new URL(
+    '../public/fonts/oxanium/README.md',
+    import.meta.url,
+  )
+
+  assert.equal(existsSync(fileURLToPath(fontUrl)), true)
+  assert.equal(existsSync(fileURLToPath(licenseUrl)), true)
+  assert.equal(existsSync(fileURLToPath(provenanceUrl)), true)
+  assert.equal(
+    createHash('sha256').update(readFileSync(fontUrl)).digest('hex'),
+    '2ce01d946e1e1ffc8d7eecfffbda8623bedd63eaf811a20488c4b69af45babb0',
+  )
+  assert.match(readFileSync(licenseUrl, 'utf8'), /SIL OPEN FONT LICENSE Version 1\.1/)
+  assert.match(
+    readFileSync(provenanceUrl, 'utf8'),
+    /038b637da7b3fd956a4ed93ffc607c3d5e4ce172/,
+  )
 })
