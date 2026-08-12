@@ -302,6 +302,15 @@ run reported strict `webgpu`, `near-orbit-hold`, one canvas, zero captured
 browser errors, 617733.32m final surface altitude, and real position movement.
 Agent visual inspection accepts it for user review; it is not user approval.
 
+A final real-browser correction removed two defects found during review. The
+strict WebGPU renderer now requests logarithmic depth for the candidate's
+0.1m-to-250000000m camera range, eliminating surface/cloud shell fragmentation
+at globe scale. The visible atmosphere was reduced from a filled 105km shell to
+a 48km horizon-only additive Fresnel limb, eliminating the dark blue band in
+the 618km orbital camera. The evidence package was regenerated after both
+changes; its final run remained `webgpu`, one canvas, zero captured errors, and
+showed simulated orbital displacement over the twelve-second frame pair.
+
 This checkpoint does not claim the current scout has reached Bruno-level art.
 The ship remains a temporary scale reference until a professionally authored,
 editable, licensed hero source is acquired or commissioned. It also does not
@@ -310,7 +319,7 @@ select a production renderer or complete Candidate S/R1.
 Fresh current-checkout verification for this checkpoint:
 
 - root tests: **458/458 passed**;
-- renderer-spike tests: **161/161 passed**;
+- renderer-spike tests: **162/162 passed**;
 - root lint: **exit 0**;
 - production build: **exit 0**, **265/265** static pages;
 - renderer-spike build: **exit 0**;

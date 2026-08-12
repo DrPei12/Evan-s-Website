@@ -77,6 +77,7 @@ function defaultRendererFactory({
       device,
       antialias: true,
       alpha: false,
+      logarithmicDepthBuffer: true,
     } as ConstructorParameters<typeof WebGPURenderer>[0]
   )
   renderer.toneMapping = ACESFilmicToneMapping

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import {
@@ -27,6 +28,15 @@ type FakeRenderer = {
   init(): Promise<void>
   dispose(): void
 }
+
+test('default strict renderer requests logarithmic depth for planetary scale', () => {
+  const source = readFileSync(
+    new URL('../src/space/candidateWebGpuRenderer.ts', import.meta.url),
+    'utf8',
+  )
+
+  assert.match(source, /logarithmicDepthBuffer:\s*true/)
+})
 
 function deviceFixture() {
   return {

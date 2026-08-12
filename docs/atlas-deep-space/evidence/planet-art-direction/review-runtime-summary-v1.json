@@ -4,22 +4,22 @@
   "backend": "webgpu",
   "finalStatus": "running",
   "finalPhase": "near-orbit-hold",
-  "finalSurfaceAltitudeMeters": 617733.3197341515,
-  "finalSpeedMetersPerSecond": 36.19485362533962,
-  "finalProjectedDiameterPx": 4939.487728586768,
+  "finalSurfaceAltitudeMeters": 617733.3200349864,
+  "finalSpeedMetersPerSecond": 31.474016366048193,
+  "finalProjectedDiameterPx": 4939.575601718573,
   "canvasCount": 1,
   "errors": [],
   "orbitalMotionEvidence": {
     "deltaSeconds": 12,
     "firstPosition": {
       "x": 0,
-      "y": 2680.3956157666075,
-      "z": -69463267.1992231
+      "y": 2887.7698957575467,
+      "z": -69463267.27991672
     },
     "secondPosition": {
       "x": 0,
-      "y": 3406.3597036580186,
-      "z": -69463267.51040901
+      "y": 3489.016236987941,
+      "z": -69463267.55088536
     }
   }
 }

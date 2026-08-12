@@ -431,10 +431,15 @@ change the earlier `PARTIALLY_COMPLETE` conclusion or fabricate R1 evidence.
   orbital-horizon PNGs, matching runtime JSON, and a summary. The run reported
   strict `webgpu`, one canvas, zero captured errors, and real position movement
   over twelve seconds.
+- A follow-up real-browser inspection rejected the first near-orbit atmosphere
+  as too dark and thick and exposed depth fragmentation between planetary
+  shells. The final package enables logarithmic depth for the planetary camera
+  and uses a 48km horizon-only additive Fresnel limb. The evidence PNGs and
+  runtime JSON were regenerated only after both defects were removed.
 - Exact texture rebuilds reproduced SHA-256
   `03c6470c94aad7ca9cf10494dc25597ccecce2c7db345ff6815ca46d77e9a6f7`
   and `f8cdb6ba9b5172fb1251997f33c2f7a0fb2ff88af62e641a19b66e4b2943201a`.
-- Fresh verification: root **458/458**, renderer spike **161/161**, root lint
+- Fresh verification: root **458/458**, renderer spike **162/162**, root lint
   exit 0, root production build exit 0 with **265/265** pages, renderer spike
   build exit 0, and `git diff --check` exit 0.
 

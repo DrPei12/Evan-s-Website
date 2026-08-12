@@ -92,19 +92,26 @@ hide insufficient near-surface resolution.
 The review package was captured together on 2026-08-12 from real Google Chrome
 with the strict WebGPU candidate at 1440x900. It is not an offline mockup:
 
-- `review-full-globe-v1.png` (413870 bytes, SHA-256
-  `aafb59aea614796de4c73255324280597bff9fcd633e2824cbdf457bd5bfb192`)
+- `review-full-globe-v1.png` (388420 bytes, SHA-256
+  `105298a91b26c2833d0d8719067d107b191750dae5a86917bf459856290efe2c`)
   shows the settled atmosphere band;
-- `review-orbital-horizon-a-v1.png` (414229 bytes, SHA-256
-  `5fa2e22f613e2e073675245beaa33b4eeeaa69a2be0ed6a4171008426eb69d44`)
+- `review-orbital-horizon-a-v1.png` (411637 bytes, SHA-256
+  `b660f67390be414784f6f6cee884ed16c500bbea1d1e1e3c3cf26e03d93f4ddc`)
   begins the settled orbital-horizon observation;
-- `review-orbital-horizon-b-v1.png` (414264 bytes, SHA-256
-  `ab48617e8a4b420808b6fce716ca08ea51c9dbcf97e5aa2703acf9e11a259443`)
+- `review-orbital-horizon-b-v1.png` (411460 bytes, SHA-256
+  `6c18e939faab74b82506069b0f3b464676c0c15d5dfd08adfd55cb3883fb59c7`)
   is the same running runtime twelve seconds later;
 - the matching JSON snapshots and `review-runtime-summary-v1.json` bind the
   visible frames to `webgpu`, `near-orbit-hold`, one canvas, zero captured
   browser errors, 617733.32m surface altitude, and real simulated position
   movement between the near-orbit frames.
+
+The final capture also enables logarithmic depth in the strict WebGPU renderer.
+That is required by the candidate's 0.1m to 250000000m camera range: without it,
+the closely spaced surface/cloud/atmosphere shells visibly fragmented at globe
+scale. The visible atmospheric shell is intentionally limited to 48000m and
+uses horizon-only additive Fresnel scattering, avoiding a dark opaque band in
+the 618km orbital view.
 
 Agent visual inspection accepts this package as technically reviewable: the
 full globe has legible land/ocean/cloud separation and a thin atmospheric limb;

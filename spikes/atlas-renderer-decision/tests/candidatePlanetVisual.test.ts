@@ -213,8 +213,8 @@ test('caps procedural highlights to a sparse, controlled showpiece budget', () =
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.nearReliefMeters >= 2_000, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.nearReliefMeters <= 12_000, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.cloudAltitudeMeters <= 20_000, true)
-  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.atmosphereAltitudeMeters >= 80_000, true)
-  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.atmosphereAltitudeMeters <= 200_000, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.atmosphereAltitudeMeters >= 40_000, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.atmosphereAltitudeMeters <= 72_000, true)
 })
 
 test('maps a settled semantic band to nonblank visibility and opacity', () => {
@@ -368,6 +368,8 @@ test('contains no renderer-locking or fake production asset escape hatch', () =>
   assert.match(source, /materialOpacity/)
   assert.match(source, /normalWorld/)
   assert.match(source, /nightMask/)
+  assert.match(source, /fresnel\.pow\(1\.15\)\.mul\(0\.48\)/)
+  assert.doesNotMatch(source, /fresnel\.add\(/)
   assert.equal((source.match(/\.mul\(candidateMaterialOpacity\)/g) ?? []).length, 2)
 })
 

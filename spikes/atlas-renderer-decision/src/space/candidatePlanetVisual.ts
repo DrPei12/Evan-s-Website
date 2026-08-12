@@ -62,7 +62,7 @@ export const CANDIDATE_PLANET_VISUAL_TUNING = Object.freeze({
   nearReliefMeters: 2_800,
   nearShellAltitudeMeters: 350,
   cloudAltitudeMeters: 14_500,
-  atmosphereAltitudeMeters: 105_000,
+  atmosphereAltitudeMeters: 48_000,
 })
 
 const SURFACE_SEGMENTS = 192
@@ -326,12 +326,10 @@ function createAtmosphereLayer(): SphereLayer {
   const daylight = normalWorld
     .dot(candidateSunDirection)
     .smoothstep(-0.42, 0.22)
-  material.colorNode = mix(color(0x285a78), color(0x72c8f0), daylight)
-    .mul(fresnel.add(0.04))
-  material.opacityNode = fresnel
-    .mul(0.52)
-    .add(0.006)
-    .mul(daylight.mul(0.55).add(0.45))
+  const horizonScattering = fresnel.pow(1.15).mul(0.48)
+  material.colorNode = mix(color(0x72bde8), color(0xc2ecff), daylight)
+  material.opacityNode = horizonScattering
+    .mul(daylight.mul(0.18).add(0.82))
     .clamp(0, 1)
     .mul(candidateMaterialOpacity)
 

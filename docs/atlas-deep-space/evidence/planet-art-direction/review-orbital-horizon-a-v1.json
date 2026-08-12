@@ -3,20 +3,20 @@
   "status": "running",
   "position": {
     "x": 0,
-    "y": 2680.3956157666075,
-    "z": -69463267.1992231
+    "y": 2887.7698957575467,
+    "z": -69463267.27991672
   },
-  "speed": 94.35756726828474,
+  "speed": 74.16020687228709,
   "flightControlMode": "arcade-assisted",
   "planetRadiusMeters": 6371000,
-  "surfaceAltitudeMeters": 617733.3148002569,
+  "surfaceAltitudeMeters": 617733.3167050155,
   "speedLimitMetersPerSecond": 80000,
   "collisionAvoidanceActive": false,
   "controlMode": "autopilot",
   "phase": "near-orbit-hold",
   "target": "ai-research",
-  "distance": 6988733.314800257,
-  "projectedDiameter": 4938.405320030935,
+  "distance": 6988733.3167050155,
+  "projectedDiameter": 4938.7811460445655,
   "lod": "near",
   "incomingLod": null,
   "weights": {
@@ -30,29 +30,29 @@
   "appliedInput": {
     "thrust": 0,
     "strafeX": 0,
-    "strafeY": -2.300400187735946e-8,
-    "pitch": -0.000002367069027014532,
+    "strafeY": -1.4061569470892946e-8,
+    "pitch": -0.0000018477484685106814,
     "yaw": 0,
     "roll": 0,
-    "brake": 0.018904791926817408,
+    "brake": 0.014854178237655705,
     "boost": 0
   },
   "vehicleVisual": {
     "visualBankRadians": 0,
-    "visualPitchRadians": -2.8308211516289493e-7,
-    "wingSweepRadians": 0.001905543124971506,
-    "airbrakeDeployment": 0.018904791926817408,
+    "visualPitchRadians": -2.2113923030350426e-7,
+    "wingSweepRadians": 0.001497261320001938,
+    "airbrakeDeployment": 0.014854178237655705,
     "engineIntensity": 0.55,
     "plumeLength": 0,
     "boostPlumeLength": 0,
-    "speedRatio": 0.0001887151345365695,
+    "speedRatio": 0.00014832041374457418,
     "reactorEnergySequence": 9.067976982849165e-78,
-    "sensorIrisDeployment": 0.0000010888517524266848
+    "sensorIrisDeployment": 8.499642955149135e-7
   },
   "viewVisual": {
-    "cameraLagMeters": 5.93431238422888e-12,
+    "cameraLagMeters": 3.980506130323764e-12,
     "cameraRollRadians": 0,
-    "speedReferenceStrength": 0.0011794695908535593
+    "speedReferenceStrength": 0.0009270025859035887
   },
   "message": "Candidate Space flight loop is running."
 }
