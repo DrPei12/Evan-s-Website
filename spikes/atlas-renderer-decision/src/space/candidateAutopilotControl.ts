@@ -90,6 +90,20 @@ function clamp(value: number, minimum = 0, maximum = 1): number {
   return Object.is(clamped, -0) ? 0 : clamped
 }
 
+function orbitalTangent(inward: Vec3): Vec3 {
+  for (const reference of [
+    { x: 0, y: 1, z: 0 },
+    { x: 1, y: 0, z: 0 },
+  ]) {
+    const projected = subtract(reference, scale(inward, dot(reference, inward)))
+    const projectedMagnitude = magnitude(projected)
+    if (projectedMagnitude > BASIS_TOLERANCE) {
+      return scale(projected, 1 / projectedMagnitude)
+    }
+  }
+  throw new RangeError('target radial direction cannot define an orbital tangent.')
+}
+
 function validateTuning(tuning: CandidateAutopilotControlTuning): void {
   assertRange('tuning.steeringGain', tuning.steeringGain, 0, Number.MAX_VALUE)
   assertRange(
@@ -177,14 +191,17 @@ export function computeCandidateAutopilotInput({
   }
 
   const direction = scale(offset, 1 / distance)
+  const steeringDirection = phase === 'near-orbit-hold'
+    ? orbitalTangent(direction)
+    : direction
   const forwardAlignment = clamp(
-    dot(direction, state.basis.forward),
+    dot(steeringDirection, state.basis.forward),
     -1,
     1,
   )
   const alignmentError = Math.acos(forwardAlignment)
-  let yaw = -dot(direction, state.basis.right) * tuning.steeringGain
-  const pitch = dot(direction, state.basis.up) * tuning.steeringGain
+  let yaw = -dot(steeringDirection, state.basis.right) * tuning.steeringGain
+  const pitch = dot(steeringDirection, state.basis.up) * tuning.steeringGain
   if (
     forwardAlignment < -1 + BASIS_TOLERANCE &&
     Math.abs(yaw) < BASIS_TOLERANCE &&

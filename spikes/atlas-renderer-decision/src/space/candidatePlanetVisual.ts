@@ -11,6 +11,7 @@ import {
   Points,
   PointsNodeMaterial,
   SphereGeometry,
+  Texture,
 } from 'three/webgpu'
 import {
   color,
@@ -20,18 +21,25 @@ import {
   mx_fractal_noise_float,
   normalLocal,
   normalView,
+  normalWorld,
   positionLocal,
   positionViewDirection,
+  bumpMap,
+  texture as textureNode,
+  vec3,
 } from 'three/tsl'
 
 import type { PlanetLod, PlanetLodPresentation } from './planetLod.ts'
 
 export const CANDIDATE_PLANET_RADIUS_METERS = 6_371_000
+export const CANDIDATE_PLANET_TEXTURE_SOURCE = 'nasa-bmng-orbital-candidate-v1' as const
 export const CANDIDATE_PLANET_ROTATION = Object.freeze({
   axialTiltRadians: 23.4 * Math.PI / 180,
-  surfaceRadiansPerSecond: 0.012,
-  cloudRadiansPerSecond: 0.017,
-  atmosphereRadiansPerSecond: 0.004,
+  surfaceInitialRadians: -1.82,
+  cloudInitialRadians: -1.72,
+  surfaceRadiansPerSecond: 7.2722e-5,
+  cloudRadiansPerSecond: 8.4e-5,
+  atmosphereRadiansPerSecond: 3.6e-5,
 })
 export const CANDIDATE_PLANET_VISUAL_TUNING = Object.freeze({
   researchThresholdStart: 0.9,
@@ -39,21 +47,30 @@ export const CANDIDATE_PLANET_VISUAL_TUNING = Object.freeze({
   researchEmissiveGain: 0.34,
   oceanRoughness: 0.44,
   landRoughness: 0.84,
-  cloudOpacityGain: 0.27,
+  cloudOpacityGain: 0.6,
+  nearCloudWeight: 1,
+  nearAtmosphereWeight: 0.65,
+  surfaceMacroDetailGain: 0.07,
+  nearMacroDetailGain: 0.09,
+  surfaceBumpStrength: 0.3,
+  nearBumpStrength: 0.55,
   cloudDetailContribution: 0.16,
   terrainDetailFrequency: 8.5,
   nearTerrainFrequency: 2_200,
   nearMicroFrequency: 18_000,
-  surfaceReliefMeters: 0.38,
-  nearReliefMeters: 0.54,
+  surfaceReliefMeters: 1_200,
+  nearReliefMeters: 2_800,
+  nearShellAltitudeMeters: 350,
+  cloudAltitudeMeters: 14_500,
+  atmosphereAltitudeMeters: 105_000,
 })
 
-const SURFACE_SEGMENTS = 128
-const NEAR_SEGMENTS = 192
-const NEAR_RADIUS_SCALE = 1.0005
+const SURFACE_SEGMENTS = 192
+const NEAR_SEGMENTS = 256
 const SCALE_PUMP_MINIMUM = 0.985
 const SEMANTIC_BANDS: readonly PlanetLod[] = ['point', 'sphere', 'atmosphere', 'near']
 const candidateMaterialOpacity = materialOpacity as unknown as ReturnType<typeof float>
+const candidateSunDirection = vec3(-0.225, 0.3, 0.927)
 
 type SurfaceMaterial = MeshStandardNodeMaterial | MeshBasicNodeMaterial
 type SphereLayer = Mesh<SphereGeometry, SurfaceMaterial>
@@ -67,6 +84,13 @@ export type CandidatePlanetLayers = Readonly<{
   near: SphereLayer
 }>
 
+export type CandidatePlanetTextureSet = Readonly<{
+  surfaceAlbedo: Texture
+  cloudCoverage: Texture
+  source: typeof CANDIDATE_PLANET_TEXTURE_SOURCE
+  dispose(): void
+}>
+
 export type CandidatePlanetVisual = Readonly<{
   group: Group
   layers: CandidatePlanetLayers
@@ -78,6 +102,24 @@ export type CandidatePlanetVisual = Readonly<{
 function markCandidateMaterial<T extends Material>(material: T): T {
   material.userData.materialSource = 'procedural-candidate'
   return material
+}
+
+function assertTextureSet(
+  textures: CandidatePlanetTextureSet | undefined,
+): asserts textures is CandidatePlanetTextureSet | undefined {
+  if (textures === undefined) return
+  if (!(textures.surfaceAlbedo instanceof Texture)) {
+    throw new TypeError('surfaceAlbedo must be a Three Texture')
+  }
+  if (!(textures.cloudCoverage instanceof Texture)) {
+    throw new TypeError('cloudCoverage must be a Three Texture')
+  }
+  if (textures.source !== CANDIDATE_PLANET_TEXTURE_SOURCE) {
+    throw new TypeError('candidate planet texture source is unsupported')
+  }
+  if (typeof textures.dispose !== 'function') {
+    throw new TypeError('candidate planet textures must expose dispose()')
+  }
 }
 
 function createPointLayer(): PointLayer {
@@ -97,7 +139,7 @@ function createPointLayer(): PointLayer {
   return point
 }
 
-function createSurfaceLayer(): SphereLayer {
+function createSurfaceLayer(textures?: CandidatePlanetTextureSet): SphereLayer {
   const material = markCandidateMaterial(new MeshStandardNodeMaterial({
     roughness: 0.78,
     metalness: 0.04,
@@ -109,8 +151,14 @@ function createSurfaceLayer(): SphereLayer {
     'highlands',
     'polar-ice',
     'research-emissive',
-    'meter-scale-relief',
+    'day-night-terminator',
+    'orbital-scale-relief',
   ]
+  if (textures !== undefined) {
+    material.map = textures.surfaceAlbedo
+    material.userData.textureSource = textures.source
+    material.userData.detailSource = 'procedural-resolution-independent'
+  }
   const surfaceCoordinates = positionLocal.div(CANDIDATE_PLANET_RADIUS_METERS)
   const continents = mx_fractal_noise_float(
     surfaceCoordinates.mul(2.25),
@@ -137,14 +185,33 @@ function createSurfaceLayer(): SphereLayer {
   const oceanColor = mix(color(0x01050f), color(0x062b43), oceanDepth)
   const continentalColor = mix(color(0x123f3f), color(0x738173), highlands)
   const oceanAndLand = mix(oceanColor, continentalColor, continentalShelf)
-  material.colorNode = mix(oceanAndLand, color(0xd5e6e6), polarIce)
-  material.roughnessNode = mix(
-    float(CANDIDATE_PLANET_VISUAL_TUNING.oceanRoughness),
-    float(CANDIDATE_PLANET_VISUAL_TUNING.landRoughness),
-    continentalShelf,
-  )
-    .add(highlands.mul(0.1))
-    .clamp(0.24, 0.92)
+  const proceduralSurfaceColor = mix(oceanAndLand, color(0xd5e6e6), polarIce)
+  const surfaceTexture = textures === undefined
+    ? undefined
+    : textureNode(textures.surfaceAlbedo)
+  const textureOceanMask = surfaceTexture === undefined
+    ? undefined
+    : surfaceTexture.b.sub(surfaceTexture.r).smoothstep(0.035, 0.13)
+  material.colorNode = textures === undefined
+    ? proceduralSurfaceColor
+    : surfaceTexture!.rgb
+  if (textures === undefined) {
+    material.normalNode = bumpMap(
+      terrain.mul(0.64).add(highlands.mul(0.36)),
+      float(CANDIDATE_PLANET_VISUAL_TUNING.surfaceBumpStrength),
+    )
+  }
+  material.roughnessNode = textures === undefined
+    ? mix(
+        float(CANDIDATE_PLANET_VISUAL_TUNING.oceanRoughness),
+        float(CANDIDATE_PLANET_VISUAL_TUNING.landRoughness),
+        continentalShelf,
+      ).add(highlands.mul(0.1)).clamp(0.24, 0.92)
+    : mix(
+        float(CANDIDATE_PLANET_VISUAL_TUNING.landRoughness),
+        float(CANDIDATE_PLANET_VISUAL_TUNING.oceanRoughness),
+        textureOceanMask!,
+      ).clamp(0.34, 0.9)
   const researchSignal = mx_fractal_noise_float(
     surfaceCoordinates.mul(48),
     3,
@@ -155,11 +222,25 @@ function createSurfaceLayer(): SphereLayer {
       CANDIDATE_PLANET_VISUAL_TUNING.researchThresholdStart,
       CANDIDATE_PLANET_VISUAL_TUNING.researchThresholdEnd,
     )
-    .mul(continentalShelf)
+    .mul(textureOceanMask === undefined ? continentalShelf : textureOceanMask.oneMinus())
     .mul(polarIce.oneMinus())
-  material.emissiveNode = color(0x36d8ff).mul(
-    researchSignal.mul(CANDIDATE_PLANET_VISUAL_TUNING.researchEmissiveGain),
-  )
+  const nightMask = normalWorld
+    .dot(candidateSunDirection)
+    .smoothstep(-0.18, 0.16)
+    .oneMinus()
+  material.emissiveNode = textures === undefined
+    ? color(0x36d8ff).mul(
+        researchSignal
+          .mul(nightMask)
+          .mul(CANDIDATE_PLANET_VISUAL_TUNING.researchEmissiveGain),
+      )
+    : surfaceTexture!.rgb.mul(0.055).add(
+        color(0x36d8ff).mul(
+          researchSignal
+            .mul(nightMask)
+            .mul(CANDIDATE_PLANET_VISUAL_TUNING.researchEmissiveGain),
+        ),
+      )
   const relief = continentalShelf
     .mul(terrain.mul(0.42).add(highlands.mul(0.58)))
     .mul(CANDIDATE_PLANET_VISUAL_TUNING.surfaceReliefMeters)
@@ -177,7 +258,7 @@ function createSurfaceLayer(): SphereLayer {
   return surface
 }
 
-function createCloudLayer(): SphereLayer {
+function createCloudLayer(textures?: CandidatePlanetTextureSet): SphereLayer {
   const material = markCandidateMaterial(new MeshBasicNodeMaterial({
     transparent: true,
     depthWrite: false,
@@ -195,20 +276,31 @@ function createCloudLayer(): SphereLayer {
     2,
     0.45,
   ).mul(0.5).add(0.5).clamp(0, 1)
-  const cloudDensity = cloudMass
+  const proceduralCloudDensity = cloudMass
     .mul(1 - CANDIDATE_PLANET_VISUAL_TUNING.cloudDetailContribution)
     .add(cloudDetail.mul(CANDIDATE_PLANET_VISUAL_TUNING.cloudDetailContribution))
     .smoothstep(0.58, 0.75)
-  material.colorNode = mix(color(0x88a9b9), color(0xf2fbfa), cloudDensity)
+  const cloudDensity = textures === undefined
+    ? proceduralCloudDensity
+    : textureNode(textures.cloudCoverage).r.smoothstep(0.16, 0.78)
+  const daylight = normalWorld
+    .dot(candidateSunDirection)
+    .smoothstep(-0.2, 0.18)
+  material.colorNode = mix(color(0xa6b5bf), color(0xf5f7f3), daylight)
   material.opacityNode = cloudDensity
     .mul(CANDIDATE_PLANET_VISUAL_TUNING.cloudOpacityGain)
-    .add(-0.065)
+    .mul(daylight.mul(0.62).add(0.38))
     .clamp(0, 1)
     .mul(candidateMaterialOpacity)
+  if (textures !== undefined) {
+    material.userData.textureSource = textures.source
+    material.userData.detailSource = 'nasa-blue-marble-cloud-composite'
+  }
 
   const cloud = new Mesh(
     new SphereGeometry(
-      CANDIDATE_PLANET_RADIUS_METERS * 1.006,
+      CANDIDATE_PLANET_RADIUS_METERS
+        + CANDIDATE_PLANET_VISUAL_TUNING.cloudAltitudeMeters,
       SURFACE_SEGMENTS,
       SURFACE_SEGMENTS,
     ),
@@ -231,16 +323,22 @@ function createAtmosphereLayer(): SphereLayer {
     .oneMinus()
     .pow(2.2)
     .clamp(0, 1)
-  material.colorNode = color(0x4ca8ff).mul(fresnel.add(0.08))
+  const daylight = normalWorld
+    .dot(candidateSunDirection)
+    .smoothstep(-0.42, 0.22)
+  material.colorNode = mix(color(0x285a78), color(0x72c8f0), daylight)
+    .mul(fresnel.add(0.04))
   material.opacityNode = fresnel
-    .mul(0.9)
-    .add(0.04)
+    .mul(0.52)
+    .add(0.006)
+    .mul(daylight.mul(0.55).add(0.45))
     .clamp(0, 1)
     .mul(candidateMaterialOpacity)
 
   const atmosphere = new Mesh(
     new SphereGeometry(
-      CANDIDATE_PLANET_RADIUS_METERS * 1.035,
+      CANDIDATE_PLANET_RADIUS_METERS
+        + CANDIDATE_PLANET_VISUAL_TUNING.atmosphereAltitudeMeters,
       SURFACE_SEGMENTS,
       SURFACE_SEGMENTS,
     ),
@@ -250,7 +348,7 @@ function createAtmosphereLayer(): SphereLayer {
   return atmosphere
 }
 
-function createNearLayer(): SphereLayer {
+function createNearLayer(textures?: CandidatePlanetTextureSet): SphereLayer {
   const material = markCandidateMaterial(new MeshStandardNodeMaterial({
     roughness: 0.68,
     metalness: 0.08,
@@ -262,8 +360,14 @@ function createNearLayer(): SphereLayer {
     'highlands',
     'polar-ice',
     'research-emissive',
-    'meter-scale-relief',
+    'day-night-terminator',
+    'orbital-scale-relief',
   ]
+  if (textures !== undefined) {
+    material.map = textures.surfaceAlbedo
+    material.userData.textureSource = textures.source
+    material.userData.detailSource = 'procedural-resolution-independent'
+  }
   const nearCoordinates = positionLocal.div(CANDIDATE_PLANET_RADIUS_METERS)
   const nearMacro = mx_fractal_noise_float(
     nearCoordinates.mul(2.25),
@@ -306,18 +410,40 @@ function createNearLayer(): SphereLayer {
     color(0x8d9383),
     highlands,
   )
-  material.colorNode = mix(
+  const proceduralNearColor = mix(
     mix(oceanColor, continentalColor, continentalShelf),
     color(0xe1eeee),
     polarIce,
   )
-  material.roughnessNode = mix(
-    float(CANDIDATE_PLANET_VISUAL_TUNING.oceanRoughness),
-    float(CANDIDATE_PLANET_VISUAL_TUNING.landRoughness),
-    continentalShelf,
+  const nearTexture = textures === undefined
+    ? undefined
+    : textureNode(textures.surfaceAlbedo)
+  const nearTextureOceanMask = nearTexture === undefined
+    ? undefined
+    : nearTexture.b.sub(nearTexture.r).smoothstep(0.035, 0.13)
+  material.colorNode = textures === undefined
+    ? proceduralNearColor
+    : nearTexture!.rgb
+  material.normalNode = bumpMap(
+    nearTerrain.mul(textures === undefined ? 0.45 : 0.22)
+      .add(nearMicro.mul(textures === undefined ? 0.55 : 0.78)),
+    float(
+      textures === undefined
+        ? CANDIDATE_PLANET_VISUAL_TUNING.nearBumpStrength
+        : 0.14,
+    ),
   )
-    .add(nearMicro.mul(0.08))
-    .clamp(0.22, 0.94)
+  material.roughnessNode = textures === undefined
+    ? mix(
+        float(CANDIDATE_PLANET_VISUAL_TUNING.oceanRoughness),
+        float(CANDIDATE_PLANET_VISUAL_TUNING.landRoughness),
+        continentalShelf,
+      ).add(nearMicro.mul(0.08)).clamp(0.22, 0.94)
+    : mix(
+        float(CANDIDATE_PLANET_VISUAL_TUNING.landRoughness),
+        float(CANDIDATE_PLANET_VISUAL_TUNING.oceanRoughness),
+        nearTextureOceanMask!,
+      ).add(nearMicro.mul(0.025)).clamp(0.34, 0.9)
   const researchSignal = mx_fractal_noise_float(
     nearCoordinates.mul(52),
     3,
@@ -328,11 +454,29 @@ function createNearLayer(): SphereLayer {
       CANDIDATE_PLANET_VISUAL_TUNING.researchThresholdStart,
       CANDIDATE_PLANET_VISUAL_TUNING.researchThresholdEnd,
     )
-    .mul(continentalShelf)
+    .mul(
+      nearTextureOceanMask === undefined
+        ? continentalShelf
+        : nearTextureOceanMask.oneMinus(),
+    )
     .mul(polarIce.oneMinus())
-  material.emissiveNode = color(0x2cd8ff).mul(
-    researchSignal.mul(CANDIDATE_PLANET_VISUAL_TUNING.researchEmissiveGain),
-  )
+  const nightMask = normalWorld
+    .dot(candidateSunDirection)
+    .smoothstep(-0.18, 0.16)
+    .oneMinus()
+  material.emissiveNode = textures === undefined
+    ? color(0x2cd8ff).mul(
+        researchSignal
+          .mul(nightMask)
+          .mul(CANDIDATE_PLANET_VISUAL_TUNING.researchEmissiveGain),
+      )
+    : nearTexture!.rgb.mul(0.055).add(
+        color(0x2cd8ff).mul(
+          researchSignal
+            .mul(nightMask)
+            .mul(CANDIDATE_PLANET_VISUAL_TUNING.researchEmissiveGain),
+        ),
+      )
   const relief = continentalShelf
     .mul(nearTerrain.mul(0.4).add(highlands.mul(0.6)))
     .add(nearMicro.mul(0.05))
@@ -341,7 +485,8 @@ function createNearLayer(): SphereLayer {
 
   const near = new Mesh(
     new SphereGeometry(
-      CANDIDATE_PLANET_RADIUS_METERS * NEAR_RADIUS_SCALE,
+      CANDIDATE_PLANET_RADIUS_METERS
+        + CANDIDATE_PLANET_VISUAL_TUNING.nearShellAltitudeMeters,
       NEAR_SEGMENTS,
       NEAR_SEGMENTS,
     ),
@@ -393,18 +538,24 @@ function applyLayerWeight(
   layer.scale.setScalar(scale)
 }
 
-export function createCandidatePlanetVisual(): CandidatePlanetVisual {
+export function createCandidatePlanetVisual(
+  textures?: CandidatePlanetTextureSet,
+): CandidatePlanetVisual {
+  assertTextureSet(textures)
   const group = new Group()
   group.name = 'candidate-planet-visual'
   group.rotation.z = CANDIDATE_PLANET_ROTATION.axialTiltRadians
 
   const layers: CandidatePlanetLayers = Object.freeze({
     point: createPointLayer(),
-    surface: createSurfaceLayer(),
-    cloud: createCloudLayer(),
+    surface: createSurfaceLayer(textures),
+    cloud: createCloudLayer(textures),
     atmosphere: createAtmosphereLayer(),
-    near: createNearLayer(),
+    near: createNearLayer(textures),
   })
+  layers.surface.rotation.y = CANDIDATE_PLANET_ROTATION.surfaceInitialRadians
+  layers.near.rotation.y = CANDIDATE_PLANET_ROTATION.surfaceInitialRadians
+  layers.cloud.rotation.y = CANDIDATE_PLANET_ROTATION.cloudInitialRadians
   group.add(...Object.values(layers))
 
   let disposed = false
@@ -422,9 +573,11 @@ export function createCandidatePlanetVisual(): CandidatePlanetVisual {
     const surfaceWeight =
       presentation.weights.sphere + presentation.weights.atmosphere
     const cloudWeight =
-      presentation.weights.atmosphere + presentation.weights.near * 0.28
+      presentation.weights.atmosphere
+      + presentation.weights.near * CANDIDATE_PLANET_VISUAL_TUNING.nearCloudWeight
     const atmosphereWeight =
-      presentation.weights.atmosphere + presentation.weights.near * 0.14
+      presentation.weights.atmosphere
+      + presentation.weights.near * CANDIDATE_PLANET_VISUAL_TUNING.nearAtmosphereWeight
 
     applyLayerWeight(layers.point, presentation.weights.point, reducedMotion)
     applyLayerWeight(layers.surface, surfaceWeight, reducedMotion)
@@ -457,6 +610,7 @@ export function createCandidatePlanetVisual(): CandidatePlanetVisual {
       layer.geometry.dispose()
       for (const material of layerMaterials(layer)) material.dispose()
     }
+    textures?.dispose()
     group.clear()
   }
 

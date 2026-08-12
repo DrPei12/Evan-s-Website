@@ -414,6 +414,35 @@ not exist.
 5. **Renderer decision:** depends on R0, both human reviews, real Candidate S,
    and passing R1.
 
+## Deep Space orbital-planet review addendum — 2026-08-12
+
+This addendum records a later candidate-only visual checkpoint; it does not
+change the earlier `PARTIALLY_COMPLETE` conclusion or fabricate R1 evidence.
+
+- The strict-WebGPU spike now renders a 6,371km-radius planet from a pinned
+  NASA-derived 8192x4096 surface map and independent 4096x2048 cloud map.
+- It adds deterministic axial/differential rotation, an atmospheric limb,
+  four distance bands, a 618km orbital hold, and a dedicated horizon camera.
+- OpenAI image generation supplied the original composition/color keyframe.
+  Its low-resolution texture experiments were rejected by real-browser review
+  and are not shipped as runtime maps.
+- The real Chrome review package is under
+  `docs/atlas-deep-space/evidence/planet-art-direction/`: full globe plus two
+  orbital-horizon PNGs, matching runtime JSON, and a summary. The run reported
+  strict `webgpu`, one canvas, zero captured errors, and real position movement
+  over twelve seconds.
+- Exact texture rebuilds reproduced SHA-256
+  `03c6470c94aad7ca9cf10494dc25597ccecce2c7db345ff6815ca46d77e9a6f7`
+  and `f8cdb6ba9b5172fb1251997f33c2f7a0fb2ff88af62e641a19b66e4b2943201a`.
+- Fresh verification: root **458/458**, renderer spike **161/161**, root lint
+  exit 0, root production build exit 0 with **265/265** pages, renderer spike
+  build exit 0, and `git diff --check` exit 0.
+
+User approval of this exact planet package remains pending. The current scout
+is still below the requested Bruno-level hero-vehicle art standard and is not
+approved by this checkpoint. Candidate S, Surface, R1/soak, and the renderer
+decision remain incomplete.
+
 ## Final working-tree statement
 
 - Main tracked tree was clean before this report; only the user-owned untracked

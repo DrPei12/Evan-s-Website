@@ -15,8 +15,8 @@ export const PLANET_LOD_BLEND_MS = 600
 
 export const PLANET_LOD_ENTER_PX: Readonly<Record<DetailedPlanetLod, number>> = Object.freeze({
   sphere: 2,
-  atmosphere: 96,
-  near: 320,
+  atmosphere: 430,
+  near: 1_250,
 })
 
 const PLANET_LOD_ORDER: readonly PlanetLod[] = Object.freeze([

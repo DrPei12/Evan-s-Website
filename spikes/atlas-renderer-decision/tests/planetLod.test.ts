@@ -16,8 +16,8 @@ import {
 test('declares the Plan 03 semantic bands and transition duration', () => {
   assert.deepEqual(PLANET_LOD_ENTER_PX, {
     sphere: 2,
-    atmosphere: 96,
-    near: 320,
+    atmosphere: 430,
+    near: 1_250,
   })
   assert.equal(PLANET_LOD_BLEND_MS, 600)
   assert.equal(Object.isFrozen(PLANET_LOD_ENTER_PX), true)
@@ -27,24 +27,24 @@ test('selects at most one adjacent band while approaching', () => {
   assert.equal(selectPlanetLod({ projectedDiameterPx: 1.99, previous: 'point' }), 'point')
   assert.equal(selectPlanetLod({ projectedDiameterPx: 2, previous: 'point' }), 'sphere')
   assert.equal(selectPlanetLod({ projectedDiameterPx: 1_000, previous: 'point' }), 'sphere')
-  assert.equal(selectPlanetLod({ projectedDiameterPx: 96, previous: 'sphere' }), 'atmosphere')
-  assert.equal(selectPlanetLod({ projectedDiameterPx: 320, previous: 'atmosphere' }), 'near')
+  assert.equal(selectPlanetLod({ projectedDiameterPx: 430, previous: 'sphere' }), 'atmosphere')
+  assert.equal(selectPlanetLod({ projectedDiameterPx: 1_250, previous: 'atmosphere' }), 'near')
 })
 
 test('uses 80 percent exit hysteresis and exits at most one adjacent band', () => {
   assert.equal(selectPlanetLod({ projectedDiameterPx: 1.6, previous: 'sphere' }), 'sphere')
   assert.equal(selectPlanetLod({ projectedDiameterPx: 1.599, previous: 'sphere' }), 'point')
-  assert.equal(selectPlanetLod({ projectedDiameterPx: 76.8, previous: 'atmosphere' }), 'atmosphere')
-  assert.equal(selectPlanetLod({ projectedDiameterPx: 76.79, previous: 'atmosphere' }), 'sphere')
-  assert.equal(selectPlanetLod({ projectedDiameterPx: 256, previous: 'near' }), 'near')
+  assert.equal(selectPlanetLod({ projectedDiameterPx: 344, previous: 'atmosphere' }), 'atmosphere')
+  assert.equal(selectPlanetLod({ projectedDiameterPx: 343.99, previous: 'atmosphere' }), 'sphere')
+  assert.equal(selectPlanetLod({ projectedDiameterPx: 1_000, previous: 'near' }), 'near')
   assert.equal(selectPlanetLod({ projectedDiameterPx: 0, previous: 'near' }), 'atmosphere')
 })
 
 test('preloads the next adjacent band at 80 percent of its enter threshold', () => {
   assert.equal(selectPlanetLodPreload({ projectedDiameterPx: 1.599, current: 'point' }), null)
   assert.equal(selectPlanetLodPreload({ projectedDiameterPx: 1.6, current: 'point' }), 'sphere')
-  assert.equal(selectPlanetLodPreload({ projectedDiameterPx: 76.8, current: 'sphere' }), 'atmosphere')
-  assert.equal(selectPlanetLodPreload({ projectedDiameterPx: 256, current: 'atmosphere' }), 'near')
+  assert.equal(selectPlanetLodPreload({ projectedDiameterPx: 344, current: 'sphere' }), 'atmosphere')
+  assert.equal(selectPlanetLodPreload({ projectedDiameterPx: 1_000, current: 'atmosphere' }), 'near')
   assert.equal(selectPlanetLodPreload({ projectedDiameterPx: 10_000, current: 'near' }), null)
 })
 
@@ -145,7 +145,7 @@ test('creates a deeply frozen presentation with a single visible band', () => {
 test('does not begin a transition until the incoming coarse band is resident', () => {
   const state = createPlanetLodPresentation('sphere')
   const waiting = updatePlanetLodPresentation(state, {
-    projectedDiameterPx: 120,
+    projectedDiameterPx: 500,
     incomingCoarseResident: false,
     deltaMs: 300,
   })
@@ -158,7 +158,7 @@ test('does not begin a transition until the incoming coarse band is resident', (
 test('blends deterministically at 0, 300, and 600 milliseconds with weights summing to one', () => {
   const initial = createPlanetLodPresentation('sphere')
   const atZero = updatePlanetLodPresentation(initial, {
-    projectedDiameterPx: 120,
+    projectedDiameterPx: 500,
     incomingCoarseResident: true,
     deltaMs: 0,
   })
@@ -185,7 +185,7 @@ test('blends deterministically at 0, 300, and 600 milliseconds with weights summ
 test('ignores threshold jitter while a transition is active instead of hard-swapping', () => {
   const transitioning = advancePlanetLodPresentation(
     updatePlanetLodPresentation(createPlanetLodPresentation('sphere'), {
-      projectedDiameterPx: 100,
+      projectedDiameterPx: 500,
       incomingCoarseResident: true,
       deltaMs: 0,
     }),
@@ -207,7 +207,7 @@ test('ignores threshold jitter while a transition is active instead of hard-swap
 test('fails closed if the incoming coarse band loses residency mid-transition', () => {
   const transitioning = advancePlanetLodPresentation(
     updatePlanetLodPresentation(createPlanetLodPresentation('sphere'), {
-      projectedDiameterPx: 100,
+      projectedDiameterPx: 500,
       incomingCoarseResident: true,
       deltaMs: 0,
     }),
@@ -216,7 +216,7 @@ test('fails closed if the incoming coarse band loses residency mid-transition', 
 
   assert.throws(
     () => updatePlanetLodPresentation(transitioning, {
-      projectedDiameterPx: 100,
+      projectedDiameterPx: 500,
       incomingCoarseResident: false,
       deltaMs: 100,
     }),
@@ -229,14 +229,14 @@ test('fails closed if the incoming coarse band loses residency mid-transition', 
 test('supports resident-gated adjacent transitions while moving away', () => {
   const near = createPlanetLodPresentation('near')
   const towardAtmosphere = updatePlanetLodPresentation(near, {
-    projectedDiameterPx: 200,
+    projectedDiameterPx: 900,
     incomingCoarseResident: true,
     deltaMs: 600,
   })
   assert.equal(towardAtmosphere.current, 'atmosphere')
 
   const towardSphere = updatePlanetLodPresentation(towardAtmosphere, {
-    projectedDiameterPx: 50,
+    projectedDiameterPx: 300,
     incomingCoarseResident: true,
     deltaMs: 600,
   })

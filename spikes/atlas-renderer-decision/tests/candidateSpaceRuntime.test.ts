@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
 import type { FlightInput } from '../../../src/lib/knowledge-space/inputMapping.ts'
+import { Texture } from 'three/webgpu'
 import {
   CANDIDATE_AI_RESEARCH_POSITION,
   CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS,
@@ -13,7 +14,10 @@ import {
   type CandidateSpaceRuntimeDependencies,
   type CandidateSpaceWorld,
 } from '../src/space/candidateSpaceRuntime.ts'
-import { CANDIDATE_PLANET_RADIUS_METERS } from '../src/space/candidatePlanetVisual.ts'
+import {
+  CANDIDATE_PLANET_RADIUS_METERS,
+  CANDIDATE_PLANET_TEXTURE_SOURCE,
+} from '../src/space/candidatePlanetVisual.ts'
 
 test('keeps the animated ship readable at maximum visual speed', () => {
   assert.equal(CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS, 8)
@@ -219,6 +223,19 @@ function harness({
       return inputPort
     },
     createWorld: () => world,
+    loadPlanetTextures: async () => {
+      const surfaceAlbedo = new Texture()
+      const cloudCoverage = new Texture()
+      return Object.freeze({
+        surfaceAlbedo,
+        cloudCoverage,
+        source: CANDIDATE_PLANET_TEXTURE_SOURCE,
+        dispose() {
+          surfaceAlbedo.dispose()
+          cloudCoverage.dispose()
+        },
+      })
+    },
     loadAsset,
     requestAnimationFrame: (callback) => {
       counts.raf += 1

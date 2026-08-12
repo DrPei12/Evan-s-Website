@@ -143,6 +143,30 @@ test('near-orbit hold never thrusts through the target and brakes residual speed
   assert.equal(approachInsideHold.brake, 1)
 })
 
+test('near-orbit hold turns the vehicle onto a stable orbital tangent', () => {
+  const radial = control({ x: 0, y: 0, z: -50 }, 'near-orbit-hold')
+  assert.equal(radial.thrust, 0)
+  assert.equal(radial.yaw, 0)
+  assert.ok(radial.pitch > 0)
+
+  const tangentState = state({
+    orientation: {
+      x: Math.SQRT1_2,
+      y: 0,
+      z: 0,
+      w: Math.SQRT1_2,
+    },
+  })
+  const tangent = control(
+    { x: 0, y: 0, z: -50 },
+    'near-orbit-hold',
+    tangentState,
+  )
+  assert.equal(tangent.thrust, 0)
+  assert.equal(tangent.yaw, 0)
+  assert.ok(Math.abs(tangent.pitch) < 1e-12)
+})
+
 test('returns a frozen normalized input and is deterministic', () => {
   const first = control({ x: 30, y: 20, z: -100 }, 'acquire-target')
   const second = control({ x: 30, y: 20, z: -100 }, 'acquire-target')

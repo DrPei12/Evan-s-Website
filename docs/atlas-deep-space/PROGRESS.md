@@ -273,6 +273,52 @@ This checkpoint does not approve the current ship. A third-party or
 commissioned asset cannot be integrated until the editable source and its
 license are actually acquired and audited.
 
+## Deep Space orbital-planet visual rebuild — 2026-08-12
+
+Current state remains `PARTIALLY_COMPLETE`; the new planet package is pending
+user visual approval and the current scout still fails the requested authored
+hero-vehicle art bar.
+
+The isolated strict-WebGPU candidate now uses an Earth-scale 6,371km radius,
+an 8192x4096 NASA-derived surface map, an independent 4096x2048 cloud map,
+23.4-degree axial tilt, physically slow differential rotation, a day/night
+terminator, a TSL atmospheric limb, four distance bands, and a dedicated
+orbital-horizon camera. The approach hold was raised to about 618km so the
+candidate demonstrates the requested close-planet effect without low-altitude
+texture overclaim or collision risk. Speed streaks are removed after the
+planet becomes visually resident.
+
+Image generation supplied an original composition/color keyframe. Browser
+review rejected the generated 1774x887 surface and cloud experiments as too
+soft and repetitive, so they are not shipped as runtime maps. The accepted
+candidate maps are deterministic derivatives of pinned NASA Blue Marble source
+files with exact input/output dimensions and hashes recorded under
+`evidence/planet-art-direction/`.
+
+The current review package in that folder was produced by one real Chrome
+route rather than offline compositing. It contains a full-globe frame and two
+near-orbit frames twelve seconds apart, plus matching runtime snapshots. The
+run reported strict `webgpu`, `near-orbit-hold`, one canvas, zero captured
+browser errors, 617733.32m final surface altitude, and real position movement.
+Agent visual inspection accepts it for user review; it is not user approval.
+
+This checkpoint does not claim the current scout has reached Bruno-level art.
+The ship remains a temporary scale reference until a professionally authored,
+editable, licensed hero source is acquired or commissioned. It also does not
+select a production renderer or complete Candidate S/R1.
+
+Fresh current-checkout verification for this checkpoint:
+
+- root tests: **458/458 passed**;
+- renderer-spike tests: **161/161 passed**;
+- root lint: **exit 0**;
+- production build: **exit 0**, **265/265** static pages;
+- renderer-spike build: **exit 0**;
+- deterministic surface and cloud rebuilds reproduced both whole-file hashes;
+- real Chrome review: strict `webgpu`, one canvas, zero captured browser
+  errors, and two near-orbit observations twelve seconds apart;
+- `git diff --check`: **exit 0** before commit.
+
 ## Delivery rules
 
 1. Commit scene, interaction, and runtime work only to `codex/atlas`.

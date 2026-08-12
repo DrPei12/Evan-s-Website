@@ -28,6 +28,7 @@ export type CandidateFlightViewFrame = Readonly<{
   deltaSeconds: number
   elapsedSeconds: number
   reducedMotion: boolean
+  suppressSpeedReferences?: boolean
 }>
 
 export type CandidateFlightViewSnapshot = Readonly<{
@@ -218,6 +219,7 @@ export function createCandidateFlightView(camera: PerspectiveCamera): CandidateF
     camera.updateProjectionMatrix()
 
     speedReferences.visible = speedReferenceStrength > 0.025
+      && frame.suppressSpeedReferences !== true
     material.opacity = Math.min(0.28, speedReferenceStrength * 0.28)
     updateSpeedReferences(frame.elapsedSeconds)
 

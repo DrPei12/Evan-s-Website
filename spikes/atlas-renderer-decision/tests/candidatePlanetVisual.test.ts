@@ -10,11 +10,13 @@ import {
   Mesh,
   Points,
   SphereGeometry,
+  Texture,
 } from 'three/webgpu'
 
 import {
   CANDIDATE_PLANET_RADIUS_METERS,
   CANDIDATE_PLANET_ROTATION,
+  CANDIDATE_PLANET_TEXTURE_SOURCE,
   CANDIDATE_PLANET_VISUAL_TUNING,
   createCandidatePlanetVisual,
 } from '../src/space/candidatePlanetVisual.ts'
@@ -68,10 +70,16 @@ test('uses Plan 03 radii and sufficiently tessellated surface and near geometrie
   const near = geometryParameters(visual.layers.near)
 
   assert.equal(surface.radius, 6_371_000)
-  assert.ok(surface.widthSegments >= 128)
-  assert.ok(surface.heightSegments >= 128)
-  assert.equal(cloud.radius, 6_371_000 * 1.006)
-  assert.equal(atmosphere.radius, 6_371_000 * 1.035)
+  assert.ok(surface.widthSegments >= 192)
+  assert.ok(surface.heightSegments >= 192)
+  assert.equal(
+    cloud.radius,
+    6_371_000 + CANDIDATE_PLANET_VISUAL_TUNING.cloudAltitudeMeters,
+  )
+  assert.equal(
+    atmosphere.radius,
+    6_371_000 + CANDIDATE_PLANET_VISUAL_TUNING.atmosphereAltitudeMeters,
+  )
   assert.ok(near.radius > surface.radius)
   assert.ok(near.radius < cloud.radius)
   assert.ok(near.widthSegments > surface.widthSegments)
@@ -108,6 +116,60 @@ test('uses procedural candidate node materials and the required atmosphere rende
   visual.dispose()
 })
 
+test('binds the high-resolution surface and independent cloud coverage to the rotating visual', () => {
+  const surfaceAlbedo = new Texture()
+  const cloudCoverage = new Texture()
+  let textureDisposals = 0
+  const visual = createCandidatePlanetVisual({
+    surfaceAlbedo,
+    cloudCoverage,
+    source: CANDIDATE_PLANET_TEXTURE_SOURCE,
+    dispose() {
+      textureDisposals += 1
+      surfaceAlbedo.dispose()
+      cloudCoverage.dispose()
+    },
+  })
+
+  const surfaceMaterial = materialsFor(visual.layers.surface)[0]! as Material & {
+    colorNode?: unknown
+    map?: Texture | null
+    normalNode?: unknown
+  }
+  const nearMaterial = materialsFor(visual.layers.near)[0]! as Material & {
+    colorNode?: unknown
+    map?: Texture | null
+    normalNode?: unknown
+  }
+  const cloudMaterial = materialsFor(visual.layers.cloud)[0]! as Material & {
+    opacityNode?: unknown
+  }
+
+  assert.equal(surfaceMaterial.map, surfaceAlbedo)
+  assert.equal(nearMaterial.map, surfaceAlbedo)
+  assert.notEqual(surfaceMaterial.colorNode, null)
+  assert.notEqual(surfaceMaterial.colorNode, undefined)
+  assert.notEqual(nearMaterial.colorNode, null)
+  assert.notEqual(nearMaterial.colorNode, undefined)
+  assert.equal(surfaceMaterial.normalNode, null)
+  assert.notEqual(nearMaterial.normalNode, null)
+  assert.notEqual(nearMaterial.normalNode, undefined)
+  assert.equal(surfaceMaterial.userData.textureSource, CANDIDATE_PLANET_TEXTURE_SOURCE)
+  assert.equal(nearMaterial.userData.textureSource, CANDIDATE_PLANET_TEXTURE_SOURCE)
+  assert.equal(surfaceMaterial.userData.detailSource, 'procedural-resolution-independent')
+  assert.equal(nearMaterial.userData.detailSource, 'procedural-resolution-independent')
+  assert.notEqual(cloudMaterial.opacityNode, null)
+  assert.notEqual(cloudMaterial.opacityNode, undefined)
+  assert.equal(
+    cloudMaterial.userData.detailSource,
+    'nasa-blue-marble-cloud-composite',
+  )
+
+  visual.dispose()
+  visual.dispose()
+  assert.equal(textureDisposals, 1)
+})
+
 test('surface and near bands expose layered terrain, relief, and research-light nodes', () => {
   const visual = createCandidatePlanetVisual()
   for (const layer of [visual.layers.surface, visual.layers.near]) {
@@ -128,7 +190,8 @@ test('surface and near bands expose layered terrain, relief, and research-light 
       'highlands',
       'polar-ice',
       'research-emissive',
-      'meter-scale-relief',
+      'day-night-terminator',
+      'orbital-scale-relief',
     ])
   }
   visual.dispose()
@@ -139,11 +202,19 @@ test('caps procedural highlights to a sparse, controlled showpiece budget', () =
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.researchThresholdEnd >= 0.94, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.researchEmissiveGain <= 0.42, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.oceanRoughness >= 0.4, true)
-  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.cloudOpacityGain <= 0.3, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.cloudOpacityGain >= 0.4, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.cloudOpacityGain <= 0.82, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.nearCloudWeight, 1)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.nearAtmosphereWeight >= 0.6, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.cloudDetailContribution <= 0.18, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.terrainDetailFrequency <= 9, true)
-  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.surfaceReliefMeters <= 0.42, true)
-  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.nearReliefMeters <= 0.62, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.surfaceReliefMeters >= 1_000, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.surfaceReliefMeters <= 2_000, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.nearReliefMeters >= 2_000, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.nearReliefMeters <= 12_000, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.cloudAltitudeMeters <= 20_000, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.atmosphereAltitudeMeters >= 80_000, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.atmosphereAltitudeMeters <= 200_000, true)
 })
 
 test('maps a settled semantic band to nonblank visibility and opacity', () => {
@@ -178,8 +249,8 @@ test('atmosphere and near bands retain an opaque planet with persistent shells',
   assert.equal(materialsFor(visual.layers.near)[0]!.opacity, 1)
   assert.equal(visual.layers.cloud.visible, true)
   assert.equal(visual.layers.atmosphere.visible, true)
-  assert.equal(materialsFor(visual.layers.cloud)[0]!.opacity, 0.28)
-  assert.equal(materialsFor(visual.layers.atmosphere)[0]!.opacity, 0.14)
+  assert.equal(materialsFor(visual.layers.cloud)[0]!.opacity >= 0.4, true)
+  assert.equal(materialsFor(visual.layers.atmosphere)[0]!.opacity >= 0.08, true)
 
   visual.dispose()
 })
@@ -187,7 +258,7 @@ test('atmosphere and near bands retain an opaque planet with persistent shells',
 test('crossfades only adjacent semantic bands and keeps atmosphere shells synchronized', () => {
   const visual = createCandidatePlanetVisual()
   const started = updatePlanetLodPresentation(createPlanetLodPresentation('sphere'), {
-    projectedDiameterPx: 96,
+    projectedDiameterPx: 430,
     incomingCoarseResident: true,
     deltaMs: 0,
   })
@@ -233,15 +304,33 @@ test('uses a visibly tilted axis and deterministic differential rotation', () =>
     visual.group.rotation.z,
     CANDIDATE_PLANET_ROTATION.axialTiltRadians,
   )
+  assert.equal(
+    visual.layers.surface.rotation.y,
+    CANDIDATE_PLANET_ROTATION.surfaceInitialRadians,
+  )
+  assert.equal(
+    visual.layers.near.rotation.y,
+    CANDIDATE_PLANET_ROTATION.surfaceInitialRadians,
+  )
+  assert.equal(
+    visual.layers.cloud.rotation.y,
+    CANDIDATE_PLANET_ROTATION.cloudInitialRadians,
+  )
 
   visual.updateRotation(30)
-  const surfaceRotation = visual.layers.surface.rotation.y
-  const cloudRotation = visual.layers.cloud.rotation.y
-  assert.ok(surfaceRotation >= 0.3)
-  assert.ok(cloudRotation > surfaceRotation)
+  const surfaceDelta = visual.layers.surface.rotation.y
+    - CANDIDATE_PLANET_ROTATION.surfaceInitialRadians
+  const cloudDelta = visual.layers.cloud.rotation.y
+    - CANDIDATE_PLANET_ROTATION.cloudInitialRadians
+  assert.ok(surfaceDelta >= 0.002)
+  assert.ok(cloudDelta > surfaceDelta)
 
   visual.updateRotation(7.5)
-  assert.ok(Math.abs(visual.layers.surface.rotation.y - surfaceRotation * 1.25) < 1e-12)
+  assert.ok(Math.abs(
+    visual.layers.surface.rotation.y
+      - CANDIDATE_PLANET_ROTATION.surfaceInitialRadians
+      - surfaceDelta * 1.25,
+  ) < 1e-12)
   assert.throws(() => visual.updateRotation(-1), /deltaSeconds/)
   assert.throws(() => visual.updateRotation(Number.NaN), /deltaSeconds/)
 
@@ -277,6 +366,8 @@ test('contains no renderer-locking or fake production asset escape hatch', () =>
   assert.doesNotMatch(source, /ShaderMaterial|onBeforeCompile/)
   assert.match(source, /from 'three\/tsl'/)
   assert.match(source, /materialOpacity/)
+  assert.match(source, /normalWorld/)
+  assert.match(source, /nightMask/)
   assert.equal((source.match(/\.mul\(candidateMaterialOpacity\)/g) ?? []).length, 2)
 })
 

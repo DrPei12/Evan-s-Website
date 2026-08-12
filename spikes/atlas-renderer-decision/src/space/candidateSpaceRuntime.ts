@@ -54,7 +54,10 @@ import {
 import {
   CANDIDATE_PLANET_RADIUS_METERS,
   createCandidatePlanetVisual,
+  type CandidatePlanetTextureSet,
 } from './candidatePlanetVisual.ts'
+import { composeCandidatePlanetCameraTarget } from './candidatePlanetCamera.ts'
+import { loadCandidatePlanetTextures } from './candidatePlanetTextureAsset.ts'
 import {
   createCandidateShipVisual,
   type CandidateShipVisualSnapshot,
@@ -124,7 +127,7 @@ const NAVIGATION_TUNING: AutopilotTuning = Object.freeze({
   alignmentErrorThreshold: 0.06,
   cruiseDistance: 32_000_000,
   approachBrakingDistance: 9_000_000,
-  nearOrbitDistance: CANDIDATE_PLANET_RADIUS_METERS + 20_000,
+  nearOrbitDistance: CANDIDATE_PLANET_RADIUS_METERS + 620_000,
   cruiseSpeed: CANDIDATE_ASSISTED_FLIGHT_TUNING.normalCruiseSpeed,
   nearOrbitMaxSpeed: 5_000,
   manualTakeoverThreshold: 0.25,
@@ -237,7 +240,8 @@ export type CandidateSpaceRuntimeDependencies = Readonly<{
     navigator?: CandidateGpuNavigator
   }>): Promise<OwnedCandidateWebGpuRenderer>
   createInput(canvas: HTMLCanvasElement): CandidateSpaceInputPort
-  createWorld(): CandidateSpaceWorld
+  createWorld(textures: CandidatePlanetTextureSet): CandidateSpaceWorld
+  loadPlanetTextures(signal: AbortSignal): Promise<CandidatePlanetTextureSet>
   loadAsset(input: Readonly<{
     url: string
     signal: AbortSignal
@@ -385,7 +389,9 @@ function normalizeAsset(root: Object3D, maximumDimension: number): void {
   }
 }
 
-export function createCandidateSpaceWorld(): CandidateSpaceWorld {
+export function createCandidateSpaceWorld(
+  textures?: CandidatePlanetTextureSet,
+): CandidateSpaceWorld {
   const scene = new Scene()
   scene.background = new Color(0x000000)
   const camera = new PerspectiveCamera(50, 16 / 9, 0.1, 250_000_000)
@@ -407,6 +413,12 @@ export function createCandidateSpaceWorld(): CandidateSpaceWorld {
   targetGuide.frustumCulled = false
   targetGuide.userData.targetEntityId = 'ai-research'
   camera.add(targetGuide)
+  let planetPresentation: PlanetLodPresentation = {
+    current: 'point',
+    incoming: null,
+    elapsedMs: 0,
+    weights: { point: 1, sphere: 0, atmosphere: 0, near: 0 },
+  }
   const targetGuideProjection = new Vector3()
   const targetGuideCameraSpace = new Vector3()
   const cameraFill = new PointLight(0xdaf4ff, 72, 100, 1.5)
@@ -422,7 +434,7 @@ export function createCandidateSpaceWorld(): CandidateSpaceWorld {
   let stationRoot: Object3D | undefined
   const floatingOrigin = new Vector3()
 
-  const planet = createCandidatePlanetVisual()
+  const planet = createCandidatePlanetVisual(textures)
   planet.group.position.set(
     CANDIDATE_AI_RESEARCH_POSITION.x,
     CANDIDATE_AI_RESEARCH_POSITION.y,
@@ -430,18 +442,18 @@ export function createCandidateSpaceWorld(): CandidateSpaceWorld {
   )
   scene.add(planet.group)
 
-  const ambient = new AmbientLight(0x91a9bd, 0.32)
-  const hemisphere = new HemisphereLight(0xd8efff, 0x122033, 0.86)
-  const keyLight = new DirectionalLight(0xf5fbff, 3.1)
-  keyLight.position.set(-140, 85, 135)
-  const rimLight = new DirectionalLight(0x8fc9ff, 1.15)
+  const ambient = new AmbientLight(0x8299ad, 0.38)
+  const hemisphere = new HemisphereLight(0xd8efff, 0x07101e, 0.7)
+  const keyLight = new DirectionalLight(0xf5fbff, 3.35)
+  keyLight.position.set(-45, 60, 185)
+  const rimLight = new DirectionalLight(0x8fc9ff, 0.46)
   rimLight.position.set(90, -30, -160)
   scene.add(ambient, hemisphere, keyLight, rimLight)
 
   const random = seededRandom(0x41544c41)
-  const starPositions = new Float32Array(2400 * 3)
+  const starPositions = new Float32Array(1200 * 3)
   for (let index = 0; index < starPositions.length; index += 3) {
-    const radius = 9000 + random() * 36000
+    const radius = 90_000_000 + random() * 80_000_000
     const azimuth = random() * Math.PI * 2
     const cosine = random() * 2 - 1
     const sine = Math.sqrt(1 - cosine * cosine)
@@ -555,15 +567,36 @@ export function createCandidateSpaceWorld(): CandidateSpaceWorld {
           z: target.lookAtMeters.z - state.basis.right.z * 1.8,
         }),
       })
+      const planetCamera = composeCandidatePlanetCameraTarget({
+        baseTarget: shoulderedTarget,
+        planetCenterMeters: Object.freeze({
+          x: planet.group.position.x,
+          y: planet.group.position.y,
+          z: planet.group.position.z,
+        }),
+        planetRadiusMeters: CANDIDATE_PLANET_RADIUS_METERS,
+        shipBasis: state.basis,
+        speedMetersPerSecond: state.speed,
+      })
+      camera.up.set(
+        planetCamera.upDirection.x,
+        planetCamera.upDirection.y,
+        planetCamera.upDirection.z,
+      )
       const viewSnapshot = flightView.update({
-        target: shoulderedTarget,
+        target: planetCamera.target,
         input: appliedInput,
         speedMetersPerSecond: state.speed,
         deltaSeconds,
         elapsedSeconds,
         reducedMotion,
+        suppressSpeedReferences: planetCamera.horizonBlend > 0.01
+          || planetPresentation.current !== 'point'
+          || planetPresentation.incoming !== null,
       })
       camera.updateMatrixWorld(true)
+      targetGuide.visible = planetPresentation.current === 'point'
+        || planetPresentation.incoming === 'sphere'
       targetGuideProjection.copy(planet.group.position)
       targetGuideCameraSpace.copy(targetGuideProjection).applyMatrix4(camera.matrixWorldInverse)
       const targetIsAhead = targetGuideCameraSpace.z < 0
@@ -601,6 +634,7 @@ export function createCandidateSpaceWorld(): CandidateSpaceWorld {
       presentation: PlanetLodPresentation,
       reducedMotion: boolean,
     ) {
+      planetPresentation = presentation
       planet.applyPresentation(presentation, reducedMotion)
     },
     updatePlanetRotation(deltaSeconds: number) {
@@ -666,6 +700,7 @@ function browserDependencies(options: CandidateSpaceRuntimeOptions): CandidateSp
       reducedMotion: options.reducedMotion ?? false,
     }),
     createWorld: createCandidateSpaceWorld,
+    loadPlanetTextures: (signal) => loadCandidatePlanetTextures({ signal }),
     loadAsset: loadCandidateGlb,
     requestAnimationFrame: (callback) => window.requestAnimationFrame(callback),
     cancelAnimationFrame: (handle) => window.cancelAnimationFrame(handle),
@@ -1107,7 +1142,17 @@ export function createCandidateSpaceRuntime(
         })
         if (abortController.signal.aborted) throw createAbortError()
 
-        world = dependencies.createWorld()
+        const planetTextures = await dependencies.loadPlanetTextures(abortController.signal)
+        if (abortController.signal.aborted) {
+          planetTextures.dispose()
+          throw createAbortError()
+        }
+        try {
+          world = dependencies.createWorld(planetTextures)
+        } catch (error) {
+          planetTextures.dispose()
+          throw error
+        }
         input = dependencies.createInput(canvas)
         input.setReducedMotion(reducedMotion)
         input.start()
