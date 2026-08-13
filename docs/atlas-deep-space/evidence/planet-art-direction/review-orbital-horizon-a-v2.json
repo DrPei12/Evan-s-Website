@@ -1,0 +1,58 @@
+{
+  "backend": "webgpu",
+  "status": "running",
+  "position": {
+    "x": 0,
+    "y": 2919.273126181251,
+    "z": -69463267.29275401
+  },
+  "speed": 71.37586950233757,
+  "flightControlMode": "arcade-assisted",
+  "planetRadiusMeters": 6371000,
+  "surfaceAltitudeMeters": 617733.316962,
+  "speedLimitMetersPerSecond": 80000,
+  "collisionAvoidanceActive": false,
+  "controlMode": "autopilot",
+  "phase": "near-orbit-hold",
+  "target": "ai-research",
+  "distance": 6988733.316962,
+  "projectedDiameter": 4938.832959982625,
+  "lod": "near",
+  "incomingLod": null,
+  "weights": {
+    "point": 0,
+    "sphere": 0,
+    "atmosphere": 0,
+    "near": 1
+  },
+  "canvasCount": 1,
+  "materialSource": "procedural-candidate",
+  "appliedInput": {
+    "thrust": 0,
+    "strafeX": 0,
+    "strafeY": -1.3001241776268782e-8,
+    "pitch": -0.000001776276897420655,
+    "yaw": 0,
+    "roll": 0,
+    "brake": 0.014295946813565205,
+    "boost": 0
+  },
+  "vehicleVisual": {
+    "visualBankRadians": 0,
+    "visualPitchRadians": -2.1260717553587528e-7,
+    "wingSweepRadians": 0.001440994047563797,
+    "airbrakeDeployment": 0.014295946813565205,
+    "engineIntensity": 0.55,
+    "plumeLength": 0,
+    "boostPlumeLength": 0,
+    "speedRatio": 0.00014275173900467512,
+    "reactorEnergySequence": 9.067976982849165e-78,
+    "sensorIrisDeployment": 8.170873728135014e-7
+  },
+  "viewVisual": {
+    "cameraLagMeters": 3.7607936943206105e-12,
+    "cameraRollRadians": 0,
+    "speedReferenceStrength": 0.0008921983687792196
+  },
+  "message": "Candidate Space flight loop is running."
+}

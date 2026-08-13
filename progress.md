@@ -84,3 +84,17 @@ Honest boundary
 - The control, scale, collision and approach-visual defects reported in the latest review are now reproduced and corrected in the renderer candidate.
 - The original Atlas vehicle implements the same kind of physics/visual separation and input-causal response system studied in Bruno Simon's official project, but visual equivalence to Bruno is a human art judgment and is not claimed by tests, mesh counts or this checkpoint. No formal demo is offered yet.
 - Production renderer selection, Surface, Candidate S completion, reference-PC R1 and the renderer decision remain incomplete.
+
+2026-08-12 Planet-lighting architecture correction
+
+- Confirmed the reported fake-planet appearance: a daylight albedo was also receiving vehicle ambient/hemisphere fill, clouds were effectively unlit, surface color retained a global emissive floor, and the atmospheric limb stayed too visible around the night side.
+- Gave the surface, near terrain, and rough PBR clouds one explicit off-axis planet sun through custom TSL light nodes. Vehicle fill lights no longer contribute to those materials.
+- Limited night albedo/cloud/atmosphere visibility and split atmospheric presentation into a broad 24km aerial-haze layer plus a weaker daylight-weighted 48km outer limb.
+- Ran five real Chrome/WebGPU capture iterations. Intermediate lighting and blue-outline variants were rejected; the final v2 package preserves the older v1 evidence for comparison.
+- Final browser route: strict WebGPU, one canvas, zero captured errors, near-orbit hold at approximately 617733.32m surface altitude, and continuing motion during the twelve-second orbital pair.
+- Verification: root 458/458, spike 163/163, focused planet/ship/view/runtime 58/58, lint passed, both builds passed, Next generated 265/265 pages, and diff-check passed.
+
+Boundary
+
+- The v2 planet is ready for user visual review, not approved. It remains an Earth-derived renderer candidate rather than an original production planet asset.
+- The temporary scout remains below the requested Bruno-level authored art bar. Surface, Candidate S completion, R1/soak, and renderer decision remain incomplete.

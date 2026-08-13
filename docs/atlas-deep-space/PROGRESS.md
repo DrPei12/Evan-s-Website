@@ -328,6 +328,50 @@ Fresh current-checkout verification for this checkpoint:
   errors, and two near-orbit observations twelve seconds apart;
 - `git diff --check`: **exit 0** before commit.
 
+## Deep Space planetary-lighting correction — 2026-08-12
+
+Current state remains `PARTIALLY_COMPLETE`; this checkpoint corrects the
+candidate planet lighting but does not approve the planet, the temporary scout,
+the renderer, Candidate S, or R1.
+
+The user's report that the planet looked fake was confirmed. The previous
+candidate combined a daylight texture with vehicle ambient/hemisphere fill,
+effectively unlit clouds, a global surface emissive floor, and an atmospheric
+limb that remained too visible on the night side. Texture resolution alone
+could not correct those lighting errors.
+
+The strict-WebGPU candidate now assigns the surface, close terrain, and PBR
+clouds one planet-owned off-axis directional sun through custom TSL light
+nodes. Vehicle fill lights cannot illuminate the planet. Night albedo is held
+to 0.8%, night cloud visibility to 6%, and night atmospheric visibility to 8%.
+A 24km front-side aerial-haze layer softens the close-orbit horizon, while the
+48km outer shell is limited to weaker daylight-weighted limb scattering.
+
+Five successive real-Chrome/WebGPU candidate routes were captured and
+inspected. The first four were rejected internally because either lighting
+isolation was ineffective or the horizon still read as a uniform blue outline.
+Only the fifth route was promoted to the committed v2 review package under
+`evidence/planet-art-direction/`; v1 remains preserved as historical evidence.
+The accepted-for-review run reported strict `webgpu`, one canvas, zero captured
+browser errors, 617733.32m surface altitude, and continuing position movement
+over the twelve-second near-orbit pair.
+
+Fresh current-checkout verification:
+
+- root tests: **458/458 passed**;
+- renderer-spike tests: **163/163 passed**;
+- focused planet/ship/view/runtime tests: **58/58 passed**;
+- root lint: **exit 0**;
+- production build: **exit 0**, **265/265** static pages;
+- renderer-spike build: **exit 0**;
+- candidate isolation scan for Spark, Rapier, WebGL fallback, Surface imports,
+  and the deleted legacy Gate checkout: no matches;
+- `git diff --check`: **exit 0** before commit.
+
+User visual approval of v2 remains pending. The planet is still an
+Earth-derived renderer candidate rather than an original production asset, and
+the temporary scout remains below the requested Bruno-level authored art bar.
+
 ## Delivery rules
 
 1. Commit scene, interaction, and runtime work only to `codex/atlas`.

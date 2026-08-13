@@ -119,3 +119,45 @@ the near-orbit pair reads as a planetary horizon rather than a small sphere.
 It does not replace user visual approval. The current scout is deliberately
 shown only as scale context and remains below the separately requested Bruno-
 level authored hero-vehicle standard.
+
+## Current lighting-corrected review package (v2)
+
+The v1 files above are preserved as historical candidate evidence. User review
+correctly identified that their planet still looked artificially lit. The
+cause was not texture resolution: the daylight albedo was being lifted by the
+vehicle's ambient and hemisphere lights, clouds used an effectively unlit
+material, the surface kept a global emissive floor, and the atmosphere retained
+almost the same visibility around the night-side limb.
+
+The v2 candidate fixes those causes rather than color-grading the screenshots:
+
+- surface, near terrain, and cloud PBR materials use one planet-owned off-axis
+  directional sun through an explicit TSL `lightsNode`; vehicle fill lights no
+  longer contribute to the planet;
+- the sun vector is normalized and deliberately separated from the view axis,
+  producing a readable terminator rather than flat frontal illumination;
+- the unlit cloud shell is replaced by rough PBR clouds whose density and
+  visibility respond to the same sun/terminator model as the surface;
+- night-side albedo, cloud, and atmospheric visibility floors are limited to
+  `0.008`, `0.06`, and `0.08` respectively;
+- a broad 24000m front-side aerial-haze layer softens the close-orbit horizon,
+  while a weaker 48000m outer limb retains only restrained daylight scattering.
+
+The current real-Chrome/WebGPU package is:
+
+- `review-full-globe-v2.png` (323019 bytes, SHA-256
+  `638a4dc5d8c712f2d00ca98be3157e077ad595a393fef56d4b6572baddf0f9ea`);
+- `review-orbital-horizon-a-v2.png` (356632 bytes, SHA-256
+  `ec99b33e0fb999a6844e00f7b4d8b2681fe5a24cc6a2fbca610a29515e0817c6`);
+- `review-orbital-horizon-b-v2.png` (356900 bytes, SHA-256
+  `56c4e0eb92ff8a32f6114218c5d075522e46daa7f979c0a20df741e71337df0a`);
+- matching `*-v2.json` runtime snapshots and
+  `review-runtime-summary-v2.json`.
+
+The run used real Google Chrome at 1440x900, reported strict `webgpu`, one
+canvas, zero captured browser errors, `near-orbit-hold`, approximately
+617733.32m surface altitude, and continuing simulated displacement during the
+twelve-second near-orbit pair. Agent inspection accepts v2 as the current
+package to show the user. Human approval remains pending, and the Earth-derived
+candidate does not become an original production planet asset through this
+lighting correction.

@@ -1,0 +1,25 @@
+{
+  "url": "http://127.0.0.1:5174/deep-space/",
+  "chromeExecutable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "backend": "webgpu",
+  "finalStatus": "running",
+  "finalPhase": "near-orbit-hold",
+  "finalSurfaceAltitudeMeters": 617733.3200753257,
+  "finalSpeedMetersPerSecond": 30.789880080053692,
+  "finalProjectedDiameterPx": 4939.588336390763,
+  "canvasCount": 1,
+  "errors": [],
+  "orbitalMotionEvidence": {
+    "deltaSeconds": 12,
+    "firstPosition": {
+      "x": 0,
+      "y": 2919.273126181251,
+      "z": -69463267.29275401
+    },
+    "secondPosition": {
+      "x": 0,
+      "y": 3501.462586188994,
+      "z": -69463267.55706857
+    }
+  }
+}

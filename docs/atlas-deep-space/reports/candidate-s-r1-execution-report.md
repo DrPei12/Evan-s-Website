@@ -448,6 +448,40 @@ is still below the requested Bruno-level hero-vehicle art standard and is not
 approved by this checkpoint. Candidate S, Surface, R1/soak, and the renderer
 decision remain incomplete.
 
+## Deep Space planet-lighting correction addendum — 2026-08-12
+
+This later candidate-only addendum records the response to the user's finding
+that the planet still looked artificially lit. It does not change the report's
+`PARTIALLY_COMPLETE` result or create missing Candidate S/R1 evidence.
+
+- Root cause: the daylight-derived albedo was also receiving vehicle ambient
+  and hemisphere fill; clouds were effectively unlit; the surface retained a
+  global emissive contribution; and night-side atmosphere visibility was too
+  high. The defect was therefore a lighting architecture problem, not a request
+  for a sharper texture.
+- Correction: surface, close terrain, and rough PBR clouds now consume an
+  explicit planet-owned off-axis directional sun through their TSL light node.
+  The vehicle lights remain on their existing scene path but cannot contribute
+  to those planet materials.
+- Night floors are bounded to 0.8% albedo, 6% cloud visibility, and 8%
+  atmospheric visibility. A separate 24km aerial-haze shell provides broad
+  close-orbit scattering; the 48km outer limb is weaker and daylight weighted.
+- Real-browser review iterated through five capture directories. Intermediate
+  frames were rejected rather than promoted. The current v2 package under
+  `evidence/planet-art-direction/` came from the final real Chrome route and
+  preserves v1 for comparison.
+- That run reported strict `webgpu`, one canvas, zero captured errors,
+  `near-orbit-hold`, 617733.32m surface altitude, and real simulated movement
+  over the twelve-second horizon pair.
+- Fresh verification: root **458/458**, renderer spike **163/163**, focused
+  planet/ship/view/runtime **58/58**, root lint exit 0, both production builds
+  exit 0, Next generated **265/265** pages, isolation scan found no forbidden
+  candidate dependency, and `git diff --check` exited 0.
+
+User approval of the lighting-corrected v2 images remains pending. This change
+does not make the Earth-derived candidate an original production planet and
+does not raise the temporary scout to the requested Bruno-level authored art.
+
 ## Final working-tree statement
 
 - Main tracked tree was clean before this report; only the user-owned untracked

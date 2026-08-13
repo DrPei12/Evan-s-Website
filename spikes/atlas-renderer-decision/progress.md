@@ -32,3 +32,16 @@ Original prompt: 继续推进吧（当前优先 Deep Space，做到接近星球�
 - If the new direction is approved, the next visual-quality slice is authored hero-ship refinement (materials, nozzle/interior detail, and more deliberate secondary motion), not Surface work.
 - Keep the procedural planet explicitly candidate-only; authored production planet textures and renderer selection remain unresolved.
 - Candidate Surface, reference-PC R1, 20-minute soak, and renderer decision remain outside this Deep Space checkpoint.
+
+## 2026-08-12 planet-lighting correction
+
+- Reproduced the user's fake-lighting report in the strict candidate: shared vehicle fill flattened the day/night response, the cloud shell was effectively unlit, the surface had a global emissive floor, and night-side limb visibility was excessive.
+- Isolated planet lighting with an off-axis planet-owned directional sun attached directly to the PBR surface/near/cloud TSL light nodes. Kept vehicle ambient, hemisphere, key, and camera lights out of those materials.
+- Added sun-weighted PBR cloud visibility, 0.8% night albedo, 6% night cloud visibility, 8% night atmospheric visibility, a broad 24km front haze, and a weaker 48km outer limb.
+- Captured and inspected five Chrome/WebGPU candidate routes. Rejected the first four ineffective-isolation and uniform-blue-limb variants; promoted only `chrome-v5-physical-limb` to the tracked v2 review package.
+- Current browser evidence: strict WebGPU, one canvas, zero errors, 617733.32m near-orbit altitude, and measurable orbital displacement over twelve seconds.
+- Fresh verification: focused 58/58, spike 163/163, root 458/458, lint and both builds passed, Next 265/265, isolation scan clean, diff-check clean.
+
+The v2 images are ready for user review but are not user approved. The planet
+remains Earth-derived candidate art, and the temporary scout is still below the
+requested Bruno-level vehicle-art bar.

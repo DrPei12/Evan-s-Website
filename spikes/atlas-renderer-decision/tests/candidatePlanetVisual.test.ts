@@ -6,8 +6,10 @@ import {
   AdditiveBlending,
   BackSide,
   BufferGeometry,
+  DirectionalLight,
   Material,
   Mesh,
+  MeshStandardNodeMaterial,
   Points,
   SphereGeometry,
   Texture,
@@ -15,6 +17,8 @@ import {
 
 import {
   CANDIDATE_PLANET_RADIUS_METERS,
+  CANDIDATE_PLANET_LIGHTING,
+  CANDIDATE_PLANET_RENDER_LAYER,
   CANDIDATE_PLANET_ROTATION,
   CANDIDATE_PLANET_TEXTURE_SOURCE,
   CANDIDATE_PLANET_VISUAL_TUNING,
@@ -37,7 +41,7 @@ function geometryParameters(mesh: Mesh): SphereGeometry['parameters'] {
   return mesh.geometry.parameters
 }
 
-test('builds the five named candidate layers in one real THREE.Group', () => {
+test('builds the six named candidate layers in one real THREE.Group', () => {
   const visual = createCandidatePlanetVisual()
 
   assert.equal(CANDIDATE_PLANET_RADIUS_METERS, 6_371_000)
@@ -45,6 +49,7 @@ test('builds the five named candidate layers in one real THREE.Group', () => {
     'point',
     'surface',
     'cloud',
+    'haze',
     'atmosphere',
     'near',
   ])
@@ -53,6 +58,7 @@ test('builds the five named candidate layers in one real THREE.Group', () => {
   for (const layer of [
     visual.layers.surface,
     visual.layers.cloud,
+    visual.layers.haze,
     visual.layers.atmosphere,
     visual.layers.near,
   ]) {
@@ -66,6 +72,7 @@ test('uses Plan 03 radii and sufficiently tessellated surface and near geometrie
   const visual = createCandidatePlanetVisual()
   const surface = geometryParameters(visual.layers.surface)
   const cloud = geometryParameters(visual.layers.cloud)
+  const haze = geometryParameters(visual.layers.haze)
   const atmosphere = geometryParameters(visual.layers.atmosphere)
   const near = geometryParameters(visual.layers.near)
 
@@ -80,6 +87,12 @@ test('uses Plan 03 radii and sufficiently tessellated surface and near geometrie
     atmosphere.radius,
     6_371_000 + CANDIDATE_PLANET_VISUAL_TUNING.atmosphereAltitudeMeters,
   )
+  assert.equal(
+    haze.radius,
+    6_371_000 + CANDIDATE_PLANET_VISUAL_TUNING.hazeAltitudeMeters,
+  )
+  assert.ok(haze.radius > cloud.radius)
+  assert.ok(haze.radius < atmosphere.radius)
   assert.ok(near.radius > surface.radius)
   assert.ok(near.radius < cloud.radius)
   assert.ok(near.widthSegments > surface.widthSegments)
@@ -100,6 +113,7 @@ test('uses procedural candidate node materials and the required atmosphere rende
 
   const atmosphereMaterial = materialsFor(visual.layers.atmosphere)[0]!
   const cloudMaterial = materialsFor(visual.layers.cloud)[0]!
+  const hazeMaterial = materialsFor(visual.layers.haze)[0]!
   assert.equal(atmosphereMaterial.side, BackSide)
   assert.equal(atmosphereMaterial.transparent, true)
   assert.equal(atmosphereMaterial.depthWrite, false)
@@ -112,6 +126,44 @@ test('uses procedural candidate node materials and the required atmosphere rende
     (cloudMaterial as Material & { opacityNode?: unknown }).opacityNode,
     null,
   )
+  assert.equal(cloudMaterial instanceof MeshStandardNodeMaterial, true)
+  assert.equal(hazeMaterial.transparent, true)
+  assert.equal(hazeMaterial.depthWrite, false)
+  assert.notEqual(
+    (hazeMaterial as Material & { opacityNode?: unknown }).opacityNode,
+    null,
+  )
+
+  visual.dispose()
+})
+
+test('uses an off-axis sun and isolates every planet layer from vehicle fill lights', () => {
+  const visual = createCandidatePlanetVisual()
+  const direction = CANDIDATE_PLANET_LIGHTING.sunDirection
+  const magnitude = Math.hypot(direction.x, direction.y, direction.z)
+
+  assert.ok(Math.abs(magnitude - 1) < 1e-12)
+  assert.ok(direction.x >= 0.45)
+  assert.ok(direction.y >= 0.3)
+  assert.ok(direction.z >= 0.55 && direction.z <= 0.8)
+  assert.ok(CANDIDATE_PLANET_LIGHTING.nightAlbedoFloor <= 0.012)
+  assert.ok(CANDIDATE_PLANET_LIGHTING.nightCloudVisibility <= 0.08)
+  assert.ok(CANDIDATE_PLANET_LIGHTING.nightAtmosphereVisibility <= 0.12)
+  assert.equal(CANDIDATE_PLANET_RENDER_LAYER, 1)
+  assert.equal(visual.sun instanceof DirectionalLight, true)
+  assert.equal(visual.sun.visible, false)
+  assert.equal(visual.sun.layers.mask, 1 << CANDIDATE_PLANET_RENDER_LAYER)
+  assert.equal(visual.group.layers.mask, 1 << CANDIDATE_PLANET_RENDER_LAYER)
+  for (const layer of Object.values(visual.layers)) {
+    assert.equal(layer.layers.mask, 1 << CANDIDATE_PLANET_RENDER_LAYER)
+  }
+  for (const layer of [visual.layers.surface, visual.layers.cloud, visual.layers.near]) {
+    const material = materialsFor(layer)[0] as Material & {
+      lightsNode?: { getLights(): unknown[] } | null
+    }
+    assert.notEqual(material.lightsNode, null)
+    assert.deepEqual(material.lightsNode?.getLights(), [visual.sun])
+  }
 
   visual.dispose()
 })
@@ -213,6 +265,8 @@ test('caps procedural highlights to a sparse, controlled showpiece budget', () =
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.nearReliefMeters >= 2_000, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.nearReliefMeters <= 12_000, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.cloudAltitudeMeters <= 20_000, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.hazeAltitudeMeters >= 18_000, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.hazeAltitudeMeters <= 36_000, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.atmosphereAltitudeMeters >= 40_000, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.atmosphereAltitudeMeters <= 72_000, true)
 })
@@ -226,6 +280,7 @@ test('maps a settled semantic band to nonblank visibility and opacity', () => {
   assert.equal(materialsFor(visual.layers.surface)[0]!.opacity, 1)
   assert.equal(visual.layers.point.visible, false)
   assert.equal(visual.layers.cloud.visible, false)
+  assert.equal(visual.layers.haze.visible, false)
   assert.equal(visual.layers.atmosphere.visible, false)
   assert.equal(visual.layers.near.visible, false)
   assert.ok(Object.values(visual.layers).some((layer) => layer.visible))
@@ -240,6 +295,7 @@ test('atmosphere and near bands retain an opaque planet with persistent shells',
   assert.equal(visual.layers.surface.visible, true)
   assert.equal(materialsFor(visual.layers.surface)[0]!.opacity, 1)
   assert.equal(visual.layers.cloud.visible, true)
+  assert.equal(visual.layers.haze.visible, true)
   assert.equal(visual.layers.atmosphere.visible, true)
   assert.equal(visual.layers.near.visible, false)
 
@@ -248,8 +304,10 @@ test('atmosphere and near bands retain an opaque planet with persistent shells',
   assert.equal(visual.layers.near.visible, true)
   assert.equal(materialsFor(visual.layers.near)[0]!.opacity, 1)
   assert.equal(visual.layers.cloud.visible, true)
+  assert.equal(visual.layers.haze.visible, true)
   assert.equal(visual.layers.atmosphere.visible, true)
   assert.equal(materialsFor(visual.layers.cloud)[0]!.opacity >= 0.4, true)
+  assert.equal(materialsFor(visual.layers.haze)[0]!.opacity >= 0.08, true)
   assert.equal(materialsFor(visual.layers.atmosphere)[0]!.opacity >= 0.08, true)
 
   visual.dispose()
@@ -268,6 +326,7 @@ test('crossfades only adjacent semantic bands and keeps atmosphere shells synchr
 
   assert.equal(materialsFor(visual.layers.surface)[0]!.opacity, 1)
   assert.equal(materialsFor(visual.layers.cloud)[0]!.opacity, 0.5)
+  assert.equal(materialsFor(visual.layers.haze)[0]!.opacity, 0.5)
   assert.equal(materialsFor(visual.layers.atmosphere)[0]!.opacity, 0.5)
   assert.equal(visual.layers.point.visible, false)
   assert.equal(visual.layers.near.visible, false)
@@ -353,8 +412,8 @@ test('disposes every owned geometry and material exactly once', () => {
   visual.dispose()
   visual.dispose()
 
-  assert.equal(geometryDisposals, 5)
-  assert.equal(materialDisposals, 5)
+  assert.equal(geometryDisposals, 6)
+  assert.equal(materialDisposals, 6)
   assert.equal(visual.group.children.length, 0)
 })
 
@@ -368,9 +427,15 @@ test('contains no renderer-locking or fake production asset escape hatch', () =>
   assert.match(source, /materialOpacity/)
   assert.match(source, /normalWorld/)
   assert.match(source, /nightMask/)
-  assert.match(source, /fresnel\.pow\(1\.15\)\.mul\(0\.48\)/)
+  assert.equal(
+    (source.match(/\.rgb\.mul\(CANDIDATE_PLANET_LIGHTING\.nightAlbedoFloor\)/g) ?? [])
+      .length,
+    2,
+  )
+  assert.match(source, /nightCloudVisibility/)
+  assert.match(source, /fresnel\.pow\(1\.35\)\.mul\(0\.22\)/)
   assert.doesNotMatch(source, /fresnel\.add\(/)
-  assert.equal((source.match(/\.mul\(candidateMaterialOpacity\)/g) ?? []).length, 2)
+  assert.equal((source.match(/\.mul\(candidateMaterialOpacity\)/g) ?? []).length, 3)
 })
 
 test('uses multi-octave spatial noise instead of visible coordinate sine bands', () => {

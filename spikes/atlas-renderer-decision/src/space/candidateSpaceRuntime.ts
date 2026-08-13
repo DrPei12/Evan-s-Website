@@ -53,6 +53,7 @@ import {
 } from './candidateFlightSimulation.ts'
 import {
   CANDIDATE_PLANET_RADIUS_METERS,
+  CANDIDATE_PLANET_RENDER_LAYER,
   createCandidatePlanetVisual,
   type CandidatePlanetTextureSet,
 } from './candidatePlanetVisual.ts'
@@ -395,6 +396,7 @@ export function createCandidateSpaceWorld(
   const scene = new Scene()
   scene.background = new Color(0x000000)
   const camera = new PerspectiveCamera(50, 16 / 9, 0.1, 250_000_000)
+  camera.layers.enable(CANDIDATE_PLANET_RENDER_LAYER)
   const flightView = createCandidateFlightView(camera)
   scene.add(camera)
   const targetGuideGeometry = new RingGeometry(0.035, 0.05, 48)
@@ -440,7 +442,7 @@ export function createCandidateSpaceWorld(
     CANDIDATE_AI_RESEARCH_POSITION.y,
     CANDIDATE_AI_RESEARCH_POSITION.z,
   )
-  scene.add(planet.group)
+  scene.add(planet.group, planet.sun)
 
   const ambient = new AmbientLight(0x8299ad, 0.38)
   const hemisphere = new HemisphereLight(0xd8efff, 0x07101e, 0.7)

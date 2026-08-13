@@ -2,6 +2,7 @@ import {
   AdditiveBlending,
   BackSide,
   BufferGeometry,
+  DirectionalLight,
   Float32BufferAttribute,
   Group,
   Material,
@@ -17,6 +18,7 @@ import {
   color,
   float,
   materialOpacity,
+  lights,
   mix,
   mx_fractal_noise_float,
   normalLocal,
@@ -33,6 +35,20 @@ import type { PlanetLod, PlanetLodPresentation } from './planetLod.ts'
 
 export const CANDIDATE_PLANET_RADIUS_METERS = 6_371_000
 export const CANDIDATE_PLANET_TEXTURE_SOURCE = 'nasa-bmng-orbital-candidate-v1' as const
+export const CANDIDATE_PLANET_RENDER_LAYER = 1
+export const CANDIDATE_PLANET_LIGHTING = Object.freeze({
+  sunDirection: Object.freeze({
+    x: 0.72,
+    y: 0.42,
+    z: Math.sqrt(0.3052),
+  }),
+  sunIntensity: 3.2,
+  terminatorStart: -0.1,
+  terminatorEnd: 0.16,
+  nightAlbedoFloor: 0.008,
+  nightCloudVisibility: 0.06,
+  nightAtmosphereVisibility: 0.08,
+})
 export const CANDIDATE_PLANET_ROTATION = Object.freeze({
   axialTiltRadians: 23.4 * Math.PI / 180,
   surfaceInitialRadians: -1.82,
@@ -49,6 +65,7 @@ export const CANDIDATE_PLANET_VISUAL_TUNING = Object.freeze({
   landRoughness: 0.84,
   cloudOpacityGain: 0.6,
   nearCloudWeight: 1,
+  nearHazeWeight: 0.82,
   nearAtmosphereWeight: 0.65,
   surfaceMacroDetailGain: 0.07,
   nearMacroDetailGain: 0.09,
@@ -62,6 +79,7 @@ export const CANDIDATE_PLANET_VISUAL_TUNING = Object.freeze({
   nearReliefMeters: 2_800,
   nearShellAltitudeMeters: 350,
   cloudAltitudeMeters: 14_500,
+  hazeAltitudeMeters: 24_000,
   atmosphereAltitudeMeters: 48_000,
 })
 
@@ -70,7 +88,11 @@ const NEAR_SEGMENTS = 256
 const SCALE_PUMP_MINIMUM = 0.985
 const SEMANTIC_BANDS: readonly PlanetLod[] = ['point', 'sphere', 'atmosphere', 'near']
 const candidateMaterialOpacity = materialOpacity as unknown as ReturnType<typeof float>
-const candidateSunDirection = vec3(-0.225, 0.3, 0.927)
+const candidateSunDirection = vec3(
+  CANDIDATE_PLANET_LIGHTING.sunDirection.x,
+  CANDIDATE_PLANET_LIGHTING.sunDirection.y,
+  CANDIDATE_PLANET_LIGHTING.sunDirection.z,
+)
 
 type SurfaceMaterial = MeshStandardNodeMaterial | MeshBasicNodeMaterial
 type SphereLayer = Mesh<SphereGeometry, SurfaceMaterial>
@@ -80,6 +102,7 @@ export type CandidatePlanetLayers = Readonly<{
   point: PointLayer
   surface: SphereLayer
   cloud: SphereLayer
+  haze: SphereLayer
   atmosphere: SphereLayer
   near: SphereLayer
 }>
@@ -93,6 +116,7 @@ export type CandidatePlanetTextureSet = Readonly<{
 
 export type CandidatePlanetVisual = Readonly<{
   group: Group
+  sun: DirectionalLight
   layers: CandidatePlanetLayers
   applyPresentation: (presentation: PlanetLodPresentation, reducedMotion: boolean) => void
   updateRotation: (deltaSeconds: number) => void
@@ -234,7 +258,7 @@ function createSurfaceLayer(textures?: CandidatePlanetTextureSet): SphereLayer {
           .mul(nightMask)
           .mul(CANDIDATE_PLANET_VISUAL_TUNING.researchEmissiveGain),
       )
-    : surfaceTexture!.rgb.mul(0.055).add(
+    : surfaceTexture!.rgb.mul(CANDIDATE_PLANET_LIGHTING.nightAlbedoFloor).add(
         color(0x36d8ff).mul(
           researchSignal
             .mul(nightMask)
@@ -259,7 +283,9 @@ function createSurfaceLayer(textures?: CandidatePlanetTextureSet): SphereLayer {
 }
 
 function createCloudLayer(textures?: CandidatePlanetTextureSet): SphereLayer {
-  const material = markCandidateMaterial(new MeshBasicNodeMaterial({
+  const material = markCandidateMaterial(new MeshStandardNodeMaterial({
+    roughness: 0.96,
+    metalness: 0,
     transparent: true,
     depthWrite: false,
   }))
@@ -285,11 +311,17 @@ function createCloudLayer(textures?: CandidatePlanetTextureSet): SphereLayer {
     : textureNode(textures.cloudCoverage).r.smoothstep(0.16, 0.78)
   const daylight = normalWorld
     .dot(candidateSunDirection)
-    .smoothstep(-0.2, 0.18)
-  material.colorNode = mix(color(0xa6b5bf), color(0xf5f7f3), daylight)
+    .smoothstep(
+      CANDIDATE_PLANET_LIGHTING.terminatorStart,
+      CANDIDATE_PLANET_LIGHTING.terminatorEnd,
+    )
+  const cloudVisibility = daylight
+    .mul(1 - CANDIDATE_PLANET_LIGHTING.nightCloudVisibility)
+    .add(CANDIDATE_PLANET_LIGHTING.nightCloudVisibility)
+  material.colorNode = mix(color(0xc6d0d5), color(0xffffff), daylight)
   material.opacityNode = cloudDensity
     .mul(CANDIDATE_PLANET_VISUAL_TUNING.cloudOpacityGain)
-    .mul(daylight.mul(0.62).add(0.38))
+    .mul(cloudVisibility)
     .clamp(0, 1)
     .mul(candidateMaterialOpacity)
   if (textures !== undefined) {
@@ -326,10 +358,14 @@ function createAtmosphereLayer(): SphereLayer {
   const daylight = normalWorld
     .dot(candidateSunDirection)
     .smoothstep(-0.42, 0.22)
-  const horizonScattering = fresnel.pow(1.15).mul(0.48)
-  material.colorNode = mix(color(0x72bde8), color(0xc2ecff), daylight)
+  const horizonScattering = fresnel.pow(1.35).mul(0.22)
+  material.colorNode = mix(color(0x173848), color(0xd5f3ff), daylight)
   material.opacityNode = horizonScattering
-    .mul(daylight.mul(0.18).add(0.82))
+    .mul(
+      daylight
+        .mul(1 - CANDIDATE_PLANET_LIGHTING.nightAtmosphereVisibility)
+        .add(CANDIDATE_PLANET_LIGHTING.nightAtmosphereVisibility),
+    )
     .clamp(0, 1)
     .mul(candidateMaterialOpacity)
 
@@ -344,6 +380,39 @@ function createAtmosphereLayer(): SphereLayer {
   )
   atmosphere.name = 'candidate-planet-atmosphere'
   return atmosphere
+}
+
+function createHazeLayer(): SphereLayer {
+  const material = markCandidateMaterial(new MeshBasicNodeMaterial({
+    transparent: true,
+    depthWrite: false,
+  }))
+  const grazingView = normalView
+    .dot(positionViewDirection)
+    .abs()
+    .oneMinus()
+    .pow(0.85)
+    .clamp(0, 1)
+  const daylight = normalWorld
+    .dot(candidateSunDirection)
+    .smoothstep(-0.16, 0.2)
+  const scatteringDensity = grazingView
+    .mul(daylight.mul(0.16).add(0.035))
+    .clamp(0, 0.2)
+  material.colorNode = mix(color(0x405e70), color(0xcfe1e4), daylight)
+  material.opacityNode = scatteringDensity.mul(candidateMaterialOpacity)
+
+  const haze = new Mesh(
+    new SphereGeometry(
+      CANDIDATE_PLANET_RADIUS_METERS
+        + CANDIDATE_PLANET_VISUAL_TUNING.hazeAltitudeMeters,
+      SURFACE_SEGMENTS,
+      SURFACE_SEGMENTS,
+    ),
+    material,
+  )
+  haze.name = 'candidate-planet-aerial-haze'
+  return haze
 }
 
 function createNearLayer(textures?: CandidatePlanetTextureSet): SphereLayer {
@@ -468,7 +537,7 @@ function createNearLayer(textures?: CandidatePlanetTextureSet): SphereLayer {
           .mul(nightMask)
           .mul(CANDIDATE_PLANET_VISUAL_TUNING.researchEmissiveGain),
       )
-    : nearTexture!.rgb.mul(0.055).add(
+    : nearTexture!.rgb.mul(CANDIDATE_PLANET_LIGHTING.nightAlbedoFloor).add(
         color(0x2cd8ff).mul(
           researchSignal
             .mul(nightMask)
@@ -543,18 +612,41 @@ export function createCandidatePlanetVisual(
   const group = new Group()
   group.name = 'candidate-planet-visual'
   group.rotation.z = CANDIDATE_PLANET_ROTATION.axialTiltRadians
+  group.layers.set(CANDIDATE_PLANET_RENDER_LAYER)
 
   const layers: CandidatePlanetLayers = Object.freeze({
     point: createPointLayer(),
     surface: createSurfaceLayer(textures),
     cloud: createCloudLayer(textures),
+    haze: createHazeLayer(),
     atmosphere: createAtmosphereLayer(),
     near: createNearLayer(textures),
   })
+  const sun = new DirectionalLight(
+    0xfff8ed,
+    CANDIDATE_PLANET_LIGHTING.sunIntensity,
+  )
+  sun.name = 'candidate-planet-sun'
+  sun.position.set(
+    CANDIDATE_PLANET_LIGHTING.sunDirection.x * 100,
+    CANDIDATE_PLANET_LIGHTING.sunDirection.y * 100,
+    CANDIDATE_PLANET_LIGHTING.sunDirection.z * 100,
+  )
+  sun.layers.set(CANDIDATE_PLANET_RENDER_LAYER)
+  sun.visible = false
+  sun.updateMatrixWorld(true)
+  sun.target.updateMatrixWorld(true)
+  const planetLights = lights([sun])
+  layers.surface.material.lightsNode = planetLights
+  layers.cloud.material.lightsNode = planetLights
+  layers.near.material.lightsNode = planetLights
   layers.surface.rotation.y = CANDIDATE_PLANET_ROTATION.surfaceInitialRadians
   layers.near.rotation.y = CANDIDATE_PLANET_ROTATION.surfaceInitialRadians
   layers.cloud.rotation.y = CANDIDATE_PLANET_ROTATION.cloudInitialRadians
   group.add(...Object.values(layers))
+  for (const layer of Object.values(layers)) {
+    layer.layers.set(CANDIDATE_PLANET_RENDER_LAYER)
+  }
 
   let disposed = false
 
@@ -576,10 +668,14 @@ export function createCandidatePlanetVisual(
     const atmosphereWeight =
       presentation.weights.atmosphere
       + presentation.weights.near * CANDIDATE_PLANET_VISUAL_TUNING.nearAtmosphereWeight
+    const hazeWeight =
+      presentation.weights.atmosphere
+      + presentation.weights.near * CANDIDATE_PLANET_VISUAL_TUNING.nearHazeWeight
 
     applyLayerWeight(layers.point, presentation.weights.point, reducedMotion)
     applyLayerWeight(layers.surface, surfaceWeight, reducedMotion)
     applyLayerWeight(layers.cloud, cloudWeight, reducedMotion)
+    applyLayerWeight(layers.haze, hazeWeight, reducedMotion)
     applyLayerWeight(layers.atmosphere, atmosphereWeight, reducedMotion)
     applyLayerWeight(layers.near, presentation.weights.near, reducedMotion)
   }
@@ -609,6 +705,7 @@ export function createCandidatePlanetVisual(
       for (const material of layerMaterials(layer)) material.dispose()
     }
     textures?.dispose()
+    sun.removeFromParent()
     group.clear()
   }
 
@@ -619,5 +716,5 @@ export function createCandidatePlanetVisual(
     weights: { point: 1, sphere: 0, atmosphere: 0, near: 0 },
   }, false)
 
-  return Object.freeze({ group, layers, applyPresentation, updateRotation, dispose })
+  return Object.freeze({ group, sun, layers, applyPresentation, updateRotation, dispose })
 }

@@ -379,7 +379,7 @@ test('the real candidate world installs the authored rig and forwards applied co
   world.dispose()
 })
 
-test('uses controlled planetary contrast plus a camera-owned ship detail light', () => {
+test('isolates the off-axis planetary sun from camera-owned vehicle fill lights', () => {
   const world = createCandidateSpaceWorld()
   const ambient = world.scene.children.filter(
     (child): child is AmbientLight => child instanceof AmbientLight,
@@ -396,8 +396,25 @@ test('uses controlled planetary contrast plus a camera-owned ship detail light',
 
   assert.equal(ambient.length, 1)
   assert.equal(ambient[0]!.intensity <= 0.65, true)
+  assert.equal(ambient[0]!.layers.mask, 1)
   assert.equal(hemispheres.length, 1)
-  assert.equal(directionals.length >= 2, true)
+  assert.equal(hemispheres[0]!.layers.mask, 1)
+  assert.equal(directionals.length, 3)
+  const planetSun = directionals.find(
+    (light) => light.name === 'candidate-planet-sun',
+  )
+  assert.notEqual(planetSun, undefined)
+  assert.equal(planetSun!.layers.mask, 2)
+  assert.ok(planetSun!.position.x > 0)
+  assert.ok(planetSun!.position.y > 0)
+  assert.ok(planetSun!.position.z > 0)
+  assert.equal(
+    directionals
+      .filter((light) => light !== planetSun)
+      .every((light) => light.layers.mask === 1),
+    true,
+  )
+  assert.equal(world.camera.layers.mask, 3)
   assert.equal(cameraFills.length, 2)
   assert.deepEqual(
     cameraFills.map((light) => light.name).sort(),
