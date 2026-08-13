@@ -155,12 +155,17 @@ test('hero scout is a traceable authored asset with a complete visual rig', asyn
 
   const document = parseGlbJson(glbBytes) as {
     asset?: { generator?: string }
-    nodes?: Array<{ name?: string; rotation?: number[]; translation?: number[] }>
+    nodes?: Array<{
+      name?: string
+      rotation?: number[]
+      translation?: number[]
+      mesh?: number
+    }>
     meshes?: Array<{
       name?: string
       primitives?: Array<{ attributes?: { POSITION?: number } }>
     }>
-    accessors?: Array<{ count?: number }>
+    accessors?: Array<{ count?: number; min?: number[]; max?: number[] }>
     materials?: Array<{
       name?: string
       pbrMetallicRoughness?: { baseColorFactor?: number[] }
@@ -237,6 +242,51 @@ test('hero scout is a traceable authored asset with a complete visual rig', asyn
       rgb.reduce((sum, channel) => sum + channel, 0) / 3 >= 0.45,
       true,
       `${materialName} must stay in the light minimal palette`,
+    )
+    assert.equal(
+      rgb.reduce((sum, channel) => sum + channel, 0) / 3 <= 0.82,
+      true,
+      `${materialName} must preserve readable panel contrast instead of clipping to white`,
+    )
+  }
+  const fogMaterial = (document.materials ?? []).find(
+    (candidate) => candidate.name === 'Hero.FogInset',
+  )
+  const fogRgb = fogMaterial?.pbrMetallicRoughness?.baseColorFactor?.slice(0, 3) ?? []
+  assert.equal(fogRgb.length, 3)
+  assert.equal(
+    fogRgb.reduce((sum, channel) => sum + channel, 0) / 3 <= 0.42,
+    true,
+    'service insets must separate the light hull into readable mechanical layers',
+  )
+  const glassMaterial = (document.materials ?? []).find(
+    (candidate) => candidate.name === 'Hero.Glass.Sky',
+  )
+  const glassRgba = glassMaterial?.pbrMetallicRoughness?.baseColorFactor ?? []
+  assert.equal(glassRgba.length, 4)
+  assert.ok(glassRgba[2]! > glassRgba[0]!)
+  assert.ok(glassRgba[3]! >= 0.68 && glassRgba[3]! <= 0.9)
+
+  for (const nodeName of ['Hero.Airbrake.Top', 'Hero.Airbrake.Bottom']) {
+    const node = (document.nodes ?? []).find((candidate) => candidate.name === nodeName)
+    const mesh = node?.mesh === undefined ? undefined : document.meshes?.[node.mesh]
+    const positionAccessor = mesh?.primitives?.[0]?.attributes?.POSITION
+    const accessor = positionAccessor === undefined
+      ? undefined
+      : document.accessors?.[positionAccessor]
+    const extents = accessor?.min?.map(
+      (minimum, axis) => (accessor.max?.[axis] ?? minimum) - minimum,
+    ) ?? []
+    assert.equal(extents.length, 3, `${nodeName} must expose measurable geometry`)
+    assert.equal(
+      Math.max(...extents) <= 0.52,
+      true,
+      `${nodeName} must remain an integrated control surface, not a primitive billboard`,
+    )
+    assert.equal(
+      Math.min(...extents) <= 0.06,
+      true,
+      `${nodeName} must remain a thin articulated panel`,
     )
   }
 

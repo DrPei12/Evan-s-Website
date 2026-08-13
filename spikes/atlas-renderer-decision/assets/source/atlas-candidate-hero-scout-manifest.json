@@ -56,21 +56,21 @@
   },
   "source": {
     "path": "assets/source/atlas-candidate-hero-scout.blend",
-    "sha256": "4bf2f689f762cb7ac677ee630471e5fa656f6a01b08086c391057088f7a96e72",
-    "bytes": 31413872
+    "sha256": "96980238968c217e06bfcef00b592e6514be290c5dc969cd8ad8c204e5372dd0",
+    "bytes": 31464174
   },
   "artifact": {
     "path": "public/models/atlas-candidate-hero-scout.glb",
-    "sha256": "355c8dda04deef602f805f98dd9ca177a3e59f89e0ca954ade951d79c9065fed",
-    "bytes": 11742296
+    "sha256": "f18b902a56a37f83bcbfe1e7b92184b189fff0493fde8c6630e03f45c4896694",
+    "bytes": 11762288
   },
   "authoringScript": {
     "path": "scripts/build-atlas-premium-hero-skiff.py",
-    "sha256": "4d7fdd903a70924dc16009791244b0520ac160633cb9422d6202d033a6a88339"
+    "sha256": "ca90c0ca13eab2e5b58ad9ecc3a1c145e79eb7cb12e18ed9c91c3fa50a673265"
   },
   "metrics": {
-    "meshes": 84,
+    "meshes": 86,
     "materials": 9,
-    "vertices": 340588
+    "vertices": 341020
   }
 }

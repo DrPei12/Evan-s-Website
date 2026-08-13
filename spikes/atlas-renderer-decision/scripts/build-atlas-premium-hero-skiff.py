@@ -163,51 +163,51 @@ def build_materials() -> dict[str, bpy.types.Material]:
     return {
         "porcelain": material(
             "Hero.Porcelain",
-            (0.78, 0.88, 0.94, 1.0),
-            metallic=0.18,
-            roughness=0.22,
-            coat=0.42,
+            (0.62, 0.75, 0.82, 1.0),
+            metallic=0.14,
+            roughness=0.31,
+            coat=0.32,
         ),
         "pearl": material(
             "Hero.Pearl",
-            (0.91, 0.94, 0.93, 1.0),
-            metallic=0.08,
-            roughness=0.29,
-            coat=0.34,
+            (0.78, 0.82, 0.80, 1.0),
+            metallic=0.06,
+            roughness=0.34,
+            coat=0.28,
         ),
         "titanium": material(
             "Hero.Titanium",
-            (0.39, 0.48, 0.52, 1.0),
+            (0.25, 0.32, 0.35, 1.0),
             metallic=0.88,
-            roughness=0.19,
+            roughness=0.25,
             coat=0.16,
         ),
         "fog": material(
             "Hero.FogInset",
-            (0.39, 0.52, 0.59, 1.0),
-            metallic=0.22,
-            roughness=0.34,
+            (0.16, 0.27, 0.32, 1.0),
+            metallic=0.26,
+            roughness=0.38,
             coat=0.12,
         ),
         "apricot": material(
             "Hero.Accent.Apricot",
-            (0.98, 0.52, 0.31, 1.0),
+            (1.0, 0.61, 0.36, 1.0),
             metallic=0.04,
             roughness=0.31,
             coat=0.24,
         ),
         "glass": material(
             "Hero.Glass.Sky",
-            (0.08, 0.34, 0.48, 1.0),
-            metallic=0.02,
-            roughness=0.09,
-            coat=0.78,
-            transmission=0.42,
-            alpha=0.48,
+            (0.06, 0.28, 0.44, 1.0),
+            metallic=0.06,
+            roughness=0.18,
+            coat=0.66,
+            transmission=0.12,
+            alpha=0.76,
         ),
         "nozzle": material(
             "Hero.Nozzle",
-            (0.12, 0.17, 0.19, 1.0),
+            (0.08, 0.11, 0.13, 1.0),
             metallic=0.86,
             roughness=0.24,
         ),
@@ -413,8 +413,8 @@ def import_vendor_vehicle(
 
     airbrake_top = bevelled_cube(
         "Hero.Airbrake.Top",
-        (0.15, 1.38, 0.0),
-        (0.34, 0.025, 0.31),
+        (0.12, 1.29, 0.0),
+        (0.22, 0.02, 0.18),
         materials["apricot"],
         visual,
         0.055,
@@ -422,13 +422,26 @@ def import_vendor_vehicle(
     airbrake_top.rotation_euler[2] = 0.04
     airbrake_bottom = bevelled_cube(
         "Hero.Airbrake.Bottom",
-        (0.15, 0.065, 0.0),
-        (0.34, 0.025, 0.31),
+        (0.12, 0.16, 0.0),
+        (0.22, 0.02, 0.18),
         materials["pearl"],
         visual,
         0.055,
     )
     airbrake_bottom.rotation_euler[2] = -0.04
+
+    for side_name, side_position in (
+        ("Port", -0.57),
+        ("Starboard", 0.57),
+    ):
+        bevelled_cube(
+            f"Hero.SignalBand.{side_name}",
+            (0.12, 0.82, side_position),
+            (0.12, 0.012, 0.010),
+            materials["emissive_apricot"],
+            visual,
+            0.008,
+        )
 
     torus(
         "Hero.ReactorGlowRing",
