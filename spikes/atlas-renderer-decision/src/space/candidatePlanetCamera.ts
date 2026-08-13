@@ -6,12 +6,12 @@ export const CANDIDATE_PLANET_CAMERA_TUNING = Object.freeze({
   horizonStartAltitudeMeters: 2_000_000,
   horizonFullAltitudeMeters: 350_000,
   horizonDisableSpeedMetersPerSecond: 30_000,
-  horizonCameraTrailMeters: 68,
-  horizonCameraHeightMeters: 28,
-  horizonCameraShoulderMeters: 34,
-  horizonLookAheadMeters: 22,
-  horizonLookHeightMeters: 8,
-  horizonFovDegrees: 58,
+  horizonCameraTrailMeters: 36,
+  horizonCameraHeightMeters: 14,
+  horizonCameraShoulderMeters: 20,
+  horizonLookAheadMeters: 20,
+  horizonLookHeightMeters: 7,
+  horizonFovDegrees: 48,
 })
 
 export type CandidatePlanetCameraMode = 'ship-chase' | 'orbital-horizon'

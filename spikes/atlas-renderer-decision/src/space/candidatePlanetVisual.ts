@@ -38,16 +38,17 @@ export const CANDIDATE_PLANET_TEXTURE_SOURCE = 'nasa-bmng-orbital-candidate-v1' 
 export const CANDIDATE_PLANET_RENDER_LAYER = 1
 export const CANDIDATE_PLANET_LIGHTING = Object.freeze({
   sunDirection: Object.freeze({
-    x: 0.72,
-    y: 0.42,
-    z: Math.sqrt(0.3052),
+    x: 0.39,
+    y: 0.2,
+    z: Math.sqrt(0.8079),
   }),
-  sunIntensity: 3.2,
-  terminatorStart: -0.1,
-  terminatorEnd: 0.16,
-  nightAlbedoFloor: 0.008,
-  nightCloudVisibility: 0.06,
-  nightAtmosphereVisibility: 0.08,
+  sunIntensity: 1.65,
+  terminatorStart: -0.03,
+  terminatorEnd: 0.08,
+  nightAlbedoFloor: 0.0015,
+  nightCloudVisibility: 0.01,
+  nightAtmosphereVisibility: 0.012,
+  nightHazeVisibility: 0.003,
 })
 export const CANDIDATE_PLANET_ROTATION = Object.freeze({
   axialTiltRadians: 23.4 * Math.PI / 180,
@@ -61,9 +62,9 @@ export const CANDIDATE_PLANET_VISUAL_TUNING = Object.freeze({
   researchThresholdStart: 0.9,
   researchThresholdEnd: 0.965,
   researchEmissiveGain: 0.34,
-  oceanRoughness: 0.44,
+  oceanRoughness: 0.28,
   landRoughness: 0.84,
-  cloudOpacityGain: 0.6,
+  cloudOpacityGain: 0.46,
   nearCloudWeight: 1,
   nearHazeWeight: 0.82,
   nearAtmosphereWeight: 0.65,
@@ -79,8 +80,8 @@ export const CANDIDATE_PLANET_VISUAL_TUNING = Object.freeze({
   nearReliefMeters: 2_800,
   nearShellAltitudeMeters: 350,
   cloudAltitudeMeters: 14_500,
-  hazeAltitudeMeters: 24_000,
-  atmosphereAltitudeMeters: 48_000,
+  hazeAltitudeMeters: 36_000,
+  atmosphereAltitudeMeters: 72_000,
 })
 
 const SURFACE_SEGMENTS = 192
@@ -178,6 +179,7 @@ function createSurfaceLayer(textures?: CandidatePlanetTextureSet): SphereLayer {
     'day-night-terminator',
     'orbital-scale-relief',
   ]
+  material.userData.lightingModel = 'single-star-direct-only'
   if (textures !== undefined) {
     material.map = textures.surfaceAlbedo
     material.userData.textureSource = textures.source
@@ -219,12 +221,14 @@ function createSurfaceLayer(textures?: CandidatePlanetTextureSet): SphereLayer {
   material.colorNode = textures === undefined
     ? proceduralSurfaceColor
     : surfaceTexture!.rgb
-  if (textures === undefined) {
-    material.normalNode = bumpMap(
-      terrain.mul(0.64).add(highlands.mul(0.36)),
-      float(CANDIDATE_PLANET_VISUAL_TUNING.surfaceBumpStrength),
-    )
-  }
+  material.normalNode = bumpMap(
+    terrain.mul(0.64).add(highlands.mul(0.36)),
+    float(
+      textures === undefined
+        ? CANDIDATE_PLANET_VISUAL_TUNING.surfaceBumpStrength
+        : 0.11,
+    ),
+  )
   material.roughnessNode = textures === undefined
     ? mix(
         float(CANDIDATE_PLANET_VISUAL_TUNING.oceanRoughness),
@@ -235,7 +239,7 @@ function createSurfaceLayer(textures?: CandidatePlanetTextureSet): SphereLayer {
         float(CANDIDATE_PLANET_VISUAL_TUNING.landRoughness),
         float(CANDIDATE_PLANET_VISUAL_TUNING.oceanRoughness),
         textureOceanMask!,
-      ).clamp(0.34, 0.9)
+      ).clamp(0.24, 0.9)
   const researchSignal = mx_fractal_noise_float(
     surfaceCoordinates.mul(48),
     3,
@@ -289,6 +293,7 @@ function createCloudLayer(textures?: CandidatePlanetTextureSet): SphereLayer {
     transparent: true,
     depthWrite: false,
   }))
+  material.userData.lightingModel = 'single-star-direct-only'
   const cloudCoordinates = positionLocal.div(CANDIDATE_PLANET_RADIUS_METERS)
   const cloudMass = mx_fractal_noise_float(
     cloudCoordinates.mul(3.25),
@@ -308,7 +313,7 @@ function createCloudLayer(textures?: CandidatePlanetTextureSet): SphereLayer {
     .smoothstep(0.58, 0.75)
   const cloudDensity = textures === undefined
     ? proceduralCloudDensity
-    : textureNode(textures.cloudCoverage).r.smoothstep(0.16, 0.78)
+    : textureNode(textures.cloudCoverage).r.smoothstep(0.3, 0.82)
   const daylight = normalWorld
     .dot(candidateSunDirection)
     .smoothstep(
@@ -324,6 +329,7 @@ function createCloudLayer(textures?: CandidatePlanetTextureSet): SphereLayer {
     .mul(cloudVisibility)
     .clamp(0, 1)
     .mul(candidateMaterialOpacity)
+  material.normalNode = bumpMap(cloudDensity, float(0.1))
   if (textures !== undefined) {
     material.userData.textureSource = textures.source
     material.userData.detailSource = 'nasa-blue-marble-cloud-composite'
@@ -349,6 +355,7 @@ function createAtmosphereLayer(): SphereLayer {
     depthWrite: false,
     blending: AdditiveBlending,
   }))
+  material.userData.scatteringModel = 'single-star-limb-scattering'
   const fresnel = normalView
     .dot(positionViewDirection)
     .abs()
@@ -357,9 +364,9 @@ function createAtmosphereLayer(): SphereLayer {
     .clamp(0, 1)
   const daylight = normalWorld
     .dot(candidateSunDirection)
-    .smoothstep(-0.42, 0.22)
-  const horizonScattering = fresnel.pow(1.35).mul(0.22)
-  material.colorNode = mix(color(0x173848), color(0xd5f3ff), daylight)
+    .smoothstep(-0.08, 0.32)
+  const horizonScattering = fresnel.pow(1.35).mul(0.24)
+  material.colorNode = mix(color(0x07131d), color(0xbde9ff), daylight)
   material.opacityNode = horizonScattering
     .mul(
       daylight
@@ -387,6 +394,7 @@ function createHazeLayer(): SphereLayer {
     transparent: true,
     depthWrite: false,
   }))
+  material.userData.scatteringModel = 'single-star-aerial-haze'
   const grazingView = normalView
     .dot(positionViewDirection)
     .abs()
@@ -395,11 +403,15 @@ function createHazeLayer(): SphereLayer {
     .clamp(0, 1)
   const daylight = normalWorld
     .dot(candidateSunDirection)
-    .smoothstep(-0.16, 0.2)
+    .smoothstep(-0.04, 0.24)
   const scatteringDensity = grazingView
-    .mul(daylight.mul(0.16).add(0.035))
+    .mul(
+      daylight
+        .mul(0.16 - CANDIDATE_PLANET_LIGHTING.nightHazeVisibility)
+        .add(CANDIDATE_PLANET_LIGHTING.nightHazeVisibility),
+    )
     .clamp(0, 0.2)
-  material.colorNode = mix(color(0x405e70), color(0xcfe1e4), daylight)
+  material.colorNode = mix(color(0x0a1820), color(0xc5e1ec), daylight)
   material.opacityNode = scatteringDensity.mul(candidateMaterialOpacity)
 
   const haze = new Mesh(
@@ -430,6 +442,7 @@ function createNearLayer(textures?: CandidatePlanetTextureSet): SphereLayer {
     'day-night-terminator',
     'orbital-scale-relief',
   ]
+  material.userData.lightingModel = 'single-star-direct-only'
   if (textures !== undefined) {
     material.map = textures.surfaceAlbedo
     material.userData.textureSource = textures.source
@@ -510,7 +523,7 @@ function createNearLayer(textures?: CandidatePlanetTextureSet): SphereLayer {
         float(CANDIDATE_PLANET_VISUAL_TUNING.landRoughness),
         float(CANDIDATE_PLANET_VISUAL_TUNING.oceanRoughness),
         nearTextureOceanMask!,
-      ).add(nearMicro.mul(0.025)).clamp(0.34, 0.9)
+      ).add(nearMicro.mul(0.025)).clamp(0.24, 0.9)
   const researchSignal = mx_fractal_noise_float(
     nearCoordinates.mul(52),
     3,

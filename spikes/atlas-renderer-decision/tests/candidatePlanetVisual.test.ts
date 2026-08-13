@@ -137,18 +137,25 @@ test('uses procedural candidate node materials and the required atmosphere rende
   visual.dispose()
 })
 
-test('uses an off-axis sun and isolates every planet layer from vehicle fill lights', () => {
+test('uses one camera-adjacent star with a photographic gibbous phase and no night fill', () => {
   const visual = createCandidatePlanetVisual()
   const direction = CANDIDATE_PLANET_LIGHTING.sunDirection
   const magnitude = Math.hypot(direction.x, direction.y, direction.z)
+  const phaseAngleDegrees = Math.acos(direction.z) * 180 / Math.PI
 
   assert.ok(Math.abs(magnitude - 1) < 1e-12)
-  assert.ok(direction.x >= 0.45)
-  assert.ok(direction.y >= 0.3)
-  assert.ok(direction.z >= 0.55 && direction.z <= 0.8)
-  assert.ok(CANDIDATE_PLANET_LIGHTING.nightAlbedoFloor <= 0.012)
-  assert.ok(CANDIDATE_PLANET_LIGHTING.nightCloudVisibility <= 0.08)
-  assert.ok(CANDIDATE_PLANET_LIGHTING.nightAtmosphereVisibility <= 0.12)
+  assert.ok(direction.x >= 0.18 && direction.x <= 0.42)
+  assert.ok(direction.y >= 0.1 && direction.y <= 0.3)
+  assert.ok(direction.z >= 0.88 && direction.z <= 0.97)
+  assert.ok(phaseAngleDegrees >= 24 && phaseAngleDegrees <= 30)
+  assert.ok(CANDIDATE_PLANET_LIGHTING.sunIntensity >= 1.55)
+  assert.ok(CANDIDATE_PLANET_LIGHTING.sunIntensity <= 2)
+  assert.ok(CANDIDATE_PLANET_LIGHTING.terminatorEnd
+    - CANDIDATE_PLANET_LIGHTING.terminatorStart <= 0.16)
+  assert.ok(CANDIDATE_PLANET_LIGHTING.nightAlbedoFloor <= 0.003)
+  assert.ok(CANDIDATE_PLANET_LIGHTING.nightCloudVisibility <= 0.02)
+  assert.ok(CANDIDATE_PLANET_LIGHTING.nightAtmosphereVisibility <= 0.02)
+  assert.ok(CANDIDATE_PLANET_LIGHTING.nightHazeVisibility <= 0.01)
   assert.equal(CANDIDATE_PLANET_RENDER_LAYER, 1)
   assert.equal(visual.sun instanceof DirectionalLight, true)
   assert.equal(visual.sun.visible, false)
@@ -163,7 +170,16 @@ test('uses an off-axis sun and isolates every planet layer from vehicle fill lig
     }
     assert.notEqual(material.lightsNode, null)
     assert.deepEqual(material.lightsNode?.getLights(), [visual.sun])
+    assert.equal(material.userData.lightingModel, 'single-star-direct-only')
   }
+  assert.equal(
+    materialsFor(visual.layers.atmosphere)[0]!.userData.scatteringModel,
+    'single-star-limb-scattering',
+  )
+  assert.equal(
+    materialsFor(visual.layers.haze)[0]!.userData.scatteringModel,
+    'single-star-aerial-haze',
+  )
 
   visual.dispose()
 })
@@ -195,6 +211,7 @@ test('binds the high-resolution surface and independent cloud coverage to the ro
   }
   const cloudMaterial = materialsFor(visual.layers.cloud)[0]! as Material & {
     opacityNode?: unknown
+    normalNode?: unknown
   }
 
   assert.equal(surfaceMaterial.map, surfaceAlbedo)
@@ -203,7 +220,8 @@ test('binds the high-resolution surface and independent cloud coverage to the ro
   assert.notEqual(surfaceMaterial.colorNode, undefined)
   assert.notEqual(nearMaterial.colorNode, null)
   assert.notEqual(nearMaterial.colorNode, undefined)
-  assert.equal(surfaceMaterial.normalNode, null)
+  assert.notEqual(surfaceMaterial.normalNode, null)
+  assert.notEqual(surfaceMaterial.normalNode, undefined)
   assert.notEqual(nearMaterial.normalNode, null)
   assert.notEqual(nearMaterial.normalNode, undefined)
   assert.equal(surfaceMaterial.userData.textureSource, CANDIDATE_PLANET_TEXTURE_SOURCE)
@@ -212,6 +230,8 @@ test('binds the high-resolution surface and independent cloud coverage to the ro
   assert.equal(nearMaterial.userData.detailSource, 'procedural-resolution-independent')
   assert.notEqual(cloudMaterial.opacityNode, null)
   assert.notEqual(cloudMaterial.opacityNode, undefined)
+  assert.notEqual(cloudMaterial.normalNode, null)
+  assert.notEqual(cloudMaterial.normalNode, undefined)
   assert.equal(
     cloudMaterial.userData.detailSource,
     'nasa-blue-marble-cloud-composite',
@@ -253,9 +273,10 @@ test('caps procedural highlights to a sparse, controlled showpiece budget', () =
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.researchThresholdStart >= 0.88, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.researchThresholdEnd >= 0.94, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.researchEmissiveGain <= 0.42, true)
-  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.oceanRoughness >= 0.4, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.oceanRoughness >= 0.22, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.oceanRoughness <= 0.32, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.cloudOpacityGain >= 0.4, true)
-  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.cloudOpacityGain <= 0.82, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.cloudOpacityGain <= 0.5, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.nearCloudWeight, 1)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.nearAtmosphereWeight >= 0.6, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.cloudDetailContribution <= 0.18, true)
@@ -265,9 +286,9 @@ test('caps procedural highlights to a sparse, controlled showpiece budget', () =
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.nearReliefMeters >= 2_000, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.nearReliefMeters <= 12_000, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.cloudAltitudeMeters <= 20_000, true)
-  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.hazeAltitudeMeters >= 18_000, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.hazeAltitudeMeters >= 32_000, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.hazeAltitudeMeters <= 36_000, true)
-  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.atmosphereAltitudeMeters >= 40_000, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.atmosphereAltitudeMeters >= 68_000, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.atmosphereAltitudeMeters <= 72_000, true)
 })
 
@@ -433,7 +454,8 @@ test('contains no renderer-locking or fake production asset escape hatch', () =>
     2,
   )
   assert.match(source, /nightCloudVisibility/)
-  assert.match(source, /fresnel\.pow\(1\.35\)\.mul\(0\.22\)/)
+  assert.match(source, /\.r\.smoothstep\(0\.3, 0\.82\)/)
+  assert.match(source, /fresnel\.pow\(1\.35\)\.mul\(0\.24\)/)
   assert.doesNotMatch(source, /fresnel\.add\(/)
   assert.equal((source.match(/\.mul\(candidateMaterialOpacity\)/g) ?? []).length, 3)
 })

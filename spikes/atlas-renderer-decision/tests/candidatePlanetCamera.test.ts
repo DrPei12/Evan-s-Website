@@ -48,13 +48,25 @@ test('turns a settled low-orbit view toward the physical horizon instead of plan
 
   assert.equal(result.horizonBlend, 1)
   assert.equal(result.mode, 'orbital-horizon')
-  assert.ok(result.target.positionMeters.y < -40)
-  assert.ok(result.target.positionMeters.x > 20)
-  assert.ok(result.target.positionMeters.z > 20)
+  const cameraDistanceMeters = Math.hypot(
+    result.target.positionMeters.x,
+    result.target.positionMeters.y,
+    result.target.positionMeters.z,
+  )
+  const projectedVehicleHeightPixels = (
+    11 / (2 * cameraDistanceMeters * Math.tan(result.target.fovDegrees * Math.PI / 360))
+  ) * 900
+  assert.ok(cameraDistanceMeters >= 28)
+  assert.ok(cameraDistanceMeters <= 50)
+  assert.ok(projectedVehicleHeightPixels >= 100)
+  assert.ok(result.target.positionMeters.y < -24)
+  assert.ok(result.target.positionMeters.x > 12)
+  assert.ok(result.target.positionMeters.z > 10)
   assert.ok(result.target.lookAtMeters.y > 15)
   assert.ok(result.target.lookAtMeters.z > 5)
   assert.ok(result.upDirection.z > 0.999)
   assert.equal(result.target.fovDegrees, CANDIDATE_PLANET_CAMERA_TUNING.horizonFovDegrees)
+  assert.ok(result.target.fovDegrees >= 46 && result.target.fovDegrees <= 52)
 })
 
 test('keeps a fast final approach aimed at the target until braking has settled', () => {
