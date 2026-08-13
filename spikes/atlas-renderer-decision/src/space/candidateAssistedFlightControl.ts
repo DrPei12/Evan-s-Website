@@ -33,12 +33,14 @@ export class CandidateManualSteeringLatch {
     validateInput(rawInput)
     finite('deltaSeconds', deltaSeconds)
     if (deltaSeconds < 0) throw new RangeError('deltaSeconds must be non-negative.')
-    const retention = Math.exp(-1.35 * Math.min(deltaSeconds, 0.25))
+    const boundedDelta = Math.min(deltaSeconds, 0.25)
+    const steeringResponse = 1 - Math.exp(-22 * boundedDelta)
+    const retention = Math.exp(-1.35 * boundedDelta)
     this.yaw = Math.abs(rawInput.yaw) > 1e-6
-      ? rawInput.yaw
+      ? this.yaw + (rawInput.yaw - this.yaw) * steeringResponse
       : this.yaw * retention
     this.pitch = Math.abs(rawInput.pitch) > 1e-6
-      ? rawInput.pitch
+      ? this.pitch + (rawInput.pitch - this.pitch) * steeringResponse
       : this.pitch * retention
     if (Math.abs(this.yaw) < 1e-4) this.yaw = 0
     if (Math.abs(this.pitch) < 1e-4) this.pitch = 0

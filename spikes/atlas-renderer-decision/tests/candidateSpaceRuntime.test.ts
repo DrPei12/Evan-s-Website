@@ -6,6 +6,7 @@ import type { FlightInput } from '../../../src/lib/knowledge-space/inputMapping.
 import { Texture } from 'three/webgpu'
 import {
   CANDIDATE_AI_RESEARCH_POSITION,
+  CANDIDATE_CAMERA_SUBJECT_OFFSET_METERS,
   CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS,
   CANDIDATE_CHASE_CAMERA_TUNING,
   createCandidateSpaceRuntime,
@@ -20,7 +21,8 @@ import {
 } from '../src/space/candidatePlanetVisual.ts'
 
 test('keeps the animated ship readable at maximum visual speed', () => {
-  assert.equal(CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS, 12)
+  assert.equal(CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS, -28)
+  assert.equal(CANDIDATE_CAMERA_SUBJECT_OFFSET_METERS, -12)
   assert.deepEqual(CANDIDATE_CHASE_CAMERA_TUNING, {
     baseDistanceMeters: 19,
     speedDistanceGainMeters: 7,
@@ -446,7 +448,7 @@ test('resuming autopilot clears latched pointer steering before the next flight 
   subject.runtime.dispose()
 })
 
-test('runtime text exposes the exact keyboard and mouse input applied to the ship', async () => {
+test('runtime text exposes the exact smoothed keyboard and mouse input applied to the ship', async () => {
   const applied = Object.freeze({
     ...neutralInput,
     thrust: 1,
@@ -458,11 +460,15 @@ test('runtime text exposes the exact keyboard and mouse input applied to the shi
   await subject.runtime.initialize()
   subject.runtime.advanceTime(1000 / 60)
 
-  assert.deepEqual(subject.runtime.getSnapshot().appliedInput, applied)
+  const snapshotInput = subject.runtime.getSnapshot().appliedInput
+  assert.equal(snapshotInput.thrust, applied.thrust)
+  assert.equal(snapshotInput.strafeY, applied.strafeY)
+  assert.equal(snapshotInput.boost, applied.boost)
+  assert.ok(snapshotInput.yaw > 0 && snapshotInput.yaw < applied.yaw)
   const text = JSON.parse(subject.runtime.renderText()) as {
     runtime: { appliedInput: FlightInput }
   }
-  assert.deepEqual(text.runtime.appliedInput, applied)
+  assert.deepEqual(text.runtime.appliedInput, snapshotInput)
   subject.runtime.dispose()
 })
 

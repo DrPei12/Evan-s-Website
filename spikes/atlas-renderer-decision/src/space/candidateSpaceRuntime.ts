@@ -89,7 +89,8 @@ export const CANDIDATE_AI_RESEARCH_POSITION: Vec3 = Object.freeze({
   z: -76_452_000,
 })
 
-export const CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS = 12
+export const CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS = -28
+export const CANDIDATE_CAMERA_SUBJECT_OFFSET_METERS = -12
 
 const CANDIDATE_STATION_POSITION: Vec3 = Object.freeze({
   x: 140,
@@ -423,10 +424,10 @@ export function createCandidateSpaceWorld(
   }
   const targetGuideProjection = new Vector3()
   const targetGuideCameraSpace = new Vector3()
-  const cameraFill = new PointLight(0xdaf4ff, 72, 100, 1.5)
+  const cameraFill = new PointLight(0xdaf4ff, 18, 100, 1.5)
   cameraFill.name = 'candidate-ship-camera-fill'
   cameraFill.position.set(-5.5, 7.5, 10)
-  const cameraWarmRim = new PointLight(0xffaa78, 34, 90, 1.6)
+  const cameraWarmRim = new PointLight(0xffaa78, 10, 90, 1.6)
   cameraWarmRim.name = 'candidate-ship-camera-warm-rim'
   cameraWarmRim.position.set(7, -3.5, 8)
   camera.add(cameraFill, cameraWarmRim)
@@ -444,11 +445,11 @@ export function createCandidateSpaceWorld(
   )
   scene.add(planet.group, planet.sun)
 
-  const ambient = new AmbientLight(0x8299ad, 0.38)
-  const hemisphere = new HemisphereLight(0xd8efff, 0x07101e, 0.7)
-  const keyLight = new DirectionalLight(0xf5fbff, 3.35)
+  const ambient = new AmbientLight(0x8299ad, 0.08)
+  const hemisphere = new HemisphereLight(0xd8efff, 0x07101e, 0.24)
+  const keyLight = new DirectionalLight(0xf5fbff, 2.6)
   keyLight.position.set(-45, 60, 185)
-  const rimLight = new DirectionalLight(0x8fc9ff, 0.46)
+  const rimLight = new DirectionalLight(0x8fc9ff, 0.82)
   rimLight.position.set(90, -30, -160)
   scene.add(ambient, hemisphere, keyLight, rimLight)
 
@@ -564,9 +565,12 @@ export function createCandidateSpaceWorld(
             + state.basis.right.z * CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS,
         }),
         lookAtMeters: Object.freeze({
-          x: target.lookAtMeters.x - state.basis.right.x * 1.8,
-          y: target.lookAtMeters.y - state.basis.right.y * 1.8,
-          z: target.lookAtMeters.z - state.basis.right.z * 1.8,
+          x: target.lookAtMeters.x
+            + state.basis.right.x * CANDIDATE_CAMERA_SUBJECT_OFFSET_METERS,
+          y: target.lookAtMeters.y
+            + state.basis.right.y * CANDIDATE_CAMERA_SUBJECT_OFFSET_METERS,
+          z: target.lookAtMeters.z
+            + state.basis.right.z * CANDIDATE_CAMERA_SUBJECT_OFFSET_METERS,
         }),
       })
       const planetCamera = composeCandidatePlanetCameraTarget({

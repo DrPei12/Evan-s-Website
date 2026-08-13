@@ -390,7 +390,7 @@ test('the real candidate world installs the authored rig and forwards applied co
   assert.equal(scene.getObjectByName('candidate-ship-authoritative-root') !== undefined, true)
   assert.equal(scene.getObjectByName('candidate-main-plume-top')?.visible, true)
   assert.equal(
-    Math.abs(scene.getObjectByName('candidate-ship-visual-motion')!.rotation.z) > 0.03,
+    Math.abs(scene.getObjectByName('candidate-ship-visual-motion')!.rotation.z) > 0.02,
     true,
   )
   world.dispose()
@@ -412,7 +412,7 @@ test('isolates the off-axis planetary sun from camera-owned vehicle fill lights'
   )
 
   assert.equal(ambient.length, 1)
-  assert.equal(ambient[0]!.intensity <= 0.65, true)
+  assert.equal(ambient[0]!.intensity <= 0.12, true)
   assert.equal(ambient[0]!.layers.mask, 1)
   assert.equal(hemispheres.length, 1)
   assert.equal(hemispheres[0]!.layers.mask, 1)
@@ -438,7 +438,14 @@ test('isolates the off-axis planetary sun from camera-owned vehicle fill lights'
     ['candidate-ship-camera-fill', 'candidate-ship-camera-warm-rim'],
   )
   assert.equal(
-    cameraFills.every((light) => light.intensity >= 20 && light.intensity <= 80),
+    cameraFills.every((light) => light.intensity >= 6 && light.intensity <= 24),
+    true,
+  )
+  assert.equal(hemispheres[0]!.intensity <= 0.3, true)
+  assert.equal(
+    directionals
+      .filter((light) => light !== planetSun)
+      .every((light) => light.intensity >= 0.6 && light.intensity <= 2.8),
     true,
   )
   world.dispose()

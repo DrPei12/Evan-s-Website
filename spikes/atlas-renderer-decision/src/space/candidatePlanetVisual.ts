@@ -38,17 +38,17 @@ export const CANDIDATE_PLANET_TEXTURE_SOURCE = 'nasa-bmng-orbital-candidate-v1' 
 export const CANDIDATE_PLANET_RENDER_LAYER = 1
 export const CANDIDATE_PLANET_LIGHTING = Object.freeze({
   sunDirection: Object.freeze({
-    x: 0.39,
-    y: 0.2,
-    z: Math.sqrt(0.8079),
+    x: 0.76,
+    y: 0.22,
+    z: Math.sqrt(0.374),
   }),
-  sunIntensity: 1.65,
-  terminatorStart: -0.03,
-  terminatorEnd: 0.08,
-  nightAlbedoFloor: 0.0015,
-  nightCloudVisibility: 0.01,
-  nightAtmosphereVisibility: 0.012,
-  nightHazeVisibility: 0.003,
+  sunIntensity: 2.2,
+  terminatorStart: -0.02,
+  terminatorEnd: 0.05,
+  nightAlbedoFloor: 0,
+  nightCloudVisibility: 0,
+  nightAtmosphereVisibility: 0.002,
+  nightHazeVisibility: 0.0005,
 })
 export const CANDIDATE_PLANET_ROTATION = Object.freeze({
   axialTiltRadians: 23.4 * Math.PI / 180,
@@ -62,7 +62,7 @@ export const CANDIDATE_PLANET_VISUAL_TUNING = Object.freeze({
   researchThresholdStart: 0.9,
   researchThresholdEnd: 0.965,
   researchEmissiveGain: 0.34,
-  oceanRoughness: 0.28,
+  oceanRoughness: 0.22,
   landRoughness: 0.84,
   cloudOpacityGain: 0.46,
   nearCloudWeight: 1,
@@ -239,7 +239,7 @@ function createSurfaceLayer(textures?: CandidatePlanetTextureSet): SphereLayer {
         float(CANDIDATE_PLANET_VISUAL_TUNING.landRoughness),
         float(CANDIDATE_PLANET_VISUAL_TUNING.oceanRoughness),
         textureOceanMask!,
-      ).clamp(0.24, 0.9)
+      ).clamp(0.18, 0.9)
   const researchSignal = mx_fractal_noise_float(
     surfaceCoordinates.mul(48),
     3,
@@ -256,19 +256,11 @@ function createSurfaceLayer(textures?: CandidatePlanetTextureSet): SphereLayer {
     .dot(candidateSunDirection)
     .smoothstep(-0.18, 0.16)
     .oneMinus()
-  material.emissiveNode = textures === undefined
-    ? color(0x36d8ff).mul(
-        researchSignal
-          .mul(nightMask)
-          .mul(CANDIDATE_PLANET_VISUAL_TUNING.researchEmissiveGain),
-      )
-    : surfaceTexture!.rgb.mul(CANDIDATE_PLANET_LIGHTING.nightAlbedoFloor).add(
-        color(0x36d8ff).mul(
-          researchSignal
-            .mul(nightMask)
-            .mul(CANDIDATE_PLANET_VISUAL_TUNING.researchEmissiveGain),
-        ),
-      )
+  material.emissiveNode = color(0x36d8ff).mul(
+    researchSignal
+      .mul(nightMask)
+      .mul(CANDIDATE_PLANET_VISUAL_TUNING.researchEmissiveGain),
+  )
   const relief = continentalShelf
     .mul(terrain.mul(0.42).add(highlands.mul(0.58)))
     .mul(CANDIDATE_PLANET_VISUAL_TUNING.surfaceReliefMeters)
@@ -365,7 +357,7 @@ function createAtmosphereLayer(): SphereLayer {
   const daylight = normalWorld
     .dot(candidateSunDirection)
     .smoothstep(-0.08, 0.32)
-  const horizonScattering = fresnel.pow(1.35).mul(0.24)
+  const horizonScattering = fresnel.pow(1.35).mul(0.14)
   material.colorNode = mix(color(0x07131d), color(0xbde9ff), daylight)
   material.opacityNode = horizonScattering
     .mul(
@@ -523,7 +515,7 @@ function createNearLayer(textures?: CandidatePlanetTextureSet): SphereLayer {
         float(CANDIDATE_PLANET_VISUAL_TUNING.landRoughness),
         float(CANDIDATE_PLANET_VISUAL_TUNING.oceanRoughness),
         nearTextureOceanMask!,
-      ).add(nearMicro.mul(0.025)).clamp(0.24, 0.9)
+      ).add(nearMicro.mul(0.025)).clamp(0.18, 0.9)
   const researchSignal = mx_fractal_noise_float(
     nearCoordinates.mul(52),
     3,
@@ -544,19 +536,11 @@ function createNearLayer(textures?: CandidatePlanetTextureSet): SphereLayer {
     .dot(candidateSunDirection)
     .smoothstep(-0.18, 0.16)
     .oneMinus()
-  material.emissiveNode = textures === undefined
-    ? color(0x2cd8ff).mul(
-        researchSignal
-          .mul(nightMask)
-          .mul(CANDIDATE_PLANET_VISUAL_TUNING.researchEmissiveGain),
-      )
-    : nearTexture!.rgb.mul(CANDIDATE_PLANET_LIGHTING.nightAlbedoFloor).add(
-        color(0x2cd8ff).mul(
-          researchSignal
-            .mul(nightMask)
-            .mul(CANDIDATE_PLANET_VISUAL_TUNING.researchEmissiveGain),
-        ),
-      )
+  material.emissiveNode = color(0x2cd8ff).mul(
+    researchSignal
+      .mul(nightMask)
+      .mul(CANDIDATE_PLANET_VISUAL_TUNING.researchEmissiveGain),
+  )
   const relief = continentalShelf
     .mul(nearTerrain.mul(0.4).add(highlands.mul(0.6)))
     .add(nearMicro.mul(0.05))

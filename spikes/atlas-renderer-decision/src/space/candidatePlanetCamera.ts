@@ -6,11 +6,10 @@ export const CANDIDATE_PLANET_CAMERA_TUNING = Object.freeze({
   horizonStartAltitudeMeters: 2_000_000,
   horizonFullAltitudeMeters: 350_000,
   horizonDisableSpeedMetersPerSecond: 30_000,
-  horizonCameraTrailMeters: 36,
+  horizonCameraOrbitMeters: 36,
   horizonCameraHeightMeters: 14,
-  horizonCameraShoulderMeters: 20,
-  horizonLookAheadMeters: 20,
-  horizonLookHeightMeters: 7,
+  horizonLookAheadMeters: 8,
+  horizonLookHeightMeters: 6,
   horizonFovDegrees: 48,
 })
 
@@ -155,36 +154,33 @@ export function composeCandidatePlanetCameraTarget({
 
   const inward = normalize(planetCenterMeters, 'planetCenterMeters')
   const outward = Object.freeze({ x: -inward.x, y: -inward.y, z: -inward.z })
-  const tangent = projectedTangent(shipBasis.forward, outward)
-    ?? projectedTangent(shipBasis.up, outward)
+  const flightTangent = projectedTangent(shipBasis.forward, outward)
     ?? projectedTangent(shipBasis.right, outward)
-  if (tangent === null) {
+    ?? projectedTangent(shipBasis.up, outward)
+  if (flightTangent === null) {
     throw new RangeError('ship basis cannot define an orbital horizon tangent')
   }
-
-  const side = normalize({
-    x: tangent.y * outward.z - tangent.z * outward.y,
-    y: tangent.z * outward.x - tangent.x * outward.z,
-    z: tangent.x * outward.y - tangent.y * outward.x,
-  }, 'horizon side')
+  const cameraOrbitDirection = projectedTangent(baseTarget.positionMeters, outward)
+    ?? projectedTangent(shipBasis.right, outward)
+    ?? projectedTangent(shipBasis.up, outward)
+  if (cameraOrbitDirection === null) {
+    throw new RangeError('base camera cannot define an orbital viewing angle')
+  }
   const cinematicLookAt: Vec3 = Object.freeze({
-    x: tangent.x * CANDIDATE_PLANET_CAMERA_TUNING.horizonLookAheadMeters
+    x: flightTangent.x * CANDIDATE_PLANET_CAMERA_TUNING.horizonLookAheadMeters
       + outward.x * CANDIDATE_PLANET_CAMERA_TUNING.horizonLookHeightMeters,
-    y: tangent.y * CANDIDATE_PLANET_CAMERA_TUNING.horizonLookAheadMeters
+    y: flightTangent.y * CANDIDATE_PLANET_CAMERA_TUNING.horizonLookAheadMeters
       + outward.y * CANDIDATE_PLANET_CAMERA_TUNING.horizonLookHeightMeters,
-    z: tangent.z * CANDIDATE_PLANET_CAMERA_TUNING.horizonLookAheadMeters
+    z: flightTangent.z * CANDIDATE_PLANET_CAMERA_TUNING.horizonLookAheadMeters
       + outward.z * CANDIDATE_PLANET_CAMERA_TUNING.horizonLookHeightMeters,
   })
   const cinematicPosition: Vec3 = Object.freeze({
-    x: -tangent.x * CANDIDATE_PLANET_CAMERA_TUNING.horizonCameraTrailMeters
-      + outward.x * CANDIDATE_PLANET_CAMERA_TUNING.horizonCameraHeightMeters
-      + side.x * CANDIDATE_PLANET_CAMERA_TUNING.horizonCameraShoulderMeters,
-    y: -tangent.y * CANDIDATE_PLANET_CAMERA_TUNING.horizonCameraTrailMeters
-      + outward.y * CANDIDATE_PLANET_CAMERA_TUNING.horizonCameraHeightMeters
-      + side.y * CANDIDATE_PLANET_CAMERA_TUNING.horizonCameraShoulderMeters,
-    z: -tangent.z * CANDIDATE_PLANET_CAMERA_TUNING.horizonCameraTrailMeters
-      + outward.z * CANDIDATE_PLANET_CAMERA_TUNING.horizonCameraHeightMeters
-      + side.z * CANDIDATE_PLANET_CAMERA_TUNING.horizonCameraShoulderMeters,
+    x: cameraOrbitDirection.x * CANDIDATE_PLANET_CAMERA_TUNING.horizonCameraOrbitMeters
+      + outward.x * CANDIDATE_PLANET_CAMERA_TUNING.horizonCameraHeightMeters,
+    y: cameraOrbitDirection.y * CANDIDATE_PLANET_CAMERA_TUNING.horizonCameraOrbitMeters
+      + outward.y * CANDIDATE_PLANET_CAMERA_TUNING.horizonCameraHeightMeters,
+    z: cameraOrbitDirection.z * CANDIDATE_PLANET_CAMERA_TUNING.horizonCameraOrbitMeters
+      + outward.z * CANDIDATE_PLANET_CAMERA_TUNING.horizonCameraHeightMeters,
   })
   const target = freezeTarget({
     positionMeters: lerpVector(baseTarget.positionMeters, cinematicPosition, horizonBlend),

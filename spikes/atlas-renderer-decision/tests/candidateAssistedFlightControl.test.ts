@@ -59,9 +59,14 @@ test('preserves correctly signed assisted mouse heading and removes manual roll'
 
 test('manual mouse steering persists briefly and decays instead of vanishing after one sample', () => {
   const latch = new CandidateManualSteeringLatch()
-  assert.equal(latch.sample({ ...neutralInput, yaw: -1 }, 1 / 60).yaw, -1)
+  const first = latch.sample({ ...neutralInput, yaw: -1 }, 1 / 60)
+  assert.ok(first.yaw < -0.2)
+  assert.ok(first.yaw > -0.5)
+  const second = latch.sample({ ...neutralInput, yaw: -1 }, 1 / 60)
+  assert.ok(second.yaw < first.yaw)
+  assert.ok(second.yaw > -0.75)
   const afterPointerFrame = latch.sample(neutralInput, 0.1)
-  assert.ok(afterPointerFrame.yaw < -0.7)
+  assert.ok(afterPointerFrame.yaw < -0.35)
   assert.equal(afterPointerFrame.roll, 0)
   const settled = latch.sample(neutralInput, 3)
   assert.ok(Math.abs(settled.yaw) < Math.abs(afterPointerFrame.yaw))

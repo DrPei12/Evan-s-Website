@@ -137,25 +137,25 @@ test('uses procedural candidate node materials and the required atmosphere rende
   visual.dispose()
 })
 
-test('uses one camera-adjacent star with a photographic gibbous phase and no night fill', () => {
+test('uses one oblique star with a photographic gibbous phase and a physically dark night side', () => {
   const visual = createCandidatePlanetVisual()
   const direction = CANDIDATE_PLANET_LIGHTING.sunDirection
   const magnitude = Math.hypot(direction.x, direction.y, direction.z)
   const phaseAngleDegrees = Math.acos(direction.z) * 180 / Math.PI
 
   assert.ok(Math.abs(magnitude - 1) < 1e-12)
-  assert.ok(direction.x >= 0.18 && direction.x <= 0.42)
+  assert.ok(direction.x >= 0.72 && direction.x <= 0.8)
   assert.ok(direction.y >= 0.1 && direction.y <= 0.3)
-  assert.ok(direction.z >= 0.88 && direction.z <= 0.97)
-  assert.ok(phaseAngleDegrees >= 24 && phaseAngleDegrees <= 30)
-  assert.ok(CANDIDATE_PLANET_LIGHTING.sunIntensity >= 1.55)
-  assert.ok(CANDIDATE_PLANET_LIGHTING.sunIntensity <= 2)
+  assert.ok(direction.z >= 0.58 && direction.z <= 0.66)
+  assert.ok(phaseAngleDegrees >= 49 && phaseAngleDegrees <= 55)
+  assert.ok(CANDIDATE_PLANET_LIGHTING.sunIntensity >= 2)
+  assert.ok(CANDIDATE_PLANET_LIGHTING.sunIntensity <= 2.4)
   assert.ok(CANDIDATE_PLANET_LIGHTING.terminatorEnd
-    - CANDIDATE_PLANET_LIGHTING.terminatorStart <= 0.16)
-  assert.ok(CANDIDATE_PLANET_LIGHTING.nightAlbedoFloor <= 0.003)
-  assert.ok(CANDIDATE_PLANET_LIGHTING.nightCloudVisibility <= 0.02)
-  assert.ok(CANDIDATE_PLANET_LIGHTING.nightAtmosphereVisibility <= 0.02)
-  assert.ok(CANDIDATE_PLANET_LIGHTING.nightHazeVisibility <= 0.01)
+    - CANDIDATE_PLANET_LIGHTING.terminatorStart <= 0.09)
+  assert.equal(CANDIDATE_PLANET_LIGHTING.nightAlbedoFloor, 0)
+  assert.equal(CANDIDATE_PLANET_LIGHTING.nightCloudVisibility, 0)
+  assert.ok(CANDIDATE_PLANET_LIGHTING.nightAtmosphereVisibility <= 0.003)
+  assert.ok(CANDIDATE_PLANET_LIGHTING.nightHazeVisibility <= 0.001)
   assert.equal(CANDIDATE_PLANET_RENDER_LAYER, 1)
   assert.equal(visual.sun instanceof DirectionalLight, true)
   assert.equal(visual.sun.visible, false)
@@ -448,14 +448,13 @@ test('contains no renderer-locking or fake production asset escape hatch', () =>
   assert.match(source, /materialOpacity/)
   assert.match(source, /normalWorld/)
   assert.match(source, /nightMask/)
-  assert.equal(
-    (source.match(/\.rgb\.mul\(CANDIDATE_PLANET_LIGHTING\.nightAlbedoFloor\)/g) ?? [])
-      .length,
-    2,
+  assert.doesNotMatch(
+    source,
+    /\.rgb\.mul\(CANDIDATE_PLANET_LIGHTING\.nightAlbedoFloor\)/,
   )
   assert.match(source, /nightCloudVisibility/)
   assert.match(source, /\.r\.smoothstep\(0\.3, 0\.82\)/)
-  assert.match(source, /fresnel\.pow\(1\.35\)\.mul\(0\.24\)/)
+  assert.match(source, /fresnel\.pow\(1\.35\)\.mul\(0\.14\)/)
   assert.doesNotMatch(source, /fresnel\.add\(/)
   assert.equal((source.match(/\.mul\(candidateMaterialOpacity\)/g) ?? []).length, 3)
 })

@@ -9,15 +9,14 @@ import {
   Object3D,
   PropertyBinding,
   SphereGeometry,
-  Vector3,
 } from 'three/webgpu'
 
 import type { FlightInput } from '../../../../src/lib/knowledge-space/inputMapping.ts'
 import type { CandidateFlightState } from './candidateFlightSimulation.ts'
 
 const AUTHORED_FORWARD_CORRECTION_RADIANS = -Math.PI / 2
-const MAX_VISUAL_BANK_RADIANS = 0.1
-const MAX_VISUAL_PITCH_RADIANS = 0.065
+const MAX_VISUAL_BANK_RADIANS = 0.065
+const MAX_VISUAL_PITCH_RADIANS = 0.045
 const MAX_ENGINE_GIMBAL_PITCH_RADIANS = 0.055
 const MAX_ENGINE_GIMBAL_YAW_RADIANS = 0.04
 const MAX_AIRBRAKE_RADIANS = 0.48
