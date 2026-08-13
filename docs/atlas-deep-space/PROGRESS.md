@@ -368,9 +368,12 @@ Fresh current-checkout verification:
   and the deleted legacy Gate checkout: no matches;
 - `git diff --check`: **exit 0** before commit.
 
-User visual approval of v2 remains pending. The planet is still an
-Earth-derived renderer candidate rather than an original production asset, and
-the temporary scout remains below the requested Bruno-level authored art bar.
+The user replied `approve` to the v2 planet-lighting package on 2026-08-12.
+This closes only the planet-lighting visual-direction review. The planet is
+still an Earth-derived renderer candidate rather than an original production
+asset; Space Asset Readiness human approval and the renderer decision remain
+pending. The temporary scout remains below the requested Bruno-level authored
+art bar, and the user directed the next work toward that vehicle-quality goal.
 
 ## Delivery rules
 

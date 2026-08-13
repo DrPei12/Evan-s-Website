@@ -1,6 +1,7 @@
 # AI Research planet art-direction evidence
 
-Status: candidate-only; human visual approval is pending.
+Status: candidate-only; planet-lighting v2 visual direction approved by the
+user on 2026-08-12.
 
 This folder records the visual direction and provenance for the isolated
 renderer candidate. It does not approve a production renderer or close Atlas
@@ -158,6 +159,9 @@ The run used real Google Chrome at 1440x900, reported strict `webgpu`, one
 canvas, zero captured browser errors, `near-orbit-hold`, approximately
 617733.32m surface altitude, and continuing simulated displacement during the
 twelve-second near-orbit pair. Agent inspection accepts v2 as the current
-package to show the user. Human approval remains pending, and the Earth-derived
-candidate does not become an original production planet asset through this
-lighting correction.
+package to show the user. The user replied `approve` to this exact v2 lighting
+package on 2026-08-12. That approval is limited to the planet-lighting visual
+direction: it is not Space Asset Readiness approval, Surface approval, a
+production renderer decision, or approval of the temporary ship. The
+Earth-derived candidate does not become an original production planet asset
+through this lighting approval.

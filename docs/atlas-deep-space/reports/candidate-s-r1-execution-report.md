@@ -478,9 +478,12 @@ that the planet still looked artificially lit. It does not change the report's
   exit 0, Next generated **265/265** pages, isolation scan found no forbidden
   candidate dependency, and `git diff --check` exited 0.
 
-User approval of the lighting-corrected v2 images remains pending. This change
-does not make the Earth-derived candidate an original production planet and
-does not raise the temporary scout to the requested Bruno-level authored art.
+The user replied `approve` to the lighting-corrected v2 images on 2026-08-12.
+This records planet-lighting visual-direction approval only. It does not make
+the Earth-derived candidate an original production planet, approve Space Asset
+Readiness, select a renderer, or raise the temporary scout to the requested
+Bruno-level authored art. The next user-directed slice is the latter vehicle
+quality gap.
 
 ## Final working-tree statement
 

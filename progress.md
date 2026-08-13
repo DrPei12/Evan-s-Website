@@ -96,5 +96,5 @@ Honest boundary
 
 Boundary
 
-- The v2 planet is ready for user visual review, not approved. It remains an Earth-derived renderer candidate rather than an original production planet asset.
+- The user approved the v2 planet-lighting visual direction on 2026-08-12. It remains an Earth-derived renderer candidate rather than an original production planet asset, and the approval does not close Space Asset Readiness or select a renderer.
 - The temporary scout remains below the requested Bruno-level authored art bar. Surface, Candidate S completion, R1/soak, and renderer decision remain incomplete.

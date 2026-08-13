@@ -42,6 +42,7 @@ Original prompt: 继续推进吧（当前优先 Deep Space，做到接近星球�
 - Current browser evidence: strict WebGPU, one canvas, zero errors, 617733.32m near-orbit altitude, and measurable orbital displacement over twelve seconds.
 - Fresh verification: focused 58/58, spike 163/163, root 458/458, lint and both builds passed, Next 265/265, isolation scan clean, diff-check clean.
 
-The v2 images are ready for user review but are not user approved. The planet
-remains Earth-derived candidate art, and the temporary scout is still below the
-requested Bruno-level vehicle-art bar.
+The user approved the v2 planet-lighting visual direction on 2026-08-12. This
+does not approve Space Asset Readiness or choose a renderer. The planet remains
+Earth-derived candidate art, and the user directed the next work toward the
+temporary scout's still-open Bruno-level vehicle-art gap.
