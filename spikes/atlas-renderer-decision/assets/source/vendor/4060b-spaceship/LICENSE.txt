@@ -1,0 +1,12 @@
+This is the pbrt-v4 conversion of "4060.b Spaceship" by thecali,
+downloaded from https://benedikt-bitterli.me/resources/.
+
+The original file is published at:
+https://blendswap.com/blend/13489
+
+The scene was released under a CC0 license and is in the public domain.
+It may be copied, modified, and used commercially without permission or
+attribution. Crediting the artist is encouraged.
+
+License deed:
+https://creativecommons.org/publicdomain/zero/1.0/

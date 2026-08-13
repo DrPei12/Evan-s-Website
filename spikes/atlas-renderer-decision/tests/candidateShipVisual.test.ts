@@ -75,36 +75,31 @@ function assetFixture(): Group {
     return group
   }
 
-  add('Hull')
-  add('Canopy')
-  add('Wing.Left')
-  add('Wing.Right')
-  add('Engine.Main.Left', -8.05, 4.35, 0)
-  add('Engine.Main.Right', -8.05, -4.35, 0)
-  const leftGimbal = addGroup('Hero.EngineGimbal.Left', -8.72, 4.35, 0)
-  const rightGimbal = addGroup('Hero.EngineGimbal.Right', -8.72, -4.35, 0)
-  add('Hero.EngineCore.Left', -0.22, 0, 0, leftGimbal)
-  add('Hero.EngineCore.Right', -0.22, 0, 0, rightGimbal)
-  add('Hero.NozzleRing.Left', -0.06, 0, 0, leftGimbal)
-  add('Hero.NozzleRing.Right', -0.06, 0, 0, rightGimbal)
-  add('Hero.Wingtip.Left', -3.25, 8.15, 0.25)
-  add('Hero.Wingtip.Right', -3.25, -8.15, 0.25)
-  add('Hero.CanopyFrame.Center', 2.3, 0, 2.34)
-  add('Hero.Sensor.Array', 7.72, 0, 0)
-  add('Hero.ReactorCore', -8.55, 0, 0)
-  for (let index = 0; index < 6; index += 1) {
-    add(`Hero.SensorIris.${String(index).padStart(2, '0')}`, 7.72, 0, 0)
-    add(`Hero.ReactorCell.${String(index).padStart(2, '0')}`, -8.55, 0, 0)
-  }
-  add('RCS.Pitch.Down')
-  add('RCS.Pitch.Up')
-  add('RCS.Roll.Left')
-  add('RCS.Roll.Right')
-  add('RCS.Yaw.Left')
-  add('RCS.Yaw.Right')
-  for (let index = 0; index < 11; index += 1) {
-    add(`Hull.DorsalPlate.${String(index).padStart(2, '0')}`, index, 0, 1.5)
-  }
+  addGroup('Ship.Motion')
+  addGroup('Ship.Visual')
+  add('Hero.Hull.Detail')
+  add('Hero.Canopy')
+  const gimbal = addGroup('Hero.EngineGimbal.Center', -0.6, 0, 0)
+  const cluster = new Group()
+  cluster.name = 'Hero.Propulsion.Cluster'
+  gimbal.add(cluster)
+  const nozzles = [
+    ['Hero.Nozzle.Top', 0, 0.35],
+    ['Hero.Nozzle.Bottom', 0, -0.35],
+    ['Hero.Nozzle.Port', -0.35, 0],
+    ['Hero.Nozzle.Starboard', 0.35, 0],
+  ] as const
+  for (const [name, y, z] of nozzles) add(name, -0.4, y, z, cluster)
+  add('Hero.BoostAnchor', -0.65, 0, 0, cluster)
+  add('Hero.Airbrake.Top', 0, 0.55, 0)
+  add('Hero.Airbrake.Bottom', 0, -0.55, 0)
+  add('Hero.Sensor', 1.5, 0, 0)
+  add('Hero.ReactorCore', -0.3, 0, 0)
+  add('Hero.ReactorGlowRing', -0.31, 0, 0)
+  add('Hero.NavLight.Port', 0, 0, -0.6)
+  add('Hero.NavLight.Starboard', 0, 0, 0.6)
+  add('Hero.RCS.Left', 0, 0, -0.7)
+  add('Hero.RCS.Right', 0, 0, 0.7)
   return asset
 }
 
@@ -129,21 +124,21 @@ function frame(
 
 test('fails closed when the authored ship rig is missing a required moving part', () => {
   const asset = assetFixture()
-  asset.remove(asset.getObjectByName('Engine.Main.Right')!)
+  asset.getObjectByName('Hero.Nozzle.Starboard')!.removeFromParent()
 
   assert.throws(
     () => createCandidateShipVisual(asset),
-    /Engine\.Main\.Right/,
+    /Hero\.Nozzle\.Starboard/,
   )
 })
 
 test('fails closed when the hero detail rig is replaced by the old static asset', () => {
   const asset = assetFixture()
-  asset.getObjectByName('Hero.EngineCore.Right')!.removeFromParent()
+  asset.getObjectByName('Hero.EngineGimbal.Center')!.removeFromParent()
 
   assert.throws(
     () => createCandidateShipVisual(asset),
-    /Hero\.EngineCore\.Right/,
+    /Hero\.EngineGimbal\.Center/,
   )
 })
 
@@ -153,22 +148,30 @@ test('accepts the exact node-name sanitization performed by Three GLTFLoader', (
 
   const visual = createCandidateShipVisual(asset)
 
-  assert.equal(visual.rigNodes.get('Wing.Left')?.name, 'WingLeft')
-  assert.equal(visual.rigNodes.get('Engine.Main.Right')?.name, 'EngineMainRight')
+  assert.equal(visual.rigNodes.get('Hero.Canopy')?.name, 'HeroCanopy')
+  assert.equal(
+    visual.rigNodes.get('Hero.Nozzle.Starboard')?.name,
+    'HeroNozzleStarboard',
+  )
   visual.dispose()
 })
 
-test('maps the authored +X nose to the simulation -Z forward axis', () => {
+test('maps the authored -X cockpit to simulation forward and +X exhaust aft', () => {
   const visual = createCandidateShipVisual(assetFixture())
   visual.update(frame({ state: state(0) }))
   visual.root.updateMatrixWorld(true)
 
-  const authoredNose = new Vector3(1, 0, 0)
+  const authoredNose = new Vector3(-1, 0, 0)
+    .transformDirection(visual.modelRoot.matrixWorld)
+  const authoredExhaust = new Vector3(1, 0, 0)
     .transformDirection(visual.modelRoot.matrixWorld)
 
   assert.equal(Math.abs(authoredNose.x) < 1e-9, true)
   assert.equal(Math.abs(authoredNose.y) < 1e-9, true)
   assert.equal(Math.abs(authoredNose.z + 1) < 1e-9, true)
+  assert.equal(Math.abs(authoredExhaust.x) < 1e-9, true)
+  assert.equal(Math.abs(authoredExhaust.y) < 1e-9, true)
+  assert.equal(Math.abs(authoredExhaust.z - 1) < 1e-9, true)
   visual.dispose()
 })
 
@@ -186,68 +189,76 @@ test('separates authoritative flight transform from responsive visual motion', (
   assert.equal(first.engineIntensity > 1, true)
   assert.equal(first.engineIntensity <= 5, true)
   assert.equal(first.plumeLength > 0.7, true)
-  assert.equal(first.wingSweepRadians > 0, true)
+  assert.equal(Math.abs(first.propulsionGimbalYawRadians) > 0.01, true)
+  assert.equal(visual.effects.mainPlumes.length, 4)
   assert.equal(visual.effects.mainPlumes.every((plume) => plume.visible), true)
   assert.equal(
-    visual.rigNodes.get('RCS.Yaw.Left')!.visible
-      !== visual.rigNodes.get('RCS.Yaw.Right')!.visible,
+    visual.rigNodes.get('Hero.RCS.Left')!.visible
+      !== visual.rigNodes.get('Hero.RCS.Right')!.visible,
     true,
   )
   visual.dispose()
 })
 
-test('anchors layered exhaust to authored hero engine cores', () => {
+test('anchors four layered exhaust plumes to the authored radial nozzles', () => {
   const visual = createCandidateShipVisual(assetFixture())
   visual.update(frame({
     input: { ...neutralInput, thrust: 1 },
     deltaSeconds: 0.25,
   }))
 
-  const leftCore = visual.rigNodes.get('Hero.EngineCore.Left')!
-  const rightCore = visual.rigNodes.get('Hero.EngineCore.Right')!
-  const [leftPlume, rightPlume] = visual.effects.mainPlumes
-  assert.equal(leftPlume!.parent, visual.rigNodes.get('Hero.EngineGimbal.Left'))
-  assert.equal(rightPlume!.parent, visual.rigNodes.get('Hero.EngineGimbal.Right'))
-  leftCore.updateWorldMatrix(true, false)
-  rightCore.updateWorldMatrix(true, false)
-  leftPlume!.updateWorldMatrix(true, false)
-  rightPlume!.updateWorldMatrix(true, false)
-
-  const leftAnchor = new Vector3()
-  const rightAnchor = new Vector3()
-  const leftEffect = new Vector3()
-  const rightEffect = new Vector3()
-  leftCore.getWorldPosition(leftAnchor)
-  rightCore.getWorldPosition(rightAnchor)
-  leftPlume!.getWorldPosition(leftEffect)
-  rightPlume!.getWorldPosition(rightEffect)
-  assert.equal(Math.abs(leftAnchor.y - leftEffect.y) < 1e-6, true)
-  assert.equal(Math.abs(leftAnchor.z - leftEffect.z) < 1e-6, true)
-  assert.equal(Math.abs(rightAnchor.y - rightEffect.y) < 1e-6, true)
-  assert.equal(Math.abs(rightAnchor.z - rightEffect.z) < 1e-6, true)
-  assert.equal(leftPlume!.children.length >= 2, true)
-  assert.equal(rightPlume!.children.length >= 2, true)
+  for (const [index, name] of [
+    'Hero.Nozzle.Top',
+    'Hero.Nozzle.Bottom',
+    'Hero.Nozzle.Port',
+    'Hero.Nozzle.Starboard',
+  ].entries()) {
+    const nozzle = visual.rigNodes.get(name)!
+    const plume = visual.effects.mainPlumes[index]!
+    assert.equal(plume.parent, nozzle)
+    nozzle.updateWorldMatrix(true, false)
+    plume.updateWorldMatrix(true, false)
+    const nozzlePosition = new Vector3()
+    const plumePosition = new Vector3()
+    nozzle.getWorldPosition(nozzlePosition)
+    plume.getWorldPosition(plumePosition)
+    assert.equal(nozzlePosition.distanceTo(plumePosition) < 1e-6, true)
+    assert.equal(plume.children.length >= 2, true)
+    const outer = plume.getObjectByName(`${plume.name}-outer`) as Mesh
+    const outerGeometry = outer.geometry as unknown as {
+      parameters: { radius?: number; height?: number }
+    }
+    const outerMaterial = outer.material as unknown as { opacity: number }
+    assert.equal((outerGeometry.parameters.radius ?? Infinity) <= 0.13, true)
+    assert.equal((outerGeometry.parameters.height ?? Infinity) <= 1.1, true)
+    assert.equal(outerMaterial.opacity <= 0.14, true)
+    const plumeDirection = new Vector3(0, 1, 0)
+      .transformDirection(plume.matrixWorld)
+    const authoredExhaustAxis = new Vector3(1, 0, 0)
+      .transformDirection(nozzle.matrixWorld)
+    assert.equal(plumeDirection.dot(authoredExhaustAxis) > 0.999, true)
+  }
   visual.dispose()
 })
 
-test('articulates authored engine gimbals and their exhaust with pitch and yaw input', () => {
+test('articulates the authored propulsion cluster and attached exhaust', () => {
   const visual = createCandidateShipVisual(assetFixture())
-  const leftGimbal = visual.rigNodes.get('Hero.EngineGimbal.Left')!
-  const rightGimbal = visual.rigNodes.get('Hero.EngineGimbal.Right')!
-  const leftBaseline = leftGimbal.rotation.clone()
-  const rightBaseline = rightGimbal.rotation.clone()
+  const gimbal = visual.rigNodes.get('Hero.EngineGimbal.Center')!
+  const baseline = gimbal.rotation.clone()
 
   visual.update(frame({
     input: { ...neutralInput, thrust: 1, pitch: 0.8, yaw: -0.6 },
     deltaSeconds: 0.25,
   }))
 
-  assert.equal(Math.abs(leftGimbal.rotation.y - leftBaseline.y) > 0.02, true)
-  assert.equal(Math.abs(rightGimbal.rotation.y - rightBaseline.y) > 0.02, true)
-  assert.equal(Math.abs(leftGimbal.rotation.z - leftBaseline.z) > 0.01, true)
-  assert.equal(Math.abs(rightGimbal.rotation.z - rightBaseline.z) > 0.01, true)
-  assert.equal(visual.effects.mainPlumes[0]!.parent, leftGimbal)
-  assert.equal(visual.effects.mainPlumes[1]!.parent, rightGimbal)
+  assert.equal(Math.abs(gimbal.rotation.y - baseline.y) > 0.02, true)
+  assert.equal(Math.abs(gimbal.rotation.z - baseline.z) > 0.01, true)
+  assert.equal(
+    visual.effects.mainPlumes.every((plume) => (
+      plume.parent?.parent?.parent === gimbal
+    )),
+    true,
+  )
   visual.dispose()
 })
 
@@ -263,14 +274,17 @@ test('braking closes the thrust plume and deploys the dorsal airbrake sequence',
   assert.equal(visual.effects.mainPlumes.every((plume) => !plume.visible), true)
   assert.equal(braking.airbrakeDeployment > 0.7, true)
   assert.equal(
-    visual.rigNodes.get('Hull.DorsalPlate.10')!.position.z
-      > visual.rigNodes.get('Hull.DorsalPlate.00')!.position.z,
+    Math.abs(visual.rigNodes.get('Hero.Airbrake.Top')!.rotation.z) > 0.2,
+    true,
+  )
+  assert.equal(
+    Math.abs(visual.rigNodes.get('Hero.Airbrake.Bottom')!.rotation.z) > 0.2,
     true,
   )
   visual.dispose()
 })
 
-test('thrust visibly sweeps the wings before the ship has built speed', () => {
+test('thrust visibly energizes the ship before it has built speed', () => {
   const visual = createCandidateShipVisual(assetFixture())
   const poweredFromRest = visual.update(frame({
     state: state(0),
@@ -278,7 +292,8 @@ test('thrust visibly sweeps the wings before the ship has built speed', () => {
     deltaSeconds: 0.25,
   }))
 
-  assert.equal(poweredFromRest.wingSweepRadians > 0.04, true)
+  assert.equal(poweredFromRest.engineIntensity > 1, true)
+  assert.equal(poweredFromRest.reactorEnergySequence > 0.2, true)
   visual.dispose()
 })
 
@@ -297,23 +312,30 @@ test('Shift boost opens the large central reactor plume behind the ship', () => 
     deltaSeconds: 0.25,
   }))
   assert.equal(visual.effects.boostPlume.visible, true)
-  assert.equal(visual.effects.boostPlume.parent, asset)
-  const reactorPosition = new Vector3()
+  assert.equal(
+    visual.effects.boostPlume.parent,
+    visual.rigNodes.get('Hero.BoostAnchor'),
+  )
+  const anchorPosition = new Vector3()
   const plumePosition = new Vector3()
-  visual.rigNodes.get('Hero.ReactorCore')!.getWorldPosition(reactorPosition)
+  visual.rigNodes.get('Hero.BoostAnchor')!.getWorldPosition(anchorPosition)
   visual.effects.boostPlume.getWorldPosition(plumePosition)
-  assert.equal(reactorPosition.distanceTo(plumePosition) < 1e-6, true)
+  assert.equal(anchorPosition.distanceTo(plumePosition) < 1e-6, true)
   const plumeDirection = new Vector3(0, 1, 0)
     .transformDirection(visual.effects.boostPlume.matrixWorld)
-  const authoredRearDirection = new Vector3(-1, 0, 0)
-    .transformDirection(asset.matrixWorld)
-  assert.equal(plumeDirection.dot(authoredRearDirection) > 0.999, true)
+  const authoredExhaustAxis = new Vector3(1, 0, 0)
+    .transformDirection(visual.rigNodes.get('Hero.BoostAnchor')!.matrixWorld)
+  assert.equal(plumeDirection.dot(authoredExhaustAxis) > 0.999, true)
   assert.equal(boosted.boostPlumeLength > boosted.plumeLength, true)
   visual.dispose()
 })
 
-test('thrust and steering drive the reactor sequence and sensor iris', () => {
+test('thrust and steering drive the reactor sequence and sensor focus', () => {
   const visual = createCandidateShipVisual(assetFixture())
+  const sensor = visual.rigNodes.get('Hero.Sensor')!
+  const sensorBaseline = sensor.rotation.clone()
+  const reactor = visual.rigNodes.get('Hero.ReactorCore')!
+  const reactorBaseline = reactor.scale.clone()
 
   const idle = visual.update(frame({ state: state(0) }))
   const active = visual.update(frame({
@@ -325,14 +347,9 @@ test('thrust and steering drive the reactor sequence and sensor iris', () => {
 
   assert.equal(idle.reactorEnergySequence, 0)
   assert.ok(active.reactorEnergySequence > 0.5)
-  assert.ok(active.sensorIrisDeployment > 0.5)
-  const cellScales = Array.from(
-    { length: 6 },
-    (_, index) => visual.rigNodes.get(
-      `Hero.ReactorCell.${String(index).padStart(2, '0')}`,
-    )!.scale.y,
-  )
-  assert.ok(new Set(cellScales.map((scale) => scale.toFixed(4))).size > 1)
+  assert.ok(active.sensorFocus > 0.5)
+  assert.ok(Math.abs(sensor.rotation.x - sensorBaseline.x) > 0.05)
+  assert.ok(reactor.scale.x > reactorBaseline.x)
   visual.dispose()
 })
 
@@ -352,7 +369,7 @@ test('visual response is deterministic and disposal releases only owned effects'
   visualA.dispose()
 
   assert.equal(visualA.root.children.length, 0)
-  assert.equal(assetA.getObjectByName('Hull') !== undefined, true)
+  assert.equal(assetA.getObjectByName('Hero.Hull.Detail') !== undefined, true)
   visualB.dispose()
 })
 
@@ -371,7 +388,7 @@ test('the real candidate world installs the authored rig and forwards applied co
 
   const scene = world.scene
   assert.equal(scene.getObjectByName('candidate-ship-authoritative-root') !== undefined, true)
-  assert.equal(scene.getObjectByName('candidate-main-plume-left')?.visible, true)
+  assert.equal(scene.getObjectByName('candidate-main-plume-top')?.visible, true)
   assert.equal(
     Math.abs(scene.getObjectByName('candidate-ship-visual-motion')!.rotation.z) > 0.03,
     true,

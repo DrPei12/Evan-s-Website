@@ -20,11 +20,11 @@ import {
 } from '../src/space/candidatePlanetVisual.ts'
 
 test('keeps the animated ship readable at maximum visual speed', () => {
-  assert.equal(CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS, 8)
+  assert.equal(CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS, 12)
   assert.deepEqual(CANDIDATE_CHASE_CAMERA_TUNING, {
-    baseDistanceMeters: 18,
-    speedDistanceGainMeters: 8,
-    heightMeters: 6.5,
+    baseDistanceMeters: 19,
+    speedDistanceGainMeters: 7,
+    heightMeters: 7,
     baseLookAheadMeters: 5,
     speedLookAheadGainMeters: 9,
     minFovDegrees: 44,
@@ -141,14 +141,15 @@ function harness({
       return Object.freeze({
         visualBankRadians: -appliedInput.yaw * 0.2,
         visualPitchRadians: appliedInput.pitch * 0.1,
-        wingSweepRadians: Math.max(0, appliedInput.thrust) * 0.15,
+        propulsionGimbalPitchRadians: appliedInput.pitch * 0.055,
+        propulsionGimbalYawRadians: appliedInput.yaw * 0.04,
         airbrakeDeployment: appliedInput.brake,
         engineIntensity: 0.8 + Math.max(0, appliedInput.thrust) * 6,
         plumeLength: Math.max(0, appliedInput.thrust) * 2,
         boostPlumeLength: appliedInput.boost * 5,
         speedRatio: 0.5,
         reactorEnergySequence: appliedInput.boost,
-        sensorIrisDeployment: Math.abs(appliedInput.yaw),
+        sensorFocus: Math.abs(appliedInput.yaw),
       })
     },
     updateCamera(_state, appliedInput) {
@@ -337,7 +338,12 @@ test('deterministic advance runs input/navigation/flight before visual and autho
   assert.equal((subject.shipInputs.at(-1)?.thrust ?? 0) > 0, true)
   assert.equal((subject.cameraInputs.at(-1)?.thrust ?? 0) > 0, true)
   assert.equal((snapshot.vehicleVisual?.plumeLength ?? 0) > 0, true)
-  assert.equal((snapshot.vehicleVisual?.wingSweepRadians ?? 0) > 0, true)
+  assert.equal(
+    typeof snapshot.vehicleVisual?.propulsionGimbalYawRadians,
+    'number',
+  )
+  assert.equal('wingSweepRadians' in snapshot.vehicleVisual!, false)
+  assert.equal('sensorIrisDeployment' in snapshot.vehicleVisual!, false)
   assert.equal((snapshot.viewVisual?.cameraLagMeters ?? 0) > 0, true)
 
   const rendered = JSON.parse(subject.runtime.renderText()) as Record<string, unknown>

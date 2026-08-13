@@ -15,51 +15,40 @@ import {
 import type { FlightInput } from '../../../../src/lib/knowledge-space/inputMapping.ts'
 import type { CandidateFlightState } from './candidateFlightSimulation.ts'
 
-const AUTHORED_FORWARD_CORRECTION_RADIANS = Math.PI / 2
-const MAX_VISUAL_BANK_RADIANS = 0.24
-const MAX_VISUAL_PITCH_RADIANS = 0.12
-const MAX_WING_SWEEP_RADIANS = 0.18
-const MAX_ENGINE_GIMBAL_PITCH_RADIANS = 0.09
-const MAX_ENGINE_GIMBAL_YAW_RADIANS = 0.065
-const VISUAL_RESPONSE_PER_SECOND = 8
+const AUTHORED_FORWARD_CORRECTION_RADIANS = -Math.PI / 2
+const MAX_VISUAL_BANK_RADIANS = 0.1
+const MAX_VISUAL_PITCH_RADIANS = 0.065
+const MAX_ENGINE_GIMBAL_PITCH_RADIANS = 0.055
+const MAX_ENGINE_GIMBAL_YAW_RADIANS = 0.04
+const MAX_AIRBRAKE_RADIANS = 0.48
+const VISUAL_RESPONSE_PER_SECOND = 7
 const SPEED_FOR_MAXIMUM_EFFECT_METERS_PER_SECOND = 500_000
 
+const NOZZLE_NAMES = Object.freeze([
+  'Hero.Nozzle.Top',
+  'Hero.Nozzle.Bottom',
+  'Hero.Nozzle.Port',
+  'Hero.Nozzle.Starboard',
+] as const)
+
 const REQUIRED_RIG_NODES = Object.freeze([
-  'Hull',
-  'Canopy',
-  'Wing.Left',
-  'Wing.Right',
-  'Engine.Main.Left',
-  'Engine.Main.Right',
-  'Hero.EngineCore.Left',
-  'Hero.EngineCore.Right',
-  'Hero.EngineGimbal.Left',
-  'Hero.EngineGimbal.Right',
-  'Hero.NozzleRing.Left',
-  'Hero.NozzleRing.Right',
-  'Hero.Wingtip.Left',
-  'Hero.Wingtip.Right',
-  'Hero.CanopyFrame.Center',
-  'Hero.Sensor.Array',
-  ...Array.from(
-    { length: 6 },
-    (_, index) => `Hero.SensorIris.${String(index).padStart(2, '0')}`,
-  ),
+  'Ship.Motion',
+  'Ship.Visual',
+  'Hero.Hull.Detail',
+  'Hero.Canopy',
+  'Hero.EngineGimbal.Center',
+  'Hero.Propulsion.Cluster',
+  'Hero.BoostAnchor',
+  ...NOZZLE_NAMES,
+  'Hero.Airbrake.Top',
+  'Hero.Airbrake.Bottom',
+  'Hero.Sensor',
   'Hero.ReactorCore',
-  ...Array.from(
-    { length: 6 },
-    (_, index) => `Hero.ReactorCell.${String(index).padStart(2, '0')}`,
-  ),
-  'RCS.Pitch.Down',
-  'RCS.Pitch.Up',
-  'RCS.Roll.Left',
-  'RCS.Roll.Right',
-  'RCS.Yaw.Left',
-  'RCS.Yaw.Right',
-  ...Array.from(
-    { length: 11 },
-    (_, index) => `Hull.DorsalPlate.${String(index).padStart(2, '0')}`,
-  ),
+  'Hero.ReactorGlowRing',
+  'Hero.NavLight.Port',
+  'Hero.NavLight.Starboard',
+  'Hero.RCS.Left',
+  'Hero.RCS.Right',
 ])
 
 export type CandidateShipVisualFrame = Readonly<{
@@ -73,14 +62,15 @@ export type CandidateShipVisualFrame = Readonly<{
 export type CandidateShipVisualSnapshot = Readonly<{
   visualBankRadians: number
   visualPitchRadians: number
-  wingSweepRadians: number
+  propulsionGimbalPitchRadians: number
+  propulsionGimbalYawRadians: number
   airbrakeDeployment: number
   engineIntensity: number
   plumeLength: number
   boostPlumeLength: number
   speedRatio: number
   reactorEnergySequence: number
-  sensorIrisDeployment: number
+  sensorFocus: number
 }>
 
 export type CandidateShipVisual = Readonly<{
@@ -99,11 +89,14 @@ type NodeBaseline = Readonly<{
   rotationX: number
   rotationY: number
   rotationZ: number
-  positionZ: number
   scaleX: number
   scaleY: number
   scaleZ: number
 }>
+
+function canonicalNumber(value: number): number {
+  return value === 0 ? 0 : value
+}
 
 function assertFiniteUnit(name: string, value: number): void {
   if (!Number.isFinite(value) || value < -1 || value > 1) {
@@ -146,46 +139,47 @@ function collectRigNodes(assetRoot: Object3D): Map<string, Object3D> {
 function createMainPlume(name: string): Group {
   const group = new Group()
   group.name = name
-  group.rotation.z = Math.PI / 2
+  // Every authored nozzle exposes local +X as its exhaust axis.
+  group.rotation.z = -Math.PI / 2
   group.visible = false
   group.renderOrder = 4
 
   const outerMaterial = new MeshBasicNodeMaterial({
-    color: 0x65e9ff,
+    color: 0x55dfff,
     transparent: true,
-    opacity: 0.22,
+    opacity: 0.12,
     depthWrite: false,
     blending: AdditiveBlending,
     side: DoubleSide,
   })
   outerMaterial.userData.materialSource = 'procedural-candidate-flight-effect'
-  const outer = new Mesh(new ConeGeometry(0.58, 3.8, 32, 1, true), outerMaterial)
+  const outer = new Mesh(new ConeGeometry(0.12, 1.05, 32, 1, true), outerMaterial)
   outer.name = `${name}-outer`
-  outer.position.y = 2.25
+  outer.position.y = 0.58
 
   const coreMaterial = new MeshBasicNodeMaterial({
-    color: 0xe8fbff,
+    color: 0xf1fdff,
     transparent: true,
-    opacity: 0.54,
+    opacity: 0.68,
     depthWrite: false,
     blending: AdditiveBlending,
     side: DoubleSide,
   })
   coreMaterial.userData.materialSource = 'procedural-candidate-flight-effect'
-  const core = new Mesh(new ConeGeometry(0.23, 2.35, 24, 1, true), coreMaterial)
+  const core = new Mesh(new ConeGeometry(0.045, 0.72, 24, 1, true), coreMaterial)
   core.name = `${name}-core`
-  core.position.y = 1.42
+  core.position.y = 0.4
 
   const haloMaterial = new MeshBasicNodeMaterial({
-    color: 0x9cf4ff,
+    color: 0x9ef2ff,
     transparent: true,
-    opacity: 0.36,
+    opacity: 0.38,
     depthWrite: false,
     blending: AdditiveBlending,
   })
   haloMaterial.userData.materialSource = 'procedural-candidate-flight-effect'
-  const halo = new Mesh(new SphereGeometry(0.52, 20, 12), haloMaterial)
-  halo.name = `${name}-nozzle-halo`
+  const halo = new Mesh(new SphereGeometry(0.16, 20, 12), haloMaterial)
+  halo.name = `${name}-halo`
 
   group.add(outer, core, halo)
   return group
@@ -195,8 +189,7 @@ function forEachMaterial(node: Object3D, visit: (material: Material) => void): v
   node.traverse((child) => {
     const material = (child as Mesh).material
     if (material === undefined) return
-    const materials = Array.isArray(material) ? material : [material]
-    for (const item of materials) visit(item)
+    for (const item of Array.isArray(material) ? material : [material]) visit(item)
   })
 }
 
@@ -212,7 +205,6 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
       rotationX: node.rotation.x,
       rotationY: node.rotation.y,
       rotationZ: node.rotation.z,
-      positionZ: node.position.z,
       scaleX: node.scale.x,
       scaleY: node.scale.y,
       scaleZ: node.scale.z,
@@ -230,24 +222,15 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
   motionRoot.add(modelRoot)
   modelRoot.add(assetRoot)
 
-  const mainPlumes = Object.freeze([
-    createMainPlume('candidate-main-plume-left'),
-    createMainPlume('candidate-main-plume-right'),
-  ])
+  const plumeLabels = ['top', 'bottom', 'port', 'starboard'] as const
+  const mainPlumes = Object.freeze(plumeLabels.map((label, index) => {
+    const plume = createMainPlume(`candidate-main-plume-${label}`)
+    rigNodes.get(NOZZLE_NAMES[index]!)!.add(plume)
+    return plume
+  }))
   const boostPlume = createMainPlume('candidate-boost-plume-central')
-  assetRoot.updateMatrixWorld(true)
-  const plumeAnchor = new Vector3()
-  for (const [index, label] of ['Left', 'Right'].entries()) {
-    const gimbal = rigNodes.get(`Hero.EngineGimbal.${label}`)!
-    rigNodes.get(`Hero.EngineCore.${label}`)!.getWorldPosition(plumeAnchor)
-    gimbal.worldToLocal(plumeAnchor)
-    mainPlumes[index]!.position.copy(plumeAnchor)
-    gimbal.add(mainPlumes[index]!)
-  }
-  rigNodes.get('Hero.ReactorCore')!.getWorldPosition(plumeAnchor)
-  assetRoot.worldToLocal(plumeAnchor)
-  boostPlume.position.copy(plumeAnchor)
-  assetRoot.add(boostPlume)
+  boostPlume.scale.setScalar(1.7)
+  rigNodes.get('Hero.BoostAnchor')!.add(boostPlume)
 
   const ownedGeometries: Array<ConeGeometry | SphereGeometry> = []
   const ownedMaterials: MeshBasicNodeMaterial[] = []
@@ -259,19 +242,12 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
     })
   }
   const effects = Object.freeze({ mainPlumes, boostPlume })
-  const rcsNodes = Object.freeze({
-    pitchDown: rigNodes.get('RCS.Pitch.Down')!,
-    pitchUp: rigNodes.get('RCS.Pitch.Up')!,
-    rollLeft: rigNodes.get('RCS.Roll.Left')!,
-    rollRight: rigNodes.get('RCS.Roll.Right')!,
-    yawLeft: rigNodes.get('RCS.Yaw.Left')!,
-    yawRight: rigNodes.get('RCS.Yaw.Right')!,
-  })
 
   let disposed = false
   let visualBankRadians = 0
   let visualPitchRadians = 0
-  let wingSweepRadians = 0
+  let propulsionGimbalPitchRadians = 0
+  let propulsionGimbalYawRadians = 0
   let airbrakeDeployment = 0
   let smoothedThrust = 0
   let smoothedBoost = 0
@@ -280,11 +256,7 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
     if (disposed) throw new Error('Candidate ship visual is disposed.')
     assertFrame(frame)
 
-    root.position.set(
-      frame.state.position.x,
-      frame.state.position.y,
-      frame.state.position.z,
-    )
+    root.position.set(frame.state.position.x, frame.state.position.y, frame.state.position.z)
     root.quaternion.set(
       frame.state.orientation.x,
       frame.state.orientation.y,
@@ -299,168 +271,123 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
     )
     const speedRatio = Math.min(1, speed / SPEED_FOR_MAXIMUM_EFFECT_METERS_PER_SECOND)
     const alpha = responseAlpha(frame.deltaSeconds)
-    const motionScale = frame.reducedMotion ? 0.35 : 1
+    const motionScale = frame.reducedMotion ? 0.32 : 1
     const targetBank = -frame.input.yaw * MAX_VISUAL_BANK_RADIANS * motionScale
     const targetPitch = (
       frame.input.pitch * MAX_VISUAL_PITCH_RADIANS
-      - frame.input.strafeY * MAX_VISUAL_PITCH_RADIANS * 0.35
+      - frame.input.strafeY * MAX_VISUAL_PITCH_RADIANS * 0.25
     ) * motionScale
-    const targetWingSweep = (
-      speedRatio * MAX_WING_SWEEP_RADIANS
-      + Math.max(0, frame.input.thrust) * MAX_WING_SWEEP_RADIANS * 0.35
-      + frame.input.brake * MAX_WING_SWEEP_RADIANS * 0.55
-    ) * motionScale
+    const targetGimbalPitch = frame.input.pitch
+      * MAX_ENGINE_GIMBAL_PITCH_RADIANS
+      * motionScale
+    const targetGimbalYaw = frame.input.yaw
+      * MAX_ENGINE_GIMBAL_YAW_RADIANS
+      * motionScale
 
     visualBankRadians += (targetBank - visualBankRadians) * alpha
     visualPitchRadians += (targetPitch - visualPitchRadians) * alpha
-    wingSweepRadians += (targetWingSweep - wingSweepRadians) * alpha
-    airbrakeDeployment += (frame.input.brake - airbrakeDeployment) * responseAlpha(
-      frame.deltaSeconds,
-      10,
-    )
+    propulsionGimbalPitchRadians += (
+      targetGimbalPitch - propulsionGimbalPitchRadians
+    ) * alpha
+    propulsionGimbalYawRadians += (
+      targetGimbalYaw - propulsionGimbalYawRadians
+    ) * alpha
+    airbrakeDeployment += (
+      frame.input.brake - airbrakeDeployment
+    ) * responseAlpha(frame.deltaSeconds, 10)
     smoothedThrust += (
       Math.max(0, frame.input.thrust) - smoothedThrust
     ) * responseAlpha(frame.deltaSeconds, 7)
     smoothedBoost += (
       frame.input.boost - smoothedBoost
-    ) * responseAlpha(frame.deltaSeconds, 5)
+    ) * responseAlpha(frame.deltaSeconds, 6)
 
     motionRoot.rotation.z = visualBankRadians
     motionRoot.rotation.x = visualPitchRadians
+    const gimbal = rigNodes.get('Hero.EngineGimbal.Center')!
+    const gimbalBaseline = baselines.get('Hero.EngineGimbal.Center')!
+    gimbal.rotation.y = gimbalBaseline.rotationY + propulsionGimbalPitchRadians
+    gimbal.rotation.z = gimbalBaseline.rotationZ + propulsionGimbalYawRadians
 
-    const leftWing = rigNodes.get('Wing.Left')!
-    const rightWing = rigNodes.get('Wing.Right')!
-    leftWing.rotation.z = baselines.get('Wing.Left')!.rotationZ + wingSweepRadians
-    rightWing.rotation.z = baselines.get('Wing.Right')!.rotationZ - wingSweepRadians
+    const topAirbrake = rigNodes.get('Hero.Airbrake.Top')!
+    const bottomAirbrake = rigNodes.get('Hero.Airbrake.Bottom')!
+    topAirbrake.rotation.z = baselines.get('Hero.Airbrake.Top')!.rotationZ
+      + airbrakeDeployment * MAX_AIRBRAKE_RADIANS
+    bottomAirbrake.rotation.z = baselines.get('Hero.Airbrake.Bottom')!.rotationZ
+      - airbrakeDeployment * MAX_AIRBRAKE_RADIANS
 
-    for (const label of ['Left', 'Right']) {
-      const name = `Hero.EngineGimbal.${label}`
-      const gimbal = rigNodes.get(name)!
-      const baseline = baselines.get(name)!
-      const targetGimbalPitch = baseline.rotationY
-        + frame.input.pitch * MAX_ENGINE_GIMBAL_PITCH_RADIANS * motionScale
-      const targetGimbalYaw = baseline.rotationZ
-        + frame.input.yaw * MAX_ENGINE_GIMBAL_YAW_RADIANS * motionScale
-      gimbal.rotation.y += (targetGimbalPitch - gimbal.rotation.y) * alpha
-      gimbal.rotation.z += (targetGimbalYaw - gimbal.rotation.z) * alpha
-    }
-
-    for (let index = 0; index < 11; index += 1) {
-      const name = `Hull.DorsalPlate.${String(index).padStart(2, '0')}`
-      const plate = rigNodes.get(name)!
-      const sequence = (index + 1) / 11
-      plate.position.z = baselines.get(name)!.positionZ
-        + airbrakeDeployment * sequence * 0.42
-      plate.rotation.y = baselines.get(name)!.rotationY
-        + airbrakeDeployment * sequence * 0.08
-    }
-
-    const thrust = frame.input.brake > 0.05 ? 0 : Math.max(0, frame.input.thrust)
-    const deterministicPulse = 1
-    const plumeLength = thrust === 0
+    const effectiveThrust = frame.input.brake > 0.05 ? 0 : smoothedThrust
+    const plumeLength = effectiveThrust === 0
       ? 0
-      : thrust * (0.72 + speedRatio * 0.72) * deterministicPulse
-    const boost = thrust > 0 ? frame.input.boost : 0
+      : effectiveThrust * (1 + speedRatio * 0.8)
+    const boost = effectiveThrust > 0 ? smoothedBoost : 0
     const boostPlumeLength = boost === 0
       ? 0
-      : (1.8 + speedRatio * 1.7) * boost
-    const engineIntensity = 0.55 + thrust * (1.25 + speedRatio * 0.8) + boost * 1.35
+      : boost * (2.1 + speedRatio * 1.8)
+    const engineIntensity = Math.min(
+      5,
+      0.55 + effectiveThrust * 2.2 + boost * 1.8,
+    )
     for (const plume of mainPlumes) {
       plume.visible = plumeLength > 0.01
       plume.scale.set(
-        0.68 + thrust * 0.42,
+        0.75 + effectiveThrust * 0.35,
         Math.max(0.001, plumeLength),
-        0.68 + thrust * 0.42,
+        0.75 + effectiveThrust * 0.35,
       )
     }
     boostPlume.visible = boostPlumeLength > 0.01
     boostPlume.scale.set(
-      1.45 + boost * 0.65,
+      1.25 + boost * 0.65,
       Math.max(0.001, boostPlumeLength),
-      1.45 + boost * 0.65,
+      1.25 + boost * 0.65,
     )
-    for (const name of [
-      'Engine.Main.Left',
-      'Engine.Main.Right',
-      'Hero.EngineCore.Left',
-      'Hero.EngineCore.Right',
-    ]) {
-      forEachMaterial(rigNodes.get(name)!, (material) => {
-        const emissiveMaterial = material as Material & { emissiveIntensity?: number }
-        if ('emissiveIntensity' in emissiveMaterial) {
-          emissiveMaterial.emissiveIntensity = engineIntensity
-        }
-      })
-    }
-    forEachMaterial(rigNodes.get('Hero.ReactorCore')!, (material) => {
-      const emissiveMaterial = material as Material & { emissiveIntensity?: number }
-      if ('emissiveIntensity' in emissiveMaterial) {
-        emissiveMaterial.emissiveIntensity = 0.85 + boost * 3.2
-      }
-    })
 
-    const reactorEnergySequence = Math.max(
-      smoothedThrust * 0.35,
-      smoothedBoost,
-    )
-    for (let index = 0; index < 6; index += 1) {
-      const name = `Hero.ReactorCell.${String(index).padStart(2, '0')}`
-      const cell = rigNodes.get(name)!
+    const reactorEnergySequence = Math.max(smoothedThrust * 0.45, smoothedBoost)
+    for (const name of ['Hero.ReactorCore', 'Hero.ReactorGlowRing']) {
+      const node = rigNodes.get(name)!
       const baseline = baselines.get(name)!
-      const phase = frame.elapsedSeconds * (1.4 + smoothedBoost * 2.4)
-        - index * 0.34
-      const charge = Math.max(0, Math.sin(phase)) * reactorEnergySequence
-      const scale = 0.72 + charge * 0.48
-      cell.scale.set(
-        baseline.scaleX * (0.9 + charge * 0.2),
+      const amount = name === 'Hero.ReactorCore' ? 0.18 : 0.12
+      const scale = 1 + reactorEnergySequence * amount
+      node.scale.set(
+        baseline.scaleX * scale,
         baseline.scaleY * scale,
         baseline.scaleZ * scale,
       )
-      forEachMaterial(cell, (material) => {
-        const emissiveMaterial = material as Material & { emissiveIntensity?: number }
-        if ('emissiveIntensity' in emissiveMaterial) {
-          emissiveMaterial.emissiveIntensity = 0.75 + charge * 3.1
+      forEachMaterial(node, (material) => {
+        const emissive = material as Material & { emissiveIntensity?: number }
+        if ('emissiveIntensity' in emissive) {
+          emissive.emissiveIntensity = 0.8 + reactorEnergySequence * 4.2
         }
       })
     }
 
-    const sensorIrisDeployment = Math.min(
+    const sensorFocus = Math.min(
       1,
-      Math.abs(frame.input.yaw) * 0.72
-        + Math.abs(frame.input.pitch) * 0.46
-        + smoothedBoost * 0.35,
+      Math.abs(frame.input.yaw) * 0.8
+        + Math.abs(frame.input.pitch) * 0.35
+        + smoothedBoost * 0.25,
     )
-    for (let index = 0; index < 6; index += 1) {
-      const name = `Hero.SensorIris.${String(index).padStart(2, '0')}`
-      const iris = rigNodes.get(name)!
-      const baseline = baselines.get(name)!
-      const direction = index % 2 === 0 ? 1 : -1
-      iris.rotation.x = baseline.rotationX
-        + direction * sensorIrisDeployment * 0.22
-      iris.position.z = baseline.positionZ
-        + Math.sin(index * Math.PI / 3) * sensorIrisDeployment * 0.12
-    }
+    const sensor = rigNodes.get('Hero.Sensor')!
+    sensor.rotation.x = baselines.get('Hero.Sensor')!.rotationX
+      + sensorFocus * 0.18 * motionScale
 
-    rcsNodes.pitchDown.visible = frame.input.pitch > 0.05
-    rcsNodes.pitchUp.visible = frame.input.pitch < -0.05
-    rcsNodes.rollLeft.visible = frame.input.roll > 0.05
-    rcsNodes.rollRight.visible = frame.input.roll < -0.05
-    rcsNodes.yawLeft.visible = frame.input.yaw > 0.05
-    rcsNodes.yawRight.visible = frame.input.yaw < -0.05
+    const attitudeJetDemand = frame.input.yaw + frame.input.roll * 0.35
+    rigNodes.get('Hero.RCS.Left')!.visible = attitudeJetDemand > 0.05
+    rigNodes.get('Hero.RCS.Right')!.visible = attitudeJetDemand < -0.05
 
     return Object.freeze({
-      visualBankRadians: visualBankRadians === 0 ? 0 : visualBankRadians,
-      visualPitchRadians: visualPitchRadians === 0 ? 0 : visualPitchRadians,
-      wingSweepRadians: wingSweepRadians === 0 ? 0 : wingSweepRadians,
-      airbrakeDeployment: airbrakeDeployment === 0 ? 0 : airbrakeDeployment,
-      engineIntensity: engineIntensity === 0 ? 0 : engineIntensity,
-      plumeLength: plumeLength === 0 ? 0 : plumeLength,
-      boostPlumeLength: boostPlumeLength === 0 ? 0 : boostPlumeLength,
-      speedRatio: speedRatio === 0 ? 0 : speedRatio,
-      reactorEnergySequence:
-        reactorEnergySequence === 0 ? 0 : reactorEnergySequence,
-      sensorIrisDeployment:
-        sensorIrisDeployment === 0 ? 0 : sensorIrisDeployment,
+      visualBankRadians: canonicalNumber(visualBankRadians),
+      visualPitchRadians: canonicalNumber(visualPitchRadians),
+      propulsionGimbalPitchRadians: canonicalNumber(propulsionGimbalPitchRadians),
+      propulsionGimbalYawRadians: canonicalNumber(propulsionGimbalYawRadians),
+      airbrakeDeployment: canonicalNumber(airbrakeDeployment),
+      engineIntensity: canonicalNumber(engineIntensity),
+      plumeLength: canonicalNumber(plumeLength),
+      boostPlumeLength: canonicalNumber(boostPlumeLength),
+      speedRatio: canonicalNumber(speedRatio),
+      reactorEnergySequence: canonicalNumber(reactorEnergySequence),
+      sensorFocus: canonicalNumber(sensorFocus),
     })
   }
 

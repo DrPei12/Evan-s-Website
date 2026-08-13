@@ -1,49 +1,76 @@
 {
-  "version": "atlas-candidate-hero-scout/v2",
+  "version": "atlas-candidate-hero-scout/v3",
   "deterministicClaim": false,
-  "artDirection": "cohesive-lightweight-spaceplane",
+  "artDirection": "premium-light-retrofuturist-research-skiff",
   "palette": {
-    "family": "porcelain-sky-apricot",
-    "bodyLightnessFloor": 0.58
+    "family": "porcelain-fog-sky-apricot",
+    "bodyLightnessFloor": 0.62
   },
   "primaryForms": [
-    "continuous-lofted-fuselage",
-    "sectioned-airfoil-wings",
-    "integrated-canopy",
-    "tapered-engine-nacelles"
+    "professionally-authored-retrofuturist-hull",
+    "continuous-bubble-canopy",
+    "radial-propulsion-cluster",
+    "mechanical-service-detail"
   ],
   "motionSystems": [
     "assisted-body-response",
-    "variable-sweep-wings",
-    "dual-engine-gimbals",
+    "propulsion-cluster-gimbal",
     "sequential-dorsal-airbrakes",
     "reactor-energy-sequence",
-    "sensor-iris",
-    "main-and-boost-exhaust"
+    "sensor-focus",
+    "main-and-boost-exhaust",
+    "attitude-thrusters"
   ],
   "provenance": {
-    "source": "Atlas-owned scout authoring source",
-    "license": "original-project-asset",
-    "intent": "renderer-decision-isolated original hero vehicle candidate",
-    "benchmarkNote": "Interaction and visual-system principles were studied; no third-party vehicle asset or topology was copied."
+    "source": "4060.b Spaceship by thecali, PBR conversion by Benedikt Bitterli",
+    "license": "CC0-1.0",
+    "intent": "renderer-decision-isolated premium hero vehicle derivative",
+    "benchmarkNote": "Bruno Simon's public architecture was used as an interaction and asset-pipeline quality benchmark; no Bruno vehicle asset, texture, topology, or code was copied."
+  },
+  "vendorSource": {
+    "name": "4060.b Spaceship",
+    "author": "thecali",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://blendswap.com/blend/13489",
+    "conversionUrl": "https://benedikt-bitterli.me/resources/pbrt-v4/spaceship.zip",
+    "archive": {
+      "path": "assets/source/vendor/4060b-spaceship/spaceship-pbrt-v4.zip",
+      "sha256": "068c8ba17bd956723fa6fedc6ddcb9020c59367ab1749e4089371520e9ebe5fc",
+      "bytes": 9937028
+    },
+    "retainedMeshes": 76,
+    "discardedMeshes": [
+      "Mesh002",
+      "Mesh003",
+      "Mesh004",
+      "Mesh005",
+      "Mesh006",
+      "Mesh008",
+      "Mesh014",
+      "Mesh032",
+      "Mesh037",
+      "Mesh045",
+      "Mesh049",
+      "Mesh050"
+    ]
   },
   "source": {
     "path": "assets/source/atlas-candidate-hero-scout.blend",
-    "sha256": "c75abdb557567bdeb639aa31fd518adc2d701cd6969c33ccafab4d5ec21d1885",
-    "bytes": 3607101
+    "sha256": "4bf2f689f762cb7ac677ee630471e5fa656f6a01b08086c391057088f7a96e72",
+    "bytes": 31413872
   },
   "artifact": {
     "path": "public/models/atlas-candidate-hero-scout.glb",
-    "sha256": "b3149709782a20a860231805a0f6094ab84f5bc4365cb3afab2d117a62e9b9ac",
-    "bytes": 1993096
+    "sha256": "355c8dda04deef602f805f98dd9ca177a3e59f89e0ca954ade951d79c9065fed",
+    "bytes": 11742296
   },
   "authoringScript": {
-    "path": "scripts/author-atlas-candidate-hero-scout.py",
-    "sha256": "f6d5891976f88d7bb8e4d3c85708e8dc771e4fe417dab961d119c9b8cac17d63"
+    "path": "scripts/build-atlas-premium-hero-skiff.py",
+    "sha256": "4d7fdd903a70924dc16009791244b0520ac160633cb9422d6202d033a6a88339"
   },
   "metrics": {
-    "meshes": 79,
-    "materials": 7,
-    "vertices": 27542
+    "meshes": 84,
+    "materials": 9,
+    "vertices": 340588
   }
 }

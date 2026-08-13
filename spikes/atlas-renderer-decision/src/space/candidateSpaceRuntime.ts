@@ -89,7 +89,7 @@ export const CANDIDATE_AI_RESEARCH_POSITION: Vec3 = Object.freeze({
   z: -76_452_000,
 })
 
-export const CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS = 8
+export const CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS = 12
 
 const CANDIDATE_STATION_POSITION: Vec3 = Object.freeze({
   x: 140,
@@ -103,9 +103,9 @@ const PUBLICATION_INTERVAL_MS = 100
 const MATERIAL_SOURCE = 'procedural-candidate' as const
 
 export const CANDIDATE_CHASE_CAMERA_TUNING: ChaseCameraTuning = Object.freeze({
-  baseDistanceMeters: 18,
-  speedDistanceGainMeters: 8,
-  heightMeters: 6.5,
+  baseDistanceMeters: 19,
+  speedDistanceGainMeters: 7,
+  heightMeters: 7,
   baseLookAheadMeters: 5,
   speedLookAheadGainMeters: 9,
   minFovDegrees: 44,
@@ -733,7 +733,12 @@ function freezeSnapshot(snapshot: CandidateSpaceRuntimeSnapshot): CandidateSpace
           ...snapshot.vehicleVisual,
           visualBankRadians: canonicalNumber(snapshot.vehicleVisual.visualBankRadians),
           visualPitchRadians: canonicalNumber(snapshot.vehicleVisual.visualPitchRadians),
-          wingSweepRadians: canonicalNumber(snapshot.vehicleVisual.wingSweepRadians),
+          propulsionGimbalPitchRadians: canonicalNumber(
+            snapshot.vehicleVisual.propulsionGimbalPitchRadians,
+          ),
+          propulsionGimbalYawRadians: canonicalNumber(
+            snapshot.vehicleVisual.propulsionGimbalYawRadians,
+          ),
           airbrakeDeployment: canonicalNumber(snapshot.vehicleVisual.airbrakeDeployment),
           engineIntensity: canonicalNumber(snapshot.vehicleVisual.engineIntensity),
           plumeLength: canonicalNumber(snapshot.vehicleVisual.plumeLength),
@@ -742,9 +747,7 @@ function freezeSnapshot(snapshot: CandidateSpaceRuntimeSnapshot): CandidateSpace
           reactorEnergySequence: canonicalNumber(
             snapshot.vehicleVisual.reactorEnergySequence,
           ),
-          sensorIrisDeployment: canonicalNumber(
-            snapshot.vehicleVisual.sensorIrisDeployment,
-          ),
+          sensorFocus: canonicalNumber(snapshot.vehicleVisual.sensorFocus),
         }),
     viewVisual: snapshot.viewVisual === null
       ? null
