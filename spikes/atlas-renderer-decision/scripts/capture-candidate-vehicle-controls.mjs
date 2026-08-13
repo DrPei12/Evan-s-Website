@@ -116,9 +116,18 @@ try {
     'Shift must open the larger central rear engine plume',
   )
 
+  await page.keyboard.down('ControlLeft')
+  await advance(360)
+  const descend = await capture('03-ctrl-descend')
+  await page.keyboard.up('ControlLeft')
+  requireCondition(
+    descend.appliedInput.strafeY < 0,
+    `Ctrl must command descent after flight-assist damping, got ${descend.appliedInput.strafeY}`,
+  )
+
   await page.keyboard.down('KeyX')
   await advance(700)
-  const brake = await capture('03-x-airbrake')
+  const brake = await capture('04-x-airbrake')
   await page.keyboard.up('KeyX')
   requireCondition(brake.appliedInput.brake === 1, 'X must apply braking')
   requireCondition(
@@ -135,7 +144,7 @@ try {
   // advanceTime observes it, which tests automation scheduling rather than the
   // candidate's signed steering contract.
   await steerAndAdvance(-180, 120)
-  const left = await capture('04-mouse-left')
+  const left = await capture('05-mouse-left')
   requireCondition(
     left.appliedInput.yaw > 0,
     `mouse-left must command left yaw, got ${left.appliedInput.yaw}`,
@@ -143,7 +152,7 @@ try {
 
   const mouseReversalMilliseconds = 120
   await steerAndAdvance(360, mouseReversalMilliseconds)
-  const right = await capture('05-mouse-right')
+  const right = await capture('06-mouse-right')
   requireCondition(
     right.appliedInput.yaw < 0,
     `mouse-right must command right yaw, got ${right.appliedInput.yaw}`,
@@ -166,6 +175,7 @@ try {
       rearPlumeLength: thrust.vehicleVisual.plumeLength,
       shiftBoost: boost.appliedInput.boost,
       boostPlumeLength: boost.vehicleVisual.boostPlumeLength,
+      ctrlDescent: descend.appliedInput.strafeY,
       brake: brake.appliedInput.brake,
       airbrakeDeployment: brake.vehicleVisual.airbrakeDeployment,
       mouseLeftYaw: left.appliedInput.yaw,
