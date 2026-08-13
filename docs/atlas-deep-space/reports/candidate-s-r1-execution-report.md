@@ -485,6 +485,39 @@ Readiness, select a renderer, or raise the temporary scout to the requested
 Bruno-level authored art. The next user-directed slice is the latter vehicle
 quality gap.
 
+## Deep Space Bruno-standard direction addendum — 2026-08-13
+
+This candidate-only addendum records implementation after the user authorized
+continued work toward the Bruno-level art bar. The authorization is a direction
+approval, not acceptance of the current vehicle and not the renderer decision.
+
+- Hero source: CC0 `4060.b Spaceship` by thecali, via Benedikt Bitterli's PBR
+  conversion; the exact source archive, license, URL, bytes, and SHA-256 are
+  committed. Bruno Simon's public work remains a benchmark only and was not
+  copied.
+- Candidate artifact: 86 meshes, 9 materials, 341020 vertices, pale
+  retrofuturist materials, bubble canopy, radial propulsion, mechanical detail,
+  articulated airbrakes/gimbals/sensor/reactor, and separate thrust/boost/RCS
+  effects. GLB SHA-256:
+  `f18b902a56a37f83bcbfe1e7b92184b189fff0493fde8c6630e03f45c4896694`.
+- Planet presentation: isolated oblique-star lighting, dark night side,
+  restrained limb scattering, independent clouds/ocean response, axial and
+  differential rotation, complete-globe framing, and a canopy-side orbital
+  camera.
+- Controls: real Chrome/WebGPU replay validated pointer lock, W thrust, Shift
+  boost/large-engine animation, Ctrl descent, X brake/airbrakes, and correctly
+  signed left/right mouse steering. Direction reversal crossed zero in 120ms.
+- Lifecycle observation for these bounded replays: one canvas and zero captured
+  console/page errors. This is not the missing R1 lifecycle/soak ledger.
+- Fresh gates: root 458/458, spike 163/163, lint exit 0, both builds exit 0,
+  production isolation 4/4, and diff/dependency scans clean.
+- Commits: `84fc8d9`, `640adc0`, `34f89c2`.
+
+The new candidate is materially stronger and ready for another user visual
+review. It is not self-certified as Bruno parity. Candidate S, real Surface,
+R1/soak, both formal asset reviews, and the renderer decision remain absent;
+the report status therefore remains `PARTIALLY_COMPLETE`.
+
 ## Final working-tree statement
 
 - Main tracked tree was clean before this report; only the user-owned untracked

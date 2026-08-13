@@ -375,6 +375,72 @@ asset; Space Asset Readiness human approval and the renderer decision remain
 pending. The temporary scout remains below the requested Bruno-level authored
 art bar, and the user directed the next work toward that vehicle-quality goal.
 
+## Deep Space Bruno-standard direction checkpoint — 2026-08-13
+
+Current state remains `PARTIALLY_COMPLETE`. The user's `approve` message in
+this checkpoint authorizes continued work toward the Bruno-level art bar. It
+does **not** accept the current vehicle as final art, approve Space Asset
+Readiness, select a renderer, or complete Candidate S/R1.
+
+The isolated renderer candidate no longer uses the temporary Atlas scout as
+its hero source. It now derives an Atlas-specific light retrofuturist research
+skiff from the professionally authored `4060.b Spaceship` source by thecali,
+using Benedikt Bitterli's public PBR conversion. The vendored source is CC0,
+the archive SHA-256 is
+`068c8ba17bd956723fa6fedc6ddcb9020c59367ab1749e4089371520e9ebe5fc`,
+and the source/license records are committed with the candidate. Bruno Simon's
+public project remains an interaction, motion, and art-quality benchmark only;
+no Bruno model, texture, topology, or code was copied.
+
+The rebuilt candidate source contains **86 meshes**, **9 materials**, and
+**341020 vertices**. It uses a porcelain/fog/sky/apricot palette, a continuous
+bubble canopy, radial propulsion, visible mechanical service detail, restrained
+integrated airbrakes, gimbal/sensor/reactor motion, attitude thrusters, and
+separate main/boost exhaust states. The committed GLB is **11762288 bytes**
+with SHA-256
+`f18b902a56a37f83bcbfe1e7b92184b189fff0493fde8c6630e03f45c4896694`.
+
+The same checkpoint corrects the browser presentation rather than relying on
+an offline Blender beauty render:
+
+- the planet uses one isolated oblique star, a physically dark night side,
+  reduced atmospheric night scatter, independent clouds, ocean roughness,
+  axial/differential rotation, and no vehicle fill-light contamination;
+- the chase and near-orbit cameras frame the complete globe and the canopy side
+  of the skiff while limiting bank, pitch, and camera-roll twitch;
+- keyboard/mouse flight remains arcade-assisted: pointer-locked mouse steering,
+  `W` thrust, `Shift` boost/main-engine expansion, `Ctrl` descent, `Space`
+  ascent, and `X` braking/airbrake deployment;
+- steering is smoothed and retained briefly to eliminate one-frame twitch while
+  still reversing direction in bounded time.
+
+Fresh verification for this checkpoint:
+
+- root tests: **458/458 passed**;
+- renderer-spike tests: **163/163 passed**;
+- root lint: **exit 0**;
+- production build: **exit 0**, **265/265** static pages;
+- renderer-spike build: **exit 0**;
+- production isolation: **4/4 passed**;
+- real Chrome/WebGPU control replay: one canvas, zero captured browser errors,
+  `W` thrust `1`, `Shift` boost `1`, `Ctrl` descent `-0.1126`, `X` brake `1`,
+  left/right mouse yaw `+0.1630 / -0.1608`, and direction reversal in **120ms**;
+- real Chrome/WebGPU planet replay: `near-orbit-hold`, **617733.32m** surface
+  altitude, complete-globe framing, and measurable motion over twelve seconds;
+- candidate dependency/legacy-path scan and `git diff --check`: clean.
+
+Commits:
+
+- `84fc8d9 feat(atlas): refine candidate hero skiff materials`
+- `640adc0 fix(atlas): stabilize photographic orbital flight`
+- `34f89c2 test(atlas): verify candidate keyboard controls`
+
+Agent visual inspection considers this materially stronger and suitable for a
+new user review, but it is not self-certified as Bruno parity. Final hero-art
+acceptance remains a normal user decision. The production `/knowledge/space`
+route remains renderer-neutral and unconfigured; Surface, R1/soak, and the
+renderer decision remain incomplete.
+
 ## Delivery rules
 
 1. Commit scene, interaction, and runtime work only to `codex/atlas`.

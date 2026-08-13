@@ -46,3 +46,42 @@ The user approved the v2 planet-lighting visual direction on 2026-08-12. This
 does not approve Space Asset Readiness or choose a renderer. The planet remains
 Earth-derived candidate art, and the user directed the next work toward the
 temporary scout's still-open Bruno-level vehicle-art gap.
+
+## 2026-08-13 Bruno-standard vehicle direction
+
+- The user's `approve` authorizes continued work toward the Bruno-level bar; it
+  is not final acceptance of the current art and is not a renderer decision.
+- Replaced the temporary scout hero source with an Atlas derivative of the
+  professionally authored CC0 `4060.b Spaceship` by thecali, using Benedikt
+  Bitterli's public PBR conversion. The exact 9,937,028-byte vendor archive and
+  its SHA-256 `068c8ba17bd956723fa6fedc6ddcb9020c59367ab1749e4089371520e9ebe5fc`
+  are committed with source/license records.
+- Bruno Simon's public project is used only as a quality and interaction
+  benchmark; no Bruno asset, texture, topology, or code was copied.
+- The rebuilt skiff is 86 meshes / 9 materials / 341020 vertices, with a pale
+  porcelain/fog/sky/apricot palette, bubble canopy, radial engines, mechanical
+  service detail, gimbals, sequential airbrakes, reactor/sensor response,
+  attitude thrusters, and separate main/boost exhaust.
+- Final candidate GLB SHA-256 is
+  `f18b902a56a37f83bcbfe1e7b92184b189fff0493fde8c6630e03f45c4896694`.
+- Reframed the real browser chase camera onto the canopy side while preserving
+  complete-globe composition; reduced ship bank/pitch and camera roll, and
+  added exponential manual-steering response/retention to remove frame twitch.
+- Rebalanced orbital lighting to one isolated oblique star, a physically dark
+  night side, restrained limb scatter, independent cloud light, and separate
+  vehicle fill/rim lights.
+- Final real Chrome/WebGPU control replay under
+  `output/web-game/hero-skiff-v4b-controls-final/` reports one canvas, zero
+  browser errors, W thrust 1, Shift boost 1, Ctrl descent -0.1126, X brake 1,
+  mouse yaw +0.1630/-0.1608, and 120ms direction reversal.
+- Final browser planet/camera replay under
+  `output/web-game/hero-skiff-v3w-port-camera/` reports strict WebGPU,
+  `near-orbit-hold`, 617733.32m altitude, complete-globe framing, and movement
+  over the twelve-second orbital pair.
+- Fresh verification: root 458/458, spike 163/163, lint exit 0, both builds
+  exit 0, production isolation 4/4, and diff/dependency scans clean.
+- Commits: `84fc8d9`, `640adc0`, `34f89c2`.
+
+This is ready for a new human visual review, not an assertion that Bruno parity
+has already been achieved. Production Space remains unconfigured and Surface,
+Candidate S, R1/soak, and renderer selection remain incomplete.
