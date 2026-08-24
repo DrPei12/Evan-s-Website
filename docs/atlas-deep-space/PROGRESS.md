@@ -534,6 +534,13 @@ this workflow is `deep-space/ai-research-orbital-hero`. Until the user selects
 one candidate, its generated variants remain preview-only and are not part of
 Asset Readiness, R1, or the renderer decision.
 
+The user selected candidate **A** on 2026-08-24. The exact selected PNG,
+generation prompt, SHA-256 binding, reference-input identity, and measurable
+implementation targets are now locked under
+`docs/atlas-deep-space/evidence/renderer-decision/visual-baselines/deep-space-ai-research-orbital-hero/`.
+Its status is `baseline-selected`, not `implementation-approved`; the PNG is
+reference-only and may not be used as a flattened runtime background.
+
 ## Delivery rules
 
 1. Commit scene, interaction, and runtime work only to `codex/atlas`.
