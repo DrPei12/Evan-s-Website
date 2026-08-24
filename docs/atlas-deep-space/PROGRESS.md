@@ -519,6 +519,21 @@ offline-film VFX parity and cannot replace user visual review. Production
 Space remains renderer-neutral/unconfigured; Surface, Candidate S completion,
 R1/soak, both formal asset reviews, and the renderer decision remain open.
 
+## Image-first visual baseline workflow — 2026-08-24
+
+The user replaced implementation-first visual approval with an image-first
+workflow. Every material Deep Space scene must now receive at least three
+cinematic image-generation candidates, one explicit user selection, and a
+hash-bound selected baseline before its art direction is locked. The selected
+image is a comparison target, not permission to flatten the scene into a 2D
+background or to claim the real-time implementation already matches.
+
+The canonical procedure is recorded in
+`docs/atlas-deep-space/VISUAL-BASELINE-WORKFLOW.md`. The first scene entering
+this workflow is `deep-space/ai-research-orbital-hero`. Until the user selects
+one candidate, its generated variants remain preview-only and are not part of
+Asset Readiness, R1, or the renderer decision.
+
 ## Delivery rules
 
 1. Commit scene, interaction, and runtime work only to `codex/atlas`.
