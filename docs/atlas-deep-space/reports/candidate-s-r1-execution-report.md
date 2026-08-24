@@ -624,3 +624,22 @@ the plain renderer decision are still missing. Final status remains
 - This checkpoint cannot be labelled `COMPLETE` because real assets, two
   human reviews, Candidate S, R1/soak, and the user renderer decision are still
   missing.
+
+## 2026-08-24 current worktree statement
+
+The historical statement above records its earlier checkpoint and is not
+rewritten. At the close of the cinematic Deep Space addendum:
+
+- `D:\Desktop\Evans-Website-atlas` is based on implementation head `566c832`;
+  resolve the self-referential report commit with
+  `git log -1 --format=%H -- docs/atlas-deep-space/reports/candidate-s-r1-execution-report.md`.
+  It has no unrelated tracked diff; the pre-existing untracked
+  `docs/atlas-deep-space/amendments/` directory remains preserved and was not
+  committed.
+- `D:\Desktop\Evans-Website-atlas-surface-assets` is at `03f45e26` and contains
+  separate in-progress Surface semantic-verifier changes. This Deep Space pass
+  did not edit, clean, stage, or commit them.
+- `D:\Desktop\Evan's Website` remains on `master` at `8cd2f893`; its user-owned
+  `package.json` modification and untracked review/growth/video files remain
+  preserved. This pass did not modify that worktree.
+- No push and no pull request were performed.
