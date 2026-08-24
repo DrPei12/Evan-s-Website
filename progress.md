@@ -110,6 +110,7 @@ Boundary
 - Rejected internally: misaligned car/flight frames, exploded roof components, tower-like suspension linkages, oversized capsule fairings, reversed BackSide atmosphere, and double-gray atmospheric shells.
 - Real Chrome/WebGPU planet route: one canvas, zero errors, near-orbit hold at 617733.32m, 28.63m/s final speed, and 12-second position movement. Control route: W/Shift/Ctrl/X and signed mouse steering passed; 120ms direction reversal; no visible static-frame twitch.
 - Fresh verification: root 458/458, spike 164/164, lint clean, both builds exit 0, isolation 4/4, diff-check clean.
+- Final gates: R0 evidence exit 0; automated Asset Readiness exit 0 with 351 checks / 10 Space assets while the combined gate stays blocked; R1 exits 1 with `gate-r1-summary-missing`; renderer decision exits 1 with `renderer-decision-missing`.
 - Commits: `f604924`, `6b9a0cf`, `44b09f8`.
 
 Boundary: this is a demonstrable cinematic real-time renderer candidate, not proof of offline-film parity. Production renderer selection, production Space integration, Surface, Candidate S completion, R1/soak, formal asset reviews, and renderer decision remain incomplete.

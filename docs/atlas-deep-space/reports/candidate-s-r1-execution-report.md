@@ -591,6 +591,10 @@ canvas and no captured browser errors. Summary identity: 594 bytes / SHA-256
 | `npm --prefix spikes/atlas-renderer-decision test` | 0; 164/164 passed |
 | `npm --prefix spikes/atlas-renderer-decision run build` | 0 |
 | `node --test tests/atlasRendererProductionIsolation.test.ts` | 0; 4/4 passed |
+| `node scripts/verify-atlas-renderer-r0.mjs --mode evidence` | 0; evaluated; unsupported capabilities preserved |
+| `node scripts/verify-atlas-renderer-assets.mjs --mode automated` | 0; 351 checks / 10 assets; combined gate blocked |
+| `node scripts/verify-atlas-renderer-r1.mjs` | 1; `gate-r1-summary-missing` |
+| `node scripts/verify-atlas-renderer-decision.mjs` | 1; `renderer-decision-missing` |
 | `git diff --check` | 0 |
 
 One intermediate root build returned nonzero because an earlier concurrent

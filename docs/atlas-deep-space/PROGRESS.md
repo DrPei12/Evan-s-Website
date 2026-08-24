@@ -500,6 +500,12 @@ Fresh verification after the final captures:
 - renderer-spike build: **exit 0**;
 - production isolation: **4/4 passed**;
 - `git diff --check`: **exit 0**.
+- Gate R0 evidence: **exit 0**, evaluated with unsupported streaming telemetry
+  capabilities preserved as unsupported;
+- automated Asset Readiness: **exit 0**, **351 checks / 10 Space assets**,
+  combined gate still blocked;
+- R1 verifier: **exit 1**, `gate-r1-summary-missing`;
+- renderer-decision verifier: **exit 1**, `renderer-decision-missing`.
 
 Commits:
 
