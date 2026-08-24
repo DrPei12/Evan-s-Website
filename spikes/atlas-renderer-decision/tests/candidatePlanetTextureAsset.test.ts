@@ -20,7 +20,7 @@ async function webpDimensions(bytes: Buffer): Promise<Readonly<{ width: number; 
   return Object.freeze({ width: metadata.width!, height: metadata.height! })
 }
 
-test('binds the 2:1 NASA-derived surface and cloud maps by exact hash and bytes', async () => {
+test('binds the 2:1 NASA-derived surface, cloud, and night-emission maps by exact hash and bytes', async () => {
   for (const asset of Object.values(CANDIDATE_PLANET_TEXTURE_ASSETS)) {
     const bytes = await readFile(new URL(`../public${asset.url}`, import.meta.url))
     const dimensions = await webpDimensions(bytes)
@@ -31,7 +31,7 @@ test('binds the 2:1 NASA-derived surface and cloud maps by exact hash and bytes'
   }
 })
 
-test('loads, configures, and disposes the rotating surface and cloud textures once', async () => {
+test('loads, configures, and disposes the rotating surface, cloud, and night-emission textures once', async () => {
   const requested: string[] = []
   const closed: string[] = []
   const textures = await loadCandidatePlanetTextures({
@@ -53,21 +53,25 @@ test('loads, configures, and disposes the rotating surface and cloud textures on
 
   assert.deepEqual(requested.sort(), [
     CANDIDATE_PLANET_TEXTURE_ASSETS.cloudCoverage.url,
+    CANDIDATE_PLANET_TEXTURE_ASSETS.nightEmission.url,
     CANDIDATE_PLANET_TEXTURE_ASSETS.surfaceAlbedo.url,
   ].sort())
   assert.equal(textures.surfaceAlbedo.isTexture, true)
   assert.equal(textures.cloudCoverage.isTexture, true)
+  assert.equal(textures.nightEmission.isTexture, true)
   assert.equal(textures.surfaceAlbedo.wrapS, textures.cloudCoverage.wrapS)
+  assert.equal(textures.surfaceAlbedo.wrapS, textures.nightEmission.wrapS)
   assert.equal(textures.surfaceAlbedo.anisotropy, 16)
   assert.equal(textures.cloudCoverage.anisotropy, 16)
+  assert.equal(textures.nightEmission.anisotropy, 16)
   assert.equal(textures.source, CANDIDATE_PLANET_TEXTURE_SOURCE)
 
   textures.dispose()
   textures.dispose()
-  assert.deepEqual(closed, ['bitmap:3', 'bitmap:3'])
+  assert.deepEqual(closed, ['bitmap:3', 'bitmap:3', 'bitmap:3'])
 })
 
-test('fails closed and closes any completed bitmap when either plate cannot load', async () => {
+test('fails closed and closes every completed bitmap when any plate cannot load', async () => {
   const closed: string[] = []
   await assert.rejects(
     loadCandidatePlanetTextures({
@@ -83,5 +87,5 @@ test('fails closed and closes any completed bitmap when either plate cannot load
     }),
     /503.*cloud/i,
   )
-  assert.deepEqual(closed, ['closed'])
+  assert.deepEqual(closed, ['closed', 'closed'])
 })

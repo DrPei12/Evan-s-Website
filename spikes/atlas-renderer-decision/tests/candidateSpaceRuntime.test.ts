@@ -229,13 +229,16 @@ function harness({
     loadPlanetTextures: async () => {
       const surfaceAlbedo = new Texture()
       const cloudCoverage = new Texture()
+      const nightEmission = new Texture()
       return Object.freeze({
         surfaceAlbedo,
         cloudCoverage,
+        nightEmission,
         source: CANDIDATE_PLANET_TEXTURE_SOURCE,
         dispose() {
           surfaceAlbedo.dispose()
           cloudCoverage.dispose()
+          nightEmission.dispose()
         },
       })
     },

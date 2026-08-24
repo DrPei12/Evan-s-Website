@@ -144,18 +144,21 @@ test('uses one oblique star with a photographic gibbous phase and a physically d
   const phaseAngleDegrees = Math.acos(direction.z) * 180 / Math.PI
 
   assert.ok(Math.abs(magnitude - 1) < 1e-12)
-  assert.ok(direction.x >= 0.72 && direction.x <= 0.8)
-  assert.ok(direction.y >= 0.1 && direction.y <= 0.3)
-  assert.ok(direction.z >= 0.58 && direction.z <= 0.66)
-  assert.ok(phaseAngleDegrees >= 49 && phaseAngleDegrees <= 55)
+  assert.ok(direction.x >= 0.45 && direction.x <= 0.55)
+  assert.ok(direction.y >= 0.15 && direction.y <= 0.25)
+  assert.ok(direction.z >= 0.8 && direction.z <= 0.86)
+  assert.ok(phaseAngleDegrees >= 30 && phaseAngleDegrees <= 38)
   assert.ok(CANDIDATE_PLANET_LIGHTING.sunIntensity >= 2)
-  assert.ok(CANDIDATE_PLANET_LIGHTING.sunIntensity <= 2.4)
+  assert.ok(CANDIDATE_PLANET_LIGHTING.sunIntensity <= 3.4)
   assert.ok(CANDIDATE_PLANET_LIGHTING.terminatorEnd
     - CANDIDATE_PLANET_LIGHTING.terminatorStart <= 0.09)
   assert.equal(CANDIDATE_PLANET_LIGHTING.nightAlbedoFloor, 0)
   assert.equal(CANDIDATE_PLANET_LIGHTING.nightCloudVisibility, 0)
-  assert.ok(CANDIDATE_PLANET_LIGHTING.nightAtmosphereVisibility <= 0.003)
-  assert.ok(CANDIDATE_PLANET_LIGHTING.nightHazeVisibility <= 0.001)
+  assert.equal(CANDIDATE_PLANET_LIGHTING.nightAtmosphereVisibility, 0)
+  assert.equal(CANDIDATE_PLANET_LIGHTING.nightHazeVisibility, 0)
+  assert.ok(CANDIDATE_PLANET_VISUAL_TUNING.cloudOpacityGain >= 0.58)
+  assert.ok(CANDIDATE_PLANET_VISUAL_TUNING.nightEmissionGain >= 0.18)
+  assert.ok(CANDIDATE_PLANET_VISUAL_TUNING.nightEmissionGain <= 0.42)
   assert.equal(CANDIDATE_PLANET_RENDER_LAYER, 1)
   assert.equal(visual.sun instanceof DirectionalLight, true)
   assert.equal(visual.sun.visible, false)
@@ -177,35 +180,48 @@ test('uses one oblique star with a photographic gibbous phase and a physically d
     'single-star-limb-scattering',
   )
   assert.equal(
+    materialsFor(visual.layers.atmosphere)[0]!.userData.scatteringNormal,
+    'unflipped-world-geometry',
+  )
+  assert.equal(
     materialsFor(visual.layers.haze)[0]!.userData.scatteringModel,
     'single-star-aerial-haze',
+  )
+  assert.equal(
+    materialsFor(visual.layers.haze)[0]!.userData.scatteringNormal,
+    'unflipped-world-geometry',
   )
 
   visual.dispose()
 })
 
-test('binds the high-resolution surface and independent cloud coverage to the rotating visual', () => {
+test('binds high-resolution surface, independent clouds, and night emission to the rotating visual', () => {
   const surfaceAlbedo = new Texture()
   const cloudCoverage = new Texture()
+  const nightEmission = new Texture()
   let textureDisposals = 0
   const visual = createCandidatePlanetVisual({
     surfaceAlbedo,
     cloudCoverage,
+    nightEmission,
     source: CANDIDATE_PLANET_TEXTURE_SOURCE,
     dispose() {
       textureDisposals += 1
       surfaceAlbedo.dispose()
       cloudCoverage.dispose()
+      nightEmission.dispose()
     },
   })
 
   const surfaceMaterial = materialsFor(visual.layers.surface)[0]! as Material & {
     colorNode?: unknown
+    emissiveNode?: unknown
     map?: Texture | null
     normalNode?: unknown
   }
   const nearMaterial = materialsFor(visual.layers.near)[0]! as Material & {
     colorNode?: unknown
+    emissiveNode?: unknown
     map?: Texture | null
     normalNode?: unknown
   }
@@ -222,12 +238,18 @@ test('binds the high-resolution surface and independent cloud coverage to the ro
   assert.notEqual(nearMaterial.colorNode, undefined)
   assert.notEqual(surfaceMaterial.normalNode, null)
   assert.notEqual(surfaceMaterial.normalNode, undefined)
+  assert.notEqual(surfaceMaterial.emissiveNode, null)
+  assert.notEqual(surfaceMaterial.emissiveNode, undefined)
   assert.notEqual(nearMaterial.normalNode, null)
   assert.notEqual(nearMaterial.normalNode, undefined)
+  assert.notEqual(nearMaterial.emissiveNode, null)
+  assert.notEqual(nearMaterial.emissiveNode, undefined)
   assert.equal(surfaceMaterial.userData.textureSource, CANDIDATE_PLANET_TEXTURE_SOURCE)
   assert.equal(nearMaterial.userData.textureSource, CANDIDATE_PLANET_TEXTURE_SOURCE)
   assert.equal(surfaceMaterial.userData.detailSource, 'procedural-resolution-independent')
   assert.equal(nearMaterial.userData.detailSource, 'procedural-resolution-independent')
+  assert.equal(surfaceMaterial.userData.nightEmissionSource, 'nasa-black-marble-2016')
+  assert.equal(nearMaterial.userData.nightEmissionSource, 'nasa-black-marble-2016')
   assert.notEqual(cloudMaterial.opacityNode, null)
   assert.notEqual(cloudMaterial.opacityNode, undefined)
   assert.notEqual(cloudMaterial.normalNode, null)
@@ -275,10 +297,13 @@ test('caps procedural highlights to a sparse, controlled showpiece budget', () =
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.researchEmissiveGain <= 0.42, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.oceanRoughness >= 0.22, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.oceanRoughness <= 0.32, true)
-  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.cloudOpacityGain >= 0.4, true)
-  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.cloudOpacityGain <= 0.5, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.cloudOpacityGain >= 0.58, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.cloudOpacityGain <= 0.68, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.nearCloudWeight, 1)
-  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.nearAtmosphereWeight >= 0.6, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.nearHazeWeight >= 0.08, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.nearHazeWeight <= 0.22, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.nearAtmosphereWeight >= 0.2, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.nearAtmosphereWeight <= 0.4, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.cloudDetailContribution <= 0.18, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.terrainDetailFrequency <= 9, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.surfaceReliefMeters >= 1_000, true)
@@ -286,10 +311,10 @@ test('caps procedural highlights to a sparse, controlled showpiece budget', () =
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.nearReliefMeters >= 2_000, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.nearReliefMeters <= 12_000, true)
   assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.cloudAltitudeMeters <= 20_000, true)
-  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.hazeAltitudeMeters >= 32_000, true)
-  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.hazeAltitudeMeters <= 36_000, true)
-  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.atmosphereAltitudeMeters >= 68_000, true)
-  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.atmosphereAltitudeMeters <= 72_000, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.hazeAltitudeMeters >= 16_000, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.hazeAltitudeMeters <= 24_000, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.atmosphereAltitudeMeters >= 72_000, true)
+  assert.equal(CANDIDATE_PLANET_VISUAL_TUNING.atmosphereAltitudeMeters <= 84_000, true)
 })
 
 test('maps a settled semantic band to nonblank visibility and opacity', () => {
@@ -380,6 +405,12 @@ test('reduced motion preserves alpha blending while disabling the scale pump', (
 test('uses a visibly tilted axis and deterministic differential rotation', () => {
   const visual = createCandidatePlanetVisual()
 
+  assert.equal(CANDIDATE_PLANET_ROTATION.presentationTimeScale, 3.2)
+  assert.ok(Math.abs(
+    CANDIDATE_PLANET_ROTATION.surfaceRadiansPerSecond
+      - CANDIDATE_PLANET_ROTATION.siderealRadiansPerSecond * 3.2,
+  ) < 1e-12)
+
   assert.equal(
     visual.group.rotation.z,
     CANDIDATE_PLANET_ROTATION.axialTiltRadians,
@@ -402,7 +433,8 @@ test('uses a visibly tilted axis and deterministic differential rotation', () =>
     - CANDIDATE_PLANET_ROTATION.surfaceInitialRadians
   const cloudDelta = visual.layers.cloud.rotation.y
     - CANDIDATE_PLANET_ROTATION.cloudInitialRadians
-  assert.ok(surfaceDelta >= 0.002)
+  assert.ok(surfaceDelta >= 0.006)
+  assert.ok(surfaceDelta <= 0.008)
   assert.ok(cloudDelta > surfaceDelta)
 
   visual.updateRotation(7.5)
@@ -447,6 +479,7 @@ test('contains no renderer-locking or fake production asset escape hatch', () =>
   assert.match(source, /from 'three\/tsl'/)
   assert.match(source, /materialOpacity/)
   assert.match(source, /normalWorld/)
+  assert.match(source, /normalWorldGeometry/)
   assert.match(source, /nightMask/)
   assert.doesNotMatch(
     source,
@@ -454,7 +487,7 @@ test('contains no renderer-locking or fake production asset escape hatch', () =>
   )
   assert.match(source, /nightCloudVisibility/)
   assert.match(source, /\.r\.smoothstep\(0\.3, 0\.82\)/)
-  assert.match(source, /fresnel\.pow\(1\.35\)\.mul\(0\.14\)/)
+  assert.match(source, /fresnel\.pow\(1\.45\)\.mul\(0\.055\)/)
   assert.doesNotMatch(source, /fresnel\.add\(/)
   assert.equal((source.match(/\.mul\(candidateMaterialOpacity\)/g) ?? []).length, 3)
 })

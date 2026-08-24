@@ -25,6 +25,13 @@ export const CANDIDATE_PLANET_TEXTURE_ASSETS = Object.freeze({
     width: 4_096,
     height: 2_048,
   }),
+  nightEmission: Object.freeze({
+    url: '/planet/ai-research-night-emission-v1.webp',
+    bytes: 792_206,
+    sha256: 'f8ec74aba3a63d97cdcc35b32586fe2bfc6f660a90e5297600f339038ec32530',
+    width: 8_192,
+    height: 4_096,
+  }),
 })
 
 export type CandidatePlanetTextureDependencies = Readonly<{
@@ -81,8 +88,14 @@ export async function loadCandidatePlanetTextures({
   const results = await Promise.allSettled([
     loadBitmap(CANDIDATE_PLANET_TEXTURE_ASSETS.surfaceAlbedo.url, signal, dependencies),
     loadBitmap(CANDIDATE_PLANET_TEXTURE_ASSETS.cloudCoverage.url, signal, dependencies),
+    loadBitmap(CANDIDATE_PLANET_TEXTURE_ASSETS.nightEmission.url, signal, dependencies),
   ])
-  if (results[0].status !== 'fulfilled' || results[1].status !== 'fulfilled') {
+  const [surfaceResult, cloudResult, nightResult] = results
+  if (
+    surfaceResult.status !== 'fulfilled'
+    || cloudResult.status !== 'fulfilled'
+    || nightResult.status !== 'fulfilled'
+  ) {
     for (const result of results) {
       if (result.status === 'fulfilled') result.value.close()
     }
@@ -92,23 +105,28 @@ export async function loadCandidatePlanetTextures({
     throw failure!.reason
   }
 
-  const surfaceBitmap = results[0].value
-  const cloudBitmap = results[1].value
+  const surfaceBitmap = surfaceResult.value
+  const cloudBitmap = cloudResult.value
+  const nightBitmap = nightResult.value
   const surfaceAlbedo = createTexture(surfaceBitmap, SRGBColorSpace)
   const cloudCoverage = createTexture(cloudBitmap, '')
+  const nightEmission = createTexture(nightBitmap, SRGBColorSpace)
   let disposed = false
 
   return Object.freeze({
     surfaceAlbedo,
     cloudCoverage,
+    nightEmission,
     source: CANDIDATE_PLANET_TEXTURE_SOURCE,
     dispose() {
       if (disposed) return
       disposed = true
       surfaceAlbedo.dispose()
       cloudCoverage.dispose()
+      nightEmission.dispose()
       surfaceBitmap.close()
       cloudBitmap.close()
+      nightBitmap.close()
     },
   })
 }
