@@ -1,0 +1,2 @@
+# Preserve the exact hash-pinned upstream benchmark source, including its formatting.
+spikes/atlas-renderer-decision/assets/source/vendor/bruno-folio-2025/VisualVehicle.js whitespace=-trailing-space

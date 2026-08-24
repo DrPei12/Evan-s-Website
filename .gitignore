@@ -41,6 +41,10 @@ skills-lock.json
 *.tsbuildinfo
 next-env.d.ts
 
+# Python authoring tools
+__pycache__/
+*.py[cod]
+
 # IDE
 .idea
 .vscode

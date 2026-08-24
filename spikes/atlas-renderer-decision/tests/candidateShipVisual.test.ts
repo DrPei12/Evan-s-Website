@@ -96,6 +96,17 @@ function assetFixture(): Group {
   add('Hero.Sensor', 1.5, 0, 0)
   add('Hero.ReactorCore', -0.3, 0, 0)
   add('Hero.ReactorGlowRing', -0.31, 0, 0)
+  for (const name of [
+    'Hero.AttitudePod.Front.Port',
+    'Hero.AttitudePod.Front.Starboard',
+    'Hero.AttitudePod.Rear.Port',
+    'Hero.AttitudePod.Rear.Starboard',
+  ]) addGroup(name)
+  for (const name of [
+    'Hero.Derivative.cellsEnergy.003',
+    'Hero.Derivative.cellsEnergy.004',
+    'Hero.Derivative.cellsEnergy.005',
+  ]) add(name)
   add('Hero.NavLight.Port', 0, 0, -0.6)
   add('Hero.NavLight.Starboard', 0, 0, 0.6)
   add('Hero.RCS.Left', 0, 0, -0.7)
@@ -156,14 +167,14 @@ test('accepts the exact node-name sanitization performed by Three GLTFLoader', (
   visual.dispose()
 })
 
-test('maps the authored -X cockpit to simulation forward and +X exhaust aft', () => {
+test('maps the Bruno +X nose to simulation forward and -X exhaust aft', () => {
   const visual = createCandidateShipVisual(assetFixture())
   visual.update(frame({ state: state(0) }))
   visual.root.updateMatrixWorld(true)
 
-  const authoredNose = new Vector3(-1, 0, 0)
+  const authoredNose = new Vector3(1, 0, 0)
     .transformDirection(visual.modelRoot.matrixWorld)
-  const authoredExhaust = new Vector3(1, 0, 0)
+  const authoredExhaust = new Vector3(-1, 0, 0)
     .transformDirection(visual.modelRoot.matrixWorld)
 
   assert.equal(Math.abs(authoredNose.x) < 1e-9, true)
@@ -172,6 +183,30 @@ test('maps the authored -X cockpit to simulation forward and +X exhaust aft', ()
   assert.equal(Math.abs(authoredExhaust.x) < 1e-9, true)
   assert.equal(Math.abs(authoredExhaust.y) < 1e-9, true)
   assert.equal(Math.abs(authoredExhaust.z - 1) < 1e-9, true)
+  visual.dispose()
+})
+
+test('articulates all four attitude pods and sequences the retained energy cells', () => {
+  const visual = createCandidateShipVisual(assetFixture())
+  const frontPort = visual.rigNodes.get('Hero.AttitudePod.Front.Port')!
+  const rearStarboard = visual.rigNodes.get('Hero.AttitudePod.Rear.Starboard')!
+  const firstCell = visual.rigNodes.get('Hero.Derivative.cellsEnergy.003')!
+  const frontBaseline = frontPort.rotation.clone()
+  const rearBaseline = rearStarboard.rotation.clone()
+  const cellBaseline = firstCell.scale.clone()
+
+  const active = visual.update(frame({
+    input: { ...neutralInput, thrust: 1, yaw: 0.8, pitch: -0.55, strafeX: 0.4 },
+    elapsedSeconds: 1.25,
+    deltaSeconds: 0.35,
+  }))
+
+  assert.ok(Math.abs(frontPort.rotation.y - frontBaseline.y) > 0.02)
+  assert.ok(Math.abs(rearStarboard.rotation.y - rearBaseline.y) > 0.02)
+  assert.notEqual(frontPort.rotation.z, rearStarboard.rotation.z)
+  assert.ok(firstCell.scale.x > cellBaseline.x)
+  assert.ok(active.attitudePodDeflection > 0.02)
+  assert.ok(active.energyCellPulse > 0)
   visual.dispose()
 })
 
@@ -234,7 +269,7 @@ test('anchors four layered exhaust plumes to the authored radial nozzles', () =>
     assert.equal(outerMaterial.opacity <= 0.14, true)
     const plumeDirection = new Vector3(0, 1, 0)
       .transformDirection(plume.matrixWorld)
-    const authoredExhaustAxis = new Vector3(1, 0, 0)
+    const authoredExhaustAxis = new Vector3(-1, 0, 0)
       .transformDirection(nozzle.matrixWorld)
     assert.equal(plumeDirection.dot(authoredExhaustAxis) > 0.999, true)
   }
@@ -301,7 +336,7 @@ test('Shift boost opens the large central reactor plume behind the ship', () => 
   const asset = assetFixture()
   const visual = createCandidateShipVisual(asset)
 
-  visual.update(frame({
+  const ordinary = visual.update(frame({
     input: { ...neutralInput, thrust: 1 },
     deltaSeconds: 0.25,
   }))
@@ -323,10 +358,12 @@ test('Shift boost opens the large central reactor plume behind the ship', () => 
   assert.equal(anchorPosition.distanceTo(plumePosition) < 1e-6, true)
   const plumeDirection = new Vector3(0, 1, 0)
     .transformDirection(visual.effects.boostPlume.matrixWorld)
-  const authoredExhaustAxis = new Vector3(1, 0, 0)
+  const authoredExhaustAxis = new Vector3(-1, 0, 0)
     .transformDirection(visual.rigNodes.get('Hero.BoostAnchor')!.matrixWorld)
   assert.equal(plumeDirection.dot(authoredExhaustAxis) > 0.999, true)
   assert.equal(boosted.boostPlumeLength > boosted.plumeLength, true)
+  assert.equal(boosted.plumeLength < ordinary.plumeLength, true)
+  assert.equal(boosted.boostPlumeLength <= 3, true)
   visual.dispose()
 })
 

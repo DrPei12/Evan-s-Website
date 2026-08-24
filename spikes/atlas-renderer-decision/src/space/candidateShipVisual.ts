@@ -14,7 +14,7 @@ import {
 import type { FlightInput } from '../../../../src/lib/knowledge-space/inputMapping.ts'
 import type { CandidateFlightState } from './candidateFlightSimulation.ts'
 
-const AUTHORED_FORWARD_CORRECTION_RADIANS = -Math.PI / 2
+const AUTHORED_FORWARD_CORRECTION_RADIANS = Math.PI / 2
 const MAX_VISUAL_BANK_RADIANS = 0.065
 const MAX_VISUAL_PITCH_RADIANS = 0.045
 const MAX_ENGINE_GIMBAL_PITCH_RADIANS = 0.055
@@ -30,6 +30,19 @@ const NOZZLE_NAMES = Object.freeze([
   'Hero.Nozzle.Starboard',
 ] as const)
 
+const ATTITUDE_POD_NAMES = Object.freeze([
+  'Hero.AttitudePod.Front.Port',
+  'Hero.AttitudePod.Front.Starboard',
+  'Hero.AttitudePod.Rear.Port',
+  'Hero.AttitudePod.Rear.Starboard',
+] as const)
+
+const ENERGY_CELL_NAMES = Object.freeze([
+  'Hero.Derivative.cellsEnergy.003',
+  'Hero.Derivative.cellsEnergy.004',
+  'Hero.Derivative.cellsEnergy.005',
+] as const)
+
 const REQUIRED_RIG_NODES = Object.freeze([
   'Ship.Motion',
   'Ship.Visual',
@@ -39,6 +52,8 @@ const REQUIRED_RIG_NODES = Object.freeze([
   'Hero.Propulsion.Cluster',
   'Hero.BoostAnchor',
   ...NOZZLE_NAMES,
+  ...ATTITUDE_POD_NAMES,
+  ...ENERGY_CELL_NAMES,
   'Hero.Airbrake.Top',
   'Hero.Airbrake.Bottom',
   'Hero.Sensor',
@@ -69,6 +84,8 @@ export type CandidateShipVisualSnapshot = Readonly<{
   boostPlumeLength: number
   speedRatio: number
   reactorEnergySequence: number
+  attitudePodDeflection: number
+  energyCellPulse: number
   sensorFocus: number
 }>
 
@@ -138,15 +155,15 @@ function collectRigNodes(assetRoot: Object3D): Map<string, Object3D> {
 function createMainPlume(name: string): Group {
   const group = new Group()
   group.name = name
-  // Every authored nozzle exposes local +X as its exhaust axis.
-  group.rotation.z = -Math.PI / 2
+  // Every Bruno-derived propulsion anchor exposes local -X as its exhaust axis.
+  group.rotation.z = Math.PI / 2
   group.visible = false
   group.renderOrder = 4
 
   const outerMaterial = new MeshBasicNodeMaterial({
-    color: 0x55dfff,
+    color: 0x4fc8e8,
     transparent: true,
-    opacity: 0.12,
+    opacity: 0.08,
     depthWrite: false,
     blending: AdditiveBlending,
     side: DoubleSide,
@@ -159,7 +176,7 @@ function createMainPlume(name: string): Group {
   const coreMaterial = new MeshBasicNodeMaterial({
     color: 0xf1fdff,
     transparent: true,
-    opacity: 0.68,
+    opacity: 0.52,
     depthWrite: false,
     blending: AdditiveBlending,
     side: DoubleSide,
@@ -172,7 +189,7 @@ function createMainPlume(name: string): Group {
   const haloMaterial = new MeshBasicNodeMaterial({
     color: 0x9ef2ff,
     transparent: true,
-    opacity: 0.38,
+    opacity: 0.22,
     depthWrite: false,
     blending: AdditiveBlending,
   })
@@ -316,13 +333,14 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
       - airbrakeDeployment * MAX_AIRBRAKE_RADIANS
 
     const effectiveThrust = frame.input.brake > 0.05 ? 0 : smoothedThrust
-    const plumeLength = effectiveThrust === 0
-      ? 0
-      : effectiveThrust * (1 + speedRatio * 0.8)
     const boost = effectiveThrust > 0 ? smoothedBoost : 0
+    const normalThrust = effectiveThrust * (1 - boost * 0.78)
+    const plumeLength = normalThrust === 0
+      ? 0
+      : normalThrust * (0.88 + speedRatio * 0.48)
     const boostPlumeLength = boost === 0
       ? 0
-      : boost * (2.1 + speedRatio * 1.8)
+      : boost * (1.55 + speedRatio * 1.1)
     const engineIntensity = Math.min(
       5,
       0.55 + effectiveThrust * 2.2 + boost * 1.8,
@@ -330,16 +348,16 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
     for (const plume of mainPlumes) {
       plume.visible = plumeLength > 0.01
       plume.scale.set(
-        0.75 + effectiveThrust * 0.35,
+        0.68 + normalThrust * 0.28,
         Math.max(0.001, plumeLength),
-        0.75 + effectiveThrust * 0.35,
+        0.68 + normalThrust * 0.28,
       )
     }
     boostPlume.visible = boostPlumeLength > 0.01
     boostPlume.scale.set(
-      1.25 + boost * 0.65,
+      1.15 + boost * 0.45,
       Math.max(0.001, boostPlumeLength),
-      1.25 + boost * 0.65,
+      1.15 + boost * 0.45,
     )
 
     const reactorEnergySequence = Math.max(smoothedThrust * 0.45, smoothedBoost)
@@ -357,6 +375,44 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
         const emissive = material as Material & { emissiveIntensity?: number }
         if ('emissiveIntensity' in emissive) {
           emissive.emissiveIntensity = 0.8 + reactorEnergySequence * 4.2
+        }
+      })
+    }
+
+    const attitudePodDeflection = Math.min(
+      1,
+      Math.hypot(frame.input.yaw, frame.input.pitch, frame.input.strafeX),
+    ) * 0.16 * motionScale
+    for (const [index, name] of ATTITUDE_POD_NAMES.entries()) {
+      const node = rigNodes.get(name)!
+      const baseline = baselines.get(name)!
+      const isFront = index < 2 ? 1 : -1
+      const isStarboard = index % 2 === 1 ? 1 : -1
+      node.rotation.y = baseline.rotationY
+        + frame.input.yaw * attitudePodDeflection * isFront
+      node.rotation.z = baseline.rotationZ
+        + (frame.input.pitch + frame.input.strafeX * isStarboard)
+          * attitudePodDeflection
+    }
+
+    let energyCellPulse = 0
+    for (const [index, name] of ENERGY_CELL_NAMES.entries()) {
+      const node = rigNodes.get(name)!
+      const baseline = baselines.get(name)!
+      const phase = frame.elapsedSeconds * 3.4 - index * 0.72
+      const pulse = reactorEnergySequence === 0
+        ? 0
+        : reactorEnergySequence * (0.76 + Math.sin(phase) * 0.24)
+      energyCellPulse = Math.max(energyCellPulse, pulse)
+      node.scale.set(
+        baseline.scaleX * (1 + pulse * 0.11),
+        baseline.scaleY * (1 + pulse * 0.04),
+        baseline.scaleZ * (1 + pulse * 0.11),
+      )
+      forEachMaterial(node, (material) => {
+        const emissive = material as Material & { emissiveIntensity?: number }
+        if ('emissiveIntensity' in emissive) {
+          emissive.emissiveIntensity = 0.65 + pulse * 3.4
         }
       })
     }
@@ -386,6 +442,8 @@ export function createCandidateShipVisual(assetRoot: Object3D): CandidateShipVis
       boostPlumeLength: canonicalNumber(boostPlumeLength),
       speedRatio: canonicalNumber(speedRatio),
       reactorEnergySequence: canonicalNumber(reactorEnergySequence),
+      attitudePodDeflection: canonicalNumber(attitudePodDeflection),
+      energyCellPulse: canonicalNumber(energyCellPulse),
       sensorFocus: canonicalNumber(sensorFocus),
     })
   }

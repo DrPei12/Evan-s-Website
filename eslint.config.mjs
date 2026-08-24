@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     "spikes/atlas-renderer-decision/.asset-tools/**",
     "spikes/atlas-renderer-decision/.spark-build/**",
     "spikes/atlas-renderer-decision/dist/**",
+    // Exact third-party benchmark sources are hash-pinned evidence, not Atlas code.
+    "spikes/atlas-renderer-decision/assets/source/vendor/**",
     // Claude Code worktrees / session build artifacts living under the repo root:
     ".claude/**",
   ]),
