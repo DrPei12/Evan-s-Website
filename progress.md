@@ -98,3 +98,18 @@ Boundary
 
 - The user approved the v2 planet-lighting visual direction on 2026-08-12. It remains an Earth-derived renderer candidate rather than an original production planet asset, and the approval does not close Space Asset Readiness or select a renderer.
 - The temporary scout remains below the requested Bruno-level authored art bar. Surface, Candidate S completion, R1/soak, and renderer decision remain incomplete.
+
+2026-08-24 Bruno-derived cinematic Deep Space checkpoint
+
+- The user's `approve` authorized work toward the Bruno/cinematic bar; it was not treated as final asset approval or a renderer decision.
+- Replaced the rejected temporary hero direction with an attributed derivative of Bruno Simon's exact MIT Folio 2025 vehicle source. Atlas retains the resolved hull, energy cells, palette topology, and wheel-guard fairings; road wheels/automotive lights are removed; four animated hover pods and a large aft engine are added.
+- Fixed the root modeling defect: the imported Blender chassis used quaternion mode, so the old Euler-axis assignment was inert. The final asset preserves the Bruno source frame and rotates only a separate Atlas logical Y-up authoring frame. Manifest/runtime agree on +X forward, +Y up, -X exhaust.
+- Final asset: 61 meshes, 11 materials, 23449 vertices, 3.198m × 1.65m × 0.9m, 982852-byte GLB, SHA-256 `0445bbfd83a9b85e78ae93deea116683daf19fd257771dcabbb2f2607ec093d5`.
+- Added four-pod articulation, retained energy-cell sequencing, dominant Shift/central-engine boost, receding auxiliary plumes, braking surfaces, sensor focus, and a tighter but contract-valid chase camera.
+- Planet now uses a pinned NASA Black Marble night-emission derivative, a daylight-forward isolated star, geometry-normal atmosphere masking, a thin optical limb, dark night clouds/haze, and 3.2× presentation-time differential rotation.
+- Rejected internally: misaligned car/flight frames, exploded roof components, tower-like suspension linkages, oversized capsule fairings, reversed BackSide atmosphere, and double-gray atmospheric shells.
+- Real Chrome/WebGPU planet route: one canvas, zero errors, near-orbit hold at 617733.32m, 28.63m/s final speed, and 12-second position movement. Control route: W/Shift/Ctrl/X and signed mouse steering passed; 120ms direction reversal; no visible static-frame twitch.
+- Fresh verification: root 458/458, spike 164/164, lint clean, both builds exit 0, isolation 4/4, diff-check clean.
+- Commits: `f604924`, `6b9a0cf`, `44b09f8`.
+
+Boundary: this is a demonstrable cinematic real-time renderer candidate, not proof of offline-film parity. Production renderer selection, production Space integration, Surface, Candidate S completion, R1/soak, formal asset reviews, and renderer decision remain incomplete.

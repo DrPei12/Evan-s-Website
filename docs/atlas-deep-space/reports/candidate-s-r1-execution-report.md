@@ -518,6 +518,98 @@ review. It is not self-certified as Bruno parity. Candidate S, real Surface,
 R1/soak, both formal asset reviews, and the renderer decision remain absent;
 the report status therefore remains `PARTIALLY_COMPLETE`.
 
+## Cinematic Deep Space art execution addendum — 2026-08-24
+
+This addendum records the resumed Deep Space-only art pass from start commit
+`81f3aef212bd7d2fe097eb5a0d846c873bcb4e0a` through implementation end commit
+`44b09f825784644eb541556668d2f40c58eb7610`. Execution closed at
+`2026-08-24T04:40:02-04:00`. It does not alter the report's earlier
+`PARTIALLY_COMPLETE` result.
+
+New commits:
+
+- `f604924 feat(atlas): build Bruno-derived orbital research skiff`
+- `6b9a0cf feat(atlas): add cinematic rotating planet lighting`
+- `44b09f8 fix(atlas): tighten cinematic chase framing`
+
+### Asset and runtime result
+
+- Replaced the rejected temporary/CC0-spaceship direction with an attributed
+  derivative of Bruno Simon's MIT Folio 2025 vehicle. Exact upstream identity:
+  `default.glb` 237616 bytes / SHA-256
+  `912c44cd353181a27a99e0267183c871dcf8756abbc3fa9a120d3e6b400b1a5d`;
+  `VisualVehicle.js` 19226 bytes / SHA-256
+  `5eb8e7319370adb35dc90de4b285209f9de27eaf775e685686efb629be2d6ff8`.
+- The Atlas derivative is 61 meshes / 11 materials / 23449 vertices, bounded
+  at 3.198m × 1.65m × 0.9m. It retains the mother hull, energy cells, palette
+  topology, and wheel-guard fairings while replacing road-wheel behavior with
+  four hover/attitude pods and a large aft propulsion system.
+- Coordinate-frame investigation found that Blender's imported chassis used
+  quaternion mode, so the earlier `rotation_euler` assignment was inert. The
+  final builder preserves the Bruno source frame and rotates only a separate
+  Atlas logical Y-up authoring frame. The manifest and runtime both bind +X
+  forward, +Y up, and -X exhaust.
+- Runtime motion now includes four-pod articulation, sequenced retained energy
+  cells, a gimballed propulsion cluster, braking surfaces, sensor focus, and a
+  Boost state in which the large central engine becomes dominant while the
+  four auxiliary plumes recede.
+- Added an 8192×4096 NASA Black Marble night-emission derivative, stricter
+  night masking, unflipped geometry-normal atmospheric sunlight, differential
+  cloud/surface rotation, and an explicit 3.2× presentation-time rotation
+  scale. Rejected double-shell captures were not promoted.
+- Tightened the chase camera while preserving the renderer-neutral 44° minimum
+  FOV contract: shoulder `-21m`, subject `-8m`, base distance `17m`, height
+  `5.5m`, maximum FOV `54°`.
+
+### Real browser evidence
+
+`node scripts/capture-candidate-planet-review.mjs http://127.0.0.1:5174/deep-space/ output/web-game/cinematic-deep-space-final-candidate`
+exited 0. The summary reports strict WebGPU, one canvas, zero captured errors,
+`near-orbit-hold`, 617733.3202m altitude, 28.6333m/s final speed, and actual
+position change across the 12-second horizon pair. Evidence identities:
+
+- summary: 673 bytes / SHA-256
+  `bdc6370e88cb689e919d27d28c7863ed55b65f21fcb9bb516fa5072c29ec2ceb`;
+- full globe PNG: 334485 bytes / SHA-256
+  `d709ab595ec0ce4e5f4ce87c19312792ebe41620f28ea9070c957be5ab17d531`;
+- near-orbit PNG: 310384 bytes / SHA-256
+  `37a4139469cd88c0ee4d3cda8407a83a3291d85ad9a22038b9a0a2230fea0138`.
+
+`node scripts/capture-candidate-vehicle-controls.mjs http://127.0.0.1:5174/deep-space/ output/web-game/cinematic-vehicle-controls-final`
+exited 0. It measured W `1`, Shift `1`, Ctrl `-0.1125866`, X `1`, airbrake
+`0.9992846`, mouse yaw `+0.1708876 / -0.1604372`, and 120ms reversal, with one
+canvas and no captured browser errors. Summary identity: 594 bytes / SHA-256
+`ee4662634fe2aa2d7ed7636b8b7f2fb3987240c181eee598d729004991e762bc`.
+
+### Final command ledger
+
+| Command | Exit/result |
+| --- | --- |
+| `npm test` | 0; 458/458 root tests passed |
+| `npm run lint` | 0; zero warnings/errors |
+| `npm run build` | 0; Next production build completed |
+| `npm --prefix spikes/atlas-renderer-decision test` | 0; 164/164 passed |
+| `npm --prefix spikes/atlas-renderer-decision run build` | 0 |
+| `node --test tests/atlasRendererProductionIsolation.test.ts` | 0; 4/4 passed |
+| `git diff --check` | 0 |
+
+One intermediate root build returned nonzero because an earlier concurrent
+Next build still held the build lock; after that process completed, the exact
+root build command was rerun independently and exited 0. One intermediate
+isolation command used the wrong filename and was not counted; the correct
+command above was rerun and passed 4/4.
+
+### Honest boundary
+
+The user approval authorized pursuit of the Bruno/cinematic direction. It is
+not recorded as final approval of this exact asset/capture set. “Cinematic” is
+an art-direction and real-time presentation target, not a measured claim of
+offline feature-film rendering parity. The production renderer remains
+unselected; the production Space route remains unconfigured; real Surface,
+Candidate S completion, reference-PC R1/soak, both formal human reviews, and
+the plain renderer decision are still missing. Final status remains
+`PARTIALLY_COMPLETE`.
+
 ## Final working-tree statement
 
 - Main tracked tree was clean before this report; only the user-owned untracked

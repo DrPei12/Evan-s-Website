@@ -441,6 +441,78 @@ acceptance remains a normal user decision. The production `/knowledge/space`
 route remains renderer-neutral and unconfigured; Surface, R1/soak, and the
 renderer decision remain incomplete.
 
+## Deep Space cinematic vehicle and planet checkpoint — 2026-08-24
+
+Current state remains `PARTIALLY_COMPLETE`. The user's latest `approve` and
+instruction to pursue a Bruno-level / cinematic art bar authorize this
+candidate-art direction; they are not final Space Asset Readiness approval and
+not the renderer decision.
+
+The renderer-isolated Deep Space candidate now uses an attributed derivative
+of Bruno Simon's MIT-licensed Folio 2025 default vehicle as its mother asset.
+The exact upstream GLB, `VisualVehicle.js`, and license are hash-pinned in the
+candidate source tree. Atlas removes the road wheels and automotive lighting,
+retains the resolved hull, energy cells, palette topology, and wheel-guard
+fairings, then adds a Y-up flight frame, four articulated hover/attitude pods,
+a large aft engine, sensor, low-profile control surfaces, and code-driven
+energy/propulsion response. Bruno's runtime file is retained only as an
+auditable animation benchmark and is not imported by Atlas at runtime.
+
+The final authored candidate is **61 meshes**, **11 materials**, and **23449
+vertices**. Its Blender-derived bounds are **3.198m × 1.65m × 0.9m**; the GLB
+is **982852 bytes** with SHA-256
+`0445bbfd83a9b85e78ae93deea116683daf19fd257771dcabbb2f2607ec093d5`.
+The asset manifest binds the exported `+X` nose, `+Y` up direction, and `-X`
+exhaust rather than relying on the earlier incorrect axis assumption.
+
+The Earth-scale candidate now combines the pinned NASA-derived daylight and
+cloud plates with an 8192×4096 Black Marble night-emission derivative. The
+night plate SHA-256 is
+`f8ec74aba3a63d97cdcc35b32586fe2bfc6f660a90e5297600f339038ec32530`.
+The planet uses one isolated star, geometry-normal daylight masking for the
+BackSide atmospheric shell, a more daylight-forward phase, a thin optical
+limb, physically dark night-side clouds/haze, and a declared **3.2× cinematic
+presentation time scale** for observable differential rotation. This is still
+Earth-derived candidate art, not a final original planet asset.
+
+Real Chrome/WebGPU evidence was regenerated after internally rejecting the
+misaligned/exploded vehicle iterations and the double-gray atmospheric-shell
+iteration. The current-machine outputs are:
+
+- `output/web-game/cinematic-deep-space-final-candidate/`: strict `webgpu`, one
+  canvas, zero captured errors, `near-orbit-hold`, **617733.32m** altitude,
+  **28.63m/s** final speed, and position movement over the 12-second horizon
+  pair. Summary SHA-256:
+  `bdc6370e88cb689e919d27d28c7863ed55b65f21fcb9bb516fa5072c29ec2ceb`.
+- `output/web-game/cinematic-vehicle-controls-final/`: pointer-lock manual
+  flight; W thrust `1`; Shift boost `1`; Ctrl descent `-0.1125866`; X brake
+  `1`; airbrake deployment `0.9992846`; signed left/right mouse yaw
+  `+0.1708876 / -0.1604372`; 120ms direction reversal; one canvas; zero errors.
+  Summary SHA-256:
+  `ee4662634fe2aa2d7ed7636b8b7f2fb3987240c181eee598d729004991e762bc`.
+
+Fresh verification after the final captures:
+
+- root tests: **458/458 passed**;
+- renderer-spike tests: **164/164 passed**;
+- root lint: **exit 0**, zero warnings/errors;
+- root production build: **exit 0**;
+- renderer-spike build: **exit 0**;
+- production isolation: **4/4 passed**;
+- `git diff --check`: **exit 0**.
+
+Commits:
+
+- `f604924 feat(atlas): build Bruno-derived orbital research skiff`
+- `6b9a0cf feat(atlas): add cinematic rotating planet lighting`
+- `44b09f8 fix(atlas): tighten cinematic chase framing`
+
+Agent visual inspection considers this a material, demonstrable improvement
+and a credible cinematic real-time candidate. It is not an objective proof of
+offline-film VFX parity and cannot replace user visual review. Production
+Space remains renderer-neutral/unconfigured; Surface, Candidate S completion,
+R1/soak, both formal asset reviews, and the renderer decision remain open.
+
 ## Delivery rules
 
 1. Commit scene, interaction, and runtime work only to `codex/atlas`.
