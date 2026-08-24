@@ -217,7 +217,7 @@ test('the real candidate world renders camera-owned motion references from appli
     speed: 500_000,
   })
   world.updateCamera(parkedState, neutralInput, 0, 0, false)
-  assert.equal(world.camera.position.x, -28)
+  assert.equal(world.camera.position.x, -21)
   const targetGuide = world.scene.getObjectByName('candidate-ai-research-target-guide')
   assert.equal(targetGuide?.parent, world.camera)
   assert.equal(targetGuide?.visible, true)

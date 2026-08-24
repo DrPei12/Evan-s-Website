@@ -89,8 +89,8 @@ export const CANDIDATE_AI_RESEARCH_POSITION: Vec3 = Object.freeze({
   z: -76_452_000,
 })
 
-export const CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS = -28
-export const CANDIDATE_CAMERA_SUBJECT_OFFSET_METERS = -12
+export const CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS = -21
+export const CANDIDATE_CAMERA_SUBJECT_OFFSET_METERS = -8
 
 const CANDIDATE_STATION_POSITION: Vec3 = Object.freeze({
   x: 140,
@@ -104,13 +104,13 @@ const PUBLICATION_INTERVAL_MS = 100
 const MATERIAL_SOURCE = 'procedural-candidate' as const
 
 export const CANDIDATE_CHASE_CAMERA_TUNING: ChaseCameraTuning = Object.freeze({
-  baseDistanceMeters: 19,
-  speedDistanceGainMeters: 7,
-  heightMeters: 7,
+  baseDistanceMeters: 17,
+  speedDistanceGainMeters: 6,
+  heightMeters: 5.5,
   baseLookAheadMeters: 5,
   speedLookAheadGainMeters: 9,
   minFovDegrees: 44,
-  maxFovDegrees: 56,
+  maxFovDegrees: 54,
   speedForMaximumEffectMetersPerSecond: 80_000,
 })
 

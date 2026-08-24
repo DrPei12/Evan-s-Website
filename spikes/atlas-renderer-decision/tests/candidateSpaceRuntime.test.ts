@@ -21,22 +21,22 @@ import {
 } from '../src/space/candidatePlanetVisual.ts'
 
 test('keeps the animated ship readable at maximum visual speed', () => {
-  assert.equal(CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS, -28)
-  assert.equal(CANDIDATE_CAMERA_SUBJECT_OFFSET_METERS, -12)
+  assert.equal(CANDIDATE_CAMERA_SHOULDER_OFFSET_METERS, -21)
+  assert.equal(CANDIDATE_CAMERA_SUBJECT_OFFSET_METERS, -8)
   assert.deepEqual(CANDIDATE_CHASE_CAMERA_TUNING, {
-    baseDistanceMeters: 19,
-    speedDistanceGainMeters: 7,
-    heightMeters: 7,
+    baseDistanceMeters: 17,
+    speedDistanceGainMeters: 6,
+    heightMeters: 5.5,
     baseLookAheadMeters: 5,
     speedLookAheadGainMeters: 9,
     minFovDegrees: 44,
-    maxFovDegrees: 56,
+    maxFovDegrees: 54,
     speedForMaximumEffectMetersPerSecond: 80_000,
   })
   assert.equal(
     CANDIDATE_CHASE_CAMERA_TUNING.baseDistanceMeters
       + CANDIDATE_CHASE_CAMERA_TUNING.speedDistanceGainMeters
-      <= 26,
+      <= 23,
     true,
   )
 })
