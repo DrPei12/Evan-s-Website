@@ -13,7 +13,11 @@ import {
   createPlanetSurface,
   type SatelliteModelType,
 } from './atlasOrbitArt'
-import { computeAtlasSatelliteClearance } from './atlasOrbitModel'
+import {
+  computeAtlasSatelliteBodySize,
+  computeAtlasSatelliteClearance,
+  computeAtlasSatelliteNominalRadius,
+} from './atlasOrbitModel'
 import type { AtlasCrossDomainConnection, AtlasLocale, AtlasVisualDatum } from './types'
 
 type PlanetRuntime = {
@@ -26,6 +30,8 @@ type PlanetRuntime = {
   glowMesh: THREE.Mesh
   glowMaterial: THREE.MeshBasicMaterial
   visualRoot: THREE.Group
+  ringSpinGroup?: THREE.Group
+  ringSpinSpeed: number
   satelliteGroup: THREE.Group
   satellites: SatelliteRuntime[]
   labelAnchor: THREE.Object3D
@@ -42,6 +48,8 @@ type SatelliteRuntime = {
   surfaceExtent: number
   clearanceRadius: number
   minimumGap: number
+  bodyScaleRatio: number
+  centerGapRatio: number
   angle: number
   phase: number
   speed: number
@@ -305,6 +313,7 @@ export default function AtlasOrbit3D({
     }
 
     const scene = new THREE.Scene()
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const overviewCameraPosition = overviewCameraBasePosition.clone()
     const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 100)
     camera.position.copy(overviewCameraPosition)
@@ -491,15 +500,17 @@ export default function AtlasOrbit3D({
 
       for (let satelliteIndex = 0; satelliteIndex < satelliteCount; satelliteIndex += 1) {
         const rig = new THREE.Group()
-        const bodySize = THREE.MathUtils.clamp(radius * 0.25, 0.2, 0.3)
+        const bodySize = computeAtlasSatelliteBodySize(radius)
         const craftModel = createMissionCraft({
           bodySize,
           roleIndex: satelliteIndex,
           variantSeed: satelliteIndex + datum.planet.visualSeed.orbitRank * 3,
           accent: datum.planet.visualSeed.accent,
         })
-        const nominalRadius =
-          (datum.layout.satelliteOrbitRadius / 42) * (1 + satelliteIndex * 0.12)
+        const nominalRadius = computeAtlasSatelliteNominalRadius({
+          encodedOrbitRadius: datum.layout.satelliteOrbitRadius,
+          satelliteIndex,
+        })
         const clearance = computeAtlasSatelliteClearance({
           planetRadius: radius,
           ringOuterRadius: ringSystem?.outerRadius,
@@ -543,6 +554,8 @@ export default function AtlasOrbit3D({
           surfaceExtent: clearance.surfaceExtent,
           clearanceRadius: craftModel.clearanceRadius,
           minimumGap: clearance.minimumGap,
+          bodyScaleRatio: bodySize / radius,
+          centerGapRatio: (satelliteRadius - clearance.surfaceExtent) / radius,
           angle: angle + datum.layout.orbitalPhase * 0.35,
           phase: angle + datum.layout.orbitalPhase * 0.35,
           speed: 0.36 + satelliteIndex * 0.085,
@@ -571,6 +584,9 @@ export default function AtlasOrbit3D({
         glowMesh,
         glowMaterial,
         visualRoot,
+        ringSpinGroup: ringSystem?.spinGroup,
+        ringSpinSpeed:
+          datum.planet.slug === 'developer-tools' && !prefersReducedMotion ? 0.14 : 0,
         satelliteGroup,
         satellites,
         labelAnchor,
@@ -586,6 +602,8 @@ export default function AtlasOrbit3D({
         planet: runtime.slug,
         modelType: satellite.modelType,
         minimumGap: satellite.minimumGap,
+        bodyScaleRatio: satellite.bodyScaleRatio,
+        centerGapRatio: satellite.centerGapRatio,
       }))
     )
     host.dataset.atlasSatelliteCount = String(satelliteDiagnostics.length)
@@ -595,6 +613,13 @@ export default function AtlasOrbit3D({
     host.dataset.atlasSatelliteModels = [
       ...new Set(satelliteDiagnostics.map((satellite) => satellite.modelType)),
     ].join(',')
+    host.dataset.atlasSatelliteMaximumBodyRatio = Math.max(
+      ...satelliteDiagnostics.map((satellite) => satellite.bodyScaleRatio)
+    ).toFixed(3)
+    host.dataset.atlasSatelliteMaximumCenterGapRatio = Math.max(
+      ...satelliteDiagnostics.map((satellite) => satellite.centerGapRatio)
+    ).toFixed(3)
+    host.dataset.atlasDeveloperRingSpinSpeed = prefersReducedMotion ? '0' : '0.140'
 
     for (const connection of connections) {
       const source = visualSystem.find((datum) => datum.planet.slug === connection.sourcePlanetSlug)
@@ -731,6 +756,9 @@ export default function AtlasOrbit3D({
 
           runtime.orbitGroup.position.copy(getOrbitPosition(runtime.layout, runtime.orbitAngle))
           runtime.planetMesh.rotation.y += runtime.layout.rotationSpeed * delta * motionScale
+          if (runtime.ringSpinGroup && runtime.ringSpinSpeed > 0) {
+            runtime.ringSpinGroup.rotation.z += delta * runtime.ringSpinSpeed * motionScale
+          }
           runtime.satelliteGroup.rotation.y += delta * (isSelected ? 0.08 : 0.035) * motionScale
 
           for (const satellite of runtime.satellites) {
@@ -882,6 +910,9 @@ export default function AtlasOrbit3D({
       delete host.dataset.atlasSatelliteCount
       delete host.dataset.atlasSatelliteMinimumGap
       delete host.dataset.atlasSatelliteModels
+      delete host.dataset.atlasSatelliteMaximumBodyRatio
+      delete host.dataset.atlasSatelliteMaximumCenterGapRatio
+      delete host.dataset.atlasDeveloperRingSpinSpeed
       disposeObject(scene)
       renderer.dispose()
       renderer.domElement.remove()
@@ -937,7 +968,7 @@ export default function AtlasOrbit3D({
       {selectedDatum && (
         <aside
           aria-live="polite"
-          className="absolute inset-x-4 bottom-4 z-40 max-h-[72%] overflow-y-auto rounded-lg border border-neutral-200/80 bg-white/90 p-5 text-neutral-950 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-neutral-950/88 dark:text-white sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[22rem]"
+          className="absolute inset-x-4 bottom-4 z-40 max-h-[72%] overflow-y-auto rounded-lg border border-neutral-200/80 bg-white/90 p-5 text-neutral-950 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-neutral-950/90 dark:text-white sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[22rem]"
         >
           <div className="flex items-start justify-between gap-3">
             <div>

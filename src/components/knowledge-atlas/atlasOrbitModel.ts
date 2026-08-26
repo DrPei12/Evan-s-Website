@@ -4,6 +4,20 @@ export type AtlasSatelliteClearance = {
   minimumGap: number
 }
 
+export function computeAtlasSatelliteBodySize(planetRadius: number) {
+  return Math.max(0.085, Math.min(0.145, planetRadius * 0.12))
+}
+
+export function computeAtlasSatelliteNominalRadius({
+  encodedOrbitRadius,
+  satelliteIndex,
+}: {
+  encodedOrbitRadius: number
+  satelliteIndex: number
+}) {
+  return (encodedOrbitRadius / 48) * (1 + satelliteIndex * 0.055)
+}
+
 export function computeAtlasSatelliteClearance({
   planetRadius,
   ringOuterRadius,
@@ -21,8 +35,8 @@ export function computeAtlasSatelliteClearance({
   const safeRadius =
     surfaceExtent +
     craftClearance +
-    planetRadius * 0.2 +
-    satelliteIndex * (craftClearance * 0.42 + planetRadius * 0.1)
+    planetRadius * 0.055 +
+    satelliteIndex * (craftClearance * 0.16 + planetRadius * 0.025)
   const orbitRadius = Math.max(nominalRadius, safeRadius)
 
   return {

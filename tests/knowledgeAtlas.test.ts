@@ -30,7 +30,11 @@ import {
   computeAtlasVisualMetrics,
   computeCrossDomainConnections,
 } from '../src/lib/knowledgeAtlasVisuals.ts'
-import { computeAtlasSatelliteClearance } from '../src/components/knowledge-atlas/atlasOrbitModel.ts'
+import {
+  computeAtlasSatelliteBodySize,
+  computeAtlasSatelliteClearance,
+  computeAtlasSatelliteNominalRadius,
+} from '../src/components/knowledge-atlas/atlasOrbitModel.ts'
 import type { AtlasEntry } from '../src/lib/knowledgeAtlasTypes.ts'
 import { KNOWLEDGE_WORLD_PATHS } from '../src/lib/knowledgeWorldRoutes.ts'
 import { getClaims } from '../src/lib/atlasClaims.ts'
@@ -354,22 +358,31 @@ test('cross-domain connections and orbit layouts are deterministic and non-ident
 })
 
 test('satellite clearance keeps craft outside planets and planetary rings', () => {
+  const compactBodySize = computeAtlasSatelliteBodySize(1.2)
+  const compactNominalRadius = computeAtlasSatelliteNominalRadius({
+    encodedOrbitRadius: 48,
+    satelliteIndex: 1,
+  })
   const planetClearance = computeAtlasSatelliteClearance({
     planetRadius: 1.2,
-    craftClearance: 0.44,
+    craftClearance: compactBodySize * 1.62,
     nominalRadius: 1.1,
     satelliteIndex: 0,
   })
   const ringClearance = computeAtlasSatelliteClearance({
     planetRadius: 1.2,
     ringOuterRadius: 2.54,
-    craftClearance: 0.44,
+    craftClearance: compactBodySize * 1.62,
     nominalRadius: 1.1,
     satelliteIndex: 1,
   })
 
+  assert.equal(compactBodySize, 0.144)
+  assert.ok(compactNominalRadius < 1.06)
   assert.ok(planetClearance.minimumGap > 0)
+  assert.ok(planetClearance.minimumGap < 0.08)
   assert.ok(ringClearance.minimumGap > 0)
+  assert.ok(ringClearance.minimumGap < 0.15)
   assert.ok(ringClearance.orbitRadius > ringClearance.surfaceExtent)
   assert.ok(ringClearance.orbitRadius > planetClearance.orbitRadius)
 })

@@ -24,6 +24,7 @@ export type MissionCraft = {
 
 export type PlanetaryRingSystem = {
   group: THREE.Group
+  spinGroup: THREE.Group
   outerRadius: number
 }
 
@@ -279,6 +280,8 @@ export function createPlanetaryRingSystem({
   }
 
   const group = new THREE.Group()
+  const spinGroup = new THREE.Group()
+  group.add(spinGroup)
   const palette = [0x6f4b35, 0xc59b67, 0xead9ae, 0x9d6a45, 0xd7b980, 0x5e4438, 0xb98958]
   const bandCount = isDeveloperRing ? 7 : Math.max(3, ringCount * 2)
   let outerRadius = radius
@@ -302,7 +305,7 @@ export function createPlanetaryRingSystem({
       })
     )
     ring.renderOrder = 12
-    group.add(ring)
+    spinGroup.add(ring)
   }
 
   if (isDeveloperRing) {
@@ -321,14 +324,14 @@ export function createPlanetaryRingSystem({
 
     const geometry = new THREE.BufferGeometry()
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
-    group.add(
+    spinGroup.add(
       new THREE.Points(
         geometry,
         new THREE.PointsMaterial({
           color: 0xd7b477,
-          size: radius * 0.014,
+          size: radius * 0.018,
           transparent: true,
-          opacity: 0.48,
+          opacity: 0.52,
           depthWrite: false,
         })
       )
@@ -337,8 +340,9 @@ export function createPlanetaryRingSystem({
 
   group.rotation.x = isDeveloperRing ? Math.PI / 2.72 : Math.PI / 2.48
   group.rotation.y = THREE.MathUtils.degToRad(axialTilt)
+  spinGroup.rotation.z = THREE.MathUtils.degToRad(stableHash(`${slug}:ring-phase`) % 360)
 
-  return { group, outerRadius }
+  return { group, spinGroup, outerRadius }
 }
 
 function createSolarTexture(accent: string) {
