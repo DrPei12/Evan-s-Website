@@ -54,15 +54,6 @@ export default function KnowledgeAtlasPage({
         </div>
       )}
 
-      <div className="mx-auto flex max-w-7xl justify-end px-4 py-3 sm:px-6 lg:px-8">
-        <Link
-          href="/knowledge/judgments"
-          className="inline-flex min-h-11 items-center rounded-lg border border-[#9c6b3f]/50 bg-white/80 px-4 text-sm font-semibold text-neutral-800 shadow-sm transition hover:border-[#9c6b3f] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9c6b3f] dark:border-[#d7b878]/30 dark:bg-white/[0.05] dark:text-neutral-100 dark:hover:border-[#d7b878]/60"
-        >
-          {language === 'zh' ? '判断地图' : 'Judgment Map'}
-        </Link>
-      </div>
-
       <div className="relative">
         <OrbitStage
           visualSystem={visualSystem}
