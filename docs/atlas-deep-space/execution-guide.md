@@ -1,5 +1,11 @@
 # Atlas Deep-Space Execution Guide
 
+> **Direction-reset notice — 2026-08-25:** Implementation is paused. The
+> evidence, lifecycle, truthfulness, and anti-overengineering rules in this
+> guide remain useful, but its delivery order describes the previous plan and
+> must not steer the independent brainstorm. Start with
+> [`BRAINSTORM-CONTEXT.md`](./BRAINSTORM-CONTEXT.md).
+
 ## Purpose
 
 This guide turns the approved Atlas product direction into a practical delivery workflow for a personal, playable knowledge-base system. Validation exists to expose real rendering, asset, performance, lifecycle, and usability failures; it is not a security or compliance subsystem.

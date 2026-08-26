@@ -4,20 +4,25 @@ This directory is the independent, version-controlled documentation system for t
 
 ## Read order
 
-1. [Current progress](./PROGRESS.md) is the live progress and blocker register.
-2. [Historical status snapshot](./STATUS.md) records the earlier canonicalization state; it is not the live ledger.
-3. [Deep-Space Flight System](./specification/deep-space-flight-system.md) defines durable product and architecture boundaries.
-4. [Roadmap](./roadmap.md) defines delivery order and phase gates.
-5. [Execution guide](./execution-guide.md) defines evidence discipline and decision ownership.
-6. [Plans](./plans/) contain the task-by-task implementation instructions.
-7. [Source migration](./SOURCE-MIGRATION.md) records what was moved and how the external guidance was incorporated.
+1. [Direction-reset brainstorm context](./BRAINSTORM-CONTEXT.md) is the current
+   entry point while the Deep Space product direction is being reconsidered.
+2. [Current progress](./PROGRESS.md) is the live progress and blocker register.
+3. [Historical status snapshot](./STATUS.md) records the earlier canonicalization state; it is not the live ledger.
+4. [Deep-Space Flight System](./specification/deep-space-flight-system.md) records the previous approved product and architecture direction; it is now a brainstorm input until superseded or reaffirmed.
+5. [Roadmap](./roadmap.md) records the previous delivery order and phase gates.
+6. [Execution guide](./execution-guide.md) defines evidence discipline and decision ownership that may remain useful across directions.
+7. [Plans](./plans/) contain historical task-by-task implementation instructions; they are paused during the direction reset.
+8. [Source migration](./SOURCE-MIGRATION.md) records what was moved and how the external guidance was incorporated.
 
 ## Authority
 
 - Runtime code, routes, tests, and Git state are authoritative for what exists.
+- During the 2026-08-25 direction reset, `BRAINSTORM-CONTEXT.md` is
+  authoritative for which earlier decisions are facts, prototypes, paused
+  assumptions, or open questions. It does not itself select a new direction.
 - `PROGRESS.md` is the current progress ledger and must cite live verification evidence. `STATUS.md` and dated reports remain historical evidence and are not rewritten to manufacture current completion.
-- The specification is authoritative for product boundaries unless a later roadmap decision explicitly says what it supersedes.
-- The roadmap is authoritative for delivery order and gate prerequisites.
+- The previous specification and roadmap remain preserved planning evidence;
+  they do not authorize implementation while the direction reset is active.
 - A plan may be implemented only after all prerequisites in the roadmap and that plan are satisfied.
 - Renderer selection uses real PC capability, asset, playtest, performance,
   lifecycle, and visual evidence followed by one ordinary user decision

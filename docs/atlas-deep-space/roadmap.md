@@ -1,6 +1,13 @@
 # Atlas Deep-Space Roadmap
 
-**Status:** active implementation roadmap
+**Status:** previous implementation roadmap; paused by the 2026-08-25 Deep
+Space direction reset
+
+> **Direction-reset notice:** This file preserves the former delivery model and
+> its gates. It is not current authorization to continue Candidate S, the
+> split-renderer path, Surface sequencing, or Plans 01–05. Start with
+> [`BRAINSTORM-CONTEXT.md`](./BRAINSTORM-CONTEXT.md). A newly chosen direction
+> must explicitly reaffirm or supersede the relevant parts of this roadmap.
 
 **Product direction:** keep the Orbit Hub as the entry point, move the visitor
 into one continuous Space scene, and open a separate high-detail first-person

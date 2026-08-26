@@ -1,10 +1,16 @@
 # Atlas Deep-Space Flight System Design
 
 - **Date:** 2026-07-15
-- **Status:** Approved design; active Atlas source of truth
+- **Status:** Previously approved design; paused as an implementation source by
+  the 2026-08-25 Deep Space direction reset
 - **Scope:** Orbit Hub → launch transition → free-flight galaxy → celestial-body approach → explicit entry handoff → bounded flagship 3DGS Surface
 
 ## 1. Authority and supersession
+
+> **Direction-reset notice:** This specification remains a complete record of
+> the prior approved concept. It is now an input to a fresh brainstorm, not a
+> constraint that the new direction must preserve. See
+> [`../BRAINSTORM-CONTEXT.md`](../BRAINSTORM-CONTEXT.md) before using it.
 
 This document replaces the former six-independent-worlds design and all implementation plans derived from it.
 

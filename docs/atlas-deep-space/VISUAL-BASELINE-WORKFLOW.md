@@ -69,6 +69,13 @@ stand-ins.
 
 ## Initial scene order
 
+The sequence below is the previous candidate order and is paused by the
+2026-08-25 direction reset. The selected orbital-hero baseline remains a
+truthful historical selection, but neither it nor this sequence constrains the
+new brainstorm. A future chosen direction must define a new scene order before
+visual implementation resumes. See
+[`BRAINSTORM-CONTEXT.md`](./BRAINSTORM-CONTEXT.md).
+
 1. `deep-space/ai-research-orbital-hero`
 2. `deep-space/distant-planet-acquisition`
 3. `deep-space/near-orbit-horizon`

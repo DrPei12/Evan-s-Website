@@ -1,5 +1,47 @@
 # Atlas progress register
 
+## Deep Space direction reset — 2026-08-25
+
+Current state remains `PARTIALLY_COMPLETE`, and implementation is now
+**paused for product-direction brainstorming**.
+
+The user explicitly stopped the current Deep Space candidate because its
+direction needs to change. This does not erase the Orbit-to-Space seam,
+renderer-neutral foundations, candidate assets, visual references, browser
+captures, or dated verification results. It changes their role: they are now
+inputs to a fresh product brainstorm, not a route that should be completed by
+momentum.
+
+The canonical blank-task handoff is
+[`BRAINSTORM-CONTEXT.md`](./BRAINSTORM-CONTEXT.md). It separates verified Git
+and implementation facts from historical planning, rejected/prototype visual
+work, process constraints, and genuinely open product questions. The previous
+specification, roadmap, Plans 01–05, Candidate S split, Bruno-derived vehicle,
+and selected orbital-hero baseline remain preserved but are not binding answers
+for the next direction.
+
+Observed checkout state at the pause:
+
+- branch `codex/atlas`, HEAD
+  `102a4807ae1909b8fb32fd3a6c23459353e1f83a`;
+- three modified candidate runtime/test files and two untracked cinematic
+  environment source/test files remain uncommitted;
+- the untracked `docs/atlas-deep-space/amendments/` directory is user-owned
+  and remains untouched;
+- the last environment edits were interrupted before their complete focused
+  verification/browser cycle, so the dirty slice is not a current passing
+  checkpoint;
+- the direction-reset documentation run passed **463/463** root tests, its
+  five focused tests, focused ESLint, and `git diff --check`; full root lint
+  exits 1 at the stopped prototype's
+  `candidateCinematicEnvironment.ts:240` because `module` is assigned as a
+  local variable;
+- `master` was not modified, and no push or PR was created.
+
+No implementation, visual generation, renderer decision, Surface work, or
+evidence production should resume until the user selects a new brainstorm
+direction.
+
 ## Active branch model
 
 | Ref | Responsibility | Status |
