@@ -64,6 +64,26 @@ export type AtlasVisualContext = {
   baseRotationSpeed?: number
 }
 
+type SolarOrbitPreset = {
+  radius: number
+  eccentricity: number
+  inclination: number
+  nodeTilt: number
+  phase: number
+  speed: number
+  rotation: number
+  axialTilt: number
+}
+
+const SOLAR_ORBIT_PRESETS: Record<AtlasPlanetSlug, SolarOrbitPreset> = {
+  'personal-systems': { radius: 142, eccentricity: 0.975, inclination: 1.8, nodeTilt: 0, phase: 18, speed: 0.112, rotation: 0.23, axialTilt: 7 },
+  'product-judgment': { radius: 202, eccentricity: 0.965, inclination: 1.1, nodeTilt: 0.15, phase: 142, speed: 0.078, rotation: 0.17, axialTilt: 25 },
+  rag: { radius: 270, eccentricity: 0.985, inclination: 0.25, nodeTilt: -0.1, phase: 245, speed: 0.058, rotation: 0.15, axialTilt: 23 },
+  'ai-agents': { radius: 355, eccentricity: 0.97, inclination: 1.1, nodeTilt: 0.25, phase: 325, speed: 0.041, rotation: 0.2, axialTilt: 4 },
+  'developer-tools': { radius: 450, eccentricity: 0.955, inclination: 2, nodeTilt: -0.3, phase: 205, speed: 0.03, rotation: 0.12, axialTilt: 27 },
+  'ai-research': { radius: 560, eccentricity: 0.97, inclination: 1.3, nodeTilt: 0.35, phase: 70, speed: 0.021, rotation: 0.1, axialTilt: 29 },
+}
+
 const DEFAULT_NOW = new Date('2026-06-11T00:00:00.000Z')
 
 export function clamp(min: number, max: number, value: number) {
@@ -211,25 +231,24 @@ export function computeAtlasVisualEncoding(
 export function computeAtlasOrbitLayout(
   planet: AtlasPlanet,
   encoding: AtlasVisualEncoding,
-  index: number
+  _index: number
 ): AtlasOrbitLayout {
-  const hash = stableHash(`${planet.slug}:${index}`)
-  const orbitRankOffset = planet.visualSeed.orbitRank * 40
-  const orbitRadius = encoding.orbitRadius + orbitRankOffset
-  const phaseDegrees = (index / 6) * 360 + (hash % 37)
+  void _index
+  const hash = stableHash(planet.slug)
+  const preset = SOLAR_ORBIT_PRESETS[planet.slug]
 
   return {
     planetSlug: planet.slug,
     radius: encoding.planetRadius,
-    orbitRadius,
-    orbitSemiMinorAxis: orbitRadius * clamp(0.74, 0.96, 0.78 + (hash % 13) / 80),
-    orbitInclination: encoding.orbitInclination,
-    orbitTilt: encoding.orbitTilt,
-    orbitalPhase: (phaseDegrees * Math.PI) / 180,
-    orbitSpeed: encoding.orbitSpeed,
-    rotationSpeed: encoding.rotationSpeed,
-    axialTilt: -18 + ((hash >> 6) % 37),
-    satelliteOrbitRadius: encoding.planetRadius * 0.72 + 15 + encoding.satelliteCount * 1.7,
+    orbitRadius: preset.radius,
+    orbitSemiMinorAxis: preset.radius * preset.eccentricity,
+    orbitInclination: preset.inclination,
+    orbitTilt: preset.nodeTilt,
+    orbitalPhase: (preset.phase * Math.PI) / 180,
+    orbitSpeed: preset.speed,
+    rotationSpeed: preset.rotation,
+    axialTilt: preset.axialTilt,
+    satelliteOrbitRadius: encoding.planetRadius * 0.58 + 22 + encoding.satelliteCount * 2.5,
     connectionAnchorPhase: (((hash >> 3) % 360) * Math.PI) / 180,
   }
 }

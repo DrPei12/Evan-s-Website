@@ -7,6 +7,13 @@ import * as THREE from 'three'
 import type { AtlasPlanetSlug } from '@/lib/knowledgeAtlasTypes'
 
 import { text } from './atlasClientUtils'
+import {
+  createMissionCraft,
+  createPlanetaryRingSystem,
+  createPlanetSurface,
+  type SatelliteModelType,
+} from './atlasOrbitArt'
+import { computeAtlasSatelliteClearance } from './atlasOrbitModel'
 import type { AtlasCrossDomainConnection, AtlasLocale, AtlasVisualDatum } from './types'
 
 type PlanetRuntime = {
@@ -15,9 +22,10 @@ type PlanetRuntime = {
   orbitMaterial: THREE.LineBasicMaterial
   planetMesh: THREE.Mesh
   planetMaskMesh: THREE.Mesh
-  planetMaterial: THREE.MeshStandardMaterial
+  planetMaterial: THREE.MeshPhysicalMaterial
   glowMesh: THREE.Mesh
   glowMaterial: THREE.MeshBasicMaterial
+  visualRoot: THREE.Group
   satelliteGroup: THREE.Group
   satellites: SatelliteRuntime[]
   labelAnchor: THREE.Object3D
@@ -29,7 +37,11 @@ type PlanetRuntime = {
 
 type SatelliteRuntime = {
   craft: THREE.Group
+  modelType: SatelliteModelType
   orbitRadius: number
+  surfaceExtent: number
+  clearanceRadius: number
+  minimumGap: number
   angle: number
   phase: number
   speed: number
@@ -46,9 +58,18 @@ type ConnectionRuntime = {
   material: THREE.LineBasicMaterial
 }
 
-const overviewCameraPosition = new THREE.Vector3(0, 9.6, 24)
+const overviewCameraBasePosition = new THREE.Vector3(0, 9.8, 24.5)
 const overviewTarget = new THREE.Vector3(0, 0, 0)
-const focusViewDirection = overviewCameraPosition.clone().normalize()
+const focusViewDirection = overviewCameraBasePosition.clone().normalize()
+
+const SATELLITE_CAPS: Record<AtlasPlanetSlug, number> = {
+  'ai-research': 2,
+  'ai-agents': 3,
+  rag: 1,
+  'developer-tools': 2,
+  'product-judgment': 1,
+  'personal-systems': 1,
+}
 
 function maskMaterialInsidePlanets<T extends THREE.Material>(material: T) {
   material.stencilWrite = true
@@ -78,14 +99,22 @@ function createPlanetMaskMaterial() {
 
 function disposeObject(object: THREE.Object3D) {
   object.traverse((child) => {
-    if (child instanceof THREE.Mesh || child instanceof THREE.Line) {
+    if (
+      child instanceof THREE.Mesh ||
+      child instanceof THREE.Line ||
+      child instanceof THREE.Points
+    ) {
       child.geometry?.dispose()
-      const material = child.material
+      const materials = Array.isArray(child.material) ? child.material : [child.material]
 
-      if (Array.isArray(material)) {
-        material.forEach((item) => item.dispose())
-      } else {
-        material?.dispose()
+      for (const material of materials) {
+        for (const value of Object.values(material)) {
+          if (value instanceof THREE.Texture) {
+            value.dispose()
+          }
+        }
+
+        material.dispose()
       }
     }
   })
@@ -107,7 +136,7 @@ function createOrbitPath(layout: AtlasVisualDatum['layout'], color: string) {
   const material = maskMaterialInsidePlanets(new THREE.LineBasicMaterial({
     color,
     transparent: true,
-    opacity: 0.032,
+    opacity: 0.065,
     depthWrite: false,
   }))
   const line = new THREE.Line(geometry, material)
@@ -131,136 +160,6 @@ function getOrbitPosition(layout: AtlasVisualDatum['layout'], angle: number) {
     .multiply(new THREE.Matrix4().makeRotationZ(THREE.MathUtils.degToRad(layout.orbitTilt)))
 
   return position.applyMatrix4(matrix)
-}
-
-function createPlanetTexture(color: string, accent: string) {
-  const canvas = document.createElement('canvas')
-  canvas.width = 192
-  canvas.height = 96
-  const context = canvas.getContext('2d')
-
-  if (!context) {
-    return null
-  }
-
-  const base = new THREE.Color(color)
-  const highlight = new THREE.Color(accent)
-  context.fillStyle = `#${base.getHexString()}`
-  context.fillRect(0, 0, canvas.width, canvas.height)
-
-  for (let index = 0; index < 18; index += 1) {
-    const y = 10 + index * 5 + Math.sin(index * 1.7) * 6
-    const alpha = 0.06 + (index % 4) * 0.025
-    context.fillStyle = `rgba(${Math.round(highlight.r * 255)}, ${Math.round(
-      highlight.g * 255
-    )}, ${Math.round(highlight.b * 255)}, ${alpha})`
-    context.beginPath()
-    context.ellipse(96, y, 110 - (index % 3) * 18, 3 + (index % 5), 0.08 * index, 0, Math.PI * 2)
-    context.fill()
-  }
-
-  const texture = new THREE.CanvasTexture(canvas)
-  texture.colorSpace = THREE.SRGBColorSpace
-  texture.wrapS = THREE.RepeatWrapping
-  texture.wrapT = THREE.ClampToEdgeWrapping
-
-  return texture
-}
-
-function satelliteRoleColor(roleIndex: number) {
-  const colors = [0xd7b878, 0x8fbad8, 0x7e9f75, 0xb57662, 0x9d86b8, 0x2f7d7e]
-  return colors[roleIndex % colors.length]
-}
-
-function createArtificialSatellite({
-  bodySize,
-  roleIndex,
-  variantSeed,
-}: {
-  bodySize: number
-  roleIndex: number
-  variantSeed: number
-}) {
-  const group = new THREE.Group()
-  const variant = variantSeed % 5
-  const bodyWidth = bodySize * (0.2 + variant * 0.012)
-  const bodyHeight = bodySize * (0.15 + (variant % 2) * 0.015)
-  const bodyDepth = bodySize * (0.18 + (variant % 3) * 0.012)
-  const panelLength = bodySize * (0.24 + variant * 0.018)
-  const panelDepth = bodySize * (0.13 + (variant % 2) * 0.025)
-  const bodyMaterial = new THREE.MeshStandardMaterial({
-    color: 0xe6dcc8,
-    roughness: 0.48,
-    metalness: 0.28,
-  })
-  const panelMaterial = new THREE.MeshStandardMaterial({
-    color: satelliteRoleColor(roleIndex),
-    roughness: 0.38,
-    metalness: 0.18,
-    emissive: satelliteRoleColor(roleIndex),
-    emissiveIntensity: 0.04,
-  })
-  const darkMaterial = new THREE.MeshStandardMaterial({
-    color: 0x35322d,
-    roughness: 0.5,
-    metalness: 0.34,
-  })
-
-  const body = new THREE.Mesh(
-    new THREE.BoxGeometry(bodyWidth, bodyHeight, bodyDepth),
-    bodyMaterial
-  )
-  group.add(body)
-
-  const leftPanel = new THREE.Mesh(
-    new THREE.BoxGeometry(panelLength, bodySize * 0.018, panelDepth),
-    panelMaterial
-  )
-  leftPanel.position.x = -(bodyWidth / 2 + panelLength / 2 + bodySize * 0.035)
-  leftPanel.rotation.z = THREE.MathUtils.degToRad(-4 + variant * 2)
-  leftPanel.rotation.x = THREE.MathUtils.degToRad(variant % 2 === 0 ? 0 : 8 + variant)
-  leftPanel.rotation.y = THREE.MathUtils.degToRad(variant === 2 ? 12 : variant === 4 ? -9 : 0)
-  group.add(leftPanel)
-
-  const rightPanel = leftPanel.clone()
-  rightPanel.position.x = bodyWidth / 2 + panelLength / 2 + bodySize * 0.035
-  rightPanel.rotation.z = THREE.MathUtils.degToRad(4 - variant * 1.5)
-  rightPanel.rotation.x = THREE.MathUtils.degToRad(variant % 2 === 0 ? 0 : -7 - variant)
-  rightPanel.rotation.y = THREE.MathUtils.degToRad(variant === 2 ? -10 : variant === 4 ? 11 : 0)
-  rightPanel.scale.z = variant === 3 ? 1.28 : 1
-  group.add(rightPanel)
-
-  if (variant === 1 || variant === 4) {
-    const sensor = new THREE.Mesh(
-      new THREE.BoxGeometry(bodySize * 0.075, bodySize * 0.038, bodySize * 0.075),
-      darkMaterial
-    )
-    sensor.position.set(-bodySize * 0.025, -bodySize * 0.105, bodySize * 0.055)
-    sensor.rotation.set(
-      THREE.MathUtils.degToRad(12),
-      THREE.MathUtils.degToRad(variant === 4 ? -24 : 18),
-      THREE.MathUtils.degToRad(variant === 4 ? 32 : -18)
-    )
-    group.add(sensor)
-  }
-
-  const mast = new THREE.Mesh(
-    new THREE.CylinderGeometry(bodySize * 0.008, bodySize * 0.008, bodySize * 0.18, 6),
-    darkMaterial
-  )
-  mast.rotation.z = Math.PI / 2 + THREE.MathUtils.degToRad(variant * 5)
-  mast.position.y = bodySize * (0.1 + variant * 0.006)
-  group.add(mast)
-
-  const antenna = new THREE.Mesh(
-    new THREE.ConeGeometry(bodySize * 0.028, bodySize * 0.075, 10),
-    darkMaterial
-  )
-  antenna.rotation.z = -Math.PI / 2 + THREE.MathUtils.degToRad(variant * 7)
-  antenna.position.set(bodySize * 0.14, bodySize * (0.1 + variant * 0.006), 0)
-  group.add(antenna)
-
-  return group
 }
 
 function projectPoint({
@@ -406,6 +305,7 @@ export default function AtlasOrbit3D({
     }
 
     const scene = new THREE.Scene()
+    const overviewCameraPosition = overviewCameraBasePosition.clone()
     const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 100)
     camera.position.copy(overviewCameraPosition)
     camera.lookAt(overviewTarget)
@@ -427,15 +327,19 @@ export default function AtlasOrbit3D({
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8))
     renderer.outputColorSpace = THREE.SRGBColorSpace
+    renderer.toneMapping = THREE.ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.08
     renderer.domElement.className = 'h-full w-full'
     host.appendChild(renderer.domElement)
 
-    const ambient = new THREE.AmbientLight(0xffffff, 1.35)
-    const key = new THREE.DirectionalLight(0xfff1d3, 2.35)
-    key.position.set(4.8, 8, 6)
-    const rim = new THREE.PointLight(0x8fbad8, 1.25, 32)
-    rim.position.set(-5, -1.6, 5.2)
-    scene.add(ambient, key, rim)
+    const ambient = new THREE.HemisphereLight(0xfff4df, 0x2d3853, 1.42)
+    const key = new THREE.DirectionalLight(0xffe7bd, 3.3)
+    key.position.set(6.5, 9.5, 8)
+    const rim = new THREE.PointLight(0x8fbad8, 2.2, 34)
+    rim.position.set(-6, -2, 6)
+    const warm = new THREE.PointLight(0xd8a052, 2.6, 24)
+    warm.position.set(0, 0.2, 0)
+    scene.add(ambient, key, rim, warm)
 
     const coreGeometry = new THREE.SphereGeometry(0.5, 40, 32)
     const coreMaterial = new THREE.MeshBasicMaterial({
@@ -453,7 +357,51 @@ export default function AtlasOrbit3D({
         side: THREE.BackSide,
       })
     )
-    scene.add(core, coreHalo)
+    const coreRingA = new THREE.Mesh(
+      new THREE.TorusGeometry(0.78, 0.008, 6, 120),
+      new THREE.MeshBasicMaterial({
+        color: 0xb37b4f,
+        transparent: true,
+        opacity: 0.36,
+      })
+    )
+    const coreRingB = coreRingA.clone()
+    coreRingA.rotation.x = 1.08
+    coreRingB.rotation.set(0.42, 0.78, -0.55)
+    scene.add(core, coreHalo, coreRingA, coreRingB)
+
+    const dustRandom = (() => {
+      let seed = 271828
+      return () => {
+        let value = (seed += 0x6d2b79f5)
+        value = Math.imul(value ^ (value >>> 15), value | 1)
+        value ^= value + Math.imul(value ^ (value >>> 7), value | 61)
+        return ((value ^ (value >>> 14)) >>> 0) / 4294967296
+      }
+    })()
+    const dustPositions: number[] = []
+
+    for (let index = 0; index < 520; index += 1) {
+      dustPositions.push(
+        (dustRandom() - 0.5) * 27,
+        (dustRandom() - 0.5) * 15,
+        (dustRandom() - 0.5) * 12 - 1.5
+      )
+    }
+
+    const dustGeometry = new THREE.BufferGeometry()
+    dustGeometry.setAttribute('position', new THREE.Float32BufferAttribute(dustPositions, 3))
+    const dust = new THREE.Points(
+      dustGeometry,
+      new THREE.PointsMaterial({
+        color: 0x8d7257,
+        size: 0.018,
+        transparent: true,
+        opacity: 0.34,
+        depthWrite: false,
+      })
+    )
+    scene.add(dust)
 
     const raycaster = new THREE.Raycaster()
     const pointer = new THREE.Vector2()
@@ -471,22 +419,19 @@ export default function AtlasOrbit3D({
 
       const orbitGroup = new THREE.Group()
       const radius = datum.encoding.planetRadius / 44
-      const texture = createPlanetTexture(datum.planet.visualSeed.color, datum.planet.visualSeed.accent)
-      const planetGeometry = new THREE.SphereGeometry(radius, 56, 40)
-      const planetMaterial = new THREE.MeshStandardMaterial({
+      const surface = createPlanetSurface({
+        slug: datum.planet.slug,
+        radius,
         color: datum.planet.visualSeed.color,
-        map: texture ?? undefined,
-        roughness: 0.76,
-        metalness: 0.02,
-        emissive: datum.planet.visualSeed.color,
-        emissiveIntensity: datum.encoding.glowIntensity * 0.13,
-        transparent: true,
-        opacity: 1,
+        accent: datum.planet.visualSeed.accent,
+        glowIntensity: datum.encoding.glowIntensity,
       })
-      const planetMesh = new THREE.Mesh(planetGeometry, planetMaterial)
+      const planetMaterial = surface.material
+      const planetMesh = new THREE.Mesh(surface.geometry, planetMaterial)
       planetMesh.rotation.z = THREE.MathUtils.degToRad(datum.layout.axialTilt)
       planetMesh.renderOrder = 10
-      orbitGroup.add(planetMesh)
+      const visualRoot = new THREE.Group()
+      visualRoot.add(planetMesh)
       planetMeshes.set(planetMesh.uuid, datum.planet.slug)
 
       const planetMaskMesh = new THREE.Mesh(
@@ -504,26 +449,18 @@ export default function AtlasOrbit3D({
         side: THREE.BackSide,
       })
       const glowMesh = new THREE.Mesh(glowGeometry, glowMaterial)
-      orbitGroup.add(glowMesh)
+      visualRoot.add(glowMesh)
 
-      for (let ringIndex = 0; ringIndex < datum.encoding.ringCount; ringIndex += 1) {
-        const ringGeometry = new THREE.TorusGeometry(
-          radius * (1.35 + ringIndex * 0.16),
-          0.01,
-          8,
-          104
-        )
-        const ringMaterial = new THREE.MeshBasicMaterial({
-          color: datum.planet.visualSeed.accent,
-          transparent: true,
-          opacity: 0.36 - ringIndex * 0.06,
-          depthWrite: false,
-        })
-        const ring = new THREE.Mesh(ringGeometry, ringMaterial)
-        ring.rotation.x = Math.PI / 2.35
-        ring.rotation.y = THREE.MathUtils.degToRad(datum.layout.axialTilt)
-        ring.renderOrder = 12
-        orbitGroup.add(ring)
+      const ringSystem = createPlanetaryRingSystem({
+        slug: datum.planet.slug,
+        radius,
+        accent: datum.planet.visualSeed.accent,
+        encodedRingCount: datum.encoding.ringCount,
+        axialTilt: datum.layout.axialTilt,
+      })
+
+      if (ringSystem) {
+        visualRoot.add(ringSystem.group)
       }
 
       for (let patchIndex = 0; patchIndex < datum.encoding.darkPatchCount; patchIndex += 1) {
@@ -540,17 +477,37 @@ export default function AtlasOrbit3D({
           Math.sin(theta * 1.7) * radius * 0.34,
           Math.sin(theta) * radius * 0.68
         )
-        orbitGroup.add(patch)
+        visualRoot.add(patch)
       }
+
+      orbitGroup.add(visualRoot)
 
       const satelliteGroup = new THREE.Group()
       const satellites: SatelliteRuntime[] = []
-      const satelliteCount = Math.min(datum.encoding.satelliteCount, 4)
+      const satelliteCount = Math.min(
+        datum.encoding.satelliteCount,
+        SATELLITE_CAPS[datum.planet.slug]
+      )
 
       for (let satelliteIndex = 0; satelliteIndex < satelliteCount; satelliteIndex += 1) {
         const rig = new THREE.Group()
-        const satelliteRadius =
-          (datum.layout.satelliteOrbitRadius / 42) * (0.9 + satelliteIndex * 0.055)
+        const bodySize = THREE.MathUtils.clamp(radius * 0.25, 0.2, 0.3)
+        const craftModel = createMissionCraft({
+          bodySize,
+          roleIndex: satelliteIndex,
+          variantSeed: satelliteIndex + datum.planet.visualSeed.orbitRank * 3,
+          accent: datum.planet.visualSeed.accent,
+        })
+        const nominalRadius =
+          (datum.layout.satelliteOrbitRadius / 42) * (1 + satelliteIndex * 0.12)
+        const clearance = computeAtlasSatelliteClearance({
+          planetRadius: radius,
+          ringOuterRadius: ringSystem?.outerRadius,
+          craftClearance: craftModel.clearanceRadius,
+          nominalRadius,
+          satelliteIndex,
+        })
+        const satelliteRadius = clearance.orbitRadius
         const track = new THREE.Mesh(
           new THREE.TorusGeometry(satelliteRadius, 0.0025, 5, 112),
           maskMaterialInsidePlanets(new THREE.MeshBasicMaterial({
@@ -569,11 +526,7 @@ export default function AtlasOrbit3D({
         )
         rig.add(track)
 
-        const satellite = createArtificialSatellite({
-          bodySize: THREE.MathUtils.clamp(radius * 0.52, 0.28, 0.48),
-          roleIndex: satelliteIndex,
-          variantSeed: satelliteIndex + datum.planet.visualSeed.orbitRank * 3,
-        })
+        const satellite = craftModel.group
         const angle = (satelliteIndex / Math.max(1, satelliteCount)) * Math.PI * 2
         satellite.position.set(Math.cos(angle) * satelliteRadius, 0, Math.sin(angle) * satelliteRadius)
         satellite.rotation.set(
@@ -585,11 +538,15 @@ export default function AtlasOrbit3D({
         satelliteGroup.add(rig)
         satellites.push({
           craft: satellite,
+          modelType: craftModel.modelType,
           orbitRadius: satelliteRadius,
+          surfaceExtent: clearance.surfaceExtent,
+          clearanceRadius: craftModel.clearanceRadius,
+          minimumGap: clearance.minimumGap,
           angle: angle + datum.layout.orbitalPhase * 0.35,
           phase: angle + datum.layout.orbitalPhase * 0.35,
           speed: 0.36 + satelliteIndex * 0.085,
-          verticalAmplitude: satelliteRadius * (0.045 + satelliteIndex * 0.012),
+          verticalAmplitude: satelliteRadius * (0.025 + satelliteIndex * 0.008),
           yawOffset: THREE.MathUtils.degToRad(24 + satelliteIndex * 31),
           pitchOffset: THREE.MathUtils.degToRad(-18 + satelliteIndex * 11),
           rollOffset: THREE.MathUtils.degToRad(22 + satelliteIndex * 43),
@@ -600,7 +557,7 @@ export default function AtlasOrbit3D({
       orbitGroup.add(satelliteGroup)
 
       const labelAnchor = new THREE.Object3D()
-      labelAnchor.position.y = radius * 1.08
+      labelAnchor.position.y = radius * 1.18
       orbitGroup.add(labelAnchor)
 
       scene.add(orbitGroup)
@@ -613,6 +570,7 @@ export default function AtlasOrbit3D({
         planetMaterial,
         glowMesh,
         glowMaterial,
+        visualRoot,
         satelliteGroup,
         satellites,
         labelAnchor,
@@ -622,6 +580,21 @@ export default function AtlasOrbit3D({
         orbitAngle: datum.layout.orbitalPhase,
       })
     }
+
+    const satelliteDiagnostics = runtimes.flatMap((runtime) =>
+      runtime.satellites.map((satellite) => ({
+        planet: runtime.slug,
+        modelType: satellite.modelType,
+        minimumGap: satellite.minimumGap,
+      }))
+    )
+    host.dataset.atlasSatelliteCount = String(satelliteDiagnostics.length)
+    host.dataset.atlasSatelliteMinimumGap = Math.min(
+      ...satelliteDiagnostics.map((satellite) => satellite.minimumGap)
+    ).toFixed(3)
+    host.dataset.atlasSatelliteModels = [
+      ...new Set(satelliteDiagnostics.map((satellite) => satellite.modelType)),
+    ].join(',')
 
     for (const connection of connections) {
       const source = visualSystem.find((datum) => datum.planet.slug === connection.sourcePlanetSlug)
@@ -640,7 +613,7 @@ export default function AtlasOrbit3D({
       const material = maskMaterialInsidePlanets(new THREE.LineBasicMaterial({
         color: 0xb89356,
         transparent: true,
-        opacity: Math.min(0.08, 0.025 + connection.weight * 0.016),
+        opacity: Math.min(0.035, 0.008 + connection.weight * 0.006),
         depthWrite: false,
       }))
       const line = new THREE.Line(geometry, material)
@@ -663,6 +636,20 @@ export default function AtlasOrbit3D({
       const width = host.clientWidth || 640
       const height = host.clientHeight || 520
       camera.aspect = width / height
+      const overviewScale = THREE.MathUtils.clamp(
+        1.08 / Math.max(camera.aspect, 0.45),
+        1,
+        2.4
+      )
+      overviewCameraPosition.copy(overviewCameraBasePosition).multiplyScalar(overviewScale)
+
+      if (!selectedSlugRef.current) {
+        camera.position.copy(overviewCameraPosition)
+        cameraTarget.copy(overviewTarget)
+        desiredCameraPosition.copy(overviewCameraPosition)
+        desiredTarget.copy(overviewTarget)
+      }
+
       camera.updateProjectionMatrix()
       renderer.setSize(width, height, false)
     }
@@ -732,6 +719,9 @@ export default function AtlasOrbit3D({
         const motionScale = selectedRuntime ? (enteringSlug ? 0.42 : 0.72) : 1
         core.rotation.y += delta * 0.16 * motionScale
         coreHalo.rotation.y -= delta * 0.08 * motionScale
+        coreRingA.rotation.z += delta * 0.05 * motionScale
+        coreRingB.rotation.x -= delta * 0.04 * motionScale
+        dust.rotation.y += delta * 0.003 * motionScale
 
         for (const runtime of runtimes) {
           runtime.orbitAngle += delta * runtime.layout.orbitSpeed * motionScale
@@ -758,12 +748,14 @@ export default function AtlasOrbit3D({
             )
           }
 
-          const targetScale = isSelected ? 1.12 : isHovered ? 1.05 : isBackground ? 0.94 : 1
-          runtime.planetMesh.scale.lerp(
+          runtime.visualRoot.visible = !isBackground
+          runtime.satelliteGroup.visible = !isBackground
+          const targetScale = isSelected ? 1.12 : isHovered ? 1.05 : 1
+          runtime.visualRoot.scale.lerp(
             scaleTarget.setScalar(targetScale),
             1 - Math.exp(-delta * 8)
           )
-          runtime.planetMaskMesh.scale.copy(runtime.planetMesh.scale)
+          runtime.planetMaskMesh.scale.copy(runtime.visualRoot.scale)
           runtime.glowMesh.scale.lerp(
             scaleTarget.setScalar(isSelected || isHovered ? 1.25 : 1),
             1 - Math.exp(-delta * 7)
@@ -775,7 +767,7 @@ export default function AtlasOrbit3D({
             runtime.encoding.glowIntensity * (isSelected ? 0.28 : isHovered ? 0.22 : 0.13)
           runtime.orbitMaterial.opacity = THREE.MathUtils.lerp(
             runtime.orbitMaterial.opacity,
-            isSelected ? 0.12 : isHovered ? 0.085 : selectedSlug ? 0.014 : 0.03,
+            isSelected ? 0.17 : isHovered ? 0.12 : selectedSlug ? 0.025 : 0.065,
             1 - Math.exp(-delta * 5)
           )
         }
@@ -789,11 +781,11 @@ export default function AtlasOrbit3D({
             (connection.sourceSlug === hoveredSlug || connection.targetSlug === hoveredSlug)
           const targetOpacity = selectedSlug
             ? touchesSelected
-              ? 0.1
-              : 0.006
+              ? 0.08
+              : 0.003
             : touchesHovered
-              ? 0.075
-              : 0.022
+              ? 0.045
+              : 0.01
           connection.material.opacity = THREE.MathUtils.lerp(
             connection.material.opacity,
             targetOpacity,
@@ -804,6 +796,13 @@ export default function AtlasOrbit3D({
         if (selectedRuntime) {
           const selectedPosition = new THREE.Vector3()
           selectedRuntime.planetMesh.getWorldPosition(selectedPosition)
+          const satelliteExtent = Math.max(
+            selectedRuntime.baseRadius,
+            ...selectedRuntime.satellites.map(
+              (satellite) => satellite.orbitRadius + satellite.clearanceRadius
+            )
+          )
+          const focusDistance = 4.8 + satelliteExtent * 1.32
           desiredTarget.copy(selectedPosition)
           desiredCameraPosition
             .copy(selectedPosition)
@@ -811,10 +810,12 @@ export default function AtlasOrbit3D({
               focusViewDirection
                 .clone()
                 .multiplyScalar(
-                  enteringSlug ? 3.7 + selectedRuntime.baseRadius * 0.75 : 5.2 + selectedRuntime.baseRadius * 1.2
+                  enteringSlug
+                    ? 3.7 + selectedRuntime.baseRadius * 0.75
+                    : focusDistance
                 )
             )
-            .add(new THREE.Vector3(0, 0.72 + selectedRuntime.baseRadius * 0.32, 0))
+            .add(new THREE.Vector3(0, 0.58 + selectedRuntime.baseRadius * 0.24, 0))
         } else {
           desiredTarget.copy(overviewTarget)
           desiredCameraPosition.copy(overviewCameraPosition)
@@ -846,13 +847,14 @@ export default function AtlasOrbit3D({
               continue
             }
 
-            const isBackground = Boolean(selectedSlug) && runtime.slug !== selectedSlug
+            const isFocusable =
+              projection.visible && (!selectedSlug || runtime.slug === selectedSlug)
             element.dataset.projectedX = projection.x.toFixed(2)
             element.dataset.projectedY = projection.y.toFixed(2)
             element.style.transform = `translate3d(${projection.x.toFixed(2)}px, ${projection.y.toFixed(2)}px, 0) translate(-50%, -50%) scale(${projection.scale.toFixed(3)})`
             element.style.zIndex = `${Math.round(80 - projection.depth * 40)}`
-            element.style.opacity = projection.visible ? (isBackground ? '0.38' : '1') : '0'
-            element.style.pointerEvents = projection.visible ? 'auto' : 'none'
+            element.style.opacity = isFocusable ? '1' : '0'
+            element.style.pointerEvents = isFocusable ? 'auto' : 'none'
           }
         }
       }
@@ -877,6 +879,9 @@ export default function AtlasOrbit3D({
       renderer.domElement.removeEventListener('pointerleave', handlePointerLeave)
       document.removeEventListener('visibilitychange', handleVisibility)
       window.removeEventListener('resize', resize)
+      delete host.dataset.atlasSatelliteCount
+      delete host.dataset.atlasSatelliteMinimumGap
+      delete host.dataset.atlasSatelliteModels
       disposeObject(scene)
       renderer.dispose()
       renderer.domElement.remove()

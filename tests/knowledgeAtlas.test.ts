@@ -30,6 +30,7 @@ import {
   computeAtlasVisualMetrics,
   computeCrossDomainConnections,
 } from '../src/lib/knowledgeAtlasVisuals.ts'
+import { computeAtlasSatelliteClearance } from '../src/components/knowledge-atlas/atlasOrbitModel.ts'
 import type { AtlasEntry } from '../src/lib/knowledgeAtlasTypes.ts'
 import { KNOWLEDGE_WORLD_PATHS } from '../src/lib/knowledgeWorldRoutes.ts'
 import { getClaims } from '../src/lib/atlasClaims.ts'
@@ -322,6 +323,24 @@ test('cross-domain connections and orbit layouts are deterministic and non-ident
   assert.equal(new Set(layouts.map((layout) => layout.orbitRadius)).size, 6)
   assert.ok(layouts.every((layout) => layout.rotationSpeed > 0))
   assert.ok(layouts.every((layout) => layout.orbitSpeed > 0))
+  assert.deepEqual(
+    [...layouts]
+      .sort((left, right) => left.orbitRadius - right.orbitRadius)
+      .map((layout) => layout.planetSlug),
+    [
+      'personal-systems',
+      'product-judgment',
+      'rag',
+      'ai-agents',
+      'developer-tools',
+      'ai-research',
+    ]
+  )
+  assert.ok(
+    [...layouts]
+      .sort((left, right) => left.orbitRadius - right.orbitRadius)
+      .every((layout, index, ordered) => index === 0 || layout.orbitSpeed < ordered[index - 1].orbitSpeed)
+  )
 
   const repeated = ATLAS_PLANETS.map((planet, index) => {
     const metrics = computeAtlasVisualMetrics(planet)
@@ -332,6 +351,27 @@ test('cross-domain connections and orbit layouts are deterministic and non-ident
     return computeAtlasOrbitLayout(planet, encoding, index)
   })
   assert.deepEqual(layouts, repeated)
+})
+
+test('satellite clearance keeps craft outside planets and planetary rings', () => {
+  const planetClearance = computeAtlasSatelliteClearance({
+    planetRadius: 1.2,
+    craftClearance: 0.44,
+    nominalRadius: 1.1,
+    satelliteIndex: 0,
+  })
+  const ringClearance = computeAtlasSatelliteClearance({
+    planetRadius: 1.2,
+    ringOuterRadius: 2.54,
+    craftClearance: 0.44,
+    nominalRadius: 1.1,
+    satelliteIndex: 1,
+  })
+
+  assert.ok(planetClearance.minimumGap > 0)
+  assert.ok(ringClearance.minimumGap > 0)
+  assert.ok(ringClearance.orbitRadius > ringClearance.surfaceExtent)
+  assert.ok(ringClearance.orbitRadius > planetClearance.orbitRadius)
 })
 
 test('mock metric data proves each hard visual mapping', () => {
