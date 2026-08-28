@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
+  <title id="title">一个 Agent 怎样和真实机器说话</title>
+  <desc id="desc">Agent 先通过 MCP、命令行或代码 API 进入 MHS。MHS 把各台设备的状态、动作和限制翻译成共同语言，再由驱动把请求交给真实机器。快速动作交给固定脚本，限位、联锁和急停继续留在硬件层。</desc>
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbfaf5"/>
+      <stop offset="1" stop-color="#f2efe6"/>
+    </linearGradient>
+    <linearGradient id="mhsFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e7f1ec"/>
+      <stop offset="1" stop-color="#d7e7df"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="7" stdDeviation="10" flood-color="#1f2c27" flood-opacity="0.08"/>
+    </filter>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="#b7b3aa" stroke-opacity="0.16" stroke-width="1"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#467864"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#b98032"/>
+    </marker>
+    <style><![CDATA[
+      text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif; fill: #242722; }
+      .eyebrow { font-size: 13px; letter-spacing: 1.8px; font-weight: 700; fill: #5f665f; }
+      .headline { font-size: 30px; font-weight: 760; letter-spacing: -0.5px; }
+      .subtitle { font-size: 15px; fill: #686d67; }
+      .node-title { font-size: 19px; font-weight: 760; }
+      .node-copy { font-size: 13px; fill: #5d635e; }
+      .pill-text { font-size: 13px; font-weight: 700; }
+      .small-label { font-size: 12px; font-weight: 650; fill: #59615b; }
+      .rail-title { font-size: 16px; font-weight: 760; }
+      .rail-copy { font-size: 12.5px; fill: #66665f; }
+      .card { fill: #fffefa; stroke: #c9c6bb; stroke-width: 1.2; filter: url(#shadow); }
+      .main-arrow { fill: none; stroke: #467864; stroke-width: 3; stroke-linecap: round; marker-end: url(#arrow); }
+      .script-arrow { fill: none; stroke: #b98032; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 7 7; marker-end: url(#arrowAmber); }
+      .safety-line { fill: none; stroke: #365f50; stroke-width: 2; stroke-linecap: round; }
+      .stage { opacity: 0; transform: translateY(10px); animation: reveal .6s cubic-bezier(.2,.7,.2,1) forwards; }
+      .flow { opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1; pathLength: 1; animation: draw .72s ease-out forwards; }
+      .s1 { animation-delay: .15s; }
+      .f1 { animation-delay: .72s; }
+      .s2 { animation-delay: 1.35s; }
+      .f2 { animation-delay: 1.95s; }
+      .s3 { animation-delay: 2.58s; }
+      .f3 { animation-delay: 3.2s; }
+      .s4 { animation-delay: 3.82s; }
+      .f4 { animation-delay: 4.42s; }
+      .s5 { animation-delay: 5.02s; }
+      .s6 { animation-delay: 5.72s; }
+      @keyframes reveal { to { opacity: 1; transform: translateY(0); } }
+      @keyframes draw { 0% { opacity: 1; stroke-dashoffset: 1; } 100% { opacity: 1; stroke-dashoffset: 0; } }
+      @media (prefers-reduced-motion: reduce) {
+        .stage, .flow { animation: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; }
+      }
+    ]]></style>
+  </defs>
+
+  <rect width="1200" height="680" rx="28" fill="url(#paper)"/>
+  <rect width="1200" height="680" rx="28" fill="url(#grid)"/>
+
+  <g class="stage s1">
+    <text class="eyebrow" x="48" y="48">MODEL HARDWARE STANDARD</text>
+    <text class="headline" x="48" y="88">一个 Agent，要怎样和真实机器说话</text>
+    <text class="subtitle" x="48" y="116">MHS 把中间过程拆成四件事：连接、理解、执行和安全</text>
+  </g>
+
+  <g class="stage s1">
+    <rect class="card" x="48" y="184" width="168" height="176" rx="20"/>
+    <circle cx="82" cy="220" r="16" fill="#dceae3" stroke="#60927b"/>
+    <circle cx="77" cy="217" r="2.6" fill="#467864"/>
+    <circle cx="87" cy="217" r="2.6" fill="#467864"/>
+    <path d="M75 226Q82 232 89 226" fill="none" stroke="#467864" stroke-width="2" stroke-linecap="round"/>
+    <text class="node-title" x="108" y="226">AI Agent</text>
+    <text class="node-copy" x="68" y="267">理解目标、观察结果</text>
+    <text class="node-copy" x="68" y="291">决定下一步高层动作</text>
+    <rect x="68" y="315" width="128" height="25" rx="12.5" fill="#f1f0ea"/>
+    <text class="small-label" x="132" y="332" text-anchor="middle">模型 / Harness 可替换</text>
+  </g>
+
+  <path class="main-arrow flow f1" pathLength="1" d="M216 272H258"/>
+
+  <g class="stage s2">
+    <rect class="card" x="258" y="184" width="188" height="176" rx="20"/>
+    <text class="node-title" x="282" y="222">三种访问入口</text>
+    <rect x="282" y="246" width="140" height="28" rx="14" fill="#e7f1ec" stroke="#a9c4b7"/>
+    <text class="pill-text" x="352" y="265" text-anchor="middle">MCP</text>
+    <rect x="282" y="284" width="140" height="28" rx="14" fill="#f4eee2" stroke="#d9bd91"/>
+    <text class="pill-text" x="352" y="303" text-anchor="middle">命令行 CLI</text>
+    <rect x="282" y="322" width="140" height="28" rx="14" fill="#eeedf2" stroke="#c8c3d3"/>
+    <text class="pill-text" x="352" y="341" text-anchor="middle">代码 API</text>
+  </g>
+
+  <path class="main-arrow flow f2" pathLength="1" d="M446 272H496"/>
+
+  <g class="stage s3">
+    <rect x="496" y="152" width="304" height="240" rx="24" fill="url(#mhsFill)" stroke="#5d9278" stroke-width="1.8" filter="url(#shadow)"/>
+    <text class="node-title" x="522" y="192">MHS 共同语言</text>
+    <text class="node-copy" x="522" y="215">把机器的状态、动作和限制翻译成共同说法</text>
+
+    <rect x="522" y="239" width="252" height="38" rx="12" fill="#fffefa" stroke="#b7cbbf"/>
+    <circle cx="544" cy="258" r="7" fill="#77a38e"/>
+    <text class="pill-text" x="562" y="263">设备清单与参考文件</text>
+
+    <rect x="522" y="287" width="252" height="38" rx="12" fill="#fffefa" stroke="#b7cbbf"/>
+    <path d="M537 306h14M544 299v14" stroke="#77a38e" stroke-width="2" stroke-linecap="round"/>
+    <text class="pill-text" x="562" y="311">共享状态与数据流</text>
+
+    <rect x="522" y="335" width="252" height="38" rx="12" fill="#fffefa" stroke="#b7cbbf"/>
+    <path d="M537 353h7l4-5 8 10" fill="none" stroke="#77a38e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text class="pill-text" x="562" y="359">跨设备编排与监控</text>
+  </g>
+
+  <path class="main-arrow flow f3" pathLength="1" d="M800 272H840"/>
+
+  <g class="stage s4">
+    <rect class="card" x="840" y="184" width="154" height="176" rx="20"/>
+    <text class="node-title" x="864" y="222">设备翻译器</text>
+    <text class="node-copy" x="864" y="256">状态 States</text>
+    <text class="node-copy" x="864" y="280">操作 Procedures</text>
+    <text class="node-copy" x="864" y="304">读取 / 写入</text>
+    <text class="node-copy" x="864" y="328">设备级约束</text>
+  </g>
+
+  <path class="main-arrow flow f4" pathLength="1" d="M994 272H1026"/>
+
+  <g class="stage s5">
+    <rect class="card" x="1026" y="152" width="126" height="240" rx="20"/>
+    <text class="node-title" x="1089" y="188" text-anchor="middle">真实设备</text>
+    <rect x="1044" y="210" width="90" height="30" rx="10" fill="#f2efe7"/>
+    <text class="small-label" x="1089" y="230" text-anchor="middle">显微镜</text>
+    <rect x="1044" y="249" width="90" height="30" rx="10" fill="#f2efe7"/>
+    <text class="small-label" x="1089" y="269" text-anchor="middle">机械臂</text>
+    <rect x="1044" y="288" width="90" height="30" rx="10" fill="#f2efe7"/>
+    <text class="small-label" x="1089" y="308" text-anchor="middle">移液平台</text>
+    <rect x="1044" y="327" width="90" height="30" rx="10" fill="#f2efe7"/>
+    <text class="small-label" x="1089" y="347" text-anchor="middle">激光 / 相机</text>
+  </g>
+
+  <g class="stage s5">
+    <rect x="258" y="452" width="384" height="116" rx="18" fill="#fff8ed" stroke="#d5ad72" stroke-width="1.4"/>
+    <circle cx="290" cy="486" r="14" fill="#f4dfbd"/>
+    <path d="M284 486h12M290 480v12" stroke="#a96f24" stroke-width="2" stroke-linecap="round"/>
+    <text class="rail-title" x="316" y="492">动作太快：交给固定脚本执行</text>
+    <text class="rail-copy" x="282" y="523">模型负责尝试和写方案；本地代码按固定规则运行。</text>
+    <text class="rail-copy" x="282" y="546">QuEra 的自动复锁控制器运行时已没有模型在环。</text>
+  </g>
+  <path class="script-arrow flow f4" pathLength="1" d="M642 510C735 510 768 387 860 350"/>
+
+  <g class="stage s6">
+    <rect x="682" y="592" width="470" height="54" rx="18" fill="#dcebe3" stroke="#5e927a" stroke-width="1.5"/>
+    <path d="M712 609v10c0 8 6 14 14 14s14-6 14-14v-10" fill="none" stroke="#365f50" stroke-width="2"/>
+    <path d="M716 609v-5a10 10 0 0 1 20 0v5" fill="none" stroke="#365f50" stroke-width="2"/>
+    <text class="rail-title" x="758" y="616">最后一道安全线留在硬件里</text>
+    <text class="rail-copy" x="758" y="636">限位、联锁、急停与安全状态留在驱动和硬件接口层</text>
+    <path class="safety-line" d="M917 592V374M1089 592V392" stroke-dasharray="5 7"/>
+  </g>
+
+  <g class="stage s6">
+    <text class="small-label" x="48" y="624">一眼看懂</text>
+    <text class="rail-copy" x="48" y="646">MCP 负责接入；MHS 帮 AI 听懂机器；快速动作和安全限制继续留在下面。</text>
+  </g>
+</svg>
