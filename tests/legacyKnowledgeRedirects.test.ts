@@ -3,17 +3,17 @@ import test from 'node:test'
 
 import { resolveLegacyKnowledgeRequest } from '../src/lib/legacyKnowledgeRedirects.ts'
 
-test('legacy entry links permanently target the private world state', () => {
+test('legacy entry links collapse to the selected cinematic arrival', () => {
   assert.deepEqual(resolveLegacyKnowledgeRequest({ planet: 'rag', continent: 'local-first-wiki-workflow', entry: 'local-first-wiki-second-brain' }), {
     kind: 'redirect',
-    href: '/knowledge/rag?stop=evidence-stacks&node=local-first-wiki-second-brain',
+    href: '/knowledge/space?v=2&mode=targeted&target=rag',
   })
 })
 
-test('legacy planet links target the mapped world area', () => {
+test('legacy planet links no longer resolve a themed surface vocabulary', () => {
   assert.deepEqual(resolveLegacyKnowledgeRequest({ planet: 'developer-tools', continent: 'debugging-error-repair' }), {
     kind: 'redirect',
-    href: '/knowledge/developer-tools?zone=diagnostic-conservatory',
+    href: '/knowledge/space?v=2&mode=targeted&target=developer-tools',
   })
 })
 

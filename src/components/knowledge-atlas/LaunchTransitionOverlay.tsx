@@ -18,7 +18,7 @@ export function LaunchTransitionOverlay({
     <div
       data-launch-transition={state.phase}
       aria-live="polite"
-      aria-label={isHandoff ? 'Entering deep space' : 'Engines charging'}
+      aria-label={isHandoff ? 'Opening planet arrival' : 'Preparing arrival'}
       className={`pointer-events-auto fixed inset-0 z-[100] overflow-hidden transition-colors duration-500 ${
         isHandoff ? 'bg-black/90' : 'bg-black/35'
       } motion-reduce:duration-200`}
@@ -36,7 +36,7 @@ export function LaunchTransitionOverlay({
         } motion-reduce:bg-none motion-reduce:opacity-0`}
       />
       <p className="absolute bottom-10 left-1/2 -translate-x-1/2 text-xs font-semibold uppercase tracking-[0.28em] text-white">
-        {isHandoff ? 'Deep-space handoff' : 'Engine charge'}
+        {isHandoff ? 'Planet arrival' : 'Preparing arrival'}
       </p>
     </div>
   )

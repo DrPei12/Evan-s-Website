@@ -144,22 +144,6 @@ export type AtlasIndexPlanetGroup = AtlasPlanet & {
   continentGroups: AtlasIndexContinentGroup[]
 }
 
-export type AtlasRouteState =
-  | { mode: 'orbit'; invalidReason?: string }
-  | {
-      mode: 'planet'
-      planetSlug: AtlasPlanetSlug
-      continentSlug: string
-      entrySlug?: string
-      invalidReason?: string
-    }
-
-export type AtlasNavigationTarget = {
-  planetSlug: AtlasPlanetSlug
-  continentSlug?: string
-  entrySlug?: string
-}
-
 // ---- v2 Claim ontology (判断地图 / claim-as-atom) ----
 
 export type EpistemicStatus =
@@ -222,4 +206,4 @@ export type AtlasMergedClaim = AtlasClaim & {
   evidence: AtlasEvidence
 }
 
-export type PlanetRenderMode = 'claim-map' | 'under-construction' | 'legacy-dashboard'
+export type PlanetRenderMode = 'claim-map' | 'under-construction' | 'orbit-only'

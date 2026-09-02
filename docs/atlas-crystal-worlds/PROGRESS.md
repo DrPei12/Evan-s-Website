@@ -1,6 +1,36 @@
 # Progress
 
-## 2026-09-02 — 方向独立化
+## 2026-09-02 — 删除旧主题星球页面并收敛文档
+
+### 已完成
+
+- 删除六个旧主题星球路由，以及页面专属组件、数据投影和导航词汇。
+- sitemap 与 llms.txt 只发布 Orbit、Planet Arrivals 和 Judgment Map。
+- 历史根查询不再进入旧页面，而是收敛到对应的 targeted arrival；六个旧
+  直接路径不再提供页面。
+- 删除旧世界验证脚本，建立只验证当前 Atlas 表面的 browser runner。
+- 文档系统移除详细旧方案历史，只保留新方向和跨方向仍有效的基础。
+- 所有星球 Surface 定义重新开放，不再继承图书馆、海底遗迹等旧主题。
+
+### 验证
+
+- 删除前基线：`174/174` tests passed。
+- 删除后当前套件：`76/76` tests passed；减少的 98 项均为已删除旧主题页面
+  的专属测试，不代表覆盖率提升。
+- `npm run lint`：通过，零 warning。
+- `npm run build`：通过，生成 `259/259` pages；Atlas 路由表只包含
+  `/knowledge`、`/knowledge/space`、`/knowledge/judgments`。
+- `npm run verify:atlas`：通过 Orbit、targeted arrival、arrival gallery、
+  invalid target、Judgment Map、六个旧路径 404 和返回 Orbit 检查。
+
+### 保留
+
+- Orbit 与六颗知识星球。
+- 电影抵达构图和 `/knowledge/space`。
+- 独立 Judgment Map、知识数据、来源与跨域关系。
+- LaunchIntent、恢复、reduced-motion 和资源生命周期约束。
+
+## 2026-09-02 — 方向独立化检查点
 
 ### 已完成
 
@@ -8,15 +38,16 @@
   `codex/atlas-crystal-worlds`。
 - 核验当前 Orbit、LaunchIntent、静态 arrival gallery、六张电影构图和依赖
   版本。
-- 选择性核验 Atlas 历史提交、旧方向重置文档和全局历史记忆。
+- 从必要历史证据中提取跨方向仍有效的基础。
 - 建立本目录的上下文、体验、调查、架构、资产、验证、决策和进度文档。
 - 把 World Labs 水晶球、当前转场机制、Spark 2.1.0 与 Marble 导出链的调查
   结论写入可追溯文档。
 
-### 当前事实
+### 该检查点事实
 
-- 本轮没有实现水晶球 shader、电影动画、加载进度、转场或 Spark Surface。
-- 本轮没有安装依赖、生成资产或恢复归档代码。
+- 该检查点没有实现水晶球 shader、电影动画、加载进度、转场或 Spark
+  Surface。
+- 该检查点没有安装依赖、生成资产或恢复归档代码。
 - 当前六张电影构图仍是静态图片。
 - 当前 `/knowledge/space` 仍是构图展示页，不是新体验的可运行原型。
 

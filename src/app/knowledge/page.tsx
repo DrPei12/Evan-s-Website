@@ -16,7 +16,7 @@ import { resolveLegacyKnowledgeRequest } from '@/lib/legacyKnowledgeRedirects'
 export const metadata: Metadata = {
   title: 'Knowledge Atlas | Evan Payne',
   description:
-    "Launch from Evan Payne's Knowledge Atlas Orbit Hub into an explorable deep-space interface.",
+    "Choose among Evan Payne's six knowledge planets and open a director-authored cinematic arrival.",
   alternates: {
     canonical: '/knowledge',
   },

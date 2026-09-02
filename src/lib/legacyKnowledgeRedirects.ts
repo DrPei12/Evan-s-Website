@@ -1,7 +1,7 @@
 import { getClaimBySlug } from './atlasClaims.ts'
-import { getAtlasEntry, getAtlasPlanet } from './knowledgeAtlas.ts'
-import { buildKnowledgeWorldEntryHref } from './knowledgeWorldEntryRoutes.ts'
-import { buildJudgmentHref } from './knowledgeWorldRoutes.ts'
+import { buildJudgmentHref } from './judgmentAtlasRouting.ts'
+import { getAtlasPlanet } from './knowledgeAtlas.ts'
+import { buildSpaceHref } from './knowledge-space/launchIntent.ts'
 
 export type LegacyKnowledgeResolution =
   | { kind: 'redirect'; href: string }
@@ -15,12 +15,10 @@ function firstValue(value: string | string[] | undefined) {
 
 export function resolveLegacyKnowledgeRequest(input: LegacySearchParams): LegacyKnowledgeResolution {
   const planetSlug = firstValue(input.planet)
-  const continentSlug = firstValue(input.continent)
-  const entrySlug = firstValue(input.entry)
   const claimSlug = firstValue(input.claim)
 
-  if (!planetSlug && !continentSlug && !entrySlug && !claimSlug) return { kind: 'orbit' }
-  if (!planetSlug) return { kind: 'orbit', invalidReason: 'This legacy Atlas link is missing its planet. Use Orbit to choose a stable world.' }
+  if (!planetSlug && !claimSlug) return { kind: 'orbit' }
+  if (!planetSlug) return { kind: 'orbit', invalidReason: 'This legacy Atlas link is missing its planet. Use Orbit to choose an arrival.' }
 
   const planet = getAtlasPlanet(planetSlug)
   if (!planet) return { kind: 'orbit', invalidReason: `Unknown legacy planet “${planetSlug}”. Orbit remains available.` }
@@ -34,26 +32,8 @@ export function resolveLegacyKnowledgeRequest(input: LegacySearchParams): Legacy
     return { kind: 'redirect', href: buildJudgmentHref({ planetSlug: planet.slug, claimSlug: claim.slug }) }
   }
 
-  if (continentSlug && !planet.continents.some((continent) => continent.slug === continentSlug)) {
-    return { kind: 'orbit', invalidReason: `Unknown ${planet.title.en} area “${continentSlug}”.` }
-  }
-
-  if (entrySlug) {
-    const entry = getAtlasEntry(entrySlug)
-    if (!entry || entry.visibility !== 'public' || entry.staleness === 'archived') {
-      return { kind: 'orbit', invalidReason: `Unknown or unavailable Atlas entry “${entrySlug}”.` }
-    }
-    if (!entry.planetSlugs.includes(planet.slug)) {
-      return { kind: 'orbit', invalidReason: `Entry “${entrySlug}” is not part of ${planet.title.en}.` }
-    }
-  }
-
   return {
     kind: 'redirect',
-    href: buildKnowledgeWorldEntryHref({
-      planetSlug: planet.slug,
-      legacyContinentSlug: continentSlug,
-      entrySlug,
-    }),
+    href: buildSpaceHref({ mode: 'targeted', targetId: planet.slug }),
   }
 }

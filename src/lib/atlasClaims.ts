@@ -4,9 +4,9 @@
 // getClaims() — there are not two record universes. ATLAS_ENTRIES is never
 // mutated here; entries are read-only evidence sources referenced by entrySlug.
 //
-// Dependency direction is one-way: atlasClaims.ts -> knowledgeAtlas.ts. The
-// search merge avoids a cycle by INJECTING claims into searchAtlas() rather than
-// having knowledgeAtlas.ts import this file.
+// Dependency direction is one-way: atlasClaims.ts -> knowledgeAtlas.ts. Public
+// consumers receive merged claims from this module instead of joining entry
+// evidence independently.
 
 import { ATLAS_CLAIMS, ATLAS_QUESTIONS } from './atlasClaimsData.ts'
 import { getAtlasEntry } from './knowledgeAtlas.ts'
@@ -119,7 +119,7 @@ export function planetHasClaims(
 // Pure render-mode selector (unit-testable, TC5):
 //  - claim-map         : enough published claims to show the judgment map
 //  - under-construction: questions are planned but content is not ready yet
-//  - legacy-dashboard  : not migrated — retain the semantic legacy gate only
+//  - orbit-only         : no judgment surface for this planet yet
 export function getPlanetRenderMode(
   planetSlug: AtlasPlanetSlug,
   claims: AtlasClaim[] = ATLAS_CLAIMS,
@@ -133,7 +133,7 @@ export function getPlanetRenderMode(
     return 'under-construction'
   }
 
-  return 'legacy-dashboard'
+  return 'orbit-only'
 }
 
 // ---- pure interaction logic (TC5) ----

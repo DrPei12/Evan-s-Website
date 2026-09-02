@@ -1,123 +1,82 @@
-# Context
+# Global Foundations
 
-## 当前代码基线
+本文件只保留跨方向仍然有效的 Atlas 基础。已退役方案的历史细节不属于当前
+文档系统，需要追溯时使用 Git 历史，而不是把旧定义继续带进产品设计。
+
+## 当前产品拓扑
 
 ### 已确认
 
-- 本方向分支 `codex/atlas-crystal-worlds` 从提交
-  `5b5ff9023cd9ccfbd885c6e505250c9a1c4f60cd` 创建。
-- `/knowledge` 的 Orbit Hub 保留六颗星球：
+- `/knowledge` 是 Atlas Orbit Hub，保留六颗知识星球：
   `ai-research`、`ai-agents`、`rag`、`developer-tools`、
   `product-judgment`、`personal-systems`。
-- `AtlasOrbit3D.tsx` 已有：
-  - 一个 Orbit WebGL canvas；
-  - 星球 raycasting；
-  - hover 与 selected 状态；
-  - 星球自转、轨道运动、卫星运动；
-  - hover/selected 缩放与发光反馈；
-  - unmount 时取消 RAF、移除监听器、dispose scene/renderer/canvas。
-- `LaunchIntent` 当前版本为 `v=2`，支持 `explore` 和带合法星球 ID 的
-  `targeted` 模式；非法参数恢复到 gallery。
-- 进入 `/knowledge/space` 前，现有交接会确认 Orbit canvas 已释放。
-- `/knowledge/space` 当前针对目标星球显示一张静态电影级构图；Explore
-  模式显示六张构图的 gallery。
-- 六张构图位于 `public/images/atlas-cinematic-planets/`。
-- 当前依赖为 Next `16.2.6`、React `19.2.4`、Three `^0.184.0`；Spark
-  未安装。
+- `/knowledge/space` 是当前电影抵达入口：targeted 模式显示一张对应星球的
+  电影级构图，explore 模式显示六张构图的 gallery。
+- `/knowledge/judgments` 是独立的全局判断层，不是某颗星球的地表场景。
+- 六个旧主题页面及其组件、数据投影和 URL 词汇已经删除：
+  `/knowledge/ai-research`、`/knowledge/ai-agents`、`/knowledge/rag`、
+  `/knowledge/developer-tools`、`/knowledge/product-judgment`、
+  `/knowledge/personal-systems` 不再是发布页面。
+- 当前六张抵达构图位于 `public/images/atlas-cinematic-planets/`。
+- 当前项目使用 Next `16.2.6`、React `19.2.4`、Three `^0.184.0`；Spark
+  尚未安装。
 
-这些事实只描述当前分支，不表示新体验已经实现。
+## 保留的知识基础
 
-## 历史推进
+- 六颗星球继续作为知识域分类，而不是预先定义好的虚构地表。
+- `knowledgeAtlas.ts` 中的星球、主题分组、公开条目、来源和跨域关系继续作为
+  Orbit 视觉编码与 Judgment Map 的数据基础。
+- Published claim、epistemic status、问题分组、证据关联和 inbox 隔离继续
+  有效。
+- 搜索、最近更新和索引的数据 helper 可以存在，但它们只能链接到当前的
+  arrival 或 Judgment Map，不能重新生成旧主题页面 URL。
 
-### 2026-07：Orbit、路由接缝与渲染器调查
+知识域名称不等于 Surface 美术设定。`RAG` 可以继续是一颗知识星球，但这
+不意味着其地表必须是图书馆；`Personal Systems` 也不意味着地表必须是海底
+遗迹。所有 Surface 空间定义现在都是开放问题。
 
-**历史事实：**
+## 保留的交接契约
 
-- Atlas 曾把 Orbit 作为入口，并规划独立 `/knowledge/space` 与独立
-  Surface runtime。
-- Plan 00 已证明 versioned intent、Orbit → Space 路由交接、错误恢复、
-  reduced-motion 和 canvas 生命周期可以被自动检查。
-- 当时的浏览器自动化使用 SwiftShader；它证明路由和生命周期，不证明真实
-  硬件 GPU 性能。
-- 候选架构曾调查 WebGPU Space + WebGL2/Spark Surface，但生产渲染器没有
-  获得最终选择。
-- Surface 资产、真实 R1、长时间 soak 和完整 Candidate S 一直没有完成；
-  不能把 schema、fixture 或静态检查写成 Surface 已通过。
+- 星球 ID 是 Orbit、arrival 资产和未来 Surface 之间的稳定语义键。
+- `LaunchIntent v2` 支持 `explore` 与带合法星球 ID 的 `targeted` 模式。
+- 无效 target、无效版本和直接访问必须有明确恢复状态。
+- Orbit canvas 在进入 arrival route 前释放；不同阶段不共享 Three 对象、
+  camera、坐标或 renderer 生命周期。
+- 路由取消、返回 Orbit、重复进入和 reduced motion 都属于产品边界，而不是
+  后补优化。
 
-### 2026-08：实时飞行候选与视觉方向重置
+## 保留的证据纪律
 
-**历史事实：**
+- 概念图证明视觉意图，不证明浏览器运行效果。
+- 生成视频证明电影资产存在，不证明 Surface 已经生成。
+- SPZ 能下载或解析，不证明首帧、交互、稳定性或视觉连续性通过。
+- 自动测试不能代替用户视觉评审。
+- 性能结论必须绑定具体设备、浏览器、资产版本、网络条件和测试场景。
+- 当前首轮验证边界仍是具名参考 PC 与主要 Chromium desktop；这不等于
+  宣称所有 PC 或移动端均受支持。
 
-- Spike 曾实现键鼠飞行、辅助操控、追逐镜头、行星尺度、碰撞边界、飞船
-  动态部件和严格 WebGPU 路径。
-- 多轮真实浏览器运行证明部分控制与生命周期可以工作。
-- 这些运行没有证明浏览器实时画面能稳定达到用户要求的 AI 电影构图质量。
-- 程序化空间站、小行星与银河层曾出现明确的视觉问题：空间站像线框轮、
-  小行星像暗色球体、银河像稀疏彩点。
-- 2026-08-25，旧 Deep Space 方向进入 brainstorm reset，旧规范和路线图
-  失去当前实施授权。
+## 当前代码入口
 
-### 2026-09：归档与新起点
+- Orbit renderer：`src/components/knowledge-atlas/AtlasOrbit3D.tsx`
+- Orbit 交互宿主：`src/components/knowledge-atlas/OrbitStage.tsx`
+- 路由交接：`src/components/knowledge-atlas/KnowledgeAtlasPage.tsx`
+- Launch intent：`src/lib/knowledge-space/launchIntent.ts`
+- 当前抵达页面：`src/components/knowledge-space/KnowledgeSpacePage.tsx`
+- Judgment Map：`src/components/knowledge-atlas/JudgmentAtlasPage.tsx`
+- Atlas 数据：`src/lib/knowledgeAtlas.ts`
 
-**已确认：**
+## 已退役边界
 
-- 提交 `5b5ff90` 归档了实时 Deep Space 飞船、renderer spike、旧文档、
-  相关资产和验证体系。
-- Orbit 没有归档。
-- 六张低相似度的星球抵达构图成为新方向可用的视觉起点。
-- 旧资料的本地归档位置为
-  `D:\Desktop\Atlas-Archives\atlas-deep-space-2026-09-01`。
+- 实时 Deep Space 飞船驾驶、自动驾驶、空间物理和连续深空 renderer 不再
+  属于当前产品。
+- 旧主题地表、页面专属导航词汇和独立小型 WebGL dashboard 不再属于当前
+  产品。
+- 旧计划、旧 renderer 候选、旧 Gate 顺序和旧资产投入不构成恢复理由。
 
-本地归档不是本分支的依赖，也不应被自动复制回来。Git 历史定位点包括：
+## 仍然开放
 
-- `102a480` — 旧 orbital hero baseline；
-- `22bdcdd` — 旧 Deep Space 方向重置文档；
-- `5b5ff90` — 实时 Deep Space 归档和电影构图保留。
-
-## 本方向继承什么
-
-### 可直接复用
-
-- Orbit 的六星球数据、位置、视觉编码、hover 命中和选择逻辑。
-- 星球 ID 与 `LaunchIntent v2`。
-- Orbit canvas 在路由交接前释放的生命周期约束。
-- invalid target、直接访问、返回 Orbit 与 reduced-motion 的恢复思想。
-- 六张电影级构图及其彼此区分的场景身份。
-- “先生成多套视觉候选，再由用户选择，再实现”的 image-first 工作方式。
-- 具名参考 PC + Chromium desktop 的诚实性能声明方式。
-
-### 只复用经验，不复用实现
-
-- 旧 renderer 的资源释放、重复进入、context loss 和 soak 检查经验。
-- 旧 Spark Surface 调查中的坐标、尺度、加载、碰撞代理和资产真实性问题。
-- 旧视觉候选中关于相机、光照、尺度和运动因果关系的失败经验。
-
-### 明确不继承
-
-- 连续可驾驶 Deep Space。
-- 自由飞船控制、pointer lock、自动驾驶、空间物理与碰撞。
-- WebGPU Space renderer 和旧全局 streaming 架构。
-- Bruno-derived 飞船作为新方向必须沿用的资产。
-- 旧 Candidate S 的完整 gate 体系和计划顺序。
-- “投入很多所以应该继续”的沉没成本逻辑。
-
-## 新方向解决的体验问题
-
-**工作判断：**实时 Deep Space 的核心矛盾不是 Three.js 或 WebGPU 本身，
-而是浏览器实时资产与光照很难用合理生产成本稳定达到 AI 离线构图的电影感。
-
-新方向把职责拆开：
-
-- Orbit 负责目标选择与世界预示；
-- 电影镜头负责情绪、尺度、飞向目的地的仪式感，也掩护加载；
-- Spark 负责抵达后的有限自由观察；
-- 每种媒介只承担自己最擅长的部分。
-
-## 仍未确认
-
-- Surface 是纯观察、有限探索，还是以后承载知识交互。
-- 是否继续使用 `/knowledge/space` 作为电影与 Surface 宿主，或拆出新路由。
-- 3DGS 世界由 Marble 生产、外部工具生产，还是混合生产。
-- 每颗星球是否需要多个时间/天气版本。
-- 当前六张电影构图是否全部进入最终资产生产，还是仍需继续重做。
-- PC-only 是本方向最终发布边界，还是仅作为第一个验证边界。
+- 六颗星球各自的 Surface 世界是什么。
+- Surface 是原地拖动观察、小范围移动还是以后允许自由探索。
+- 3DGS 世界的生产工具、许可、托管和成本边界。
+- arrival 与 Surface 的最终路由结构。
+- 知识内容以后如何进入 3DGS 世界；当前视觉原型不替这个问题做决定。

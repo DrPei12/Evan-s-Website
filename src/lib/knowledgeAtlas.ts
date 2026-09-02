@@ -15,8 +15,8 @@ import type {
   LocaleText,
   SignalPriority,
 } from './knowledgeAtlasTypes.ts'
-import { buildKnowledgeWorldEntryHref } from './knowledgeWorldEntryRoutes.ts'
-import { buildJudgmentHref, getKnowledgeWorldPath } from './knowledgeWorldRoutes.ts'
+import { buildJudgmentHref } from './judgmentAtlasRouting.ts'
+import { buildSpaceHref } from './knowledge-space/launchIntent.ts'
 
 export const KNOWLEDGE_ATLAS_PRODUCT_NAME: LocaleText = {
   en: 'Knowledge Atlas',
@@ -1107,10 +1107,9 @@ export function getRecentRevisionUpdates(
       },
       summary: revision.summary,
       date: revision.date,
-      href: buildKnowledgeWorldEntryHref({
-        planetSlug: entry.planetSlugs[0],
-        legacyContinentSlug: entry.continentSlugs[0],
-        entrySlug: entry.slug,
+      href: buildSpaceHref({
+        mode: 'targeted',
+        targetId: entry.planetSlugs[0],
       }),
       planetSlug: entry.planetSlugs[0],
       continentSlug: entry.continentSlugs[0],
@@ -1131,10 +1130,9 @@ export function getRecentAtlasUpdates(
     title: entry.title,
     summary: entry.summary,
     date: entry.lastUpdated,
-    href: buildKnowledgeWorldEntryHref({
-      planetSlug: entry.planetSlugs[0],
-      legacyContinentSlug: entry.continentSlugs[0],
-      entrySlug: entry.slug,
+    href: buildSpaceHref({
+      mode: 'targeted',
+      targetId: entry.planetSlugs[0],
     }),
     planetSlug: entry.planetSlugs[0],
     continentSlug: entry.continentSlugs[0],
@@ -1225,7 +1223,7 @@ export function searchAtlas(
         title: planet.title,
         summary: planet.description,
         planetSlug: planet.slug,
-        href: getKnowledgeWorldPath(planet.slug),
+        href: buildSpaceHref({ mode: 'targeted', targetId: planet.slug }),
         score,
       })
     }
@@ -1244,10 +1242,7 @@ export function searchAtlas(
           summary: continent.description,
           planetSlug: planet.slug,
           continentSlug: continent.slug,
-          href: buildKnowledgeWorldEntryHref({
-            planetSlug: planet.slug,
-            legacyContinentSlug: continent.slug,
-          }),
+          href: buildSpaceHref({ mode: 'targeted', targetId: planet.slug }),
           score: continentScore,
         })
       }
@@ -1312,10 +1307,9 @@ export function searchAtlas(
         planetSlug: entry.planetSlugs[0],
         continentSlug: entry.continentSlugs[0],
         entrySlug: entry.slug,
-        href: buildKnowledgeWorldEntryHref({
-          planetSlug: entry.planetSlugs[0],
-          legacyContinentSlug: entry.continentSlugs[0],
-          entrySlug: entry.slug,
+        href: buildSpaceHref({
+          mode: 'targeted',
+          targetId: entry.planetSlugs[0],
         }),
         score,
       })

@@ -49,13 +49,13 @@ test('release screenshot guard accepts a painted frame with meaningful contrast'
 })
 
 test('Orbit release capture waits for the projected planet hotspots', () => {
-  const releaseRunner = readFileSync(new URL('../scripts/verify-atlas-worlds.mjs', import.meta.url), 'utf8')
+  const releaseRunner = readFileSync(new URL('../scripts/verify-atlas-experience.mjs', import.meta.url), 'utf8')
   assert.match(releaseRunner, /async function waitForOrbitFirstFrame/)
   assert.match(releaseRunner, /await waitForOrbitFirstFrame\(page\)/)
 })
 
 test('release runner resolves Next through Node module resolution', () => {
-  const releaseRunner = readFileSync(new URL('../scripts/verify-atlas-worlds.mjs', import.meta.url), 'utf8')
+  const releaseRunner = readFileSync(new URL('../scripts/verify-atlas-experience.mjs', import.meta.url), 'utf8')
   assert.doesNotMatch(releaseRunner, /node_modules\/next\/dist\/bin\/next/)
   assert.match(releaseRunner, /createRequire/)
   assert.match(releaseRunner, /resolve\('next\/dist\/bin\/next'\)/)

@@ -105,13 +105,15 @@ npm test          # node --test tests/*.test.ts
 - `src/app/robots.ts`：robots。
 - `src/app/llms.txt/route.ts`：LLM 友好说明。
 
-### Atlas 当前方向覆盖（2026-09-01）
+### Atlas 当前方向覆盖（2026-09-02）
 
 - `/knowledge` Orbit Hub 及其六颗知识星球继续保留，不属于本次归档范围。
 - 原实时 3D Deep Space 飞船飞行系统已归档，不再保留生产 renderer、飞行、自动驾驶、相机、物理、streaming、Surface 候选或对应验证体系。
 - 旧代码、Spike、资产、证据和 `docs/atlas-deep-space` 文档保存在 `D:\Desktop\Atlas-Archives\atlas-deep-space-2026-09-01`，归档不代表旧 renderer 或 Surface 计划曾完成。
 - `/knowledge/space` 仅保留 Orbit 的 versioned `LaunchIntent` 交接，并承载六张导演预设的电影级星球抵达构图；它不是实时 3D 飞行场景。
 - 保留构图位于 `public/images/atlas-cinematic-planets/`。任何后续视频、转场或交互实现都必须从这些构图重新立项，不得自动恢复已归档的实时飞行架构。
+- 六个旧主题星球页面及其“空间站、图书馆、温室、博物馆、海底遗迹”等地表定义已删除；知识域与 Judgment Map 仍保留。
+- 当前 Atlas 唯一产品文档根是 `docs/atlas-crystal-worlds/`；它只记录 Orbit → 水晶球预览 → 电影抵达 → 3DGS Surface 新方向和跨方向有效基础。
 
 路由管理规范：
 

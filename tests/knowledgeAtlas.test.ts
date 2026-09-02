@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import {
@@ -19,11 +19,6 @@ import {
   searchAtlas,
 } from '../src/lib/knowledgeAtlas.ts'
 import {
-  buildAtlasHref,
-  parseAtlasRouteState,
-  serializeAtlasRouteState,
-} from '../src/lib/knowledgeAtlasRouting.ts'
-import {
   clamp,
   computeAtlasOrbitLayout,
   computeAtlasVisualEncoding,
@@ -31,7 +26,6 @@ import {
   computeCrossDomainConnections,
 } from '../src/lib/knowledgeAtlasVisuals.ts'
 import type { AtlasEntry } from '../src/lib/knowledgeAtlasTypes.ts'
-import { KNOWLEDGE_WORLD_PATHS } from '../src/lib/knowledgeWorldRoutes.ts'
 import { getClaims } from '../src/lib/atlasClaims.ts'
 
 const REQUIRED_PLANETS = [
@@ -186,62 +180,6 @@ test('entry helper functions return expected planet and continent slices', () =>
       (entry) => entry.slug === 'open-question-ai-consciousness-product'
     )
   )
-})
-
-test('routing parser and serializer handle valid and invalid atlas states', () => {
-  assert.deepEqual(parseAtlasRouteState(''), { mode: 'orbit' })
-
-  assert.deepEqual(parseAtlasRouteState('?planet=rag'), {
-    mode: 'planet',
-    planetSlug: 'rag',
-    continentSlug: 'knowledge-compilation',
-    entrySlug: undefined,
-    invalidReason: undefined,
-  })
-
-  assert.deepEqual(
-    parseAtlasRouteState(
-      '?planet=rag&continent=knowledge-compilation&entry=rag-as-knowledge-compilation'
-    ),
-    {
-      mode: 'planet',
-      planetSlug: 'rag',
-      continentSlug: 'knowledge-compilation',
-      entrySlug: 'rag-as-knowledge-compilation',
-      invalidReason: undefined,
-    }
-  )
-
-  assert.equal(parseAtlasRouteState('?planet=missing').mode, 'orbit')
-
-  const invalidContinent = parseAtlasRouteState(
-    '?planet=rag&continent=missing-continent'
-  )
-  assert.equal(invalidContinent.mode, 'planet')
-  assert.equal(
-    invalidContinent.mode === 'planet' ? invalidContinent.continentSlug : '',
-    'knowledge-compilation'
-  )
-  assert.ok(invalidContinent.invalidReason)
-
-  const invalidEntry = parseAtlasRouteState(
-    '?planet=rag&continent=knowledge-compilation&entry=missing-entry'
-  )
-  assert.equal(invalidEntry.mode, 'planet')
-  assert.equal(invalidEntry.mode === 'planet' ? invalidEntry.entrySlug : '', undefined)
-  assert.ok(invalidEntry.invalidReason)
-
-  const serialized = serializeAtlasRouteState({
-    mode: 'planet',
-    planetSlug: 'rag',
-    continentSlug: 'knowledge-compilation',
-    entrySlug: 'rag-as-knowledge-compilation',
-  })
-  assert.equal(
-    serialized,
-    '?planet=rag&continent=knowledge-compilation&entry=rag-as-knowledge-compilation'
-  )
-  assert.equal(buildAtlasHref(parseAtlasRouteState(serialized)), `/knowledge${serialized}`)
 })
 
 test('visual metrics map semantic data to deterministic encodings', () => {
@@ -424,34 +362,56 @@ test('atlas search, recent updates, and index mode expose non-3D paths', () => {
   )
 })
 
-test('Atlas root is an orbit-only hub while legacy world routes remain for migration', () => {
+test('Atlas root is an orbit-only hub and themed planet routes are removed', () => {
   const source = readFileSync(new URL('../src/components/knowledge-atlas/KnowledgeAtlasPage.tsx', import.meta.url), 'utf8')
   assert.match(source, /OrbitStage/)
   assert.doesNotMatch(source, /getKnowledgeWorldPath/)
   assert.doesNotMatch(source, /AtlasSearch|AtlasIndexMode|RecentAtlasUpdates|MiniPlanetNav/)
   assert.doesNotMatch(source, new RegExp(['Planet', 'Surface'].join('')))
   assert.doesNotMatch(source, /parseAtlasRouteState|parseAtlasClientState/)
-  const paths = Object.values(KNOWLEDGE_WORLD_PATHS)
-  assert.equal(new Set(paths).size, 6)
+
+  for (const route of REQUIRED_PLANETS) {
+    assert.equal(
+      existsSync(new URL(`../src/app/knowledge/${route}/page.tsx`, import.meta.url)),
+      false,
+      `${route} must not retain a themed surface page`
+    )
+  }
+  for (const retiredFile of [
+    '../src/components/knowledge-worlds/frontier-station/FrontierStationWorld.tsx',
+    '../src/components/knowledge-worlds/agent-research-station/AgentResearchWorld.tsx',
+    '../src/components/knowledge-worlds/library-atrium/LibraryAtriumWorld.tsx',
+    '../src/components/knowledge-worlds/developer-greenhouse/DeveloperGreenhouseWorld.tsx',
+    '../src/components/knowledge-worlds/product-museum/ProductMuseumWorld.tsx',
+    '../src/components/knowledge-worlds/personal-ruins/PersonalRuinsWorld.tsx',
+    '../src/lib/knowledge-worlds/libraryAtriumData.ts',
+    '../src/lib/knowledge-worlds/personalRuinsData.ts',
+  ]) {
+    assert.equal(existsSync(new URL(retiredFile, import.meta.url)), false)
+  }
 })
 
-test('global discovery links enter stable worlds and the Judgment Map', () => {
+test('global discovery data targets arrivals and the independent Judgment Map', () => {
   const ragEntry = searchAtlas('local-first').find((result) => result.type === 'entry' && result.slug === 'local-first-wiki-second-brain')
   assert.ok(ragEntry)
-  assert.match(ragEntry.href, /^\/knowledge\/rag\?stop=/)
-  assert.match(ragEntry.href, /[?&]node=local-first-wiki-second-brain/)
+  assert.equal(ragEntry.href, '/knowledge/space?v=2&mode=targeted&target=rag')
 
   const productEntry = searchAtlas('wrapper to workflow').find((result) => result.type === 'entry' && result.slug === 'thin-wrapper-to-workflow-products')
   assert.ok(productEntry)
-  assert.match(productEntry.href, /^\/knowledge\/product-judgment\?gallery=/)
+  assert.equal(
+    productEntry.href,
+    '/knowledge/space?v=2&mode=targeted&target=product-judgment'
+  )
 
   const claim = searchAtlas('index and log discipline', 12, getPublicAtlasEntries(), [], [], getClaims()).find((result) => result.type === 'claim')
   assert.ok(claim)
   assert.match(claim.href, /^\/knowledge\/judgments\?planet=/)
 
-  const worldPrefixes = Object.values(KNOWLEDGE_WORLD_PATHS)
   const entryUpdates = getRecentAtlasUpdates(100).filter((update) => update.type === 'entry' || update.type === 'revision')
   assert.ok(entryUpdates.length > 0)
-  assert.ok(entryUpdates.every((update) => worldPrefixes.some((prefix) => update.href.startsWith(prefix))))
-  assert.ok(entryUpdates.every((update) => !update.href.startsWith('/knowledge?planet=')))
+  assert.ok(
+    entryUpdates.every((update) =>
+      update.href.startsWith('/knowledge/space?v=2&mode=targeted&target=')
+    )
+  )
 })

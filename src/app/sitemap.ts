@@ -53,28 +53,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       files: ['src/app/knowledge/judgments/page.tsx', 'src/lib/atlasClaims.ts'],
     },
     {
-      route: '/knowledge/ai-research',
-      files: ['src/app/knowledge/ai-research/page.tsx', 'src/lib/knowledge-worlds/frontierStationProjection.ts'],
-    },
-    {
-      route: '/knowledge/ai-agents',
-      files: ['src/app/knowledge/ai-agents/page.tsx', 'src/lib/knowledge-worlds/agentResearchProjection.ts'],
-    },
-    {
-      route: '/knowledge/rag',
-      files: ['src/app/knowledge/rag/page.tsx', 'src/lib/knowledge-worlds/libraryAtriumProjection.ts'],
-    },
-    {
-      route: '/knowledge/developer-tools',
-      files: ['src/app/knowledge/developer-tools/page.tsx', 'src/lib/knowledge-worlds/developerGreenhouseProjection.ts'],
-    },
-    {
-      route: '/knowledge/product-judgment',
-      files: ['src/app/knowledge/product-judgment/page.tsx', 'src/lib/knowledge-worlds/productMuseumProjection.ts'],
-    },
-    {
-      route: '/knowledge/personal-systems',
-      files: ['src/app/knowledge/personal-systems/page.tsx', 'src/lib/knowledge-worlds/personalRuinsProjection.ts'],
+      route: '/knowledge/space',
+      files: ['src/app/knowledge/space/page.tsx', 'src/components/knowledge-space/KnowledgeSpacePage.tsx'],
     },
   ].map(({ route, files }) => ({
     url: `${siteUrl}${route}`,

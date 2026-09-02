@@ -3,7 +3,6 @@ import type {
   AtlasLabelMap,
   AtlasMergedClaim,
   AtlasPlanet,
-  AtlasPlanetSlug,
   AtlasQuestion,
   AtlasStatus,
   AtlasStaleness,
@@ -49,20 +48,6 @@ export type AtlasLabels = {
   ui: AtlasUiLabels
 }
 
-export type AtlasRouteState =
-  | { mode: 'orbit'; invalidReason?: string }
-  | {
-      mode: 'planet'
-      planetSlug: AtlasPlanetSlug
-      continentSlug: string
-      entrySlug?: string
-      // v2: `claim=` opens a claim detail; `question=` focuses a partition.
-      // `continent=` stays valid as a legacy alias (old links never break).
-      claimSlug?: string
-      questionSlug?: string
-      invalidReason?: string
-    }
-
 export type KnowledgeAtlasPageProps = {
   initialWarning?: string
   visualSystem: AtlasVisualDatum[]
@@ -76,10 +61,4 @@ export type JudgmentAtlasPageProps = {
   projects: ProjectSummary[]
   claims: AtlasMergedClaim[]
   questions: AtlasQuestion[]
-}
-
-export type AtlasNavigationTarget = {
-  planetSlug: AtlasPlanetSlug
-  continentSlug?: string
-  entrySlug?: string
 }

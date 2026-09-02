@@ -46,16 +46,11 @@ export function GET() {
 
 ## Knowledge Atlas
 
-Canonical facts come from Atlas entries. These stable world routes expose independent navigation vocabularies without treating temporary query state as separate canonical pages.
+Atlas currently exposes one Orbit selection surface, one director-authored arrival route, and one independent judgment layer. The retired themed planet dashboards are no longer published.
 
-- Orbit: ${siteUrl}/knowledge — discover all six knowledge worlds and cross-domain connections.
+- Orbit: ${siteUrl}/knowledge — discover and select among six knowledge planets.
+- Planet Arrivals: ${siteUrl}/knowledge/space — view the current director-authored arrival compositions. Interactive crystal previews and 3DGS surfaces remain a documented future direction, not a shipped claim.
 - Judgment Map: ${siteUrl}/knowledge/judgments — inspect claims, epistemic status, and supporting evidence.
-- AI Research: ${siteUrl}/knowledge/ai-research — observe frontier signals in the orbital station.
-- AI Agents: ${siteUrl}/knowledge/ai-agents — trace agent systems through the research station.
-- RAG: ${siteUrl}/knowledge/rag — browse retrieval and knowledge-compilation evidence in the library atrium.
-- Developer Tools: ${siteUrl}/knowledge/developer-tools — inspect tool maturity in the artificial greenhouse.
-- Product Judgment: ${siteUrl}/knowledge/product-judgment — compare cases, frameworks, and decisions in the museum.
-- Personal Systems: ${siteUrl}/knowledge/personal-systems — descend through ideas, learning, memory, and revision.
 
 ## Core Topics
 
