@@ -5,7 +5,7 @@ export default function SpaceLoading() {
       className="fixed inset-0 grid place-items-center bg-black text-white"
       aria-live="polite"
     >
-      Preparing deep space…
+      Preparing cinematic arrival…
     </main>
   )
 }

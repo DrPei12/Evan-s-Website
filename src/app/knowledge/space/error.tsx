@@ -15,7 +15,7 @@ export default function SpaceError({
     >
       <section className="max-w-md text-center">
         <h1 className="text-2xl font-semibold">
-          Deep-space initialization failed
+          The cinematic arrival could not be prepared
         </h1>
         <div className="mt-6 flex justify-center gap-3">
           <button type="button" onClick={reset}>

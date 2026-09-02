@@ -1,7 +1,0 @@
-{
-  "name": "atlas-pinned-gltf-transform",
-  "private": true,
-  "dependencies": {
-    "@gltf-transform/cli": "file:../downloads/gltf-transform-cli-4.4.1.tgz"
-  }
-}

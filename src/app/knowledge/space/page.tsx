@@ -4,8 +4,8 @@ import KnowledgeSpacePage from '@/components/knowledge-space/KnowledgeSpacePage'
 import { parseLaunchIntent } from '@/lib/knowledge-space/launchIntent'
 
 export const metadata: Metadata = {
-  title: 'Deep Space | Knowledge Atlas',
-  description: 'Fly through the Atlas galaxy and approach its knowledge planets.',
+  title: 'Planet Arrivals | Knowledge Atlas',
+  description: 'Explore the retained cinematic arrival compositions for the Atlas planets.',
   alternates: { canonical: '/knowledge/space' },
 }
 

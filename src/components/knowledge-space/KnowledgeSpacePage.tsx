@@ -1,144 +1,157 @@
-'use client'
+import Image from 'next/image'
+import Link from 'next/link'
 
-import { useRouter } from 'next/navigation'
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react'
-
-import { usePrefersReducedMotion } from '@/components/knowledge-atlas/usePrefersReducedMotion'
+import type { SpacePlanetId } from '@/lib/knowledge-space/entityDefinitions'
 import {
   buildSpaceHref,
   type LaunchIntent,
 } from '@/lib/knowledge-space/launchIntent'
-import { evaluateRuntimeCompatibility } from '@/lib/knowledge-space/runtime/compatibility'
-import { probeRuntimeFeatures } from '@/lib/knowledge-space/runtime/compatibilityProbe'
-import { RuntimeOwnershipGuard } from '@/lib/knowledge-space/runtime/RuntimeOwnershipGuard'
 
-import KnowledgeSpaceHud from './KnowledgeSpaceHud'
-import LaunchContinuationOverlay from './LaunchContinuationOverlay'
 import styles from './knowledgeSpace.module.css'
-import { SpaceHostController } from './runtime/SpaceHostController'
-import {
-  createSpaceRuntimeMount,
-  type SpaceRuntimeFactory,
-  type SpaceRuntimePreflight,
-} from './runtime/SpaceRuntimeTypes'
 
-const runBrowserRuntimePreflight: SpaceRuntimePreflight = () =>
-  evaluateRuntimeCompatibility(probeRuntimeFeatures)
-const browserRuntimeOwnership = new RuntimeOwnershipGuard()
+type CinematicComposition = Readonly<{
+  title: string
+  imagePath: string
+  alt: string
+}>
+
+const compositionOrder: readonly SpacePlanetId[] = [
+  'ai-research',
+  'ai-agents',
+  'rag',
+  'developer-tools',
+  'product-judgment',
+  'personal-systems',
+]
+
+const compositions: Record<SpacePlanetId, CinematicComposition> = {
+  'ai-research': {
+    title: 'AI Research',
+    imagePath: '/images/atlas-cinematic-planets/ai-research.png',
+    alt: 'An exploration craft skimming a teal research planet toward an orbital sensor array.',
+  },
+  'ai-agents': {
+    title: 'AI Agents',
+    imagePath: '/images/atlas-cinematic-planets/ai-agents.png',
+    alt: 'An exploration craft banking through a coordinated swarm of autonomous satellites.',
+  },
+  rag: {
+    title: 'RAG / Knowledge Systems',
+    imagePath: '/images/atlas-cinematic-planets/rag.png',
+    alt: 'An exploration craft emerging from an asteroid field beside a vast emerald knowledge planet.',
+  },
+  'developer-tools': {
+    title: 'Developer Tools',
+    imagePath: '/images/atlas-cinematic-planets/developer-tools.png',
+    alt: 'An exploration craft crossing an open orbital construction belt above a copper planet.',
+  },
+  'product-judgment': {
+    title: 'Product Judgment',
+    imagePath: '/images/atlas-cinematic-planets/product-judgment.png',
+    alt: 'An exploration craft tracking over a shattered moon toward a violet planet.',
+  },
+  'personal-systems': {
+    title: 'Personal Systems',
+    imagePath: '/images/atlas-cinematic-planets/personal-systems.png',
+    alt: 'An exploration craft descending through weathered orbital ruins toward a rose-red planet.',
+  },
+}
 
 export type KnowledgeSpacePageProps = Readonly<{
   initialIntent: LaunchIntent
   initialWarning?: string
-  runtimeFactory?: SpaceRuntimeFactory | null
-  runtimePreflight?: SpaceRuntimePreflight
 }>
 
 export default function KnowledgeSpacePage({
   initialIntent,
   initialWarning,
-  runtimeFactory = null,
-  runtimePreflight = runBrowserRuntimePreflight,
 }: KnowledgeSpacePageProps) {
-  const router = useRouter()
-  const reducedMotion = usePrefersReducedMotion()
-  const runtimeMountRef = useRef<HTMLDivElement>(null)
-  const cleanupGenerationRef = useRef(0)
-  const [controller] = useState(
-    () =>
-      new SpaceHostController({
-        initialIntent,
-        runtimeFactory,
-        preflight: runtimeFactory === null ? null : runtimePreflight,
-        runtimeOwnership:
-          runtimeFactory === null ? null : browserRuntimeOwnership,
-        navigateToOrbit: () => router.push('/knowledge'),
-      })
-  )
-  const snapshot = useSyncExternalStore(
-    controller.subscribe,
-    controller.getSnapshot,
-    controller.getSnapshot
-  )
   const targetId =
     initialIntent.mode === 'targeted' ? initialIntent.targetId : undefined
-  const reloadHref = buildSpaceHref(
-    initialIntent.mode === 'targeted'
-      ? { mode: 'targeted', targetId: initialIntent.targetId }
-      : { mode: 'explore' }
-  )
+  const selectedComposition = targetId ? compositions[targetId] : undefined
 
-  useEffect(() => {
-    controller.setReducedMotion(reducedMotion)
-  }, [controller, reducedMotion])
-
-  useEffect(() => {
-    const host = runtimeMountRef.current
-    if (!host) return
-    if (controller.getSnapshot().status === 'idle') {
-      controller.setRuntimeMount(createSpaceRuntimeMount(host))
-    }
-    cleanupGenerationRef.current += 1
-    void controller.start()
-    return () => {
-      const cleanupGeneration = ++cleanupGenerationRef.current
-      queueMicrotask(() => {
-        if (cleanupGenerationRef.current === cleanupGeneration) {
-          void controller.dispose()
-        }
-      })
-    }
-  }, [controller])
-
-  const handleRetry = useCallback(() => {
-    void controller.retry()
-  }, [controller])
-
-  const handleReturn = useCallback(async () => {
-    await controller.returnToOrbit()
-  }, [controller])
+  if (selectedComposition && targetId) {
+    return (
+      <main
+        data-knowledge-space
+        data-space-mode="targeted"
+        data-launch-version={initialIntent.version}
+        data-launch-target={targetId}
+        className={styles.spaceRoot}
+      >
+        <Image
+          fill
+          priority
+          sizes="100vw"
+          src={selectedComposition.imagePath}
+          alt={selectedComposition.alt}
+          className={styles.heroImage}
+        />
+        <div aria-hidden="true" className={styles.heroScrim} />
+        {initialWarning && (
+          <p role="status" className={styles.warning}>
+            {initialWarning}
+          </p>
+        )}
+        <section className={styles.heroPanel}>
+          <p className={styles.eyebrow}>Atlas cinematic composition</p>
+          <h1>{selectedComposition.title}</h1>
+          <p>
+            The retired real-time flight runtime has been archived. This frame
+            is the retained direction for a director-authored arrival film.
+          </p>
+          <Link href="/knowledge" className={styles.returnLink}>
+            Return to Orbit
+          </Link>
+        </section>
+      </main>
+    )
+  }
 
   return (
     <main
       data-knowledge-space
-      data-space-runtime={snapshot.status}
-      data-space-recovery={snapshot.recovery}
+      data-space-mode="explore"
       data-launch-version={initialIntent.version}
-      data-launch-mode={initialIntent.mode}
-      data-launch-target={targetId}
-      data-launch-autopilot={initialIntent.autopilot}
-      className={styles.spaceRoot}
+      className={styles.galleryRoot}
     >
-      <h1 className="sr-only">Space Scene</h1>
       {initialWarning && (
-        <p role="status" className={styles.warning}>
+        <p role="status" className={styles.galleryWarning}>
           {initialWarning}
         </p>
       )}
-      <div
-        ref={runtimeMountRef}
-        className={styles.runtimeMount}
-        data-space-runtime-mount
-        aria-hidden
-      />
-      <LaunchContinuationOverlay
-        intent={initialIntent}
-        snapshot={snapshot}
-        reducedMotion={reducedMotion}
-        onRetry={handleRetry}
-        reloadHref={reloadHref}
-      />
-      <KnowledgeSpaceHud
-        snapshot={snapshot}
-        onRetry={handleRetry}
-        onReturn={() => void handleReturn()}
-        reloadHref={reloadHref}
-      />
+      <header className={styles.galleryHeader}>
+        <p className={styles.eyebrow}>Atlas cinematic compositions</p>
+        <h1>Choose a planet arrival</h1>
+        <p>
+          Six director-authored frames remain after the real-time 3D flight
+          system was archived.
+        </p>
+        <Link href="/knowledge" className={styles.returnLink}>
+          Return to Orbit
+        </Link>
+      </header>
+      <section className={styles.galleryGrid} aria-label="Planet compositions">
+        {compositionOrder.map((planetId) => {
+          const composition = compositions[planetId]
+          return (
+            <Link
+              key={planetId}
+              href={buildSpaceHref({ mode: 'targeted', targetId: planetId })}
+              className={styles.compositionCard}
+            >
+              <Image
+                fill
+                sizes="(max-width: 52rem) 100vw, 50vw"
+                src={composition.imagePath}
+                alt={composition.alt}
+                className={styles.cardImage}
+              />
+              <span className={styles.cardTitle}>{composition.title}</span>
+            </Link>
+          )
+        })}
+      </section>
     </main>
   )
 }

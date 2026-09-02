@@ -1,19 +1,17 @@
 import { isSpacePlanetId, type SpacePlanetId } from './entityDefinitions.ts'
 
-export const LAUNCH_INTENT_VERSION = 1 as const
+export const LAUNCH_INTENT_VERSION = 2 as const
 
 export type LaunchIntent =
   | {
       version: typeof LAUNCH_INTENT_VERSION
       mode: 'explore'
-      autopilot: false
       source: 'orbit-hub'
     }
   | {
       version: typeof LAUNCH_INTENT_VERSION
       mode: 'targeted'
       targetId: SpacePlanetId
-      autopilot: true
       source: 'orbit-hub'
     }
 
@@ -29,7 +27,6 @@ export type LaunchIntentParseResult = {
 const exploreIntent: LaunchIntent = {
   version: LAUNCH_INTENT_VERSION,
   mode: 'explore',
-  autopilot: false,
   source: 'orbit-hub',
 }
 
@@ -60,19 +57,19 @@ export function parseLaunchIntent(
 
   if (version === null) {
     return recoverToExploration(
-      'Launch intent version is missing. Free exploration remains available.'
+      'Launch intent version is missing. The cinematic gallery remains available.'
     )
   }
   if (version !== String(LAUNCH_INTENT_VERSION)) {
     return recoverToExploration(
-      `Unsupported launch intent version “${version}”. Free exploration remains available.`
+      `Unsupported launch intent version “${version}”. The cinematic gallery remains available.`
     )
   }
 
   if (mode === 'explore') {
     if (targetId !== null) {
       return recoverToExploration(
-        'Explore launch cannot include a target. Free exploration remains available.'
+        'Explore launch cannot include a target. The cinematic gallery remains available.'
       )
     }
     return { intent: exploreIntent }
@@ -80,18 +77,18 @@ export function parseLaunchIntent(
 
   if (mode !== 'targeted') {
     return recoverToExploration(
-      `Unsupported launch mode “${mode ?? ''}”. Free exploration remains available.`
+      `Unsupported launch mode “${mode ?? ''}”. The cinematic gallery remains available.`
     )
   }
 
   if (targetId === null || targetId.length === 0) {
     return recoverToExploration(
-      'Targeted launch is missing a target. Free exploration remains available.'
+      'Targeted launch is missing a target. The cinematic gallery remains available.'
     )
   }
   if (!isSpacePlanetId(targetId)) {
     return recoverToExploration(
-      `Unknown Atlas space target “${targetId}”. Free exploration remains available.`
+      `Unknown Atlas cinematic target “${targetId}”. The cinematic gallery remains available.`
     )
   }
 
@@ -100,7 +97,6 @@ export function parseLaunchIntent(
       version: LAUNCH_INTENT_VERSION,
       mode: 'targeted',
       targetId,
-      autopilot: true,
       source: 'orbit-hub',
     },
   }

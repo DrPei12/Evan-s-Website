@@ -11,15 +11,6 @@ export const SPACE_PLANET_IDS = [
 
 export type SpacePlanetId = (typeof SPACE_PLANET_IDS)[number]
 
-export const NAVIGATION_STATION_ID = 'atlas-navigation-station' as const
-
-export const SPACE_ENTITY_IDS = [
-  ...SPACE_PLANET_IDS,
-  NAVIGATION_STATION_ID,
-] as const
-
-export type SpaceEntityId = (typeof SPACE_ENTITY_IDS)[number]
-
 const planetIds = new Set<string>(SPACE_PLANET_IDS)
 
 export function isSpacePlanetId(

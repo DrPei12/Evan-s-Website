@@ -105,20 +105,13 @@ npm test          # node --test tests/*.test.ts
 - `src/app/robots.ts`：robots。
 - `src/app/llms.txt/route.ts`：LLM 友好说明。
 
-### Atlas 当前方向覆盖（2026-07-22）
+### Atlas 当前方向覆盖（2026-09-01）
 
-- Atlas 唯一有效设计规格为 [`docs/atlas-deep-space/specification/deep-space-flight-system.md`](./atlas-deep-space/specification/deep-space-flight-system.md)。
-- 当前 `master` 中的六个独立世界、Judgment Map、搜索/索引/详情信息架构属于待替换的遗留实现，不再代表产品方向。
-- 只有 `/knowledge` 首页 Orbit Hub 的轨道交互作为产品概念被保留；旧星球页面的场景隐喻、路由和内容投影不得被默认带入新实现。
-- 新方向是三个互不共享坐标和 GPU 生命周期的场景：Orbit Hub 负责宏观选择，`/knowledge/space` 负责 true-black 深空、自由 6DOF、第三人称飞行、自动驾驶、星图导航和星球抵近，旗舰星球 Surface 负责独立的第一人称 3DGS 地表探索。
-- 当前 Deep Space 的实现与验收范围仅限 PC：一个具名参考 PC、主 Chromium 桌面浏览器和键盘鼠标输入。移动端、触控、真机移动端证据、原 30 FPS 指标和移动端资源配置暂不进入 R1、renderer decision、Plans 01–05 或 PC 发布门槛；未来只有在用户明确重新启用后才单独规划。
-- 必须保留两种进入方式：直接 **Enter Galaxy** 自由探索；先选星球再 **Launch** 进入目标导向流程。Orbit 只传递 versioned `LaunchIntent` 和 semantic entity ID，不共享轨道坐标。
-- 完整星球始终使用 sphere mesh、planetary shader 和 KTX2/material LOD；飞船、卫星、交互物体、碰撞、动态大气、黑洞透镜和物理光照不使用 3DGS。
-- 首个 Surface 范围为 `ai-research-landing-basin-first-person-v2`：一个有边界且采集覆盖完整的 AI Research 着陆盆地，第一人称自由步行/跑动，3DGS 是主要环境视觉，玩法碰撞、导航和高频交互使用独立 mesh/navmesh/Rapier proxy。最小验证闭环包含接近提示、注视并主动激活、一次持续的 mesh 世界状态变化、开放新路径和返回轨道。飞船着陆、载具、相邻区域、全星球地表移动、射击、爆炸、破坏、splat-native 物理、NPC、任务和知识呈现实验均不属于第一版。
-- Space 目标为 WebGPU + Atlas-owned mesh/KTX2 streaming；Surface 目标为独立 WebGL2 + Spark 2.1.0。任一时刻只允许一个 canvas 和一个 GPU runtime，严禁双画布叠加。
-- 模型、材质、光照、动态反馈和交互至少以 Bruno Simon 当前作品为质量目标。不得因为预估性能问题先换成低质量场景；优化应保持同一资产和材质体系，通过连续 LOD、流送和资源预算完成。
-- 不要根据遗留六世界代码继续扩展 Atlas 功能，也不要恢复 Judgment Map 或旧信息架构。
-- Atlas 是个人可游玩的知识库，不是安全审计或多方审批系统。禁止为 renderer/asset 验证重新加入密码、公私钥、Ed25519、nonce/challenge、trust root、签名回执、Capability Exception、context hash 审批链或多个确认文件；普通测试、trace、截图、文件 SHA-256 和人工视觉审核即可。
+- `/knowledge` Orbit Hub 及其六颗知识星球继续保留，不属于本次归档范围。
+- 原实时 3D Deep Space 飞船飞行系统已归档，不再保留生产 renderer、飞行、自动驾驶、相机、物理、streaming、Surface 候选或对应验证体系。
+- 旧代码、Spike、资产、证据和 `docs/atlas-deep-space` 文档保存在 `D:\Desktop\Atlas-Archives\atlas-deep-space-2026-09-01`，归档不代表旧 renderer 或 Surface 计划曾完成。
+- `/knowledge/space` 仅保留 Orbit 的 versioned `LaunchIntent` 交接，并承载六张导演预设的电影级星球抵达构图；它不是实时 3D 飞行场景。
+- 保留构图位于 `public/images/atlas-cinematic-planets/`。任何后续视频、转场或交互实现都必须从这些构图重新立项，不得自动恢复已归档的实时飞行架构。
 
 路由管理规范：
 
