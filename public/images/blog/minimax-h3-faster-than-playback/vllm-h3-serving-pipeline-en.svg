@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
+  <title id="title">The five-stage vLLM-Omni path from request to complete MP4</title>
+  <desc id="desc">Encoder, four DiT forwards, parallel VAEs, GPU-to-CPU transport, and MP4 construction with the official ten-second FastH3 profiler times and a separate base-H3 systems result.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="0.55" stop-color="#f4f9ff"/><stop offset="1" stop-color="#fff3eb"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eaf4ff"/><stop offset="1" stop-color="#dbeeff"/></linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1edff"/><stop offset="1" stop-color="#e7e0ff"/></linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8fbf6"/><stop offset="1" stop-color="#d7f4ee"/></linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6df"/><stop offset="1" stop-color="#ffebc4"/></linearGradient>
+    <linearGradient id="coral" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0ec"/><stop offset="1" stop-color="#ffe0d8"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#173b5d" flood-opacity="0.12"/></filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#3d77a6"/></marker>
+    <style><![CDATA[
+      text { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .eyebrow { font-size: 18px; font-weight: 850; letter-spacing: 3px; fill: #d65443; }
+      .headline { font-size: 43px; font-weight: 900; fill: #143451; }
+      .sub { font-size: 19px; font-weight: 550; fill: #5d7488; }
+      .lane-title { font-size: 18px; font-weight: 850; fill: #21415e; }
+      .lane-metric { font-size: 27px; font-weight: 900; fill: #b94235; }
+      .stage-num { font-size: 16px; font-weight: 900; fill: #fff; }
+      .stage-title { font-size: 25px; font-weight: 900; fill: #173a58; }
+      .time { font-size: 32px; font-weight: 900; fill: #1d5f91; }
+      .copy { font-size: 16px; font-weight: 650; fill: #50697d; }
+      .fine { font-size: 14px; font-weight: 620; fill: #6b8091; }
+      .flow { fill: none; stroke: #3d77a6; stroke-width: 5; stroke-linecap: round; marker-end: url(#arrow); pathLength: 1; stroke-dasharray: 1; stroke-dashoffset: 0; }
+      .lane, .stage, .result { opacity: 1; transform: translateY(0); transform-box: fill-box; transform-origin: center; }
+      @keyframes appear { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } } @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+      .lane { animation: appear .7s ease-out .1s forwards; }
+      .s1 { animation: appear .55s ease-out .8s forwards; } .f1 { animation: draw .45s ease-out 1.25s forwards; }
+      .s2 { animation: appear .55s ease-out 1.6s forwards; } .f2 { animation: draw .45s ease-out 2.05s forwards; }
+      .s3 { animation: appear .55s ease-out 2.4s forwards; } .f3 { animation: draw .45s ease-out 2.85s forwards; }
+      .s4 { animation: appear .55s ease-out 3.2s forwards; } .f4 { animation: draw .45s ease-out 3.65s forwards; }
+      .s5 { animation: appear .55s ease-out 4s forwards; } .result { animation: appear .65s ease-out 4.55s forwards; }
+      @media (prefers-reduced-motion: reduce) { .lane,.stage,.result { opacity: 1; transform: none; animation: none; } .flow { stroke-dashoffset: 0; animation: none; } }
+    ]]></style>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/><circle cx="1515" cy="60" r="180" fill="#f7c6b2" opacity="0.25"/><circle cx="80" cy="850" r="210" fill="#b7e5ff" opacity="0.24"/>
+  <text x="60" y="54" class="eyebrow">vLLM-OMNI OPTIMIZES MORE THAN THE MODEL</text><text x="60" y="108" class="headline">One request, five hot-path stages, then a complete MP4</text><text x="60" y="145" class="sub">Stage times come from a separate 10-second FastH3 profiler pass; clean E2E carries the 8.678 / 8.710-second claim.</text>
+  <g class="lane" filter="url(#shadow)"><rect x="60" y="175" width="1480" height="90" rx="24" fill="#fff" stroke="#d8e5ef" stroke-width="2"/><text x="90" y="210" class="lane-title">Separate evidence lane: base H3 stays BF16, dense, and at 49 DiT forwards</text><text x="90" y="245" class="lane-metric">Diffusers 82.239 s → vLLM-Omni 56.917 s　−30.8% / 1.445×</text><text x="1125" y="225" class="fine">Same 8×B300, prompt, seed, and complete-MP4 boundary</text><text x="1125" y="248" class="fine">“Lossless” here means no fewer steps, quantization, sparsity, or cache</text></g>
+  <g class="stage s1" filter="url(#shadow)"><rect x="45" y="335" width="270" height="275" rx="28" fill="url(#blue)" stroke="#7eb3dc" stroke-width="2"/><circle cx="82" cy="372" r="20" fill="#3e82b8"/><text x="82" y="378" text-anchor="middle" class="stage-num">1</text><text x="112" y="381" class="stage-title">Encoder</text><text x="75" y="435" class="time">0.052 s</text><text x="75" y="480" class="copy">Qwen3-VL · TP8</text><text x="75" y="512" class="copy">Rank-local embedding</text><text x="75" y="537" class="copy">and RoPE rows</text><text x="75" y="573" class="fine">No full preparation on every GPU</text></g><path class="flow f1" d="M315 472 H350"/>
+  <g class="stage s2" filter="url(#shadow)"><rect x="350" y="315" width="290" height="315" rx="28" fill="url(#violet)" stroke="#9580d5" stroke-width="2"/><circle cx="388" cy="352" r="20" fill="#6b56b8"/><text x="388" y="358" text-anchor="middle" class="stage-num">2</text><text x="418" y="361" class="stage-title">4× DiT</text><text x="380" y="417" class="time">5.532 s</text><text x="380" y="460" class="copy">Dense TRTLLM_ATTN</text><text x="380" y="490" class="copy">Fast Ulysses · USP8</text><text x="380" y="520" class="copy">Valid lengths remove padding</text><text x="380" y="550" class="copy">Fused Q/K norm, RoPE,</text><text x="380" y="576" class="copy">residuals, and SwiGLU</text><text x="380" y="610" class="fine">Less relayout, launches, and HBM traffic</text></g><path class="flow f2" d="M640 472 H675"/>
+  <g class="stage s3" filter="url(#shadow)"><rect x="675" y="335" width="250" height="275" rx="28" fill="url(#teal)" stroke="#65b9aa" stroke-width="2"/><circle cx="712" cy="372" r="20" fill="#148c7a"/><text x="712" y="378" text-anchor="middle" class="stage-num">3</text><text x="742" y="381" class="stage-title">VAEs</text><text x="705" y="435" class="time">1.247 s</text><text x="705" y="480" class="copy">Video and audio decode</text><text x="705" y="512" class="copy">independently</text><text x="705" y="544" class="copy">Video tiles across 8 GPUs</text><text x="705" y="578" class="fine">Decode becomes the new tail</text></g><path class="flow f3" d="M925 472 H960"/>
+  <g class="stage s4" filter="url(#shadow)"><rect x="960" y="335" width="270" height="275" rx="28" fill="url(#amber)" stroke="#e5b75a" stroke-width="2"/><circle cx="997" cy="372" r="20" fill="#d59a2e"/><text x="997" y="378" text-anchor="middle" class="stage-num">4</text><text x="1027" y="381" class="stage-title">Transport</text><text x="990" y="435" class="time">0.881 s</text><text x="990" y="480" class="copy">FP32 BCTHW</text><text x="990" y="507" class="copy">→ uint8 BTHWC</text><text x="990" y="540" class="copy">75% smaller payload</text><text x="990" y="570" class="copy">Pinned D2H + IPC</text><text x="990" y="597" class="fine">One conversion before transfer</text></g><path class="flow f4" d="M1230 472 H1265"/>
+  <g class="stage s5" filter="url(#shadow)"><rect x="1265" y="335" width="290" height="275" rx="28" fill="url(#coral)" stroke="#e89682" stroke-width="2"/><circle cx="1302" cy="372" r="20" fill="#d85f4d"/><text x="1302" y="378" text-anchor="middle" class="stage-num">5</text><text x="1332" y="381" class="stage-title">MP4</text><text x="1295" y="435" class="time">0.868 s</text><text x="1295" y="480" class="copy">Direct-planar encoding</text><text x="1295" y="512" class="copy">Persistent converter</text><text x="1295" y="544" class="copy">H.264 + AAC muxing</text><text x="1295" y="578" class="fine">No extra full RGB buffer</text></g>
+  <g class="result" filter="url(#shadow)"><rect x="120" y="680" width="1360" height="135" rx="30" fill="#163d61"/><text x="160" y="725" class="stage-num" font-size="18">10.125 seconds of complete audio-video</text><text x="160" y="776" fill="#fff" font-size="40" font-weight="900">Clean E2E: 8.678 / 8.710 s</text><text x="720" y="725" fill="#d8eaff" font-size="18" font-weight="700">Profiled E2E: 8.629 s · 94.1 GiB/GPU reserved</text><text x="720" y="758" fill="#d8eaff" font-size="17" font-weight="650">The profiler is a separate diagnostic request; stage and clean timings are not one run.</text><text x="720" y="790" fill="#ffcdbf" font-size="17" font-weight="700">VAE → transport → encode is still mostly serial; chunk overlap is future work.</text></g>
+  <text x="60" y="860" class="fine">Source: official vLLM-Omni MiniMax H3 serving article, Sections 2, 3, 5, and 6. These are reported profiler / clean timings, not an independent reproduction.</text>
+</svg>

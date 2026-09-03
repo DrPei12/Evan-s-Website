@@ -23,11 +23,11 @@
       .metric-violet { font-size: 27px; font-weight: 900; fill: #5744a5; }
       .fine { font-size: 14px; font-weight: 650; fill: #6b7f91; }
       .badge { font-size: 14px; font-weight: 900; fill: #fff; letter-spacing: .8px; }
-      .flow { fill: none; stroke: #2f6faa; stroke-width: 5; stroke-linecap: round; marker-end: url(#arrowBlue); pathLength: 1; stroke-dasharray: 1; stroke-dashoffset: 1; }
-      .base, .branch, .result { opacity: 0; transform: translateY(14px); transform-box: fill-box; transform-origin: center; }
-      .pulse-dot { opacity: 0; }
-      @keyframes appear { to { opacity: 1; transform: translateY(0); } }
-      @keyframes draw { to { stroke-dashoffset: 0; } }
+      .flow { fill: none; stroke: #2f6faa; stroke-width: 5; stroke-linecap: round; marker-end: url(#arrowBlue); pathLength: 1; stroke-dasharray: 1; stroke-dashoffset: 0; }
+      .base, .branch, .result { opacity: 1; transform: translateY(0); transform-box: fill-box; transform-origin: center; }
+      .pulse-dot { opacity: 1; }
+      @keyframes appear { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+      @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
       @keyframes dot { 0%,12% { opacity: 0; } 18%,82% { opacity: 1; } 100% { opacity: 0; } }
       .base { animation: appear .7s ease-out .15s forwards; }
       .flow-a { animation: draw .65s ease-out .75s forwards; } .branch-a { animation: appear .65s ease-out 1.25s forwards; } .result-a { animation: appear .55s ease-out 1.8s forwards; }
