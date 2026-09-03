@@ -80,25 +80,75 @@ The analogy has a limit. VSA is not an arbitrary decision to dismiss nine out of
 
 In the [FastVideo team's August 27 benchmark](https://haoailab.com/blogs/fasth3-preview/), eight B200 GPUs generated a 15-second, 1344×768, 24 FPS output in 12.88 seconds warm end-to-end. The boundary includes encoding, denoising, decoding, audio, muxing, and file output, while model load and compilation are outside the measured interval.
 
-## Once cooking is fast, plating becomes part of the wait
+## vLLM starts by making base H3 faster without changing the model
 
-The vLLM-Omni path shows why generation speed is a system problem.
+To understand vLLM, a list of five optimization names is not enough; the important part is how they connect to the 8.7-second response. vLLM-Omni is more than a faster launcher for FastH3. Before integrating the four-forward student, the team ran a cleaner experiment: **keep the released BF16 weights, dense attention, and all 49 DiT forwards, then change only the serving runtime.**
 
-After FastH3 cuts the DiT loop from 49 forwards to four, core model computation is much shorter. Previously hidden work becomes visible: interpreting prompts and references, exchanging long sequences across GPUs, decoding latents into hundreds of frames, moving frames back to the CPU, encoding H.264 and AAC, and constructing the final MP4.
+Both sides use eight B300 GPUs, the same prompt and seed, 50 sigma points, and the same request-to-complete-MP4 timing boundary:
 
-It is like shortening the main cooking step from 49 minutes to four while prep, plating, serving, and payment remain unchanged. Further optimizing the stove alone no longer shortens the whole meal by the same proportion.
+| Runtime | Complete-MP4 client E2E | Peak HBM per rank |
+| --- | ---: | ---: |
+| Diffusers | 82.239 s | 151.699 GiB |
+| vLLM-Omni | 56.917 s | 128.232 GiB |
 
-vLLM-Omni works through the complete path:
+That is a 30.8% latency reduction, or a 1.445× speedup. The official post calls these lossless system optimizations because they do not depend on fewer sampling steps, quantization, sparse attention, or cache reuse. “Lossless” does not mean bitwise identity: different kernels and floating-point reduction orders can still perturb a diffusion trajectory.
 
-- Long-sequence attention constructs only rank-local embedding and RoPE rows. Cross-GPU exchange gathers a compact 128-channel projection instead of a 5,376-channel hidden state, while Fast Ulysses removes a separate relayout around all-to-all communication.
-- The repeated DiT blocks fuse Q/K normalization, RoPE, modulation, residual operations, and SwiGLU to remove many small kernel launches.
-- Video and audio VAEs decode independently, and video VAE tiles are distributed across eight GPUs.
-- GPU output is converted once from FP32 BCTHW to contiguous uint8 BTHWC, reducing the video payload by 75% before pinned-memory transfer and inter-process communication.
-- H.264 encoding accepts planar frames directly, while a persistent converter and parallel MP4 construction avoid another large interleaved RGB copy.
+This evidence lane separates two kinds of acceleration. **FastH3 removes 45 DiT forwards. vLLM makes each remaining forward and every surrounding stage move less data, wait less, and repeat less work.** The base-H3 and FastH3 experiments use different prompts, seeds, artifacts, and source revisions, so the official post does not divide one result by the other to claim a combined speedup.
 
-The vLLM benchmark used **Dense/Data-Free FastH3**. It benefits from four-step distillation, but it does not combine VSA, quantization, caching, layer offload, or encoder disaggregation. The vLLM team explicitly requires new correctness, quality, memory, and latency qualification before those features are composed.
+### Layer one: split 58,758 valid tokens across eight GPUs
 
-In the instrumented 10-second profile, four DiT forwards consume about 5.532 seconds, the video and audio VAEs together consume 1.247 seconds, and transport plus MP4 construction add about 1.749 seconds. The main dish is fast enough that serving time now limits the meal.
+H3 packs text, audio, and video tokens into one long sequence. In the canonical workload, 58,758 valid tokens occupy a 58,816-position aligned buffer. vLLM passes the valid lengths into TRTLLM_ATTN and removes structural suffix padding, avoiding repeated attention work on invalid positions.
+
+Cross-GPU communication is the larger change. A wasteful design would let every GPU construct the complete embedding and RoPE position rows, then exchange a large hidden state. vLLM constructs only the rows owned by each rank. When ranks must gather information, they exchange a compact 128-channel projection instead of the 5,376-channel hidden state.
+
+Imagine eight editors sharing a very long storyboard. The old workflow photocopies the entire book for everyone and keeps moving full stacks of paper. The new workflow gives each editor only the assigned pages and exchanges the summary required for alignment. Mapped back to the system, Ulysses sequence parallelism divides the long sequence across GPUs; all-to-all exchanges the shards attention needs. Fast Ulysses uses NCCL SymmetricMemory so those shards arrive in the layout attention expects, removing a separate relayout around the exchange.
+
+### Layer two: fuse many small operations into fewer kernels
+
+A DiT forward is not only matrix multiplication. Q/K RMSNorm, RoPE, FP32 modulation, normalization, residual updates, SiLU, and element-wise multiplication surround the large GEMMs. Base H3 repeats those operations through 49 forwards.
+
+If every small operation launches a separate CUDA kernel, intermediate values repeatedly return to HBM and are read again by the next kernel. Each launch looks small, but the cost multiplies across layers, long sequences, and 49 denoising passes.
+
+vLLM fuses Q/K RMSNorm with RoPE, combines modulation, normalization, and residual work, and replaces separate SiLU and multiply launches with fused SwiGLU. The mathematics is still there. The improvement comes from doing consecutive work in one kernel, with fewer launches and fewer HBM round trips—more like finishing several preparation steps on one work surface instead of carrying the ingredients away between each step.
+
+### Layer three: keep eight GPUs useful after denoising
+
+Once denoising finishes, separate video and audio VAEs decode their latents. Those two decoders can run independently. The video decoder is also split into tiles and distributed across eight GPUs with PP8 patch parallelism.
+
+With 49 DiT forwards, VAE cost was easy to overlook. Once FastH3 shortens the main loop to four, decoding becomes a visible one-second-scale stage. vLLM also fuses normalization, RoPE, SwiGLU, and scaled residual operations inside the VAE path, while keeping eager fallbacks for layouts the fast path does not support.
+
+### Layer four: convert hundreds of frames once before they leave the GPU
+
+Model completion is not client completion. The decoded GPU tensor begins as FP32 BCTHW—four bytes per value in batch, channel, time, height, width order. vLLM converts it once on the GPU into contiguous uint8 BTHWC. Moving from four-byte FP32 values to one-byte uint8 values reduces the video payload by 75% before it crosses the device boundary.
+
+Pinned D2H memory moves that compact payload to the host, and worker-to-engine IPC passes it into the encoding process. Direct-planar encoding, a persistent parallel converter, and support for transported strided RGB planes then feed H.264 without constructing another full interleaved-RGB buffer.
+
+The key is not a smarter codec. It is refusing to copy and relayout the same hundreds of frames several times just to satisfy adjacent components. Once model inference enters the seconds range, ordinary data movement becomes as important as the model kernel.
+
+![The five-stage vLLM-Omni hot path from request to complete MP4: encoder, four DiT forwards, parallel VAEs, transport, and MP4 construction.](/images/blog/minimax-h3-faster-than-playback/vllm-h3-serving-pipeline-en.svg)
+
+*Stage timings come from a separate profiler request. The 8.678 / 8.710-second latency claim comes from clean requests without profiler interference. They describe the same configuration through different measurements; clean E2E must not be added to the stage values.*
+
+### FastH3 is not an ordinary request-switchable LoRA
+
+The FastH3 artifact contains low-rank factors, full-rank deltas, and replacement weights. A normal LoRA layer cannot represent the complete change. vLLM therefore fuses the artifact into H3 while weights stream in, then shards the resulting student across GPUs.
+
+That makes FastH3 a dedicated four-forward service rather than a sidecar that can be toggled for each request. It also cannot accept another request-time LoRA. In production, base H3, Turbo, and FastH3 are better treated as separate services. How the student is loaded into the runtime is part of the vLLM method, not merely deployment plumbing.
+
+### Where the 8.7 seconds go
+
+In the instrumented ten-second path, the encoder takes 0.052 seconds; four DiT forwards take 5.532 seconds; the video and audio VAEs take 1.247 seconds together; derived transport takes about 0.881 seconds; and CPU MP4 work takes about 0.868 seconds. Profiled E2E is 8.629 seconds. The public latency claim comes from two clean requests: 8.678 and 8.710 seconds.
+
+This is why the serving analogy matters. With only four DiT forwards, VAE decode, transport, and MP4 construction total roughly three seconds. vLLM's next proposal overlaps chunked VAE decode, D2H/IPC, and encoding so one stage can begin before the previous stage finishes completely. The cited 0.87- and 1.75-second ceilings are optimistic estimates for the B300 profile, not gains already included in the 8.678-second result.
+
+### Other vLLM features are outside this 8.7-second profile
+
+- Distributed Layerwise Offload keeps a bounded layer window in HBM and prefetches the rest from host memory. It solves model fit, but its current weight path is incompatible with FastH3 load-time fusion.
+- A disaggregated encoder can move the roughly 51.5 GB BF16 Qwen3-VL encoder into an independent stage with separate GPUs, queues, replicas, and prefix cache. That composition is not yet qualified with FastH3.
+- In a separate base-H3 experiment, Online FP8 reduces peak HBM from 87.16 to 53.27 GiB per rank and lowers stage time by 5.3%. It is not used in the 8.7-second result.
+- SAGE, Skip-Softmax, and Cache-DiT further change precision, attention, or cross-step reuse. They require separate quality-speed qualification and are not mixed into this dense FastH3 profile.
+
+The measured configuration is therefore **Dense/Data-Free FastH3 on one explicitly bounded vLLM hot path**. It does not quietly stack VSA, quantization, cache policies, layer offload, or encoder disaggregation. That boundary makes the result more useful: we can see what the four-forward student contributes and what systems engineering contributes around it.
 
 ## Watch one output, then notice what it cannot prove
 

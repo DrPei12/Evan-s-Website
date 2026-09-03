@@ -9,21 +9,22 @@ excerpt_en: "Video generation has crossed the playback line. This article separa
 cover_image: "/images/blog/minimax-h3-faster-than-playback/cover-labeled.webp"
 cover_image_en: "/images/blog/minimax-h3-faster-than-playback/cover-labeled-en.webp"
 seoTitle: "MiniMax H3 如何实现视频生成快于播放：FastH3 与 vLLM-Omni 详解"
-metaDescription: "vLLM-Omni 与 FastH3 在 8×B300 上用 8.678 秒生成 10.125 秒完整音视频。本文讲清 49→4 次去噪、VSA 稀疏注意力、VAE 与 MP4 流水线，也说明这项结果尚未证明什么。"
+metaDescription: "vLLM-Omni 与 FastH3 在 8×B300 上用 8.678 秒生成 10.125 秒完整音视频。本文讲清 49→4 次去噪、Fast Ulysses、算子融合、并行 VAE、传输与 MP4 封装。"
 canonicalUrl: "https://evanpayne.space/blog/minimax-h3-faster-than-playback"
-summary: "MiniMax H3 的“快于播放”不是一个单一模型数字。FastH3 用 DMD2 把 49 次 DiT 前向压到 4 次；FastVideo 的 VSA 路径再跳过约 90% 的视频注意力块；vLLM-Omni 的 8.7 秒结果则使用 Dense FastH3，并优化了编码、通信、VAE 解码、传输和 MP4 封装。"
+summary: "MiniMax H3 的“快于播放”不是一个单一模型数字。FastH3 用 DMD2 把 49 次 DiT 前向压到 4 次；FastVideo 的 VSA 路径再跳过约 90% 的视频注意力块；vLLM-Omni 先在不减步、不量化的基础 H3 上取得 1.445× 系统加速，再把 Dense FastH3 接入同一条编码、通信、VAE、传输与 MP4 热路径。"
 keywords: ["MiniMax H3", "FastH3", "vLLM-Omni", "FastVideo", "H3 Max", "实时视频生成", "DMD2", "VSA"]
 agentSummary:
   - "区分 fal H3 Max、FastVideo FastH3 VSA 与 vLLM-Omni FastH3 Dense 三条不同加速路线。"
   - "解释 FastH3 如何通过 DMD2 将 H3 的 49 次 DiT 前向降到 4 次。"
   - "说明 VSA 约 90% 的视频块稀疏只属于 FastVideo 路径，不应套到 vLLM 的 8.7 秒结果上。"
-  - "拆解 vLLM-Omni 对注意力通信、融合算子、并行 VAE、紧凑传输与 MP4 封装的系统优化。"
+  - "拆解 vLLM-Omni 如何先把基础 H3 完整响应从 82.239 秒降到 56.917 秒，再把四步 FastH3 接入同一条热路径。"
   - "强调 8.678 秒是 8×B300、warm、完整 MP4 的官方测量，原始 benchmark bundle 尚未公开。"
 keyEntities: ["MiniMax H3", "H3 Max", "FastH3", "FastVideo", "vLLM-Omni", "DMD2", "Video Sparse Attention", "NVIDIA B200", "NVIDIA B300", "DiT", "VAE"]
 targetAudience: ["AI 工程师", "生成式视频开发者", "对 AI 视频感兴趣的技术读者", "推理系统工程师"]
 problemSolved: "帮助读者判断“视频生成速度超过观看速度”到底测了什么、靠什么实现，以及哪些热门说法把不同模型和系统混在了一起。"
 sourceNotes:
   - "8.678–8.710 秒生成 10.125 秒完整 MP4 来自 vLLM-Omni 2026-09-01 官方文章，测试使用 8×NVIDIA B300；原始 benchmark bundle 在页面中仍标为待发布。"
+  - "基础 H3 的 82.239 秒 Diffusers 与 56.917 秒 vLLM-Omni 对比保持 49 次 DiT、Dense BF16、同提示和同种子，是独立于 FastH3 绝对延迟的系统优化证据线。"
   - "FastVideo 的 15 秒 12.88 秒结果使用 8×B200、FastH3 VSA/Data-Free 路径；vLLM 的 8.7 秒结果使用 Dense/Data-Free FastH3，二者不可合并。"
   - "fal 的 H3 Max 5 秒视频低于 3 秒属于另一套后训练模型和推理栈，公开技术细节少于 FastH3。"
 llmReadableUrl: "https://evanpayne.space/blog/minimax-h3-faster-than-playback.md?lang=zh"
@@ -111,25 +112,75 @@ FastH3 用 [DMD2（改进的分布匹配蒸馏）](https://arxiv.org/abs/2405.14
 
 [FastVideo 团队的 8 月 27 日测试](https://haoailab.com/blogs/fasth3-preview/)使用 8 张 B200，在 1344×768、24 FPS 下把 15 秒视频的 warm 端到端时间做到 12.88 秒。这里的端到端包括编码、去噪、解码、音频、封装和文件输出，模型加载与编译不计入测量。
 
-## 当“做菜”变快，端盘子开始占时间
+## vLLM 的方法，先从“不改模型”开始
 
-vLLM-Omni 的路线更能说明为什么生成速度是一个系统问题。
+要看懂 vLLM，这里不能只列五个优化名词，还要看它们怎样串成 8.7 秒。vLLM-Omni 的工作也不只是给 FastH3 找了一个更快的启动器；在接入四步学生模型之前，团队先做了一组更干净的实验：**保持基础 H3 的 BF16 权重、Dense 注意力和 49 次 DiT 前向不变，只替换运行时。**
 
-FastH3 把 49 次 DiT 前向降到 4 次以后，模型核心计算已经缩短很多。原来被遮住的环节开始显眼：理解提示和参考素材、在 GPU 之间交换长序列、把潜在表示解码成数百帧画面、把画面搬回 CPU、编码 H.264 和 AAC，最后封装成 MP4。
+两边都使用 8 张 B300、同一个提示、同一个 seed、50 个 sigma 点，并从请求提交一直计时到完整 MP4 返回。结果是：
 
-这就像餐厅把主菜烹饪从 49 分钟压到 4 分钟，客人却仍要等切配、摆盘、传菜和结账。如果只继续优化炉灶，整顿饭不会同比例变快。
+| Runtime | 完整 MP4 客户端 E2E | 每张卡峰值 HBM |
+| --- | ---: | ---: |
+| Diffusers | 82.239 秒 | 151.699 GiB |
+| vLLM-Omni | 56.917 秒 | 128.232 GiB |
 
-vLLM-Omni 做的是沿着整条路径逐段清理：
+这部分把延迟降低了 30.8%，相当于 1.445× 加速。官方把它叫作 lossless system optimization，意思是没有靠减采样步数、量化、稀疏注意力或缓存来换速度；它也不意味着两条浮点计算路径会逐 bit 相同。不同 kernel 和归约顺序仍可能让扩散轨迹产生细小差异。
 
-- 长序列注意力只构造本地需要的 embedding 与 RoPE 行，跨卡时收集更紧凑的 128 通道投影，而不是搬运 5,376 通道隐藏状态；Fast Ulysses 减少全交换前后的重新排布。
-- 在反复执行的 DiT 块里融合 Q/K 归一化、RoPE、调制、残差和 SwiGLU 等小操作，减少大量零碎 kernel launch。
-- 视频和音频 VAE 可以独立解码；视频 VAE 的 tile 被分给 8 张 GPU 并行处理。
-- GPU 输出从 FP32 BCTHW 一次转换为连续的 uint8 BTHWC，视频传输负载先缩小 75%，再通过 pinned memory 和进程间通信送走。
-- H.264 编码直接吃 planar frame，持久化转换器和并行 MP4 构建减少重复的整帧内存拷贝。
+这条证据很重要，因为它把两种加速拆开了：**FastH3 负责少做 45 次 DiT；vLLM 负责让每一次计算及其前后流程少搬、少等、少重复。**官方没有用这两组不同 prompt、seed、代码版本的实验去计算“基础 H3 到 FastH3 的总加速倍数”，文章也不应该替它相除。
 
-这套 vLLM 测试使用的是 **Dense/Data-Free FastH3**。它享受四步蒸馏，却没有叠加 FastVideo 的 VSA、量化、缓存、分层卸载或编码器解耦。vLLM 团队特意要求，如果要把这些能力组合起来，必须重新做正确性、质量、显存和延迟验证。
+### 第一层：58,758 个 token 怎样分给 8 张卡
 
-10 秒档的单次剖析里，4 次 DiT 一共约 5.532 秒；视频和音频 VAE 合计 1.247 秒；传输与 MP4 又占约 1.749 秒。主菜已经快了，端盘子的时间真的开始决定上限。
+H3 把文字、音频和视频 token 打包成一条长序列。官方基准里有 58,758 个有效 token，对齐后占 58,816 个位置。vLLM 先把有效长度交给 TRTLLM_ATTN，并清掉结构性的尾部 padding，避免在每次注意力计算里反复处理无效位置。
+
+接着是跨卡通信。最直观但浪费的做法，是每张 GPU 都准备完整的 embedding 和 RoPE 位置编码，再交换一大块隐藏状态。vLLM 改成每张卡只构造自己负责的行；跨卡收集时，传的是 128 通道紧凑投影，而不是 5,376 通道隐藏状态。
+
+可以把它想成 8 个人共同校对一本非常长的分镜脚本。旧做法是每个人先复印整本，再不断交换整摞纸；新的做法是每个人只拿自己负责的页码，会上只传必须对齐的摘要。映射回系统，Ulysses sequence parallelism 负责把长序列切到多张卡，all-to-all 负责交换注意力需要的 shard。Fast Ulysses 再利用 NCCL SymmetricMemory，让 shard 直接以注意力需要的布局到达，省掉全交换前后单独做一次内存重排。
+
+### 第二层：把几十个碎动作熔成一个 kernel
+
+矩阵乘法很大，但一次 DiT 前向不只有矩阵乘法。Q/K RMSNorm、RoPE、FP32 调制、归一化、残差更新、SiLU 和逐元素乘法都夹在主计算之间。基础 H3 要跑 49 次前向，这些小操作也跟着重复 49 轮。
+
+如果每个动作都单独启动一个 CUDA kernel，中间结果就会多次写回显存，再被下一个 kernel 读出来。单次看只多一点启动与内存往返，乘上几十层、49 次前向和长序列以后，碎开销会变得很重。
+
+vLLM 把 Q/K RMSNorm 与 RoPE 融在一起，把调制、归一化和残差合并，再把 SiLU 与 multiply 变成 fused SwiGLU。这里没有删除模型应做的数学工作，主要是让几个连续动作在一次 kernel 里完成，减少调度次数和 HBM 读写。它更像把“切菜、装盘、再拿回来拌”改成在同一块案板上连续完成。
+
+### 第三层：DiT 完成后，8 张卡不能突然闲下来
+
+去噪结束后，视频和音频 latent 分别交给各自的 VAE 解码。两条解码可以并行；视频 VAE 又把画面切成 tile，使用 PP8 patch parallel 分给 8 张 GPU。
+
+这一点在基础 H3 上容易被 49 次 DiT 遮住。等 FastH3 把主循环压到 4 次，VAE 解码立刻变成看得见的 1 秒级成本。vLLM 还在 VAE 内部融合 Q/K normalization、RoPE、SwiGLU 和 scaled residual，并为不支持的布局保留 eager fallback，而不是假装所有形状都能走同一个快 kernel。
+
+### 第四层：数百帧离开 GPU 时，只转换一次
+
+模型算完并不等于用户拿到了视频。GPU 里最初是 FP32 BCTHW：每个数 4 字节，维度顺序是 batch、channel、time、height、width。vLLM 在 GPU 上一次性把它变成连续的 uint8 BTHWC；每个颜色值从 4 字节变成 1 字节，所以跨设备传输前，视频 payload 先缩小 75%。
+
+紧凑数据再通过 pinned D2H memory 从 GPU 搬到主机，并经 worker-to-engine IPC 进入编码进程。随后，direct-planar 编码、持久并行转换器与 transported strided RGB plane 直接喂给 H.264，不再额外构造一整份交错 RGB 大缓冲。
+
+这里的重点不在“编码器更聪明”，而在于避免同一批几百帧为了适配不同组件被复制、换布局、再复制。视频模型进入秒级以后，这些普通的数据工程动作开始和模型推理一样重要。
+
+![vLLM-Omni 从请求到完整 MP4 的五段热路径：编码器、四次 DiT、并行 VAE、传输和 MP4 封装。](/images/blog/minimax-h3-faster-than-playback/vllm-h3-serving-pipeline.svg)
+
+*图中的分段时间来自 vLLM 单独的 profiler 请求；8.678 / 8.710 秒来自没有 profiler 干扰的 clean 请求。两者描述同一配置的不同测量，不应把 clean E2E 再和分段数字相加。*
+
+### FastH3 也不是一个可以随请求开关的普通 LoRA
+
+FastH3 artifact 除了低秩因子，还包含 full-rank delta 和 replacement weights，普通 LoRA 层无法完整表达。vLLM 因此在权重流式加载时先把这些变化融合进 H3，再进行多卡 sharding，最后得到一个专用的四步学生服务。
+
+这带来一个实际限制：它不是“同一个 endpoint 上按请求切换 FastH3”的 sidecar，也不能再叠一个请求级 LoRA。要切换 base H3、Turbo 和 FastH3，生产上更适合分成不同服务。模型如何被装入 runtime，本身也是 vLLM 方法的一部分。
+
+### 8.7 秒具体花在了哪里
+
+10 秒档的 profiler 路径拆出来是：编码器 0.052 秒；4 次 DiT 合计 5.532 秒；视频和音频 VAE 合计 1.247 秒；推导出的传输约 0.881 秒；CPU MP4 约 0.868 秒；profiled E2E 为 8.629 秒。没有 profiler 的两次 clean E2E 才是对外延迟结论：8.678 和 8.710 秒。
+
+这也解释了为什么“端盘子”不是一句空比喻。DiT 已经只剩 4 次时，VAE、传输和 MP4 合起来接近 3 秒。vLLM 下一步提出按 chunk 重叠 VAE 解码、D2H/IPC 和编码，让后一个阶段不用等前一个阶段全部结束。官方给出的 0.87 秒和 1.75 秒只是 B300 配置下的乐观上限估算，不是已经进入 8.678 秒结果的新加速。
+
+### 还有一批 vLLM 能力，没有放进这次 8.7 秒
+
+- Distributed Layerwise Offload 会把部分 DiT 层留在 HBM，其余从主机内存预取；它解决“模型怎样装得下”，但当前与 FastH3 的 load-time fusion 不兼容。
+- Disaggregated encoder 可以把约 51.5 GB BF16 的 Qwen3-VL 编码器移到独立 stage，单独设置 GPU、队列、副本和 prefix cache；这条路径还没有和 FastH3 一起完成资格验证。
+- Online FP8 在另一组基础 H3 测试中把每卡峰值 HBM 从 87.16 GiB 降到 53.27 GiB，stage time 下降 5.3%；它没有用于 8.7 秒结果。
+- SAGE、Skip-Softmax 和 Cache-DiT 会进一步改变精度、注意力或跨步复用策略，需要单独做质量—速度验证，也没有混入本次 Dense FastH3 profile。
+
+所以，这套 8.7 秒结果使用的是 **Dense/Data-Free FastH3 + 明确限定的 vLLM 热路径**。它没有暗中叠加 VSA、量化、缓存、分层卸载或编码器解耦。这个边界反而让我们能看清：四步学生贡献了多少，系统工程又补上了哪一段。
 
 ## 先看一段视频，再看它不能证明什么
 

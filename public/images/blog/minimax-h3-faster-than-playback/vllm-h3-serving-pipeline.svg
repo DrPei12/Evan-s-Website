@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
+  <title id="title">vLLM-Omni 从请求到完整 MP4 的五段优化流水线</title>
+  <desc id="desc">展示编码器、四次 DiT、并行 VAE、GPU 到 CPU 传输与 MP4 封装五个阶段，以及 10 秒 FastH3 profiler 时间和基础 H3 的独立系统优化结果。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="0.55" stop-color="#f4f9ff"/><stop offset="1" stop-color="#fff3eb"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eaf4ff"/><stop offset="1" stop-color="#dbeeff"/></linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1edff"/><stop offset="1" stop-color="#e7e0ff"/></linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8fbf6"/><stop offset="1" stop-color="#d7f4ee"/></linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6df"/><stop offset="1" stop-color="#ffebc4"/></linearGradient>
+    <linearGradient id="coral" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0ec"/><stop offset="1" stop-color="#ffe0d8"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#173b5d" flood-opacity="0.12"/></filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#3d77a6"/></marker>
+    <style><![CDATA[
+      text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", Arial, sans-serif; }
+      .eyebrow { font-size: 20px; font-weight: 850; letter-spacing: 4px; fill: #d65443; }
+      .headline { font-size: 46px; font-weight: 900; fill: #143451; }
+      .sub { font-size: 21px; font-weight: 550; fill: #5d7488; }
+      .lane-title { font-size: 20px; font-weight: 850; fill: #21415e; }
+      .lane-metric { font-size: 29px; font-weight: 900; fill: #b94235; }
+      .stage-num { font-size: 16px; font-weight: 900; fill: #fff; }
+      .stage-title { font-size: 27px; font-weight: 900; fill: #173a58; }
+      .time { font-size: 34px; font-weight: 900; fill: #1d5f91; }
+      .copy { font-size: 17px; font-weight: 650; fill: #50697d; }
+      .fine { font-size: 15px; font-weight: 620; fill: #6b8091; }
+      .flow { fill: none; stroke: #3d77a6; stroke-width: 5; stroke-linecap: round; marker-end: url(#arrow); pathLength: 1; stroke-dasharray: 1; stroke-dashoffset: 0; }
+      .lane, .stage, .result { opacity: 1; transform: translateY(0); transform-box: fill-box; transform-origin: center; }
+      @keyframes appear { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+      @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+      .lane { animation: appear .7s ease-out .1s forwards; }
+      .s1 { animation: appear .55s ease-out .8s forwards; } .f1 { animation: draw .45s ease-out 1.25s forwards; }
+      .s2 { animation: appear .55s ease-out 1.6s forwards; } .f2 { animation: draw .45s ease-out 2.05s forwards; }
+      .s3 { animation: appear .55s ease-out 2.4s forwards; } .f3 { animation: draw .45s ease-out 2.85s forwards; }
+      .s4 { animation: appear .55s ease-out 3.2s forwards; } .f4 { animation: draw .45s ease-out 3.65s forwards; }
+      .s5 { animation: appear .55s ease-out 4s forwards; } .result { animation: appear .65s ease-out 4.55s forwards; }
+      @media (prefers-reduced-motion: reduce) { .lane,.stage,.result { opacity: 1; transform: none; animation: none; } .flow { stroke-dashoffset: 0; animation: none; } }
+    ]]></style>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <circle cx="1515" cy="60" r="180" fill="#f7c6b2" opacity="0.25"/><circle cx="80" cy="850" r="210" fill="#b7e5ff" opacity="0.24"/>
+  <text x="60" y="54" class="eyebrow">vLLM-OMNI 的方法不只发生在模型里</text>
+  <text x="60" y="108" class="headline">一条请求，五段热路径，最后才得到 MP4</text>
+  <text x="60" y="145" class="sub">主流程时间来自单独的 10 秒 FastH3 profiler；真正承载延迟结论的是 8.678 / 8.710 秒 clean E2E。</text>
+
+  <g class="lane" filter="url(#shadow)">
+    <rect x="60" y="175" width="1480" height="90" rx="24" fill="#fff" stroke="#d8e5ef" stroke-width="2"/>
+    <text x="90" y="210" class="lane-title">独立证据线：保持基础 H3 的 BF16、Dense 注意力和 49 次 DiT 不变</text>
+    <text x="90" y="245" class="lane-metric">Diffusers 82.239 秒 → vLLM-Omni 56.917 秒　−30.8% / 1.445×</text>
+    <text x="1125" y="225" class="fine">同 8×B300、同提示、同种子、同完整 MP4 边界</text>
+    <text x="1125" y="248" class="fine">“lossless”指没有靠减步、量化、稀疏或缓存</text>
+  </g>
+
+  <g class="stage s1" filter="url(#shadow)">
+    <rect x="45" y="335" width="270" height="275" rx="28" fill="url(#blue)" stroke="#7eb3dc" stroke-width="2"/>
+    <circle cx="82" cy="372" r="20" fill="#3e82b8"/><text x="82" y="378" text-anchor="middle" class="stage-num">1</text>
+    <text x="112" y="381" class="stage-title">编码器</text><text x="75" y="435" class="time">0.052 秒</text>
+    <text x="75" y="480" class="copy">Qwen3-VL · TP8</text><text x="75" y="512" class="copy">只构造本 rank 的</text><text x="75" y="537" class="copy">embedding / RoPE 行</text><text x="75" y="573" class="fine">避免每张卡重复准备整份上下文</text>
+  </g>
+  <path class="flow f1" d="M315 472 H350"/>
+  <g class="stage s2" filter="url(#shadow)">
+    <rect x="350" y="315" width="290" height="315" rx="28" fill="url(#violet)" stroke="#9580d5" stroke-width="2"/>
+    <circle cx="388" cy="352" r="20" fill="#6b56b8"/><text x="388" y="358" text-anchor="middle" class="stage-num">2</text>
+    <text x="418" y="361" class="stage-title">4 次 DiT</text><text x="380" y="417" class="time">5.532 秒</text>
+    <text x="380" y="460" class="copy">Dense TRTLLM_ATTN</text><text x="380" y="490" class="copy">Fast Ulysses · USP8</text><text x="380" y="520" class="copy">有效长度去 padding</text><text x="380" y="550" class="copy">Q/K Norm、RoPE、</text><text x="380" y="576" class="copy">残差、SwiGLU 融合</text><text x="380" y="610" class="fine">少重排、少 kernel、少 HBM 往返</text>
+  </g>
+  <path class="flow f2" d="M640 472 H675"/>
+  <g class="stage s3" filter="url(#shadow)">
+    <rect x="675" y="335" width="250" height="275" rx="28" fill="url(#teal)" stroke="#65b9aa" stroke-width="2"/>
+    <circle cx="712" cy="372" r="20" fill="#148c7a"/><text x="712" y="378" text-anchor="middle" class="stage-num">3</text>
+    <text x="742" y="381" class="stage-title">VAE</text><text x="705" y="435" class="time">1.247 秒</text>
+    <text x="705" y="480" class="copy">视频 / 音频并行解码</text><text x="705" y="512" class="copy">视频 tile 分给 8 张卡</text><text x="705" y="544" class="copy">PP8 patch parallel</text><text x="705" y="578" class="fine">主循环变快后，解码成为新尾部</text>
+  </g>
+  <path class="flow f3" d="M925 472 H960"/>
+  <g class="stage s4" filter="url(#shadow)">
+    <rect x="960" y="335" width="270" height="275" rx="28" fill="url(#amber)" stroke="#e5b75a" stroke-width="2"/>
+    <circle cx="997" cy="372" r="20" fill="#d59a2e"/><text x="997" y="378" text-anchor="middle" class="stage-num">4</text>
+    <text x="1027" y="381" class="stage-title">传输</text><text x="990" y="435" class="time">0.881 秒</text>
+    <text x="990" y="480" class="copy">FP32 BCTHW</text><text x="990" y="507" class="copy">→ uint8 BTHWC</text><text x="990" y="540" class="copy">传输体积先缩小 75%</text><text x="990" y="570" class="copy">pinned D2H + IPC</text><text x="990" y="597" class="fine">跨设备前只做一次格式转换</text>
+  </g>
+  <path class="flow f4" d="M1230 472 H1265"/>
+  <g class="stage s5" filter="url(#shadow)">
+    <rect x="1265" y="335" width="290" height="275" rx="28" fill="url(#coral)" stroke="#e89682" stroke-width="2"/>
+    <circle cx="1302" cy="372" r="20" fill="#d85f4d"/><text x="1302" y="378" text-anchor="middle" class="stage-num">5</text>
+    <text x="1332" y="381" class="stage-title">MP4</text><text x="1295" y="435" class="time">0.868 秒</text>
+    <text x="1295" y="480" class="copy">direct-planar 编码</text><text x="1295" y="512" class="copy">持久并行转换器</text><text x="1295" y="544" class="copy">H.264 + AAC 封装</text><text x="1295" y="578" class="fine">避免额外的完整 RGB 缓冲</text>
+  </g>
+
+  <g class="result" filter="url(#shadow)">
+    <rect x="120" y="680" width="1360" height="135" rx="30" fill="#163d61"/>
+    <text x="160" y="725" class="stage-num" font-size="18">10.125 秒完整音视频</text>
+    <text x="160" y="776" fill="#fff" font-size="40" font-weight="900">Clean E2E：8.678 / 8.710 秒</text>
+    <text x="720" y="725" fill="#d8eaff" font-size="18" font-weight="700">Profiler E2E：8.629 秒 · 94.1 GiB/GPU reserved</text>
+    <text x="720" y="758" fill="#d8eaff" font-size="17" font-weight="650">Profiler 是单独的诊断请求；分段计时与 clean E2E 不能混成同一轮测量。</text>
+    <text x="720" y="790" fill="#ffcdbf" font-size="17" font-weight="700">VAE → 传输 → 编码仍接近串行；分块重叠是下一步，不属于 8.678 秒结果。</text>
+  </g>
+  <text x="60" y="860" class="fine">资料来源：vLLM-Omni 官方 MiniMax H3 serving 文章，Section 2、3、5、6。时间为官方 profiler / clean 测量，不是本文复现结果。</text>
+</svg>
