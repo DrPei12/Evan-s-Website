@@ -240,6 +240,11 @@ async function verifyLocalizedIdentity(browser) {
         value: identity.language,
         url: baseUrl,
       },
+      {
+        name: 'evan-site-language-source',
+        value: 'manual',
+        url: baseUrl,
+      },
     ])
     const page = await context.newPage()
     const errors = monitorErrors(page)
