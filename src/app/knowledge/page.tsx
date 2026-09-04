@@ -3,33 +3,28 @@ import { permanentRedirect } from 'next/navigation'
 import { Suspense } from 'react'
 
 import KnowledgeAtlasPage from '@/components/knowledge-atlas/KnowledgeAtlasPage'
-import { getBlogPosts } from '@/lib/blog'
 import {
-  ATLAS_ENTRY_TYPE_LABELS,
-  ATLAS_PRIORITY_LABELS,
-  ATLAS_STALENESS_LABELS,
-  ATLAS_STATUS_LABELS,
-  ATLAS_UI_LABELS,
-  getAtlasIndexGroups,
   getAtlasPlanets,
   getPublicAtlasEntries,
-  getRecentAtlasUpdates,
 } from '@/lib/knowledgeAtlas'
 import {
   computeCrossDomainConnections,
   getAtlasVisualSystem,
 } from '@/lib/knowledgeAtlasVisuals'
-import { ATLAS_QUESTIONS, getClaims } from '@/lib/atlasClaims'
-import { getProjectSummaries } from '@/lib/projects'
 import { resolveLegacyKnowledgeRequest } from '@/lib/legacyKnowledgeRedirects'
+import { getRequestLanguage } from '@/lib/serverLanguage'
 
-export const metadata: Metadata = {
-  title: 'Knowledge Atlas | Evan Payne',
-  description:
-    "A living atlas of Evan Payne's writing, projects, principles, and open questions across AI agents, RAG systems, developer tools, product judgment, and personal systems.",
-  alternates: {
-    canonical: '/knowledge',
-  },
+export async function generateMetadata(): Promise<Metadata> {
+  const language = await getRequestLanguage()
+
+  return {
+    title: language === 'zh' ? '知识星图' : 'Knowledge Atlas',
+    description:
+      language === 'zh'
+        ? '从裴云丞的知识星图中选择六颗知识星球，并进入导演预设的电影级抵达构图。'
+        : "Choose among Evan Payne's six knowledge planets and open a director-authored cinematic arrival.",
+    alternates: { canonical: '/knowledge' },
+  }
 }
 
 export default async function KnowledgePage({
@@ -42,8 +37,6 @@ export default async function KnowledgePage({
 
   const planets = getAtlasPlanets()
   const entries = getPublicAtlasEntries()
-  const posts = getBlogPosts()
-  const projects = getProjectSummaries()
 
   return (
     <Suspense
@@ -59,23 +52,8 @@ export default async function KnowledgePage({
     >
       <KnowledgeAtlasPage
         initialWarning={resolution.invalidReason}
-        planets={planets}
-        entries={entries}
         visualSystem={getAtlasVisualSystem(planets)}
         connections={computeCrossDomainConnections(entries)}
-        recentUpdates={getRecentAtlasUpdates(8, entries, posts, projects)}
-        indexGroups={getAtlasIndexGroups(entries)}
-        labels={{
-          status: ATLAS_STATUS_LABELS,
-          staleness: ATLAS_STALENESS_LABELS,
-          priority: ATLAS_PRIORITY_LABELS,
-          entryType: ATLAS_ENTRY_TYPE_LABELS,
-          ui: ATLAS_UI_LABELS,
-        }}
-        posts={posts}
-        projects={projects}
-        claims={getClaims()}
-        questions={ATLAS_QUESTIONS}
       />
     </Suspense>
   )

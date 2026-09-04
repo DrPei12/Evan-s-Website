@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = language === 'zh' ? '归档' : 'Archive'
   const description =
     language === 'zh'
-      ? '按时间顺序整理的 Evan Payne 文章归档，覆盖 AI Agent、开发者工具、研究笔记、产品思考和个人系统。'
+      ? '按时间顺序整理的裴云丞文章归档，覆盖 AI Agent、开发者工具、研究笔记、产品思考和个人系统。'
       : 'A chronological archive of Evan Payne articles on AI agents, developer tools, research notes, product thinking, and personal systems.'
 
   return {
@@ -71,7 +71,7 @@ export default async function ArchivePage() {
     '@id': `${siteUrl}/archive#collection`,
     name: 'Archive / 归档',
     description:
-      'A chronological archive of Evan Payne articles. Evan Payne 的文章时间线归档。',
+      'A chronological archive of Evan Payne articles. 裴云丞的文章时间线归档。',
     url: `${siteUrl}/archive`,
     inLanguage: ['zh-CN', 'en-US'],
     mainEntity: posts.map((post) => ({

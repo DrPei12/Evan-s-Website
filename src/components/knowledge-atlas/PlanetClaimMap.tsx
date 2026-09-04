@@ -11,7 +11,7 @@ import type {
   AtlasQuestion,
   EpistemicStatus,
 } from '@/lib/knowledgeAtlasTypes'
-import { buildJudgmentHref } from '@/lib/knowledgeWorldRoutes'
+import { buildJudgmentHref } from '@/lib/judgmentAtlasRouting'
 import type { ProjectSummary } from '@/lib/projects'
 
 import {
@@ -43,10 +43,10 @@ const RELATION_LABEL: Record<string, { en: string; zh: string }> = {
 }
 
 /**
- * The RAG enter-planet judgment map. Renders CLAIMS (opinionated judgments)
- * grouped under the big questions Evan is chasing, each tagged with a four-tier
- * epistemic status. A claim opens into a detail panel (conclusion / reasoning /
- * evidence / evolution / related claims). No 3D, no SVG graph — structure first.
+ * The independent Atlas judgment map. It renders claims grouped under the big
+ * questions Evan is chasing, each tagged with a four-tier epistemic status. A
+ * claim opens into a detail panel with its reasoning, evidence, evolution, and
+ * related claims. It is a global knowledge layer, not a planet-surface scene.
  */
 export function PlanetClaimMap({
   planet,

@@ -24,6 +24,7 @@ import {
   normalizeCommitMessage,
 } from '../src/lib/gitSecurity.ts'
 import { isAllowedGithubTarget } from '../src/lib/githubSecurity.ts'
+import { getDisplayName } from '../src/lib/identity.ts'
 import {
   getLanguageForCountryCode,
   isSupportedLanguage,
@@ -142,6 +143,8 @@ test('language preference maps Vercel country codes to initial language', () => 
   assert.equal(getLanguageForCountryCode('TW'), 'zh')
   assert.equal(getLanguageForCountryCode('US'), 'en')
   assert.equal(getLanguageForCountryCode(null), 'en')
+  assert.equal(getDisplayName('zh'), '裴云丞')
+  assert.equal(getDisplayName('en'), 'Evan Payne')
 })
 
 test('commit messages are argument-safe inputs, not shell command strings', () => {

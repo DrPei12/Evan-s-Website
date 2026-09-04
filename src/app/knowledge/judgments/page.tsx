@@ -13,12 +13,22 @@ import {
   getAtlasPlanets,
 } from '@/lib/knowledgeAtlas'
 import { getProjectSummaries } from '@/lib/projects'
+import { getRequestLanguage } from '@/lib/serverLanguage'
 
-export const metadata: Metadata = {
-  title: 'Judgment Map | Knowledge Atlas | Evan Payne',
-  description:
-    'Questions, judgments, evidence, and revisions in Evan Payne’s Knowledge Atlas.',
-  alternates: { canonical: '/knowledge/judgments' },
+export async function generateMetadata(): Promise<Metadata> {
+  const language = await getRequestLanguage()
+
+  return {
+    title:
+      language === 'zh'
+        ? '判断地图 | 知识星图'
+        : 'Judgment Map | Knowledge Atlas',
+    description:
+      language === 'zh'
+        ? '裴云丞知识星图中的问题、判断、证据与修订记录。'
+        : 'Questions, judgments, evidence, and revisions in Evan Payne’s Knowledge Atlas.',
+    alternates: { canonical: '/knowledge/judgments' },
+  }
 }
 
 export default function JudgmentPage() {

@@ -1,4 +1,0 @@
-'use client'
-import Link from 'next/link'
-import styles from '@/components/knowledge-worlds/product-museum/productMuseum.module.css'
-export default function ProductMuseumError({ reset }: { error: Error & { digest?: string }; reset: () => void }) { return <main data-atlas-world="product-judgment" className={styles.world}><section className={styles.errorPanel}><p className={styles.eyebrow}>Product Judgment / Gallery recovery</p><h1>The museum paused its exhibition.</h1><p>Retry, return to Orientation Hall, or continue through Orbit and the Judgment Map.</p><div className={styles.errorActions}><button type="button" onClick={reset}>Retry museum</button><Link href="/knowledge/product-judgment?gallery=orientation-hall">Orientation Hall</Link><Link href="/knowledge">Orbit</Link><Link href="/knowledge/judgments?planet=product-judgment">Judgment Map</Link></div></section></main> }

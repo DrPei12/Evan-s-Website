@@ -7,6 +7,7 @@ import { ArrowRight, Github, Linkedin } from 'lucide-react'
 import { useLanguage } from '@/components/LanguageProvider'
 import XIcon from '@/components/icons/XIcon'
 import { messages } from '@/lib/i18n'
+import { getDisplayName } from '@/lib/identity'
 import { profileLinks } from '@/lib/profile'
 
 export default function Hero() {
@@ -37,7 +38,7 @@ export default function Hero() {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.3 }}
             >
-              Evan Payne
+              {getDisplayName(language)}
             </motion.h1>
             <motion.p
               className="text-xl sm:text-2xl text-gray-600 dark:text-gray-300 mb-8 max-w-lg mx-auto lg:mx-0"

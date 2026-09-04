@@ -9,19 +9,20 @@ import {
   getLocalizedBlogTitle,
 } from '@/lib/blogLocalization'
 import { profileLinks } from '@/lib/profile'
+import { getDisplayName } from '@/lib/identity'
 import { getRequestLanguage } from '@/lib/serverLanguage'
-import { authorName, authorUrl, getPersonJsonLd } from '@/lib/seo'
+import { authorUrl, getPersonJsonLd } from '@/lib/seo'
 
 export async function generateMetadata(): Promise<Metadata> {
   const language = await getRequestLanguage()
-  const title = 'Evan Payne'
+  const title = getDisplayName(language)
   const description =
     language === 'zh'
-      ? 'Evan Payne 的作者实体页，记录其在 AI Agent、RAG 系统、开发者工具、软件工程和产品思考方向的写作与项目。'
+      ? '裴云丞的作者实体页，记录其在 AI Agent、RAG 系统、开发者工具、软件工程和产品思考方向的写作与项目。'
       : 'Author profile for Evan Payne, an AI engineer writing about AI agents, RAG systems, developer tools, software engineering, and product thinking.'
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: {
       canonical: '/author/evan-payne',
@@ -38,6 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AuthorPage() {
   const language = await getRequestLanguage()
+  const displayName = getDisplayName(language)
   const posts = getBlogPosts().slice(0, 8)
   const intro =
     language === 'zh'
@@ -93,7 +95,7 @@ export default async function AuthorPage() {
             {language === 'zh' ? '作者' : 'Author'}
           </p>
           <h1 className="mb-4 text-4xl font-bold text-gray-900 dark:text-white">
-            {authorName}
+            {displayName}
           </h1>
           <p className="text-lg leading-8 text-gray-600 dark:text-gray-300">
             {intro}

@@ -14,10 +14,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [mounted, setMounted] = useState(false)
   const pathname = usePathname()
-  const darkAtlasWorld =
-    pathname.startsWith('/knowledge/ai-research') ||
-    pathname.startsWith('/knowledge/ai-agents') ||
-    pathname.startsWith('/knowledge/personal-systems')
+  const darkAtlasWorld = pathname.startsWith('/knowledge/space')
   const { theme, setTheme, resolvedTheme } = useTheme()
   const { language, toggleLanguage } = useLanguage()
   const t = messages[language]

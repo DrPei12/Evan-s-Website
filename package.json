@@ -10,7 +10,7 @@
     "extract:claims": "node scripts/extract-claims.ts",
     "review:claims": "node scripts/review-claims.ts",
     "test": "node --test tests/*.test.ts",
-    "verify:atlas-worlds": "node scripts/verify-atlas-worlds.mjs",
+    "verify:atlas": "node scripts/verify-atlas-experience.mjs",
     "covers:label": "node scripts/generate-labeled-blog-covers.mjs",
     "screenshot:page": "node scripts/capture-page-screenshot.mjs"
   },

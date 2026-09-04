@@ -28,7 +28,7 @@ export async function generateMetadata({
     language === 'zh' ? `${localizedTag} 相关文章` : `${localizedTag} Posts`
   const description =
     language === 'zh'
-      ? `浏览 Evan Payne 关于 ${localizedTag} 的博客文章。`
+      ? `浏览裴云丞关于 ${localizedTag} 的博客文章。`
       : `Browse Evan Payne's blog posts about ${localizedTag}.`
 
   return {

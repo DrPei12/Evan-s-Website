@@ -229,14 +229,14 @@ test('DM2: introducing claims hides no currently-public entry (regression)', () 
   assert.equal(publicEntries.length, expected)
 })
 
-test('planet gating uses substantive threshold and falls back to legacy (AX3/S3)', () => {
+test('planet judgment gating uses substantive thresholds without a legacy page', () => {
   // RAG is seeded with real published claims -> live claim map.
   assert.equal(planetHasClaims('rag'), true)
   assert.equal(getPlanetRenderMode('rag'), 'claim-map')
 
-  // A planet with no questions and no claims -> legacy dashboard.
+  // A planet with no questions and no claims remains available in Orbit only.
   assert.equal(planetHasClaims('ai-research'), false)
-  assert.equal(getPlanetRenderMode('ai-research'), 'legacy-dashboard')
+  assert.equal(getPlanetRenderMode('ai-research'), 'orbit-only')
 
   // One open-question-only claim is NOT enough to call a planet mapped.
   const oneOpen = [
@@ -274,7 +274,7 @@ test('planet gating uses substantive threshold and falls back to legacy (AX3/S3)
 
 test('cross-domain claims do not activate a foreign planet claim map', () => {
   assert.equal(getHomeClaimsForPlanet('personal-systems').length, 0)
-  assert.equal(getPlanetRenderMode('personal-systems'), 'legacy-dashboard')
+  assert.equal(getPlanetRenderMode('personal-systems'), 'orbit-only')
   assert.equal(getPlanetRenderMode('rag'), 'claim-map')
 })
 
@@ -386,15 +386,15 @@ test('searchClaims surfaces published judgments and stays pure (DM4 client)', ()
   const claims = getClaims()
 
   // 'index' appears in claim-rag-knowledge-compilation's conclusion, so the
-  // client search box (AtlasSearch) can surface the judgment, not just entries.
+  // a client search consumer can surface the judgment, not just entries.
   const hits = searchClaims(claims, 'index')
   assert.ok(
     hits.some((hit) => hit.claim.slug === 'claim-rag-knowledge-compilation'),
     'a claim whose conclusion contains the query must surface'
   )
 
-  // Each hit carries its home planet and a positive score, so AtlasSearch can
-  // build a judgment link and rank it alongside entry hits.
+  // Each hit carries its home planet and a positive score so a global search
+  // consumer can build a judgment link and rank it alongside entry hits.
   for (const hit of hits) {
     assert.equal(hit.planetSlug, hit.claim.homePlanetSlug)
     assert.ok(hit.score > 0, 'a surfaced hit must have a positive score')

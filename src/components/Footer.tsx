@@ -5,6 +5,7 @@ import { Github, Linkedin, Mail } from 'lucide-react'
 import XIcon from '@/components/icons/XIcon'
 import { messages } from '@/lib/i18n'
 import { useLanguage } from '@/components/LanguageProvider'
+import { getDisplayName } from '@/lib/identity'
 import { profileLinks } from '@/lib/profile'
 
 export default function Footer() {
@@ -84,7 +85,7 @@ export default function Footer() {
             ))}
           </nav>
           <p className="text-center text-sm text-gray-500 dark:text-gray-400">
-            &copy; {currentYear} Evan Payne. {t.rights}
+            &copy; {currentYear} {getDisplayName(language)}. {t.rights}
           </p>
         </div>
       </div>

@@ -7,14 +7,9 @@ import { useLanguage } from '@/components/LanguageProvider'
 import { parseJudgmentAtlasState } from '@/lib/judgmentAtlasRouting'
 
 import { PlanetClaimMap } from './PlanetClaimMap'
-import type { KnowledgeAtlasPageProps } from './types'
+import type { JudgmentAtlasPageProps } from './types'
 
-type Props = Pick<
-  KnowledgeAtlasPageProps,
-  'planets' | 'claims' | 'questions' | 'posts' | 'projects' | 'labels'
->
-
-export default function JudgmentAtlasPage(props: Props) {
+export default function JudgmentAtlasPage(props: JudgmentAtlasPageProps) {
   const { language } = useLanguage()
   const searchParams = useSearchParams()
   const searchParamKey = searchParams.toString()

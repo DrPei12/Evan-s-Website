@@ -1,16 +1,12 @@
 import type {
   AtlasClaimLink,
-  AtlasEntry,
   AtlasMergedClaim,
-  AtlasPlanet,
   AtlasPlanetSlug,
   AtlasQuestion,
   EpistemicStatus,
   LocaleText,
   PlanetRenderMode,
 } from '@/lib/knowledgeAtlasTypes'
-
-import type { AtlasRouteState } from './types'
 
 export function text(value: LocaleText, language: 'en' | 'zh') {
   return value[language] || value.en
@@ -22,114 +18,6 @@ export function formatAtlasDate(date: string, language: 'en' | 'zh') {
     month: 'short',
     day: 'numeric',
   }).format(new Date(date))
-}
-
-export function buildAtlasHref({
-  planetSlug,
-  continentSlug,
-  entrySlug,
-  claimSlug,
-  questionSlug,
-}: {
-  planetSlug?: AtlasPlanetSlug
-  continentSlug?: string
-  entrySlug?: string
-  claimSlug?: string
-  questionSlug?: string
-}) {
-  if (!planetSlug) {
-    return '/knowledge'
-  }
-
-  const params = new URLSearchParams()
-  params.set('planet', planetSlug)
-
-  if (continentSlug) {
-    params.set('continent', continentSlug)
-  }
-
-  if (questionSlug) {
-    params.set('question', questionSlug)
-  }
-
-  if (claimSlug) {
-    params.set('claim', claimSlug)
-  }
-
-  if (entrySlug) {
-    params.set('entry', entrySlug)
-  }
-
-  return `/knowledge?${params.toString()}`
-}
-
-export function parseAtlasClientState(
-  searchParams: URLSearchParams,
-  planets: AtlasPlanet[],
-  entries: AtlasEntry[],
-  claims: AtlasMergedClaim[] = [],
-  questions: AtlasQuestion[] = []
-): AtlasRouteState {
-  const planetParam = searchParams.get('planet')?.trim()
-
-  if (!planetParam) {
-    return { mode: 'orbit' }
-  }
-
-  const planet = planets.find((candidate) => candidate.slug === planetParam)
-
-  if (!planet) {
-    return {
-      mode: 'orbit',
-      invalidReason: `Unknown planet "${planetParam}".`,
-    }
-  }
-
-  const requestedContinent = searchParams.get('continent')?.trim()
-  const continent =
-    planet.continents.find(
-      (candidate) => candidate.slug === requestedContinent
-    ) ??
-    planet.continents.find(
-      (candidate) => candidate.slug === planet.defaultContinentSlug
-    ) ??
-    planet.continents[0]
-
-  const requestedEntry = searchParams.get('entry')?.trim()
-  const entry = entries.find(
-    (candidate) =>
-      candidate.slug === requestedEntry && candidate.planetSlugs.includes(planet.slug)
-  )
-
-  // v2: claim detail + question focus. Unknown values are ignored silently (they
-  // are optional overlays), so a stale claim link degrades to the plain map.
-  const requestedClaim = searchParams.get('claim')?.trim()
-  const claim = claims.find(
-    (candidate) =>
-      candidate.slug === requestedClaim && candidate.planetSlugs.includes(planet.slug)
-  )
-
-  const requestedQuestion = searchParams.get('question')?.trim()
-  const question = questions.find(
-    (candidate) =>
-      candidate.slug === requestedQuestion && candidate.planetSlug === planet.slug
-  )
-
-  return {
-    mode: 'planet',
-    planetSlug: planet.slug,
-    continentSlug: continent.slug,
-    entrySlug: entry?.slug,
-    claimSlug: claim?.slug,
-    questionSlug: question?.slug,
-    invalidReason:
-      requestedContinent &&
-      !planet.continents.some((candidate) => candidate.slug === requestedContinent)
-        ? `Unknown continent "${requestedContinent}".`
-        : requestedEntry && !entry
-          ? `Unknown entry "${requestedEntry}".`
-          : undefined,
-  }
 }
 
 // ---- v2 claim-layer client helpers (pure; operate on server-merged data) ----
@@ -177,7 +65,7 @@ export function planetRenderModeFromData(
     return 'under-construction'
   }
 
-  return 'legacy-dashboard'
+  return 'orbit-only'
 }
 
 export function filterClaimsByStatus(
@@ -259,10 +147,8 @@ export type ClaimSearchHit = {
   score: number
 }
 
-// Client-side claim search (DM4). Mirrors AtlasSearch's entry scoring but over
-// published, merged claims, so the global search box surfaces judgments — not
-// only entries. Pure: operates solely on the props-injected claim list. The
-// caller (AtlasSearch) merges these hits with entry hits and ranks them together.
+// Pure client-side claim search over published, merged claim data. It remains a
+// global knowledge helper and has no dependency on a planet-surface page.
 export function searchClaims(
   claims: AtlasMergedClaim[],
   normalizedQuery: string

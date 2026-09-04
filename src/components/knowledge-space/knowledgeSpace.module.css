@@ -1,0 +1,175 @@
+.spaceRoot,
+.galleryRoot {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: auto;
+  background: #000;
+  color: #f7f8fb;
+}
+
+.heroImage,
+.cardImage {
+  object-fit: cover;
+}
+
+.heroScrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 76%) 0%, transparent 58%),
+    linear-gradient(0deg, rgb(0 0 0 / 62%) 0%, transparent 46%);
+}
+
+.heroPanel {
+  position: absolute;
+  bottom: clamp(2rem, 7vh, 5rem);
+  left: clamp(1.25rem, 6vw, 6rem);
+  z-index: 2;
+  width: min(34rem, calc(100vw - 2.5rem));
+}
+
+.heroPanel h1,
+.galleryHeader h1 {
+  margin: 0.45rem 0 0.8rem;
+  font-size: clamp(2.2rem, 6vw, 5.5rem);
+  line-height: 0.98;
+}
+
+.heroPanel > p:last-of-type,
+.galleryHeader > p:last-of-type {
+  max-width: 32rem;
+  color: rgb(255 255 255 / 68%);
+  line-height: 1.65;
+}
+
+.eyebrow {
+  margin: 0;
+  color: rgb(255 255 255 / 56%);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.returnLink {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1.25rem;
+  border: 1px solid rgb(255 255 255 / 32%);
+  border-radius: 9999px;
+  background: rgb(0 0 0 / 38%);
+  padding: 0.7rem 1rem;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 650;
+  text-decoration: none;
+  backdrop-filter: blur(12px);
+}
+
+.returnLink:hover,
+.returnLink:focus-visible {
+  border-color: rgb(255 255 255 / 72%);
+  background: rgb(255 255 255 / 12%);
+  outline: none;
+}
+
+.warning,
+.galleryWarning {
+  position: relative;
+  z-index: 3;
+  width: min(42rem, calc(100vw - 2rem));
+  margin: 5.5rem auto 0;
+  border: 1px solid rgb(251 191 36 / 42%);
+  border-radius: 0.75rem;
+  background: rgb(69 26 3 / 78%);
+  padding: 0.8rem 1rem;
+  color: #fef3c7;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.warning {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.galleryRoot {
+  padding: clamp(5.5rem, 10vw, 8rem) clamp(1rem, 4vw, 4rem) 4rem;
+}
+
+.galleryHeader {
+  width: min(70rem, 100%);
+  margin: 0 auto 2rem;
+}
+
+.galleryHeader h1 {
+  max-width: 18ch;
+  font-size: clamp(2.2rem, 5vw, 4.8rem);
+}
+
+.galleryGrid {
+  display: grid;
+  width: min(92rem, 100%);
+  margin: 0 auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.compositionCard {
+  position: relative;
+  min-height: clamp(15rem, 28vw, 28rem);
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 1rem;
+  background: #080808;
+}
+
+.compositionCard::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(0 0 0 / 72%), transparent 58%);
+  content: '';
+}
+
+.cardImage {
+  transition: transform 500ms ease;
+}
+
+.compositionCard:hover .cardImage,
+.compositionCard:focus-visible .cardImage {
+  transform: scale(1.025);
+}
+
+.compositionCard:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.cardTitle {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 1.25rem;
+  z-index: 1;
+  color: #fff;
+  font-size: clamp(1.15rem, 2vw, 1.7rem);
+  font-weight: 650;
+}
+
+@media (max-width: 52rem) {
+  .galleryGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cardImage {
+    transition: none;
+  }
+}

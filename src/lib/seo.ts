@@ -17,6 +17,7 @@ export function getPersonJsonLd() {
     '@type': 'Person',
     '@id': `${authorUrl}#person`,
     name: authorName,
+    alternateName: '裴云丞',
     url: authorUrl,
     email: contactEmail,
     sameAs: authorSameAs,
@@ -39,6 +40,7 @@ export function getWebSiteJsonLd() {
     '@type': 'WebSite',
     '@id': `${siteUrl}#website`,
     name: 'Evan Payne',
+    alternateName: '裴云丞',
     url: siteUrl,
     author: {
       '@id': `${authorUrl}#person`,

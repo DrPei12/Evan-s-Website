@@ -255,7 +255,7 @@ export function GET(request: Request) {
       ).toUTCString()
     : new Date().toUTCString()
   const channelTitle =
-    language === 'zh' ? 'Evan Payne \u535a\u5ba2' : 'Evan Payne Blog'
+    language === 'zh' ? '裴云丞博客' : 'Evan Payne Blog'
   const channelDescription =
     language === 'zh'
       ? '\u5173\u4e8e AI \u5f00\u53d1\u3001\u8f6f\u4ef6\u5de5\u7a0b\u3001\u81ea\u52a8\u5316\u548c\u6784\u5efa\u65b9\u5f0f\u53d8\u5316\u7684\u601d\u8003\u3001\u6559\u7a0b\u548c\u89c2\u5bdf\u3002'

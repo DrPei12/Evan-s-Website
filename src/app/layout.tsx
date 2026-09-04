@@ -8,23 +8,25 @@ import LanguageProvider from '@/components/LanguageProvider'
 import { getPersonJsonLd, getWebSiteJsonLd } from '@/lib/seo'
 import { getHtmlLang, getRequestLanguage } from '@/lib/serverLanguage'
 import { siteUrl } from '@/lib/site'
+import { getDisplayName } from '@/lib/identity'
 
 export async function generateMetadata(): Promise<Metadata> {
   const language = await getRequestLanguage()
+  const displayName = getDisplayName(language)
   const title =
     language === 'zh'
-      ? 'Evan Payne - AI Agent 与开发者工具构建者'
+      ? `${displayName} - AI Agent 与开发者工具构建者`
       : 'Evan Payne - AI Agent and Developer Tool Builder'
   const description =
     language === 'zh'
-      ? 'Evan Payne 的作品集与文章，聚焦 AI Agent、RAG 系统、开发者工具和实用自动化产品。'
+      ? `${displayName}的作品集与文章，聚焦 AI Agent、RAG 系统、开发者工具和实用自动化产品。`
       : 'Portfolio and writing from Evan Payne, focused on AI agents, RAG systems, developer tools, and practical automation products.'
 
   return {
     metadataBase: new URL(siteUrl),
     title: {
       default: title,
-      template: '%s | Evan Payne',
+      template: `%s | ${displayName}`,
     },
     description,
     keywords: [
@@ -36,7 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
       'Next.js',
       'TypeScript',
     ],
-    authors: [{ name: 'Evan Payne' }],
+    authors: [{ name: displayName }],
     alternates: {
       canonical: '/',
       types: {

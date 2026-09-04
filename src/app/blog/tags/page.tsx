@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = language === 'zh' ? '博客标签' : 'Blog Tags'
   const description =
     language === 'zh'
-      ? '按标签浏览 Evan Payne 的博客文章。'
+      ? '按标签浏览裴云丞的博客文章。'
       : "Browse Evan Payne's blog posts by tag."
 
   return {

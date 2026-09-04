@@ -3,7 +3,22 @@ import type {
   AtlasPlanetSlug,
   AtlasQuestion,
 } from './knowledgeAtlasTypes.ts'
-import { buildJudgmentHref } from './knowledgeWorldRoutes.ts'
+
+export function buildJudgmentHref({
+  planetSlug,
+  claimSlug,
+}: {
+  planetSlug: AtlasPlanetSlug
+  claimSlug?: string
+}): string {
+  const params = new URLSearchParams({ planet: planetSlug })
+
+  if (claimSlug) {
+    params.set('claim', claimSlug)
+  }
+
+  return `/knowledge/judgments?${params.toString()}`
+}
 
 export type JudgmentAtlasState = {
   planetSlug: AtlasPlanetSlug

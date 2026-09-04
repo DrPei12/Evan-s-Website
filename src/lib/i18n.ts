@@ -216,7 +216,7 @@ export const messages = {
     about: {
       title: '关于我',
       intro:
-        '我是 Evan Payne，一名 AI 工程师和开发者，热衷于构建智能系统与优雅的数字体验。凭借 AI/ML 与现代 Web 技术的结合，我致力于把前沿研究转化为可落地的产品。',
+        '我是裴云丞，一名 AI 工程师和开发者，热衷于构建智能系统与优雅的数字体验。凭借 AI/ML 与现代 Web 技术的结合，我致力于把前沿研究转化为可落地的产品。',
       skillsTitle: '技术能力',
       skills: {
         'AI 与机器学习': [
