@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
+import './observatory.css'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import ThemeProvider from '@/components/ThemeProvider'
@@ -9,6 +10,7 @@ import { getPersonJsonLd, getWebSiteJsonLd } from '@/lib/seo'
 import { getHtmlLang, getRequestLanguage } from '@/lib/serverLanguage'
 import { siteUrl } from '@/lib/site'
 import { getDisplayName } from '@/lib/identity'
+import SiteFrame from '@/components/SiteFrame'
 
 export async function generateMetadata(): Promise<Metadata> {
   const language = await getRequestLanguage()
@@ -79,11 +81,11 @@ export default async function RootLayout({
         />
         <ThemeProvider>
           <LanguageProvider initialLanguage={initialLanguage}>
-            <div className="min-h-screen flex flex-col">
+            <SiteFrame>
               <Navbar />
-              <main className="flex-grow">{children}</main>
+              <main id="site-content" className="site-content flex-grow">{children}</main>
               <Footer />
-            </div>
+            </SiteFrame>
           </LanguageProvider>
         </ThemeProvider>
         <Analytics />
