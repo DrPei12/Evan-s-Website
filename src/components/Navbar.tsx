@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -13,8 +13,14 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [mounted, setMounted] = useState(false)
+  const [homeHeroActive, setHomeHeroActive] = useState(true)
+  const scrollSentinelRef = useRef<HTMLSpanElement>(null)
   const pathname = usePathname()
+  const immersiveHome = pathname === '/' && homeHeroActive
+  // Keep Orbit/Knowledge world navigation behavior from the release baseline;
+  // the homepage is the only new immersive surface in this release.
   const darkAtlasWorld = pathname.startsWith('/knowledge/space')
+  const onDarkSurface = darkAtlasWorld || immersiveHome
   const { theme, setTheme, resolvedTheme } = useTheme()
   const { language, toggleLanguage } = useLanguage()
   const t = messages[language]
@@ -29,12 +35,33 @@ export default function Navbar() {
 
   useEffect(() => {
     setMounted(true)
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20)
-    }
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
+    const sentinel = scrollSentinelRef.current
+    if (!sentinel) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setScrolled(!entry.isIntersecting),
+      { threshold: 0 }
+    )
+    observer.observe(sentinel)
+    return () => observer.disconnect()
   }, [])
+
+  useEffect(() => {
+    if (pathname !== '/') {
+      setHomeHeroActive(false)
+      return
+    }
+
+    const hero = document.querySelector('[data-evan-hero]')
+    if (!hero) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setHomeHeroActive(entry.isIntersecting),
+      { rootMargin: '-64px 0px 0px 0px', threshold: 0 }
+    )
+    observer.observe(hero)
+    return () => observer.disconnect()
+  }, [pathname])
 
   useEffect(() => {
     setIsOpen(false)
@@ -63,34 +90,43 @@ export default function Navbar() {
 
   const languageButtonClass =
     language === 'zh'
-      ? darkAtlasWorld
+      ? onDarkSurface
         ? 'bg-teal-200/10 text-teal-50 hover:bg-teal-200/15'
         : 'bg-accent-50 text-accent-500 dark:bg-accent-900/20 dark:text-accent-400'
-      : darkAtlasWorld
+      : onDarkSurface
         ? 'text-teal-50 hover:bg-white/10'
         : 'hover:bg-gray-100 dark:hover:bg-gray-800'
-  const chromeButtonClass = darkAtlasWorld
+  const chromeButtonClass = onDarkSurface
     ? 'text-teal-50 hover:bg-white/10'
     : 'hover:bg-gray-100 dark:hover:bg-gray-800'
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        darkAtlasWorld ? 'text-teal-50' : ''
-      } ${
-        scrolled
-          ? darkAtlasWorld
-            ? 'bg-[#06171b]/90 backdrop-blur-md shadow-md shadow-black/20'
-            : 'bg-white/80 dark:bg-gray-900/80 backdrop-blur-md shadow-md'
-          : darkAtlasWorld
-            ? 'bg-[#06171b]/25 backdrop-blur-sm'
-            : 'bg-transparent'
-      }`}
-    >
+    <>
+      <span
+        ref={scrollSentinelRef}
+        className="pointer-events-none absolute left-0 top-5 h-px w-px"
+        aria-hidden="true"
+      />
+      <nav
+        aria-label={language === 'zh' ? '主导航' : 'Main navigation'}
+        data-immersive={onDarkSurface}
+        data-scrolled={scrolled}
+        className={`${pathname === '/' ? 'site-nav' : ''} fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          onDarkSurface ? 'text-teal-50' : ''
+        } ${
+          scrolled
+            ? onDarkSurface
+              ? 'bg-[#06171b]/90 backdrop-blur-md shadow-md shadow-black/20'
+              : 'bg-white/80 dark:bg-gray-900/80 backdrop-blur-md shadow-md'
+            : darkAtlasWorld
+              ? 'bg-[#06171b]/25 backdrop-blur-sm'
+              : 'bg-transparent'
+        }`}
+      >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <Link href="/" className="text-xl font-bold" suppressHydrationWarning>
-            Evan<span className="text-accent-500">.</span>
+          <Link href="/" className={`${pathname === '/' ? 'site-wordmark' : ''} text-xl font-bold`} suppressHydrationWarning>
+            {pathname === '/' ? <><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="9" /><ellipse cx="16" cy="16" rx="15" ry="5" transform="rotate(-35 16 16)" /><circle cx="16" cy="16" r="2" fill="currentColor" /></svg><span>Evan Payne<span className="text-accent-500">.</span></span></> : <>Evan<span className="text-accent-500">.</span></>}
           </Link>
 
           <div className="hidden md:flex items-center space-x-8">
@@ -98,10 +134,11 @@ export default function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={pathname === item.href || (item.href !== '/' && pathname.startsWith(`${item.href}/`)) ? 'page' : undefined}
                 className={`relative inline-flex items-center gap-1.5 text-sm font-medium transition-colors duration-200 ${
                   pathname === item.href
                     ? 'text-accent-500'
-                    : darkAtlasWorld
+                    : onDarkSurface
                       ? 'text-teal-50/75 hover:text-teal-50'
                       : 'text-gray-600 dark:text-gray-300 hover:text-accent-500 dark:hover:text-accent-400'
                 }`}
@@ -164,6 +201,8 @@ export default function Navbar() {
               onClick={() => setIsOpen(!isOpen)}
               className={`p-2 rounded-lg transition-colors ${chromeButtonClass}`}
               aria-label="Toggle menu"
+              aria-expanded={isOpen}
+              aria-controls="mobile-navigation"
             >
               {isOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
@@ -174,11 +213,12 @@ export default function Navbar() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
+            id="mobile-navigation"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             className={`md:hidden border-t ${
-              darkAtlasWorld
+              onDarkSurface
                 ? 'bg-[#06171b] border-teal-100/10'
                 : 'bg-white dark:bg-gray-900 border-gray-100 dark:border-gray-800'
             }`}
@@ -191,7 +231,7 @@ export default function Navbar() {
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                     pathname === item.href
                       ? 'bg-accent-50 dark:bg-accent-900/20 text-accent-500'
-                      : darkAtlasWorld
+                      : onDarkSurface
                         ? 'text-teal-50/80 hover:bg-white/10 hover:text-teal-50'
                         : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
                   }`}
@@ -208,6 +248,7 @@ export default function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
-    </nav>
+      </nav>
+    </>
   )
 }

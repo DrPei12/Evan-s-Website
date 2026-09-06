@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { Github, Linkedin, Mail } from 'lucide-react'
 import XIcon from '@/components/icons/XIcon'
 import { messages } from '@/lib/i18n'
@@ -9,6 +10,7 @@ import { getDisplayName } from '@/lib/identity'
 import { profileLinks } from '@/lib/profile'
 
 export default function Footer() {
+  const isHome = usePathname() === '/'
   const currentYear = new Date().getFullYear()
   const { language } = useLanguage()
   const t = messages[language].footer
@@ -40,6 +42,7 @@ export default function Footer() {
           { name: 'llms.txt', href: '/llms.txt' },
         ]
 
+  if (!isHome) {
   return (
     <footer className="bg-gray-50 dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -88,6 +91,27 @@ export default function Footer() {
             &copy; {currentYear} {getDisplayName(language)}. {t.rights}
           </p>
         </div>
+      </div>
+    </footer>
+  )
+  }
+
+  return (
+    <footer className="site-footer">
+      <div className="section-shell">
+        <div className="footer-signature">
+          <Link href="/">Evan Payne.</Link>
+          <p>{t.role}<br />{language === 'zh' ? '探索想法，构建系统。' : 'Exploring ideas. Building systems.'}</p>
+        </div>
+        <div className="footer-links">
+          <nav aria-label={language === 'zh' ? '页脚导航' : 'Footer navigation'}>
+            {utilityLinks.map(link => <Link key={link.href} href={link.href}>{link.name}</Link>)}
+          </nav>
+          <div className="footer-social">
+            {socialLinks.map(link => <a key={link.name} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.name}><link.icon size={18} /></a>)}
+          </div>
+        </div>
+        <div className="footer-bottom"><p>&copy; {currentYear} {getDisplayName(language)}. {t.rights}</p><span>DESIGNED TO EXPLORE</span></div>
       </div>
     </footer>
   )
