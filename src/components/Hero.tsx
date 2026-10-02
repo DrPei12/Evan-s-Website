@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, type CSSProperties } from 'react'
 import { ArrowRight, Github, Linkedin } from 'lucide-react'
 
 import EvanPayneStarfield from '@/components/EvanPayneStarfield'
@@ -16,17 +15,15 @@ import styles from './Hero.module.css'
 export default function Hero() {
   const { language } = useLanguage()
   const t = messages[language].hero
-  const [nameVisible, setNameVisible] = useState(false)
 
   return (
     <section
       className={styles.hero}
       aria-labelledby="home-hero-title"
       data-evan-hero="true"
-      data-name-visible={nameVisible}
     >
       <div className={styles.stage}>
-        <EvanPayneStarfield language={language} onNameVisible={setNameVisible} />
+        <EvanPayneStarfield language={language} />
 
         <h1 id="home-hero-title" className="sr-only">
           {getDisplayName(language)}
@@ -34,13 +31,8 @@ export default function Hero() {
 
         <div className={styles.interface}>
           <div className={styles.title} aria-hidden="true">
-            {['Evan', 'Payne'].map((word, wordIndex) => (
-              <span key={word} className={styles.namePart}>
-                {Array.from(word).map((letter, index) => (
-                  <span key={index} className={styles.letter} style={{ '--letter-delay': `${(wordIndex * 4 + index) * 48}ms` } as CSSProperties}>{letter}</span>
-                ))}
-              </span>
-            ))}
+            <span className={styles.namePart}>Evan</span>
+            <span className={styles.namePart}>Payne</span>
           </div>
 
           <div className={styles.meta}>
