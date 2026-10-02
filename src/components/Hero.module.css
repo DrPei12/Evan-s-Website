@@ -49,13 +49,18 @@
   font-weight: 500;
   letter-spacing: -0.055em;
   line-height: 0.95;
-  opacity: 0;
   text-shadow: 0 4px 30px rgb(0 0 0 / 0.35);
-  animation: revealName 900ms 780ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  display: inline-flex;
 }
 
-.namePart:last-child {
-  animation-delay: 900ms;
+.letter {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(.3em);
+}
+
+.hero[data-name-visible='true'] .letter {
+  animation: revealName 620ms var(--letter-delay) cubic-bezier(.22, 1, .36, 1) both;
 }
 
 .meta {
@@ -71,7 +76,10 @@
   opacity: 0;
   pointer-events: auto;
   transform: translateY(14px);
-  animation: revealMeta 900ms 4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.hero[data-name-visible='true'] .meta {
+  animation: revealMeta 700ms 450ms cubic-bezier(.22, 1, .36, 1) both;
 }
 
 .positioning {
@@ -178,7 +186,7 @@
 @keyframes revealName {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(.3em);
   }
 
   to {
@@ -258,6 +266,8 @@
   }
 
   .namePart,
+  .hero[data-name-visible] .letter,
+  .hero[data-name-visible] .meta,
   .meta {
     opacity: 1;
     transform: none;

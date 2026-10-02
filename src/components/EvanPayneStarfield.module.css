@@ -1,82 +1,36 @@
 .scene {
-  --letter-scrim-width: 36%;
   position: absolute;
   isolation: isolate;
   inset: 0;
   overflow: hidden;
   background: #030817;
 }
-
 .scene::before {
   position: absolute;
-  z-index: 0;
-  inset: -5%;
-  content: '';
-  pointer-events: none;
-  background-image: url('/images/brand/evan-earth-horizon.webp');
-  background-position: center 52%;
-  background-size: cover;
-  filter: saturate(0.72) brightness(0.82);
-  opacity: 0.76;
-  transform: scale(1.08);
-  animation: galaxyDrift 32s ease-in-out infinite alternate;
-}
-
-.scene::after {
-  position: absolute;
-  z-index: 0;
   inset: 0;
   content: '';
-  pointer-events: none;
-  /* This scrim sits below the canvas: it quiets the sun/atmosphere behind EP only. */
-  background:
-    radial-gradient(ellipse var(--letter-scrim-width) 36% at 50% 46%, rgb(2 6 18 / 0.78) 0%, rgb(2 6 18 / 0.62) 42%, rgb(2 6 18 / 0.24) 76%, transparent 100%),
-    radial-gradient(circle at 52% 46%, transparent 24%, rgb(2 6 20 / 0.24) 68%, rgb(1 4 14 / 0.5) 100%),
-    linear-gradient(180deg, rgb(2 6 18 / 0.2) 0%, rgb(2 6 18 / 0.08) 52%, rgb(2 6 18 / 0.58) 100%);
+  background: url('/images/brand/evan-earth-horizon.webp') 50% 52% / cover;
+  filter: saturate(.82) brightness(.84);
 }
-
-@media (min-width: 1600px), (min-resolution: 1.5dppx) {
-  .scene::before { background-image: url('/images/brand/evan-earth-horizon-4k.webp'); }
-}
-
-.canvas {
+.scene::after {
   position: absolute;
   z-index: 1;
   inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  content: '';
+  pointer-events: none;
+  background: radial-gradient(ellipse at 55% 38%, rgb(2 6 18 / .24), transparent 65%),
+    linear-gradient(180deg, rgb(2 6 18 / .16), transparent 45%, rgb(2 6 18 / .7));
 }
-
-.ready .canvas {
-  opacity: 1;
-}
-
-.dragSurface {
+.canvas {
   position: absolute;
-  z-index: 3;
   inset: 0;
   width: 100%;
   height: 100%;
-  padding: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  cursor: grab;
-  touch-action: pan-y;
+  display: block;
+  visibility: hidden;
+  filter: saturate(.82) brightness(.84);
 }
-
-.dragSurface[data-dragging='true'] {
-  cursor: grabbing;
-}
-
-.dragSurface:focus-visible {
-  outline: 1px solid rgb(167 216 189 / 0.72);
-  outline-offset: -8px;
-}
-
+.scene[data-state='ready'] .canvas { visibility: visible; }
 .replay {
   position: absolute;
   right: clamp(1rem, 2.5vw, 2.25rem);
@@ -86,89 +40,42 @@
   width: 2.75rem;
   height: 2.75rem;
   place-items: center;
-  border: 1px solid rgb(243 247 245 / 0.22);
+  border: 1px solid rgb(243 247 245 / .22);
   border-radius: 999px;
   color: #eaf4ef;
-  background: rgb(12 23 19 / 0.7);
+  background: rgb(12 23 19 / .7);
   opacity: var(--hero-interface-opacity, 1);
-  box-shadow: inset 0 1px 0 rgb(243 247 245 / 0.08);
   backdrop-filter: blur(14px);
   cursor: pointer;
-  transition:
-    border-color 180ms ease,
-    background-color 180ms ease,
-    transform 180ms ease;
+  transition: border-color 180ms ease, background-color 180ms ease;
 }
-
-.replay:hover {
-  border-color: rgb(167 216 189 / 0.5);
-  background: rgb(25 48 38 / 0.84);
-}
-
-.replay:active {
-  transform: translateY(1px) scale(0.97);
-}
-
-.replay:focus-visible {
-  outline: 2px solid #a7d8bd;
-  outline-offset: 3px;
-}
-
+.replay:hover { border-color: #a7d8bd; background: rgb(25 48 38 / .84); }
+.replay:focus-visible { outline: 2px solid #a7d8bd; outline-offset: 3px; }
+.replay:disabled { visibility: hidden; }
 .fallback {
   position: absolute;
-  z-index: 1;
-  top: 50%;
+  z-index: 2;
+  top: 48%;
   left: 50%;
   display: none;
-  color: rgb(255 242 211 / 0.82);
-  font-size: clamp(9rem, 32vw, 29rem);
+  width: min(64vw, 70vh);
+  aspect-ratio: 1.8;
+  align-items: center;
+  justify-content: center;
+  border: 2px dotted rgb(203 217 247 / .68);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(6deg);
+}
+.fallback span {
+  color: #dce5f4;
+  font-size: clamp(5rem, 17vw, 15rem);
   font-weight: 800;
-  letter-spacing: -0.12em;
-  line-height: 0.72;
-  transform: translate(-52%, -52%);
+  letter-spacing: -.06em;
+  transform: rotate(-6deg);
 }
-
-.scene[data-fallback='true'] .fallback {
-  display: block;
-}
-
-.scene[data-fallback='true'] .canvas,
-.scene[data-fallback='true'] .dragSurface,
-.scene[data-fallback='true'] .replay {
-  display: none;
-}
-
-@keyframes galaxyDrift {
-  0% {
-    transform: scale(1.08) translate3d(-1.2%, -0.6%, 0);
-  }
-
-  50% {
-    transform: scale(1.12) translate3d(0.8%, 0.4%, 0);
-  }
-
-  100% {
-    transform: scale(1.1) translate3d(-0.2%, 1%, 0);
-  }
-}
-
+.scene[data-state='fallback'] .fallback { display: flex; }
 @media (max-width: 640px) {
-  .scene {
-    --letter-scrim-width: 78%;
-  }
+  .scene::before { background-position: 68% 52%; }
+  .fallback { width: 86vw; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .scene::before {
-    animation: none;
-    transform: scale(1.08);
-  }
-
-  .canvas {
-    transition: none;
-  }
-
-  .replay {
-    display: none;
-  }
-}
+@media (prefers-reduced-motion: reduce) { .replay { display: none; } }
