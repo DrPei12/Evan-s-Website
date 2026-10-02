@@ -144,7 +144,8 @@ export default function EvanPayneStarfield({ language, onNameVisible }: Props) {
           const x = sx + (target.x-sx)*progress, y = sy+(target.y-sy)*progress
           // Preserve each star's PSF, color and relative luminosity. A shared
           // focus plane replaces random z-flight, twinkle and size assignments.
-          const focus = 1 + 1.05 * progress, size = catalog.tile * cover.scale * focus
+          const focus = 1 + (width < 640 ? .4 : .55) * progress
+          const size = catalog.tile * cover.scale * focus
           context.drawImage(light,star.ax,star.ay,catalog.tile,catalog.tile,
             x - (catalog.tile-1)/2*cover.scale*focus,
             y - (catalog.tile-1)/2*cover.scale*focus,size,size)

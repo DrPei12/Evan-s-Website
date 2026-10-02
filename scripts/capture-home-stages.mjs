@@ -17,6 +17,14 @@ for(const [name,width,height] of [['desktop',1440,900],['mobile',390,844]]) {
   let previous=0
   for(const t of [0,450,1100,1800,2350,2700,3100,3800]) {
     await page.clock.runFor(t-previous); previous=t
+    // Playwright's clock virtualizes JS/RAF, not the CSS compositor clock.
+    // Explicitly seek CSS animations to the same phase as the particle clock.
+    await page.locator('[data-evan-hero]').evaluate((hero,time)=>{
+      for(const animation of hero.getAnimations({subtree:true})) {
+        animation.pause()
+        animation.currentTime=Math.max(0,time-2350)
+      }
+    },t)
     await page.screenshot({path:`${out}/${name}-${t}ms.png`})
     stages.push({t,...await page.locator('[data-evan-payne-starfield]').evaluate(el=>({...el.parentElement.dataset}))})
   }

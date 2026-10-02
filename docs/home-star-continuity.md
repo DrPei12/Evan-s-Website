@@ -31,6 +31,8 @@ Reference concepts supplied by the parent research: [React Bits Particle Text](h
 
 Evidence is under `output/playwright/` (gitignored): `home-before`, `home-final`, `home-stages`, `home-checks`. Production preview runs locally on port 3013. Recordings are WebM, playable in Edge/Chrome. Source extraction assets add approximately 3.4MB uncompressed transfer before HTTP compression; the exact lossless residual relationship is prioritized over lossy recompression. The original photo remains visible while the effect assets load.
 
+Visual review refinement: final sprite scale is limited to 1.4× on mobile and 1.55× on desktop relative to the photograph's rendered star, keeping the source cores sharper. Exact-phase screenshots explicitly seek CSS animations as well as the JavaScript clock; Playwright's clock alone does not virtualize the CSS compositor. The unpaused 6s recording confirms that the mobile introduction and both CTAs reach full opacity. Earlier clock-only 3.8s captures understated their opacity and are superseded by the corrected evidence.
+
 ## Review boundary
 
 This branch is a visual proposal for review. No merge or production deployment is authorized here. Replay intentionally starts the entrance again; the continuous identity guarantee applies to the entrance itself. Extreme resize can choose a different visible subset, but all positions are recalculated from the same source-image coordinate system.
