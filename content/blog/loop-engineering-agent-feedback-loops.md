@@ -1,11 +1,12 @@
 ---
 title: "Loop Engineering：当我们不再提示 Agent，而是设计让 Agent 自己前进的循环"
-title_en: "Loop Engineering：当我们不再提示 Agent，而是设计让 Agent 自己前进的循环"
+title_en: "Loop Engineering: Designing Feedback Loops That Keep AI Agents Moving"
 date: "2026-06-17"
+updated: "2026-10-15"
 tags: ["Loop Engineering", "AI Agents", "Agent Workflow", "Harness Engineering", "OpenAI Codex", "Claude Code"]
 category: "AI观察"
 excerpt: "Loop Engineering 让我重新看待 AI Agent 的使用重心：难点不再只是写好 prompt，而是把目标、反馈、验证、状态和停止条件工程化，让 Agent 能在边界内自己推进。"
-excerpt_en: "Loop Engineering 让我重新看待 AI Agent 的使用重心：难点不再只是写好 prompt，而是把目标、反馈、验证、状态和停止条件工程化，让 Agent 能在边界内自己推进。"
+excerpt_en: "Loop Engineering shifts the focus from writing prompts to engineering goals, feedback, validation, state, and stopping conditions so AI agents can make progress within clear boundaries."
 cover_image: "/images/blog/loop-engineering-agent-feedback-loops/cover.svg"
 cover_image_en: "/images/blog/loop-engineering-agent-feedback-loops/cover-en.svg"
 ---

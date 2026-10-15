@@ -7,10 +7,12 @@ import XIcon from '@/components/icons/XIcon'
 import { messages } from '@/lib/i18n'
 import { useLanguage } from '@/components/LanguageProvider'
 import { getDisplayName } from '@/lib/identity'
+import { getLanguagePath } from '@/lib/localizedUrls'
 import { profileLinks } from '@/lib/profile'
 
 export default function Footer() {
-  const isHome = usePathname() === '/'
+  const pathname = usePathname()
+  const isHome = pathname === '/'
   const currentYear = new Date().getFullYear()
   const { language } = useLanguage()
   const t = messages[language].footer
@@ -41,6 +43,13 @@ export default function Footer() {
           { name: 'RSS', href: '/rss.xml?lang=en' },
           { name: 'llms.txt', href: '/llms.txt' },
         ]
+
+  const languageLinks = (
+    <>
+      <a href={getLanguagePath(pathname, 'en')} hrefLang="en" lang="en">English</a>
+      <a href={getLanguagePath(pathname, 'zh')} hrefLang="zh-CN" lang="zh-CN">中文</a>
+    </>
+  )
 
   if (!isHome) {
   return (
@@ -77,6 +86,7 @@ export default function Footer() {
             aria-label="Footer"
             className="mb-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm"
           >
+            {languageLinks}
             {utilityLinks.map((link) => (
               <Link
                 key={link.href}
@@ -105,6 +115,7 @@ export default function Footer() {
         </div>
         <div className="footer-links">
           <nav aria-label={language === 'zh' ? '页脚导航' : 'Footer navigation'}>
+            {languageLinks}
             {utilityLinks.map(link => <Link key={link.href} href={link.href}>{link.name}</Link>)}
           </nav>
           <div className="footer-social">

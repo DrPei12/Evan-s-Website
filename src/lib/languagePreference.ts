@@ -1,6 +1,8 @@
 export type Language = 'en' | 'zh'
 export type LanguageSource = 'manual'
 
+export const REQUEST_LANGUAGE_HEADER = 'x-evan-request-language'
+
 export const LANGUAGE_STORAGE_KEY = 'evan-site-language'
 export const LANGUAGE_SOURCE_STORAGE_KEY = 'evan-site-language-source'
 export const LANGUAGE_SOURCE_COOKIE_KEY = LANGUAGE_SOURCE_STORAGE_KEY

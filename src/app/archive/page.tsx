@@ -1,3 +1,4 @@
+import { getLanguageAlternates, getLanguageUrl } from '@/lib/localizedUrls'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
@@ -21,13 +22,13 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: {
-      canonical: '/archive',
+      ...getLanguageAlternates('/archive', language),
     },
     openGraph: {
       title,
       description,
       type: 'website',
-      url: '/archive',
+      url: getLanguageUrl('/archive', language),
       locale: language === 'zh' ? 'zh_CN' : 'en_US',
     },
   }
@@ -72,13 +73,13 @@ export default async function ArchivePage() {
     name: 'Archive / 归档',
     description:
       'A chronological archive of Evan Payne articles. 裴云丞的文章时间线归档。',
-    url: `${siteUrl}/archive`,
+    url: getLanguageUrl(`${siteUrl}/archive`, language),
     inLanguage: ['zh-CN', 'en-US'],
     mainEntity: posts.map((post) => ({
       '@type': 'BlogPosting',
       headline: getLocalizedBlogTitle(post, 'zh'),
       alternateHeadline: getLocalizedBlogTitle(post, 'en'),
-      url: post.url,
+      url: getLanguageUrl(post.url, language),
       datePublished: post.date,
       dateModified: post.lastModified,
       inLanguage: 'zh-CN',

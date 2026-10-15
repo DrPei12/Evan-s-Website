@@ -4,6 +4,7 @@ import {
   getLanguageForCountryCode,
   isSupportedLanguage,
   LANGUAGE_STORAGE_KEY,
+  REQUEST_LANGUAGE_HEADER,
   type Language,
 } from '@/lib/languagePreference'
 
@@ -12,6 +13,10 @@ export function getHtmlLang(language: Language) {
 }
 
 export async function getRequestLanguage(): Promise<Language> {
+  const headerStore = await headers()
+  const explicitLanguage = headerStore.get(REQUEST_LANGUAGE_HEADER)
+  if (isSupportedLanguage(explicitLanguage)) return explicitLanguage
+
   const cookieStore = await cookies()
   const cookieLanguage = cookieStore.get(LANGUAGE_STORAGE_KEY)?.value
 
@@ -19,7 +24,6 @@ export async function getRequestLanguage(): Promise<Language> {
     return cookieLanguage
   }
 
-  const headerStore = await headers()
   const countryCode =
     headerStore.get('x-vercel-ip-country') || headerStore.get('cf-ipcountry')
 

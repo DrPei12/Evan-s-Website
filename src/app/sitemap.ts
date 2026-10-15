@@ -5,13 +5,12 @@ import { getBlogPosts } from '@/lib/blog';
 import { getNewestLastModified } from '@/lib/fileModified';
 import { getProjectSummaries } from '@/lib/projects';
 import { siteUrl } from '@/lib/site';
-import { KNOWLEDGE_TOPICS } from '@/lib/topics';
-
-const fallbackLastModified = new Date('2026-02-03T00:00:00.000Z');
+import { getLanguageAlternates, getLanguageUrl } from '@/lib/localizedUrls';
+import { getTopicPosts, KNOWLEDGE_TOPICS } from '@/lib/topics';
 
 function getNewestFileModified(
   filePaths: string[],
-  fallback: string | Date | null = fallbackLastModified
+  fallback: string | Date | null = null
 ) {
   return getNewestLastModified(
     filePaths.map((filePath) =>
@@ -58,7 +57,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ].map(({ route, files }) => ({
     url: `${siteUrl}${route}`,
-    lastModified: getNewestFileModified(files),
+    lastModified: (() => {
+      const modified = getNewestFileModified(files);
+      return modified.getTime() > 0 ? modified : undefined;
+    })(),
   }));
 
   const posts = getBlogPosts();
@@ -68,23 +70,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: new Date(post.lastModified),
   }));
 
-  const latestPostModified =
-    posts.length > 0
-      ? new Date(
-          Math.max(...posts.map((post) => new Date(post.lastModified).getTime()))
-        )
-      : fallbackLastModified;
-
   const tagRoutes = Array.from(new Set(posts.flatMap((post) => post.tags))).map(
     (tag) => ({
       url: `${siteUrl}/blog/tags/${encodeURIComponent(tag)}`,
-      lastModified: latestPostModified,
+      lastModified: new Date(Math.max(...posts
+        .filter((post) => post.tags.includes(tag))
+        .map((post) => new Date(post.lastModified).getTime()))),
     })
   );
 
   const topicRoutes = KNOWLEDGE_TOPICS.map((topic) => ({
     url: `${siteUrl}/topics/${topic.slug}`,
-    lastModified: latestPostModified,
+    lastModified: (() => {
+      const matches = getTopicPosts(topic, posts);
+      return matches.length ? new Date(Math.max(...matches.map((post) => new Date(post.lastModified).getTime()))) : undefined;
+    })(),
   }));
 
   const projectRoutes = getProjectSummaries().map((project) => ({
@@ -104,5 +104,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...tagRoutes,
     ...topicRoutes,
     ...projectRoutes,
-  ];
+  ].flatMap((entry) => (['en', 'zh'] as const).map((language) => ({
+    ...entry,
+    url: getLanguageUrl(entry.url, language),
+    alternates: { languages: getLanguageAlternates(entry.url, language).languages },
+  })));
 }

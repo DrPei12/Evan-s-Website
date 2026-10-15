@@ -8,6 +8,7 @@ import {
   LANGUAGE_SOURCE_COOKIE_KEY,
   LANGUAGE_STORAGE_KEY,
   MANUAL_LANGUAGE_SOURCE,
+  REQUEST_LANGUAGE_HEADER,
 } from '@/lib/languagePreference'
 
 const ADMIN_MATCHERS = [
@@ -23,6 +24,14 @@ function requiresAdminAuth(pathname: string) {
 }
 
 function applyLanguagePreference(request: NextRequest, response: NextResponse) {
+  const explicitLanguage = request.nextUrl.searchParams.get('lang')
+  if (isSupportedLanguage(explicitLanguage)) {
+    const options = { maxAge: LANGUAGE_COOKIE_MAX_AGE_SECONDS, path: '/', sameSite: 'lax' as const }
+    response.cookies.set(LANGUAGE_STORAGE_KEY, explicitLanguage, options)
+    response.cookies.set(LANGUAGE_SOURCE_COOKIE_KEY, MANUAL_LANGUAGE_SOURCE, options)
+    return
+  }
+
   const existingLanguage = request.cookies.get(LANGUAGE_STORAGE_KEY)?.value
   const languageSource = request.cookies.get(LANGUAGE_SOURCE_COOKIE_KEY)?.value
 
@@ -63,7 +72,14 @@ export function proxy(request: NextRequest) {
     return NextResponse.json({ error: auth.message }, { status: auth.status })
   }
 
-  const response = NextResponse.next()
+  const requestHeaders = new Headers(request.headers)
+  const explicitLanguage = request.nextUrl.searchParams.get('lang')
+  // Always overwrite this internal header; never trust a caller-supplied value.
+  requestHeaders.set(
+    REQUEST_LANGUAGE_HEADER,
+    isSupportedLanguage(explicitLanguage) ? explicitLanguage : ''
+  )
+  const response = NextResponse.next({ request: { headers: requestHeaders } })
   applyLanguagePreference(request, response)
 
   return response
@@ -74,6 +90,6 @@ export const config = {
     '/api/admin/content/:path*',
     '/api/admin/git/:path*',
     '/api/github/:path*',
-    '/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|rss.xml|.*\\..*).*)',
+    '/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|rss.xml|llms.txt|icon.png|apple-icon.png|images/|fonts/|videos/).*)',
   ],
 }

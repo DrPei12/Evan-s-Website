@@ -1,3 +1,4 @@
+import { getLanguageAlternates, getLanguageUrl } from '@/lib/localizedUrls'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -72,7 +73,7 @@ export async function generateMetadata({
     title,
     description,
     alternates: {
-      canonical: `/blog/${post.slug}`,
+      ...getLanguageAlternates(`/blog/${post.slug}`, language),
       types: {
         'text/markdown': `${siteUrl}/blog/${post.slug}.md?lang=${language}`,
       },
@@ -81,7 +82,7 @@ export async function generateMetadata({
       title,
       description,
       type: 'article',
-      url: `/blog/${post.slug}`,
+      url: getLanguageUrl(`/blog/${post.slug}`, language),
       publishedTime: post.date,
       modifiedTime: post.lastModified,
       locale: language === 'zh' ? 'zh_CN' : 'en_US',
@@ -112,18 +113,18 @@ export default async function BlogPostPage({ params }: PageProps) {
   const blogPostingJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
-    '@id': `${siteUrl}/blog/${post.slug}#article`,
+    '@id': `${getLanguageUrl(`/blog/${post.slug}`, language)}#article`,
     headline: getLocalizedBlogTitle(post, language),
     alternativeHeadline:
       language === 'en' && post.title ? post.title : post.titleEn,
     description: getLocalizedBlogExcerpt(post, language),
     datePublished: post.date,
     dateModified: post.lastModified,
-    url: `${siteUrl}/blog/${post.slug}`,
+    url: getLanguageUrl(`/blog/${post.slug}`, language),
     image: toAbsoluteUrl(localizedCoverImage),
     mainEntityOfPage: {
       '@type': 'WebPage',
-      '@id': `${siteUrl}/blog/${post.slug}`,
+      '@id': getLanguageUrl(`/blog/${post.slug}`, language),
     },
     author: {
       '@type': 'Person',
@@ -159,19 +160,19 @@ export default async function BlogPostPage({ params }: PageProps) {
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: siteUrl,
+        item: getLanguageUrl('/', language),
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Blog',
-        item: `${siteUrl}/blog`,
+        item: getLanguageUrl('/blog', language),
       },
       {
         '@type': 'ListItem',
         position: 3,
         name: getLocalizedBlogTitle(post, language),
-        item: `${siteUrl}/blog/${post.slug}`,
+        item: getLanguageUrl(`/blog/${post.slug}`, language),
       },
     ],
   }

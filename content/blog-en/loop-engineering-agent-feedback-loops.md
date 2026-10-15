@@ -1,4 +1,4 @@
-# Loop Engineering：当我们不再提示 Agent，而是设计让 Agent 自己前进的循环
+# Loop Engineering: Designing Feedback Loops That Keep AI Agents Moving
 
 In recent days, I have seen a word in the AI ​​coding agent circle: **Loop Engineering**.
 

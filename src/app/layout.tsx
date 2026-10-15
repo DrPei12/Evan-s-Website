@@ -1,3 +1,4 @@
+import { getLanguageAlternates, getLanguageUrl } from '@/lib/localizedUrls'
 import type { Metadata } from 'next'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
@@ -42,7 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
     ],
     authors: [{ name: displayName }],
     alternates: {
-      canonical: '/',
+      ...getLanguageAlternates('/', language),
       types: {
         'application/rss+xml': `${siteUrl}/rss.xml?lang=${language}`,
       },
@@ -51,7 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       type: 'website',
-      url: '/',
+      url: getLanguageUrl('/', language),
       locale: language === 'zh' ? 'zh_CN' : 'en_US',
     },
     twitter: {

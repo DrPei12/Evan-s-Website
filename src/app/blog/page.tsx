@@ -1,3 +1,4 @@
+import { getLanguageAlternates, getLanguageUrl } from '@/lib/localizedUrls'
 import type { Metadata } from 'next'
 
 import BlogPageContent from '@/components/BlogPageContent'
@@ -16,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: {
-      canonical: '/blog',
+      ...getLanguageAlternates('/blog', language),
       types: {
         'application/rss+xml': `/rss.xml?lang=${language}`,
       },
@@ -25,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       type: 'website',
-      url: '/blog',
+      url: getLanguageUrl('/blog', language),
       locale: language === 'zh' ? 'zh_CN' : 'en_US',
     },
     twitter: {

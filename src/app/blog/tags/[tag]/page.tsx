@@ -1,4 +1,6 @@
+import { getLanguageAlternates, getLanguageUrl } from '@/lib/localizedUrls'
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 
 import BlogPageContent from '@/components/BlogPageContent'
 import { getAllBlogTags, getBlogPosts } from '@/lib/blog'
@@ -23,6 +25,7 @@ export async function generateMetadata({
   const { tag } = await params
   const language = await getRequestLanguage()
   const decodedTag = decodeTag(tag)
+  if (!getAllBlogTags().includes(decodedTag)) notFound()
   const localizedTag = getLocalizedBlogTag(decodedTag, language)
   const title =
     language === 'zh' ? `${localizedTag} 相关文章` : `${localizedTag} Posts`
@@ -35,13 +38,13 @@ export async function generateMetadata({
     title,
     description,
     alternates: {
-      canonical: `/blog/tags/${encodeURIComponent(decodedTag)}`,
+      ...getLanguageAlternates(`/blog/tags/${encodeURIComponent(decodedTag)}`, language),
     },
     openGraph: {
       title,
       description,
       type: 'website',
-      url: `/blog/tags/${encodeURIComponent(decodedTag)}`,
+      url: getLanguageUrl(`/blog/tags/${encodeURIComponent(decodedTag)}`, language),
       locale: language === 'zh' ? 'zh_CN' : 'en_US',
     },
     twitter: {
@@ -55,6 +58,7 @@ export async function generateMetadata({
 export default async function BlogTagPage({ params }: PageProps) {
   const { tag } = await params
   const decodedTag = decodeTag(tag)
+  if (!getAllBlogTags().includes(decodedTag)) notFound()
 
   return <BlogPageContent posts={getBlogPosts()} initialTag={decodedTag} />
 }

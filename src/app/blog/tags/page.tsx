@@ -1,3 +1,4 @@
+import { getLanguageAlternates, getLanguageUrl } from '@/lib/localizedUrls'
 import type { Metadata } from 'next'
 
 import BlogTagsPageContent from '@/components/BlogTagsPageContent'
@@ -16,13 +17,13 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: {
-      canonical: '/blog/tags',
+      ...getLanguageAlternates('/blog/tags', language),
     },
     openGraph: {
       title,
       description,
       type: 'website',
-      url: '/blog/tags',
+      url: getLanguageUrl('/blog/tags', language),
       locale: language === 'zh' ? 'zh_CN' : 'en_US',
     },
     twitter: {

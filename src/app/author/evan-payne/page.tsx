@@ -1,3 +1,4 @@
+import { getLanguageAlternates, getLanguageUrl } from '@/lib/localizedUrls'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Github, Linkedin, Mail, Rss } from 'lucide-react'
@@ -25,13 +26,13 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: {
-      canonical: '/author/evan-payne',
+      ...getLanguageAlternates('/author/evan-payne', language),
     },
     openGraph: {
       title,
       description,
       type: 'profile',
-      url: '/author/evan-payne',
+      url: getLanguageUrl('/author/evan-payne', language),
       locale: language === 'zh' ? 'zh_CN' : 'en_US',
     },
   }

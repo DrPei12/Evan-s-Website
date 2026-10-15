@@ -1,3 +1,4 @@
+import { getLanguageAlternates, getLanguageUrl } from '@/lib/localizedUrls'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -56,13 +57,13 @@ export async function generateMetadata({
     title,
     description,
     alternates: {
-      canonical: `/topics/${topic.slug}`,
+      ...getLanguageAlternates(`/topics/${topic.slug}`, language),
     },
     openGraph: {
       title,
       description,
       type: 'website',
-      url: `/topics/${topic.slug}`,
+      url: getLanguageUrl(`/topics/${topic.slug}`, language),
       locale: language === 'zh' ? 'zh_CN' : 'en_US',
     },
   }
@@ -98,13 +99,13 @@ export default async function TopicPage({ params }: PageProps) {
     name: `${topic.title} / ${topic.titleZh}`,
     alternateName: [topic.title, topic.titleZh],
     description: `${topic.description} ${topic.descriptionZh}`,
-    url: `${siteUrl}/topics/${topic.slug}`,
+    url: getLanguageUrl(`${siteUrl}/topics/${topic.slug}`, language),
     inLanguage: ['zh-CN', 'en-US'],
     mainEntity: posts.map((post) => ({
       '@type': 'BlogPosting',
       headline: getLocalizedBlogTitle(post, 'zh'),
       alternateHeadline: getLocalizedBlogTitle(post, 'en'),
-      url: post.url,
+      url: getLanguageUrl(post.url, language),
       datePublished: post.date,
       dateModified: post.lastModified,
       inLanguage: 'zh-CN',

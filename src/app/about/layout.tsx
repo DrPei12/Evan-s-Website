@@ -1,3 +1,4 @@
+import { getLanguageAlternates, getLanguageUrl } from '@/lib/localizedUrls'
 import type { Metadata } from 'next'
 
 import { getDisplayName } from '@/lib/identity'
@@ -16,12 +17,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: { canonical: '/about' },
+    alternates: getLanguageAlternates('/about', language),
     openGraph: {
       title: socialTitle,
       description,
       type: 'profile',
-      url: '/about',
+      url: getLanguageUrl('/about', language),
       locale: isZh ? 'zh_CN' : 'en_US',
     },
     twitter: { card: 'summary', title: socialTitle, description },

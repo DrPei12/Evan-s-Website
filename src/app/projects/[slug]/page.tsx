@@ -1,5 +1,9 @@
+import { getLanguageAlternates, getLanguageUrl } from '@/lib/localizedUrls'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+
+import { getRequestLanguage } from '@/lib/serverLanguage'
+import { getLocalizedProjectTitle, getLocalizedProjectDescription } from '@/lib/projectLocalization'
 
 import ProjectDetailContent from '@/components/ProjectDetailContent'
 import { getProject, getProjectSlugs } from '@/lib/projects'
@@ -24,24 +28,29 @@ export async function generateMetadata({
     }
   }
 
+  const language = await getRequestLanguage()
+  const title = getLocalizedProjectTitle(project, language)
+  const description = getLocalizedProjectDescription(project, language)
+
   return {
-    title: project.title,
-    description: project.description,
+    title,
+    description,
     alternates: {
-      canonical: project.url,
+      ...getLanguageAlternates(project.url, language),
     },
     openGraph: {
-      title: project.title,
-      description: project.description,
+      title,
+      description,
       type: 'article',
-      url: project.url,
+      url: getLanguageUrl(project.url, language),
       publishedTime: project.date,
+      locale: language === 'zh' ? 'zh_CN' : 'en_US',
       tags: project.tags,
     },
     twitter: {
       card: 'summary',
-      title: project.title,
-      description: project.description,
+      title,
+      description,
     },
   }
 }
