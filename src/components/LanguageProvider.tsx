@@ -17,6 +17,8 @@ import {
   type Language,
 } from '@/lib/languagePreference'
 
+import { getLanguageUrl } from '@/lib/localizedUrls'
+
 type LanguageContextValue = {
   language: Language
   setLanguage: (language: Language) => void
@@ -82,6 +84,9 @@ function getCookieLanguage(): Language | null {
 }
 
 function getPreferredLanguage(initialLanguage: Language): Language {
+  const explicitLanguage = new URLSearchParams(window.location.search).get('lang')
+  if (isSupportedLanguage(explicitLanguage)) return explicitLanguage
+
   const storedLanguage = getStoredLanguage()
   const storedLanguageSource = getStoredLanguageSource()
   const cookieLanguage = getCookieLanguage()
@@ -109,12 +114,17 @@ export default function LanguageProvider({
   useEffect(() => {
     const nextLanguage = getPreferredLanguage(initialLanguage)
     setLanguageState(nextLanguage)
+    if (isSupportedLanguage(new URLSearchParams(window.location.search).get('lang'))) {
+      applyLanguage(nextLanguage)
+    }
     document.documentElement.lang = nextLanguage === 'zh' ? 'zh-CN' : 'en'
   }, [initialLanguage])
 
   const setLanguage = (nextLanguage: Language) => {
     setLanguageState(nextLanguage)
     applyLanguage(nextLanguage)
+    // Reload the selected language so server metadata and JSON-LD match the UI.
+    window.location.assign(getLanguageUrl(window.location.href, nextLanguage))
   }
 
   const toggleLanguage = () => {

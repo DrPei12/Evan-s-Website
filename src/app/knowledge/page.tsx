@@ -1,3 +1,4 @@
+import { getLanguageAlternates } from '@/lib/localizedUrls'
 import type { Metadata } from 'next'
 import { permanentRedirect } from 'next/navigation'
 import { Suspense } from 'react'
@@ -23,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
       language === 'zh'
         ? '从裴云丞的知识星图中选择六颗知识星球，并进入导演预设的电影级抵达构图。'
         : "Choose among Evan Payne's six knowledge planets and open a director-authored cinematic arrival.",
-    alternates: { canonical: '/knowledge' },
+    alternates: getLanguageAlternates('/knowledge', language),
   }
 }
 

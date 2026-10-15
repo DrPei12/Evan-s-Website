@@ -1,3 +1,4 @@
+import { getLanguageAlternates, getLanguageUrl } from '@/lib/localizedUrls'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
@@ -26,13 +27,13 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: {
-      canonical: '/topics',
+      ...getLanguageAlternates('/topics', language),
     },
     openGraph: {
       title,
       description,
       type: 'website',
-      url: '/topics',
+      url: getLanguageUrl('/topics', language),
       locale: language === 'zh' ? 'zh_CN' : 'en_US',
     },
   }
@@ -55,13 +56,13 @@ export default async function TopicsPage() {
     '@id': `${siteUrl}/topics#collection`,
     name: language === 'zh' ? '专题 / Topics' : 'Topics / 专题',
     description: pageDescription,
-    url: `${siteUrl}/topics`,
+    url: getLanguageUrl(`${siteUrl}/topics`, language),
     inLanguage: ['zh-CN', 'en-US'],
     hasPart: KNOWLEDGE_TOPICS.map((topic) => ({
       '@type': 'CollectionPage',
       name: `${topic.title} / ${topic.titleZh}`,
       alternateName: [topic.title, topic.titleZh],
-      url: `${siteUrl}/topics/${topic.slug}`,
+      url: getLanguageUrl(`${siteUrl}/topics/${topic.slug}`, language),
       description: `${topic.description} ${topic.descriptionZh}`,
     })),
   }

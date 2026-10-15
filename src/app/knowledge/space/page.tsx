@@ -1,3 +1,4 @@
+import { getLanguageAlternates } from '@/lib/localizedUrls'
 import type { Metadata } from 'next'
 
 import KnowledgeSpacePage from '@/components/knowledge-space/KnowledgeSpacePage'
@@ -16,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
       language === 'zh'
         ? '浏览裴云丞知识星图中保留的电影级星球抵达构图。'
         : 'Explore the retained cinematic arrival compositions for the Atlas planets.',
-    alternates: { canonical: '/knowledge/space' },
+    alternates: getLanguageAlternates('/knowledge/space', language),
   }
 }
 

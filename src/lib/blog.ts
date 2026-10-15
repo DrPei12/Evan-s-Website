@@ -3,7 +3,7 @@ import path from 'path';
 import matter from 'gray-matter';
 
 import { getBlogCategoryKey } from './blogCategories.ts';
-import { getFileLastModified } from './fileModified.ts';
+import { getNewestLastModified } from './fileModified.ts';
 import { siteUrl } from './site.ts';
 
 const blogDirectory = path.join(process.cwd(), 'content', 'blog');
@@ -14,6 +14,7 @@ interface BlogFrontmatter {
   title?: string;
   title_en?: string;
   date?: string;
+  updated?: string;
   tags?: string[] | string;
   category?: string;
   excerpt?: string;
@@ -140,7 +141,10 @@ function buildPostSummary(slug: string, filePath: string): BlogPostSummary {
   const title = frontmatter.title || slug;
   const content = parsed.content.trim();
   const date = frontmatter.date || new Date().toISOString().split('T')[0];
-  const modifiedAt = getFileLastModified(filePath, date).toISOString();
+  const modifiedAt = getNewestLastModified(
+    [filePath, path.join(blogEnglishDirectory, `${slug}.md`)],
+    frontmatter.updated || date
+  ).toISOString();
 
   return {
     slug,

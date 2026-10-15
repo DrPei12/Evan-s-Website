@@ -1,3 +1,4 @@
+import { getLanguageAlternates } from '@/lib/localizedUrls'
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 
@@ -27,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
       language === 'zh'
         ? '裴云丞知识星图中的问题、判断、证据与修订记录。'
         : 'Questions, judgments, evidence, and revisions in Evan Payne’s Knowledge Atlas.',
-    alternates: { canonical: '/knowledge/judgments' },
+    alternates: getLanguageAlternates('/knowledge/judgments', language),
   }
 }
 

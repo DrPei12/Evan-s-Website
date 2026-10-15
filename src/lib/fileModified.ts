@@ -1,8 +1,8 @@
 import { execFileSync } from 'child_process';
-import fs from 'fs';
 import path from 'path';
 
 const gitModifiedCache = new Map<string, Date | null>();
+let shallowRepository: boolean | undefined;
 
 function toValidDate(value?: string | Date | null) {
   if (!value) {
@@ -29,14 +29,21 @@ export function getGitLastModified(filePath: string) {
     const relativePath = path.relative(process.cwd(), absolutePath);
     const output = execFileSync(
       'git',
-      ['log', '-1', '--format=%cI', '--', relativePath],
+      ['log', '-1', '--format=%cI%n%P', '--', relativePath],
       {
         cwd: process.cwd(),
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'ignore'],
       }
     ).trim();
-    const modifiedAt = toValidDate(output);
+    const [timestamp, parents = ''] = output.split('\n');
+    if (shallowRepository === undefined) {
+      shallowRepository = execFileSync('git', ['rev-parse', '--is-shallow-repository'], {
+        cwd: process.cwd(), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
+      }).trim() === 'true';
+    }
+    // A shallow boundary presents every file as added, even unchanged files.
+    const modifiedAt = shallowRepository && !parents ? null : toValidDate(timestamp);
 
     gitModifiedCache.set(absolutePath, modifiedAt);
     return modifiedAt;
@@ -58,12 +65,8 @@ export function getFileLastModified(
     candidates.push(gitModified);
   }
 
-  try {
-    candidates.push(fs.statSync(filePath).mtime);
-  } catch {
-    // Missing files are handled by the caller's fallback date.
-  }
-
+  // Filesystem mtime reflects checkout/deployment, not an editorial change.
+  // When Git history is unavailable, use only a known publication/update date.
   if (fallbackDate) {
     candidates.push(fallbackDate);
   }
