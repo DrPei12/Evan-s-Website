@@ -11,7 +11,7 @@ function attachComets(e,population,pack){
  if(!population)return;
  e.comets=pack||makeComets(e.scene,population);
  for(const item of e.comets.items){item.mesh.userData.index=e.items.length;e.items.push(item);}
- e.lines.push(...e.comets.lines);e.updates.push(e.comets.update);
+ e.lines.push(...e.comets.lines);e.updates.push(e.comets.updateState);e.updateView=e.comets.updateView;
  e.span=Math.max(e.span,population.orbitExtent*1.04);
 }
 export function solarEnv(info,scene,parts){const e=base(info,scene);parts.objects.forEach((o,index)=>e.items.push({name:bodies[index].name,r:bodies[index].radius,color:bodies[index].color,anchor:o.anchor,xyz:o.anchor.position,parent:index===9?3:-1,mesh:o.globe}));

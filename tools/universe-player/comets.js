@@ -80,6 +80,7 @@ function shorten(offset,limit){const length=offset.length();if(length>.00001)off
 
 export function makeComets(scene,population=cometPopulation({id:'sol',name:'太阳系'})){
  const {host,specs}=population,items=[],lines=[],entries=[],viewport=new T.Vector2(),origin=new T.Vector3();
+ const viewProjection=new T.Matrix4(),frustum=new T.Frustum(),bounds=new T.Sphere(),viewCenter=new T.Vector3();
  const disc=new T.PlaneGeometry(2,2),position=new T.Vector3(),velocity=new T.Vector3(),away=new T.Vector3(),lag=new T.Vector3(),plane=new T.Vector3(),offset=new T.Vector3();
  for(const spec of specs){
   const seed=spec.seed||Array.from(spec.id).reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261),random=rng(seed);
@@ -94,7 +95,7 @@ export function makeComets(scene,population=cometPopulation({id:'sol',name:'太�
    fields.push({kind,points,geometry,seeds:seedParticles(count,random)});
   }
   const halo={tint:{value:new T.Color(spec.coma||spec.color)},radius:{value:1},strength:{value:1},tick:{value:0},seed:{value:random()*tau}};
-  const coma=new T.Mesh(disc,new T.ShaderMaterial({vertexShader:comaVertex,fragmentShader:comaFragment,uniforms:halo,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,blending:T.AdditiveBlending}));coma.frustumCulled=false;anchor.add(coma);
+  const coma=new T.Mesh(disc,new T.ShaderMaterial({vertexShader:comaVertex,fragmentShader:comaFragment,uniforms:halo,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,blending:T.AdditiveBlending}));coma.frustumCulled=false;anchor.add(coma);coma.visible=false;for(const field of fields)field.points.visible=false;
   const interstellar=isInterstellar(spec),orbitPoints=[];
   for(let j=0;j<256;j++){
    const sampleTime=interstellar?(spec.periTime||0)+(j/255-.5)*spec.timeScale*16:j*spec.period/256;
@@ -106,21 +107,43 @@ export function makeComets(scene,population=cometPopulation({id:'sol',name:'太�
   const item={id:spec.id,name:spec.name,spec,hostId:host.id,comet:true,interstellar,parent:-1,r:spec.r,color:spec.color,focusDistance:Math.max(spec.focusDistance||0,spec.tail*3.2),anchor,xyz:anchor.position,mesh,
    motion:{illustrative:true,period:interstellar?null:spec.period,eccentricity:spec.e,inclination:spec.inc,perihelion:q,aphelion:interstellar?null:spec.axis*(1+spec.e),type:interstellar?'hyperbolic':'elliptic'}};
   mesh.userData.cometId=spec.id;items.push(item);
-  entries.push({spec,item,fields,halo,offset:0,mu:host.gravity||cometGravity(spec),history:Array.from({length:49},()=>({p:new T.Vector3(),v:new T.Vector3(),emission:0}))});
+  entries.push({spec,item,fields,halo,coma,offset:0,particleTime:NaN,mu:host.gravity||cometGravity(spec),history:Array.from({length:49},()=>({p:new T.Vector3(),v:new T.Vector3(),emission:0}))});
  }
  let previous=NaN;
- function update(time){
+ function updateState(time){
   if(time===previous)return;previous=time;
   for(const entry of entries){
-   const {spec,item,fields,halo,history,mu}=entry,localTime=time-entry.offset;
+   const {spec,item,halo}=entry,localTime=time-entry.offset;
    cometState(spec,localTime,item.xyz,velocity);
-   const activity=cometActivity(spec,host,localTime),heat=Math.sqrt(activity),dustiness=spec.dustiness||1;
+   const activity=cometActivity(spec,host,localTime),heat=Math.sqrt(activity);
    item.activity=activity;item.motion.approaching=item.xyz.dot(velocity)<0;
    item.motion.encounterTime=item.interstellar?(spec.periTime||0)+entry.offset:null;
    item.mesh.rotation.set(localTime*.08,localTime*.13,0);
    halo.radius.value=.40+1.08*heat;halo.strength.value=.03+.92*heat;halo.tick.value=localTime;
+  }
+ }
+ function updateView(time,camera,renderer){
+  updateState(time);
+  viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+  frustum.setFromProjectionMatrix(viewProjection,camera.coordinateSystem,camera.reversedDepth);
+  const screenHeight=renderer?.getDrawingBufferSize(viewport).y;
+  for(const entry of entries){
+   const {spec,item,fields,halo,coma,history,mu}=entry,localTime=time-entry.offset;
+   const heat=Math.sqrt(item.activity),dustiness=spec.dustiness||1;
+   const tailLimit=spec.tail*(.12+.88*heat);
+   // Bound both analytic tails, lateral spread and point footprint, including
+   // the shader's 1px floor. Keep the coma billboard inside the same sphere.
+   const extent=tailLimit*1.12+.4;
+   const depth=Math.max(.001,-viewCenter.copy(item.xyz).applyMatrix4(camera.matrixWorldInverse).z+extent);
+   const pointPad=screenHeight?Math.SQRT2*Math.max(.527,depth/(screenHeight*camera.projectionMatrix.elements[5])):1;
+   bounds.set(item.xyz,Math.max(extent+pointPad,Math.SQRT2*halo.radius.value));
+   const visible=frustum.intersectsSphere(bounds);
+   coma.visible=visible;
+   for(const field of fields)field.points.visible=visible;
+   if(!visible||entry.particleTime===localTime)continue;
+   entry.particleTime=localTime;
    const dustLife=(spec.dustLife||6.5)*(1+.18*dustiness),ionLife=1.8/Math.sqrt(host.wind||1);
-   const memory=Math.max(dustLife,ionLife),tailLimit=spec.tail*(.12+.88*heat);
+   const memory=Math.max(dustLife,ionLife);
    for(let j=0;j<history.length;j++){
     const sampleTime=localTime-memory*j/(history.length-1),h=history[j];
     cometState(spec,sampleTime,h.p,h.v);h.emission=cometActivity(spec,host,sampleTime);
@@ -162,7 +185,7 @@ export function makeComets(scene,population=cometPopulation({id:'sol',name:'太�
  }
  function startEncounter(id,time){
   const entry=entries.find(e=>e.item.id===id&&e.item.interstellar);if(!entry)return false;
-  entry.offset=time+(entry.spec.encounterLead||18)-(entry.spec.periTime||0);previous=NaN;update(time);return true;
+  entry.offset=time+(entry.spec.encounterLead||18)-(entry.spec.periTime||0);entry.particleTime=NaN;previous=NaN;updateState(time);return true;
  }
- update(0);return {items,lines,update,startEncounter};
+ updateState(0);return {items,lines,updateState,updateView,startEncounter};
 }

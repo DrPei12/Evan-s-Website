@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {PerspectiveCamera,Scene,Vector3} from 'three';
+import {makeComets} from '../comets.js';
+test('comet orbits keep updating offscreen while tail buffers update only when visible',()=>{
+ const comets=makeComets(new Scene()),camera=new PerspectiveCamera(40,1,.01,200);
+ const first=comets.items[0],points=first.anchor.children.filter(x=>x.isPoints);
+ const renderer={getDrawingBufferSize:out=>out.set(720,720)};
+ const v=()=>points[0].geometry.attributes.position.version;
+ const aim=(a,b)=>{camera.position.copy(a);camera.lookAt(b);camera.updateMatrixWorld();};
+ const off=()=>aim(new Vector3(0,99,0),new Vector3(0,100,1));
+ const on=(item=first)=>aim(item.xyz.clone().add(new Vector3(0,0,6)),item.xyz);
+ const update=t=>comets.updateView(t,camera,renderer);
+ comets.updateState(13);off();update(13);
+ assert(points.every(x=>!x.visible));assert.equal(v(),0);
+ on();update(13);assert(points.every(x=>x.visible));assert.equal(v(),1);
+ off();update(13);on();update(13);assert.equal(v(),1);
+ const oldPosition=first.xyz.clone();
+ off();update(14);assert(!oldPosition.equals(first.xyz));assert.equal(v(),1);
+ on();update(14);assert.equal(v(),2);
+ const inter=comets.items.find(x=>x.interstellar),q=inter.anchor.children.find(x=>x.isPoints);
+ comets.updateState(15);on(inter);update(15);
+ const rev=q.geometry.attributes.position.version;
+ assert(comets.startEncounter(inter.id,15));on(inter);update(15);
+ assert.equal(q.geometry.attributes.position.version,rev+1);
+});

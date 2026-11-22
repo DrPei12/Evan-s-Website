@@ -10,6 +10,7 @@ import {COMET_HOST_IDS,cometPopulation} from './comet-populations.js';
 import {bodies} from './system.js';
 import {moons} from './catalog.js';
 import {textureStore} from './assets.js';
+import {renderQuality, frameDue} from './render-quality.js';
 const canvas=document.querySelector('canvas'),pause=document.querySelector('#pause'),pref=matchMedia('(prefers-reduced-motion: reduce)');
 const clamp=T.MathUtils.clamp,mix=T.MathUtils.lerp,smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x);},alog=(a,b,k)=>Math.exp(mix(Math.log(a),Math.log(b),k)),angle=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
 const imageNotes=document.querySelector('#imageAttribution');
@@ -43,14 +44,30 @@ function parsedScene(hashValue){
   const info=book.get(key);return info?{info,target}:null;
  }catch{return null;}
 }
+function parentSceneHash(){
+ if(!embedded)return null;
+ try{
+  if(window.parent.location.origin!==location.origin||window.parent.location.pathname!=='/Universe'||window.frameElement?.dataset.universeHost!=='true')return null;
+  const raw=window.parent.location.hash;
+  const hash=raw.startsWith('#/')?'#'+raw.slice(2):raw;
+  if(!hash||raw.length>512||!parsedScene(hash))return '';
+  for(const encoded of hash.slice(1).split('/')){
+   const id=decodeURIComponent(encoded);
+   if(!id||id==='.'||id==='..'||/[\u0000-\u001f\u007f-\u009f\/\\?#]/.test(id))return '';
+  }
+  return hash;
+ }catch{return null;}
+}
 async function start(){
+ if(embedded)document.documentElement.dataset.universeRoute='loading';
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});renderer.autoClear=false;renderer.setClearColor(0x02050a);renderer.debug.onShaderError=(gl,prog,vs,fs)=>fail([gl.getProgramInfoLog(prog),gl.getShaderInfoLog(vs),gl.getShaderInfoLog(fs)].join(' '));
  const localCam=new T.PerspectiveCamera(42,1,.006,4000),galCam=new T.PerspectiveCamera(42,1,.00001,500),skyCam=new T.PerspectiveCamera(42,1,.1,1200);
  let booted=false;
  const assets=textureStore(renderer,key=>{if(booted){if(plateNotes[key])for(const e of cache.values())if(e.info.plate===key)e.setPlate?.(assets.get(key));dirty=true;assetStatus();schedule();}});
  // The hero initially approaches Earth (or the deep-linked body). Give only
  // its real inline preview a bounded head start, not a global texture gate.
- const initial=location.hash&&parsedScene(location.hash);
+ const initialHash=location.hash||parentSceneHash();
+ const initial=initialHash&&parsedScene(initialHash);
  const target=initial?.info===sol?initial.target:'';
  const targetMap=bodies.find(x=>x.name===target)?.map||moons.find(x=>x[0]===target)?.[1];
  const initialPlate=initial?.info?.plate;
@@ -71,7 +88,7 @@ async function start(){
  }
  const solarPriorities=(index)=>{const entry=solar.items[index];const map=surfaceKey(index);const parent=entry?.parent;const primary=map||'earth_daymap';assets.request(primary,90);if(parent>=0&&bodies[parent])assets.request(bodies[parent].map,85);if(primary==='earth_daymap'||parent===3||index<0)for(const k of ['earth_daymap','earth_clouds','earth_nightmap'])assets.request(k,85);if(primary==='saturn'||parent===6||index<0)assets.request('saturn_ring_alpha',77);assets.request('sun',76);if(index<0){assets.request('moon',70);for(const body of bodies)assets.request(body.map,15);}};
  function env(info){if(info===galaxy)return null;if(!cache.has(info.id)){const x=makeEnvironment(info,info.cat==='nebula'?assets.get(info.plate):null);cache.set(info.id,x);}return cache.get(info.id);}
- let here=sol,idx=-1,paused=pref.matches,time=0,intro=pref.matches?-1:0,trip=null,raf=0,old=0,slow=0,fast=0,quality=1,dirty=true,mouse=null,dpr=1,parents=[],nearSite=sol,manual=false;
+ let here=sol,idx=-1,paused=pref.matches,time=0,intro=pref.matches?-1:0,trip=null,raf=0,old=0,dirty=true,mouse=null,dpr=1,parents=[],nearSite=sol,manual=false;
  const view={p:home.clone(),d:3*sol.unit,az:.2,el:.2},wanted={d:view.d,az:view.az,el:view.el};let ui,sight=null,lockOffset=new T.Vector3(),rootAnchor=new T.Vector3(),rootDistance=1,manualStartD=0;const marks=landmarks();
  function span(info){return env(info)?.span||15;}
  function wide(info){return span(info)*(info===galaxy?2.94:info.cat==='nebula'?2.10:2.86)*Math.max(1,1.24/galCam.aspect)*info.unit;}
@@ -105,7 +122,8 @@ async function start(){
  function controls(da,de,factor){const wasIntro=intro>=0;if(wasIntro){intro=-1;if(view.d<10*sol.unit){here=sol;idx=3;}else if(view.d>wide(sol)*12){here=galaxy;idx=-1;}refresh();}if(trip||wasIntro||!manual){if(trip||wasIntro){if(here!==galaxy&&(view.p.distanceTo(here.pos)>wide(here)*4||view.d>wide(here)*4)){here=galaxy;idx=-1;}}trip=null;lockOffset.copy(view.p).sub(frameOf(here,idx));manualStartD=view.d;rootAnchor.copy(view.p);rootDistance=view.d;Object.assign(wanted,{az:view.az,el:view.el,d:view.d});refresh();}
  ui.clear();manual=true;wanted.az+=da;wanted.el=clamp(wanted.el+de,-1.54,1.54);const it=env(here)?.items[idx];const min=here===galaxy?1e-7:(it?.r||.38)*here.unit*1.20;wanted.d=clamp(wanted.d*factor,min,105*Math.max(1,1/galCam.aspect));dirty=true;schedule();}
  function schedule(){if(!document.hidden&&!raf&&!canvas.hidden)raf=requestAnimationFrame(frame);}
- function fit(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;const a=w/h,changed=Math.abs(galCam.aspect-a)>.01;for(const c of [localCam,galCam,skyCam]){c.aspect=a;c.updateProjectionMatrix();}dpr=Math.min(devicePixelRatio||1,1.7,Math.sqrt(1550000/(w*h)))*quality;renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);parts.skyMat.uniforms.dpr.value=dpr;mw.stars.material.uniforms.dpr.value=dpr;if(changed&&!manual&&!trip&&intro<0){view.d=wanted.d=distance(here,idx);}dirty=true;schedule();}
+ const quality=renderQuality();let fittedW=0,fittedH=0,fittedRatio=0;
+ function fit(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;const a=w/h,changed=Math.abs(galCam.aspect-a)>.01;const ratio=Math.min(devicePixelRatio||1,1.7,Math.sqrt(1550000/(w*h)))*quality.level.scale;if(w===fittedW&&h===fittedH&&ratio===fittedRatio)return;fittedW=w;fittedH=h;fittedRatio=ratio;for(const c of [localCam,galCam,skyCam]){c.aspect=a;c.updateProjectionMatrix();}dpr=ratio;renderer.setDrawingBufferSize(w,h,dpr);parts.skyMat.uniforms.dpr.value=dpr;mw.stars.material.uniforms.dpr.value=dpr;mw.volume.material.uniforms.steps.value=quality.level.steps;if(changed&&!manual&&!trip&&intro<0){view.d=wanted.d=distance(here,idx);}dirty=true;}
  function update(dt){
  if(intro>=0){if(!paused)intro+=dt;const earth=solar.items[3].xyz;const pull=smooth((intro-2.2)/4.9),escape=smooth((intro-7.25)/7.9);const ang=Math.atan2(earth.x,earth.z)-mix(.255,.59,smooth(intro/3));view.p.copy(earth).addScaledVector(tmp.set(Math.cos(ang),0,-Math.sin(ang)),-.32).multiplyScalar((1-pull)*sol.unit).add(home).lerp(zero,smooth((escape-.53)/.47));view.az=angle(ang,.45,pull);view.el=mix(.10,.55,pull)+escape*.41;view.d=alog(alog(2.73*sol.unit*Math.max(1,.84/galCam.aspect),wide(sol),pull),wide(galaxy),escape);Object.assign(wanted,{az:view.az,el:view.el,d:view.d});if(escape>.32&&here!==galaxy){here=galaxy;refresh();}if(escape>=1){intro=-1;ui.wake();}return;}
  if(trip){const tr=trip;tr.k=tr.duration?Math.min(1,tr.k+dt/tr.duration):1;const k=smooth(tr.k),dest=frameOf(here,idx);view.d=flightPose(tr.origin,dest,tr.d0,wanted.d,tr.k,view.p);view.az=mix(tr.az0,wanted.az,k);view.el=mix(tr.el0,wanted.el,k);if(tr.k===1)trip=null;return;}
@@ -125,17 +143,18 @@ async function start(){
   else if(localD<75&&idx<0&&intro<0)credits.push('satellites');
  }
  
- localCam.position.copy(view.p).sub(place.pos).divideScalar(place.unit).addScaledVector(dir,localD);localCam.quaternion.copy(skyCam.quaternion);localCam.near=Math.max(.001,localD*.00018);localCam.far=Math.max(1500,localD+dist+800);localCam.updateProjectionMatrix();localCam.updateMatrixWorld();for(const fn of e.updates)fn(time,localCam);
+ localCam.position.copy(view.p).sub(place.pos).divideScalar(place.unit).addScaledVector(dir,localD);localCam.quaternion.copy(skyCam.quaternion);localCam.near=Math.max(.001,localD*.00018);localCam.far=Math.max(1500,localD+dist+800);localCam.updateProjectionMatrix();localCam.updateMatrixWorld();for(const fn of e.updates)fn(time,localCam);e.updateView?.(time,localCam,renderer);
  for(const line of e.lines){const parent=line.userData.parentIndex;line.visible=parent!=null?(idx===parent||e.items[idx]?.parent===parent)&&localD<60:localD>(place===sol?6:2);}
  for(const it of e.items){if(it.link){const separation=localCam.position.distanceTo(it.xyz);it.anchor.visible=separation*place.unit>it.link.unit*50;it.anchor.scale.setScalar(Math.min(1,Math.max(.00000001,separation*.010)));}}if(place===sol)parts.belt.material.opacity=.24*smooth((localD-5)/23);renderer.clearDepth();renderer.render(e.scene,localCam);}showImageNotes(credits);}
  function frame(stamp){
   raf=0;
   if(document.hidden||canvas.hidden)return;
   const cameraSettled=Math.abs(Math.log(view.d/wanted.d))+Math.abs(view.az-wanted.az)+Math.abs(view.el-wanted.el)<=.00004;
-  const idleGalaxy=!dirty&&!paused&&here===galaxy&&intro<0&&!trip&&cameraSettled;
-  // Keep the galaxy alive at 30 fps while idle; navigation still uses the display refresh rate.
-  if(idleGalaxy&&old&&stamp-old<1000/30-1){schedule();return;}
+  const idleScene=!dirty&&!paused&&intro<0&&!trip&&cameraSettled;
+  // Preserve continuous motion while parked; interaction gets every available frame.
+  if(!frameDue(stamp,old,idleScene)){schedule();return;}
   const dt=old?Math.min(.65,(stamp-old)/1000):1/60;
+  if(old&&!paused&&quality.sample(dt,idleScene))fit();
   old=stamp;
   if(!paused)time+=dt;
   const e=env(here);
@@ -147,13 +166,7 @@ async function start(){
   if(!stage.dataset.sceneReady){stage.dataset.sceneReady='true';assets.wake();}
   dirty=false;
   const moving=trip||Math.abs(Math.log(view.d/wanted.d))+Math.abs(view.az-wanted.az)+Math.abs(view.el-wanted.el)>.00004;
-  if(!paused||moving){
-   slow=dt>.058?slow+1:0;
-   fast=dt<(idleGalaxy?.042:.023)?fast+1:0;
-   if(slow>22&&quality>.57){quality=Math.max(.57,quality*.84);slow=0;fit();}
-   if(fast>250&&quality<1){quality=Math.min(1,quality*1.08);fast=0;fit();}
-   schedule();
-  }else old=0;
+  if(!paused||moving)schedule();else old=0;
  }
  function pick(x,y){if(trip)return;const rect=canvas.getBoundingClientRect(),mx=x-rect.left,my=y-rect.top;const hit=(p,cam)=>{const v=tmp.copy(p).project(cam);return Math.abs(v.z)>1?1e8:Math.hypot((v.x+1)*rect.width/2-mx,(1-v.y)*rect.height/2-my);};if(here===galaxy){const candidates=[...book.values()].filter(v=>v!==galaxy).map(v=>[hit(v.pos,galCam),v]).sort((a,b)=>a[0]-b[0]);if(candidates[0]?.[0]<28){const group=candidates.filter(([err])=>err<Math.min(22,candidates[0][0]+11)).map(v=>v[1]);if(group.length>1)ui.nearby(group);else go(candidates[0][1]);}return;}
  const set=env(here).items,ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(2*mx/rect.width-1,1-2*my/rect.height),localCam);let best=-1,depth=Infinity;for(let i=0;i<set.length;i++){const it=set[i],hits=it.mesh?ray.intersectObject(it.mesh,false):[];if(hits.length&&hits[0].distance<depth){depth=hits[0].distance;best=i;}}
@@ -172,13 +185,23 @@ async function start(){
   refresh();if(announce||here.cat==='nebula')ui.announce(e?.items[idx]?(e.items[idx].name):here.name);
   schedule();
  }
- const direct=location.hash&&parsedScene(location.hash);if(direct)applyRoute(direct);
+ // Parent navigation can change while previews decode. Preserve the unfragmented intro.
+ const directHash=parentSceneHash()??location.hash;
+ const direct=directHash&&parsedScene(directHash);
+ if(direct){
+  if(location.hash!==directHash)history.replaceState(history.state,'',location.pathname+location.search+directHash);
+  applyRoute(direct);
+ }
  if(embedded)window.addEventListener('message',event=>{
   if(event.source!==window.parent||event.origin!==location.origin||event.data?.type!=='universe:navigate')return;
   const hashValue=event.data.hash,destination=parsedScene(hashValue);if(!destination)return;
   if(location.hash!==hashValue)history.replaceState(history.state,'',location.pathname+location.search+hashValue);
   applyRoute(destination,{announce:true});
  });
- booted=true;refresh();new ResizeObserver(fit).observe(stage);schedule();
+ booted=true;refresh();new ResizeObserver(()=>{fit();if(dirty)schedule();}).observe(stage);schedule();
+ if(embedded){
+  document.documentElement.dataset.universeRoute='ready';
+  window.parent.postMessage({type:'universe:ready'},location.origin);
+ }
 }
 start().catch(fail);

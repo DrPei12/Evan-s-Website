@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { useLanguage } from '@/components/LanguageProvider'
 import { parseUniverseSceneHash } from '@/lib/universeRoute'
@@ -11,24 +11,30 @@ const playerPath = '/universe-player/index.html'
 export default function UniverseFrame() {
   const { language } = useLanguage()
   const frame = useRef<HTMLIFrameElement>(null)
-  const [initialSrc, setInitialSrc] = useState<string | null>(null)
-  const frameLoaded = useRef(false)
-  const playerHash = useRef('')
+  const playerHash = useRef<string | null>(null)
 
   function synchronizePlayer() {
-    if (!frameLoaded.current || !frame.current?.contentWindow) return
+    const player = frame.current?.contentWindow
+    if (!player) return
+    try {
+      // A load can predate hydration. Check the actual player, not the initial
+      // about:blank iframe document or an unexpected navigation.
+      const doc = player.document
+      if (
+        player.location.origin !== window.location.origin ||
+        player.location.pathname !== playerPath ||
+        (doc.documentElement.dataset.universeRoute !== 'ready' &&
+          (doc.documentElement.dataset.universeRoute === 'loading' || doc.readyState !== 'complete'))
+      ) return
+      playerHash.current ??= parseUniverseSceneHash(player.location.hash) ?? ''
+    } catch {
+      // Access to a frame navigated off-origin is intentionally blocked.
+      return
+    }
     const hash = parseUniverseSceneHash(window.location.hash) ?? ''
     if (hash === playerHash.current) return
     playerHash.current = hash
-    frame.current.contentWindow.postMessage(
-      { type: 'universe:navigate', hash },
-      window.location.origin
-    )
-  }
-
-  function handleLoad() {
-    frameLoaded.current = true
-    synchronizePlayer()
+    player.postMessage({ type: 'universe:navigate', hash }, window.location.origin)
   }
 
   useEffect(() => {
@@ -36,11 +42,15 @@ export default function UniverseFrame() {
       if (
         !frame.current?.contentWindow ||
         event.source !== frame.current.contentWindow ||
-        event.origin !== window.location.origin ||
-        event.data?.type !== 'universe:route'
+        event.origin !== window.location.origin
       ) {
         return
       }
+      if (event.data?.type === 'universe:ready') {
+        synchronizePlayer()
+        return
+      }
+      if (event.data?.type !== 'universe:route') return
       const hash = parseUniverseSceneHash(event.data.hash)
       if (hash === null) return
       playerHash.current = hash
@@ -58,9 +68,7 @@ export default function UniverseFrame() {
     window.addEventListener('message', acceptPlayerRoute)
     window.addEventListener('popstate', synchronizePlayer)
     window.addEventListener('hashchange', synchronizePlayer)
-    const initialHash = parseUniverseSceneHash(window.location.hash) ?? ''
-    playerHash.current = initialHash
-    setInitialSrc(playerPath + initialHash)
+    synchronizePlayer()
 
     return () => {
       window.removeEventListener('message', acceptPlayerRoute)
@@ -71,16 +79,15 @@ export default function UniverseFrame() {
 
   return (
     <section className={styles.surface} aria-label="Universe">
-      {initialSrc !== null && (
-        <iframe
-          ref={frame}
-          src={initialSrc}
-          title={language === 'zh' ? '交互式三维宇宙' : 'Interactive 3D universe'}
-          className={styles.player}
-          onLoad={handleLoad}
-          allow="fullscreen"
-        />
-      )}
+      <iframe
+        ref={frame}
+        src={playerPath}
+        data-universe-host="true"
+        title={language === 'zh' ? '交互式三维宇宙' : 'Interactive 3D universe'}
+        className={styles.player}
+        onLoad={synchronizePlayer}
+        allow="fullscreen"
+      />
     </section>
   )
 }

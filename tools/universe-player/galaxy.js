@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {rng,tau} from './system.js';
 const vert=`varying vec3 coord;void main(){coord=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
-const frag=`uniform sampler2D field;uniform float gain,shear;uniform vec2 diskRotation;varying vec3 coord;
-void main(){vec3 eye=cameraPosition,ray=normalize(coord-eye),inv=1./(ray+vec3(.0000001));vec3 lo=(-vec3(18.,2.5,18.)-eye)*inv,hi=(vec3(18.,2.5,18.)-eye)*inv;vec3 near=min(lo,hi),far=max(lo,hi);float enter=max(0.,max(near.x,max(near.y,near.z))),end=min(far.x,min(far.y,far.z));if(end<=enter)discard;float stepLen=(end-enter)/54.;float jitter=fract(dot(gl_FragCoord.xy,vec2(.75487766,.5698403)));vec3 sum=vec3(0.);float pass=1.;
-for(int i=0;i<54;i++){vec3 p=eye+ray*(enter+(float(i)+jitter)*stepLen);float r=length(p.xz);
+const frag=`uniform sampler2D field;uniform float gain,shear,steps;uniform vec2 diskRotation;varying vec3 coord;
+void main(){vec3 eye=cameraPosition,ray=normalize(coord-eye),inv=1./(ray+vec3(.0000001));vec3 lo=(-vec3(18.,2.5,18.)-eye)*inv,hi=(vec3(18.,2.5,18.)-eye)*inv;vec3 near=min(lo,hi),far=max(lo,hi);float enter=max(0.,max(near.x,max(near.y,near.z))),end=min(far.x,min(far.y,far.z));if(end<=enter)discard;float stepLen=(end-enter)/steps;float jitter=fract(dot(gl_FragCoord.xy,vec2(.75487766,.5698403)));vec3 sum=vec3(0.);float pass=1.;
+for(int i=0;i<54;i++){if(float(i)>=steps)break;vec3 p=eye+ray*(enter+(float(i)+jitter)*stepLen);float r=length(p.xz);
 // Sample the density wave in its rotating frame. Bounded shear keeps the
 // observed arm structure coherent instead of winding the texture indefinitely.
 vec2 q=vec2(diskRotation.x*p.x+diskRotation.y*p.z,-diskRotation.y*p.x+diskRotation.x*p.z);
@@ -16,7 +16,7 @@ export function fieldStars(points,colors,sizes,{glow=.8,perspective=90,max=8,add
  return new T.Points(geo,mat);
 }
 export function makeGalaxy(texture){
- const scene=new T.Scene(),volume=new T.Mesh(new T.BoxGeometry(36,5,36),new T.ShaderMaterial({uniforms:{field:{value:texture},gain:{value:1},diskRotation:{value:new T.Vector2(1,0)},shear:{value:0}},vertexShader:vert,fragmentShader:frag,side:T.BackSide,transparent:true,depthWrite:false}));volume.renderOrder=-3;scene.add(volume);
+ const scene=new T.Scene(),volume=new T.Mesh(new T.BoxGeometry(36,5,36),new T.ShaderMaterial({uniforms:{field:{value:texture},gain:{value:1},steps:{value:54},diskRotation:{value:new T.Vector2(1,0)},shear:{value:0}},vertexShader:vert,fragmentShader:frag,side:T.BackSide,transparent:true,depthWrite:false}));volume.renderOrder=-3;scene.add(volume);
  const random=rng(94135),gauss=()=>Math.sqrt(-2*Math.log(Math.max(1e-7,random())))*Math.cos(tau*random()),positions=[],colors=[],sizes=[];
  for(let i=0;i<93000;i++){let r,ang,h,tint;const t=random();if(t<.19){r=Math.abs(gauss())*2.65;ang=random()*tau;h=gauss()*.48/(1+r*.22);tint=[1,.76+.14*random(),.55+.16*random()];}
  else{r=.22+15.4*Math.sqrt(random()*.84+.16*random())*(.36+.64*Math.sqrt(random()));const arm=Math.floor(random()*4);ang=2.13*Math.log(Math.max(2.7,r)/4.2)+.17*Math.sin(r*.68)+.36+arm*Math.PI/2+.16*Math.sin(r*.66+arm*2)+gauss()*(t<.61?.21:1.55);h=gauss()*(.065+Math.pow(random(),5)*.52)+.11*Math.sin(r*Math.sin(ang)*.28+r*Math.cos(ang)*.19)*Math.min(1,r/13);tint=random()<.12?[1.,.55,.67]:random()<.48?[.54,.73,1.]:[.87,.87,1.];}

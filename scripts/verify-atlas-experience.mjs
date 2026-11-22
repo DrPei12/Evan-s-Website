@@ -75,7 +75,7 @@ async function verifyCurrentSurfaces(browser) {
     const entry = page.locator('main a[href="/Universe"]')
     await entry.click()
     await page.waitForURL(url('/Universe'))
-    assert.match(await page.title(), /^Universe \|/)
+    await page.waitForFunction(() => /^Universe \|/.test(document.title))
     const nav = page.locator('nav a[href="/Universe"]').first()
     assert.equal((await nav.textContent())?.trim(), 'Universe')
 
@@ -93,6 +93,20 @@ async function verifyCurrentSurfaces(browser) {
     assert.ok(notices.ok())
     assert.match(await notices.text(), /Ernie Wright; Gaia DR2 data: ESA\/Gaia\/DPAC/)
     await capturePaintedScreenshot(page, path.join(outputDirectory, 'universe.png'), 'Universe')
+    // The player must bootstrap and honor a deep link without waiting for Next hydration.
+    const firstRequest = await context.request.get(url('/Universe?lang=zh'))
+    assert.match(await firstRequest.text(), /<iframe[^>]*src="\/universe-player\/index\.html"/)
+    const early = await context.newPage()
+    try {
+      await early.route(/\/_next\/static\/.*\.js(?:\?|$)/, (route) => route.abort())
+      await early.goto(url('/Universe?lang=zh#sol/%E7%81%AB%E6%98%9F'), { waitUntil: 'domcontentloaded' })
+      const frame = early.frameLocator('iframe[data-universe-host="true"]')
+      await frame.locator('#stage[data-scene-ready="true"]').waitFor({ timeout: 45_000 })
+      assert.equal(await frame.locator('canvas').evaluate(() => location.hash), '#sol/%E7%81%AB%E6%98%9F')
+    } finally {
+      await early.close()
+    }
+
 
     async function focusedBody(body, asset, query) {
       const highTexture = page.waitForResponse(
