@@ -2,23 +2,36 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 
+import { getRetiredKnowledgeSpaceDestination } from '../src/lib/retiredKnowledgeSpace.ts'
+import { getKnowledgeTopic } from '../src/lib/topics.ts'
+import { parseUniverseSceneHash } from '../src/lib/universeRoute.ts'
+
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
-test('space route keeps semantic launch intent and serves cinematic compositions only', () => {
-  const route = read('../src/app/knowledge/space/page.tsx')
-  const host = read('../src/components/knowledge-space/KnowledgeSpacePage.tsx')
-  const styles = read('../src/components/knowledge-space/knowledgeSpace.module.css')
+test('retired space route temporarily redirects valid v2 targets to existing topic pages', () => {
+  assert.match(read('../src/app/knowledge/space/page.tsx'), /\bredirect\(getRetiredKnowledgeSpaceDestination/)
+  const topics = {
+    'ai-research': 'ai-research-notes',
+    'ai-agents': 'ai-agents',
+    rag: 'rag-knowledge-systems',
+    'developer-tools': 'developer-tools',
+    'product-judgment': 'product-thinking',
+    'personal-systems': 'personal-systems',
+  }
+  for (const [target, topic] of Object.entries(topics)) {
+    assert.ok(getKnowledgeTopic(topic), topic)
+    assert.equal(
+      getRetiredKnowledgeSpaceDestination({ v: '2', mode: 'targeted', target, lang: 'zh' }),
+      '/topics/' + topic + '?lang=zh'
+    )
+  }
+})
 
-  assert.match(route, /parseLaunchIntent/)
-  assert.match(host, /data-knowledge-space/)
-  assert.match(host, /data-launch-version/)
-  assert.match(host, /atlas-cinematic-planets/)
-  assert.match(host, /director-authored/)
-  assert.match(styles, /background:\s*#000/)
-  assert.doesNotMatch(
-    host,
-    /SpaceRuntime|runtimeFactory|autopilot|speedMetersPerSecond|<canvas|three|WebGPU/iu
-  )
+test('retired space route returns invalid and explore links to the knowledge page', () => {
+  assert.equal(getRetiredKnowledgeSpaceDestination({}), '/knowledge')
+  assert.equal(getRetiredKnowledgeSpaceDestination({ v: '2', mode: 'explore', lang: 'en' }), '/knowledge?lang=en')
+  assert.equal(getRetiredKnowledgeSpaceDestination({ v: '2', mode: 'targeted', target: 'missing' }), '/knowledge')
+  assert.equal(getRetiredKnowledgeSpaceDestination({ v: '1', mode: 'targeted', target: 'rag' }), '/knowledge')
 })
 
 test('all six retained cinematic composition files exist', () => {
@@ -31,34 +44,27 @@ test('all six retained cinematic composition files exist', () => {
     'personal-systems',
   ]) {
     assert.equal(
-      existsSync(
-        new URL(
-          `../public/images/atlas-cinematic-planets/${name}.png`,
-          import.meta.url
-        )
-      ),
+      existsSync(new URL('../public/images/atlas-cinematic-planets/' + name + '.png', import.meta.url)),
       true,
-      `missing cinematic composition: ${name}`
+      'missing cinematic composition: ' + name
     )
   }
 })
 
-test('Orbit Hub still releases its canvas before committing route navigation', () => {
-  const orbit = read('../src/components/knowledge-atlas/KnowledgeAtlasPage.tsx')
-  assert.match(orbit, /buildSpaceHref/)
-  assert.match(orbit, /<LaunchTransitionOverlay state=\{transitionState\}/)
-  assert.match(orbit, /MutationObserver/)
-  assert.match(orbit, /querySelector\('canvas'\)/)
-  assert.match(orbit, /Orbit canvas remained mounted/)
-  assert.match(orbit, /router\.push/)
-})
-
-test('space loading and error states remain black and return to Orbit', () => {
-  const loading = read('../src/app/knowledge/space/loading.tsx')
-  const error = read('../src/app/knowledge/space/error.tsx')
-  assert.match(loading, /data-space-loading/)
-  assert.match(loading, /bg-black/)
-  assert.match(error, /data-space-error/)
-  assert.match(error, /bg-black/)
-  assert.match(error, /Return to Orbit Hub/)
+test('knowledge scene is same-origin and only accepts bounded scene hashes', () => {
+  const route = read('../src/app/knowledge/page.tsx')
+  const frame = read('../src/components/universe/UniverseFrame.tsx')
+  assert.match(route, /resolveLegacyKnowledgeRequest/)
+  assert.match(route, /<UniverseFrame/)
+  assert.match(frame, /['"]\/universe-player\/index\.html['"]/)
+  assert.match(frame, /event\.source !== frame\.current\.contentWindow/)
+  assert.match(frame, /event\.origin !== window\.location\.origin/)
+  assert.equal(parseUniverseSceneHash(''), '')
+  assert.equal(parseUniverseSceneHash('#sol/interstellar-farletter'), '#sol/interstellar-farletter')
+  assert.equal(parseUniverseSceneHash('#/sol/interstellar-farletter'), '#sol/interstellar-farletter')
+  assert.equal(parseUniverseSceneHash('#TRAPPIST-1/TRAPPIST-1%20e'), '#TRAPPIST-1/TRAPPIST-1%20e')
+  assert.equal(parseUniverseSceneHash('#PDS%2070/%E8%A1%8C%E6%98%9F'), '#PDS%2070/%E8%A1%8C%E6%98%9F')
+  for (const invalid of ['https://example.com', '#//foreign.example', '#/a%2fb', '#a?url=b', '#a//b', '#a/../b', '#a/b/c', '#a/%00', '#a/%5C', '#a/%FF', '#a/%', '#' + 'a'.repeat(512), null]) {
+    assert.equal(parseUniverseSceneHash(invalid), null)
+  }
 })

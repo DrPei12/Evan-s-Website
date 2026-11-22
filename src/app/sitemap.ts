@@ -45,15 +45,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       route: '/knowledge',
-      files: ['src/app/knowledge/page.tsx', 'src/components/knowledge-atlas/KnowledgeAtlasPage.tsx'],
+      files: ['src/app/knowledge/page.tsx', 'src/components/universe/UniverseFrame.tsx'],
     },
     {
       route: '/knowledge/judgments',
       files: ['src/app/knowledge/judgments/page.tsx', 'src/lib/atlasClaims.ts'],
-    },
-    {
-      route: '/knowledge/space',
-      files: ['src/app/knowledge/space/page.tsx', 'src/components/knowledge-space/KnowledgeSpacePage.tsx'],
     },
   ].map(({ route, files }) => ({
     url: `${siteUrl}${route}`,

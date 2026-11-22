@@ -48,10 +48,13 @@ test('release screenshot guard accepts a painted frame with meaningful contrast'
   assert.equal(isSuspiciouslyBlankPng(painted), false)
 })
 
-test('Orbit release capture waits for the projected planet hotspots', () => {
+test('Universe release capture waits for a rendered scene and verifies full-resolution assets', () => {
   const releaseRunner = readFileSync(new URL('../scripts/verify-atlas-experience.mjs', import.meta.url), 'utf8')
-  assert.match(releaseRunner, /async function waitForOrbitFirstFrame/)
-  assert.match(releaseRunner, /await waitForOrbitFirstFrame\(page\)/)
+  assert.match(releaseRunner, /#stage\[data-scene-ready="true"\] canvas/)
+  assert.match(releaseRunner, /await canvas\.waitFor\(\{ state: 'visible'/)
+  assert.match(releaseRunner, /await textureResponse\.finished\(\)/)
+  assert.match(releaseRunner, /Mars surface center looks flat/)
+  assert.match(releaseRunner, /Sun photosphere continued moving while paused/)
 })
 
 test('release runner resolves Next through Node module resolution', () => {

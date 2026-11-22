@@ -15,8 +15,18 @@ export default function HomePageContent({ featuredProjects }: { featuredProjects
   const t = messages[language].home
   const isZh = language === 'zh'
   const signals = isZh
-    ? [ ['六个知识世界', 'AI、Agent、RAG、开发工具、产品判断与个人系统，各有自己的探索路径。'], ['证据与来源', '文章、项目、原则和修订记录，保留思考的来路。'], ['搜索与索引', '空间探索之外，也可以用搜索和列表直接进入内容。'], ['开放问题', '把未验证的假设与确定的结论分开。'] ]
-    : [ ['Six knowledge worlds', 'AI, agents, RAG, developer tools, product judgment, and personal systems.'], ['Evidence & sources', 'Writing, projects, principles, and revision notes keep the reasoning visible.'], ['Search & index', 'Alongside spatial exploration, find content directly through search and lists.'], ['Open questions', 'Unverified hypotheses stay separate from settled conclusions.'] ]
+    ? [
+      ['恒星系统', '从银河全景进入太阳系和其他恒星系统。'],
+      ['行星与卫星', '近距离观察地球、月球、土星环和其他天体。'],
+      ['星云、星团与彗星', '用天体选择器定位目标，观察轨道和动态场景。'],
+      ['写作与索引', '网站原有的文章、专题和归档仍可从页眉或页脚打开。'],
+    ]
+    : [
+      ['Star systems', 'Travel from the galaxy view to the Solar System and other star systems.'],
+      ['Planets and moons', 'Explore Earth, the Moon, Saturn’s rings and other objects up close.'],
+      ['Nebulae, clusters and comets', 'Find objects in the catalog and watch orbits and scenes in motion.'],
+      ['Writing and topics', 'The site’s articles, topics and archive remain available in its navigation and footer.'],
+    ]
 
   return (
     <>
@@ -58,9 +68,9 @@ export default function HomePageContent({ featuredProjects }: { featuredProjects
         <div className="section-shell atlas-portal-inner">
           <div>
             <p className="section-kicker">{isZh ? '持续生长的认知' : 'An evolving body of knowledge'}</p>
-            <h2 className="section-heading">{isZh ? '知识，自成宇宙。' : 'A universe of ideas.'}</h2>
-            <p>{isZh ? '以星轨为序，连接我的文章、项目、原则，以及那些还没有答案的问题。' : 'Follow the connections between my writing, projects, principles, and questions still waiting for an answer.'}</p>
-            <Link href="/knowledge" className="text-link" style={{ marginTop: '1.6rem' }}>{isZh ? '进入知识星图' : 'Explore the Knowledge Atlas'}<ArrowRight size={18} /></Link>
+            <h2 className="section-heading">Universe</h2>
+            <p>{isZh ? '从银河全景出发，探索恒星系统、行星、卫星、星云和彗星。' : 'Explore star systems, planets, moons, nebulae and comets from an interactive galaxy view.'}</p>
+            <Link href="/knowledge" className="text-link" style={{ marginTop: '1.6rem' }}>{isZh ? '进入 Universe' : 'Explore Universe'}<ArrowRight size={18} /></Link>
           </div>
           <div className="atlas-signals">{signals.map(([title, description]) => <div key={title}><h3>{title}</h3><p>{description}</p></div>)}</div>
         </div>

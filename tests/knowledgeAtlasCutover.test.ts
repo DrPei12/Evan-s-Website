@@ -27,7 +27,7 @@ test('Orbit Hub no longer exposes the revoked six-world discovery UI', () => {
     assert.doesNotMatch(serverPage, new RegExp(revoked))
   }
   assert.match(clientPage, /OrbitStage/)
-  assert.match(serverPage, /getAtlasPlanets/)
+  assert.match(serverPage, /<UniverseFrame/); assert.doesNotMatch(serverPage, /getAtlasPlanets|KnowledgeAtlasPage/)
 })
 
 test('Orbit Hub exposes free and targeted launch without entering a legacy world', () => {

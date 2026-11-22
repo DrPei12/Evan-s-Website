@@ -90,6 +90,6 @@ export const config = {
     '/api/admin/content/:path*',
     '/api/admin/git/:path*',
     '/api/github/:path*',
-    '/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|rss.xml|llms.txt|icon.png|apple-icon.png|images/|fonts/|videos/).*)',
+    '/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|rss.xml|llms.txt|icon.png|apple-icon.png|images/|fonts/|videos/|universe-player/).*)',
   ],
 }

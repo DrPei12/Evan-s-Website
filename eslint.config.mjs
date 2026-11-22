@@ -24,6 +24,11 @@ const eslintConfig = defineConfig([
       "react-hooks/set-state-in-effect": "off",
     },
   },
+  {
+    // The independently built Universe source retains its upstream style.
+    files: ["tools/universe-player/**/*.js", "tools/universe-player/**/*.mjs"],
+    rules: { "@typescript-eslint/no-unused-vars": "off" },
+  },
 ]);
 
 export default eslintConfig;

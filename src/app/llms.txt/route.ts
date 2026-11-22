@@ -44,13 +44,12 @@ export function GET() {
 - RSS en-US metadata: ${siteUrl}/rss.xml?lang=en
 - Contact: ${siteUrl}/contact
 
-## Knowledge Atlas
+## Knowledge
 
-Atlas currently exposes one Orbit selection surface, one director-authored arrival route, and one independent judgment layer. The retired themed planet dashboards are no longer published.
-
-- Orbit: ${siteUrl}/knowledge — discover and select among six knowledge planets.
-- Planet Arrivals: ${siteUrl}/knowledge/space — view the current director-authored arrival compositions. Interactive crystal previews and 3DGS surfaces remain a documented future direction, not a shipped claim.
+- Interactive Universe: ${siteUrl}/knowledge — explore star systems, planets, moons, and comets in a 3D scene.
 - Judgment Map: ${siteUrl}/knowledge/judgments — inspect claims, epistemic status, and supporting evidence.
+
+- Third-party licenses: ${siteUrl}/third-party-notices
 
 ## Core Topics
 

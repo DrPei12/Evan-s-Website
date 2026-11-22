@@ -17,10 +17,9 @@ export default function Navbar() {
   const scrollSentinelRef = useRef<HTMLSpanElement>(null)
   const pathname = usePathname()
   const immersiveHome = pathname === '/' && homeHeroActive
-  // Keep Orbit/Knowledge world navigation behavior from the release baseline;
-  // the homepage is the only new immersive surface in this release.
-  const darkAtlasWorld = pathname.startsWith('/knowledge/space')
-  const onDarkSurface = darkAtlasWorld || immersiveHome
+  // Universe uses a dark stage in either site theme.
+  const darkUniverse = pathname === '/knowledge'
+  const onDarkSurface = darkUniverse || immersiveHome
   const { theme, setTheme, resolvedTheme } = useTheme()
   const { language, toggleLanguage } = useLanguage()
   const t = messages[language]
@@ -29,7 +28,7 @@ export default function Navbar() {
     { name: t.navbar.about, href: '/about' },
     { name: t.navbar.projects, href: '/projects' },
     { name: t.navbar.blog, href: '/blog' },
-    { name: t.navbar.knowledge, href: '/knowledge', beta: true },
+    { name: t.navbar.knowledge, href: '/knowledge' },
     { name: t.navbar.contact, href: '/contact' },
   ]
 
@@ -118,7 +117,7 @@ export default function Navbar() {
             ? onDarkSurface
               ? 'bg-[#06171b]/90 backdrop-blur-md shadow-md shadow-black/20'
               : 'bg-white/80 dark:bg-gray-900/80 backdrop-blur-md shadow-md'
-            : darkAtlasWorld
+            : darkUniverse
               ? 'bg-[#06171b]/25 backdrop-blur-sm'
               : 'bg-transparent'
         }`}
@@ -144,11 +143,6 @@ export default function Navbar() {
                 }`}
               >
                 {item.name}
-                {item.beta && (
-                  <span className="rounded-full bg-accent-500/10 px-1.5 py-0.5 text-[9px] font-bold uppercase leading-none tracking-wide text-accent-500 dark:bg-accent-500/15 dark:text-accent-300">
-                    beta
-                  </span>
-                )}
                 {pathname === item.href && (
                   <motion.div
                     layoutId="navbar-indicator"
@@ -237,11 +231,6 @@ export default function Navbar() {
                   }`}
                 >
                   {item.name}
-                  {item.beta && (
-                    <span className="rounded-full bg-accent-500/10 px-1.5 py-0.5 text-[9px] font-bold uppercase leading-none tracking-wide text-accent-500 dark:bg-accent-500/15 dark:text-accent-300">
-                      beta
-                    </span>
-                  )}
                 </Link>
               ))}
             </div>

@@ -6,6 +6,7 @@ import path from 'node:path'
 import process from 'node:process'
 
 import { chromium } from 'playwright'
+import sharp from 'sharp'
 
 import { capturePaintedScreenshot } from './atlasScreenshotGuard.mjs'
 
@@ -43,7 +44,8 @@ function monitorErrors(page) {
   const errors = []
   page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`))
   page.on('console', (message) => {
-    if (message.type() === 'error') {
+    const renderError = /GL_INVALID_OPERATION|texSubImage2D:|Texture kept in fallback/.test(message.text())
+    if (message.type() === 'error' || renderError) {
       const sourceUrl = message.location().url
       if (
         sourceUrl === `${baseUrl}/_vercel/insights/script.js` &&
@@ -59,35 +61,6 @@ function monitorErrors(page) {
   return errors
 }
 
-async function waitForOrbitFirstFrame(page) {
-  const state = await page.waitForFunction((expectedCount) => {
-    const compatibilityError = document.querySelector(
-      '[data-orbit-compatibility-error]'
-    )
-    if (compatibilityError) {
-      return `compatibility-error: ${compatibilityError.textContent?.trim()}`
-    }
-
-    const hotspots = [...document.querySelectorAll('[data-planet-hotspot]')]
-    const ready = hotspots.length === expectedCount && hotspots.every((hotspot) => (
-      Number.parseFloat(getComputedStyle(hotspot).opacity) > 0 &&
-      hotspot.getAttribute('data-projected-x') !== '0' &&
-      hotspot.getAttribute('data-projected-y') !== '0'
-    ))
-    return ready ? 'ready' : null
-  }, planetIds.length, { timeout: 60_000 })
-
-  assert.equal(await state.jsonValue(), 'ready')
-}
-
-async function waitForImage(page, selector) {
-  await page.locator(selector).first().waitFor({ state: 'visible' })
-  await page.waitForFunction((imageSelector) => {
-    const image = document.querySelector(imageSelector)
-    return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0
-  }, selector)
-}
-
 async function verifyCurrentSurfaces(browser) {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 1000 },
@@ -97,102 +70,126 @@ async function verifyCurrentSurfaces(browser) {
   const errors = monitorErrors(page)
 
   try {
-    let response = await page.goto(url('/knowledge'), {
-      waitUntil: 'domcontentloaded',
+    let response = await page.goto(url('/?lang=zh'), { waitUntil: 'domcontentloaded' })
+    assert.ok(response?.ok(), `Homepage returned ${response?.status()}`)
+    const entry = page.locator('main a[href="/knowledge"]')
+    await entry.click()
+    await page.waitForURL(url('/knowledge'))
+    assert.match(await page.title(), /^Universe \|/)
+    const nav = page.locator('nav a[href="/knowledge"]').first()
+    assert.equal((await nav.textContent())?.trim(), 'Universe')
+
+    const sceneFrame = page.frameLocator('iframe[src^="/universe-player/index.html"]')
+    await sceneFrame.locator('#stage[data-scene-ready="true"] canvas').waitFor({
+      state: 'visible',
+      timeout: 60_000,
     })
-    assert.ok(response?.ok(), `Orbit returned ${response?.status()}`)
-    await page.locator('[data-atlas-orbit]').waitFor({ state: 'visible' })
-    await waitForOrbitFirstFrame(page)
+    assert.equal(await sceneFrame.locator('#brandHome, a[href$="/credits.html"], a[href="credits.html"]').count(), 0)
+    assert.equal(await page.locator('footer a[href="/topics"]').count(), 1)
+    assert.equal(await page.locator('footer a[href="/archive"]').count(), 1)
+    await capturePaintedScreenshot(page, path.join(outputDirectory, 'universe.png'), 'Universe')
 
-    const orbitLinks = await page.locator('a').evaluateAll((anchors) =>
-      anchors.map((anchor) => new URL(anchor.href).pathname)
-    )
-    assert.ok(
-      retiredPaths.every((retiredPath) => !orbitLinks.includes(retiredPath)),
-      'Orbit still links to a retired themed planet page'
-    )
-    await capturePaintedScreenshot(
-      page,
-      path.join(outputDirectory, 'orbit.png'),
-      'Atlas Orbit'
-    )
+    async function focusedBody(body, asset, query) {
+      const highTexture = page.waitForResponse(
+        (r) => new URL(r.url()).pathname.match(new RegExp('/' + asset + '\\.[a-f0-9]{16}\\.webp$')) && r.ok(),
+        { timeout: 25_000 },
+      )
+      const target = url('/knowledge?' + query + '#sol/' + encodeURIComponent(body))
+      const bodyResponse = await page.goto(target, { waitUntil: 'domcontentloaded' })
+      assert.ok(bodyResponse?.ok(), `Body deep link returned ${bodyResponse?.status()} for ${asset}`)
+      const frame = page.frameLocator('iframe[src^="/universe-player/index.html"]')
+      const canvas = frame.locator('#stage[data-scene-ready="true"] canvas')
+      await canvas.waitFor({ state: 'visible', timeout: 60_000 })
+      const textureResponse = await highTexture
+      await textureResponse.finished()
+      await frame.locator('#assetStatus').waitFor({ state: 'hidden', timeout: 15_000 })
+      return { canvas, pause: frame.locator('#pause') }
+    }
 
-    response = await page.goto(
-      url('/knowledge/space?v=2&mode=targeted&target=rag'),
-      { waitUntil: 'domcontentloaded' }
-    )
-    assert.ok(response?.ok(), `Targeted arrival returned ${response?.status()}`)
-    const targeted = page.locator(
-      'main[data-knowledge-space][data-space-mode="targeted"][data-launch-target="rag"]'
-    )
-    await targeted.waitFor({ state: 'visible' })
-    await waitForImage(page, 'main[data-launch-target="rag"] img')
-    await capturePaintedScreenshot(
-      page,
-      path.join(outputDirectory, 'arrival-rag.png'),
-      'Atlas targeted arrival'
-    )
+    async function centerPixels(canvas) {
+      const png = await canvas.screenshot({ animations: 'allow' })
+      const meta = await sharp(png).metadata()
+      const size = Math.floor(Math.min(meta.width, meta.height) * 0.24)
+      return sharp(png).extract({
+        left: Math.floor((meta.width - size) / 2),
+        top: Math.floor((meta.height - size) / 2),
+        width: size, height: size,
+      }).removeAlpha().raw().toBuffer({ resolveWithObject: true })
+    }
 
-    response = await page.goto(url('/knowledge/space'), {
-      waitUntil: 'domcontentloaded',
-    })
-    assert.ok(response?.ok(), `Arrival gallery returned ${response?.status()}`)
-    await page
-      .locator('main[data-knowledge-space][data-space-mode="explore"]')
-      .waitFor({ state: 'visible' })
-    assert.equal(
-      await page.locator('a[href*="mode=targeted"][href*="target="]').count(),
-      planetIds.length
-    )
+    function roughness({ data, info }) {
+      const n = info.width, c = info.channels, stride = n * c
+      let total = 0, count = 0
+      for (let y = 1; y < info.height - 1; y++) {
+        for (let x = 1; x < n - 1; x++) {
+          const i = y * stride + x * c
+          total += Math.abs(4 * data[i] - data[i - c] - data[i + c] - data[i - stride] - data[i + stride])
+          count++
+        }
+      }
+      return total / count
+    }
 
-    response = await page.goto(
+    function difference(a, b) {
+      assert.equal(a.data.length, b.data.length)
+      let sum = 0, changed = 0
+      for (let i = 0; i < a.data.length; i++) {
+        const d = Math.abs(a.data[i] - b.data[i])
+        sum += d
+        if (d >= 3) changed++
+      }
+      return { mean: sum / a.data.length, fraction: changed / a.data.length }
+    }
+
+    const mars = await focusedBody('\u706b\u661f', 'mars', 'lang=zh')
+    await mars.pause.focus()
+    await mars.pause.press('Space')
+    assert.equal(await mars.pause.getAttribute('aria-pressed'), 'true')
+    const marsRoughness = roughness(await centerPixels(mars.canvas))
+    console.log('Mars center high-frequency texture:', marsRoughness.toFixed(3))
+    assert.ok(marsRoughness > 0.45, `Mars surface center looks flat (${marsRoughness})`)
+    await capturePaintedScreenshot(page, path.join(outputDirectory, 'universe-mars.png'), 'Textured Mars')
+
+    const sun = await focusedBody('\u592a\u9633', 'sun', 'lang=en')
+    assert.equal(await sun.pause.getAttribute('aria-pressed'), 'false')
+    const sunLiveA = await centerPixels(sun.canvas)
+    await page.waitForTimeout(650)
+    const sunLiveB = await centerPixels(sun.canvas)
+    const live = difference(sunLiveA, sunLiveB)
+    await sun.pause.focus()
+    await sun.pause.press('Space')
+    assert.equal(await sun.pause.getAttribute('aria-pressed'), 'true')
+    await page.waitForTimeout(150)
+    const sunStillA = await centerPixels(sun.canvas)
+    await page.waitForTimeout(650)
+    const sunStillB = await centerPixels(sun.canvas)
+    const still = difference(sunStillA, sunStillB)
+    console.log('Sun center motion (play/pause):', JSON.stringify({ live, still }))
+    assert.ok(live.mean > 0.15 && live.fraction > 0.01, 'Sun photosphere was barely moving during play')
+    assert.ok(still.mean < 0.05, 'Sun photosphere continued moving while paused')
+    await capturePaintedScreenshot(page, path.join(outputDirectory, 'universe-sun.png'), 'Dynamic Sun')
+
+    const oldRagRoute = '/knowledge/space?v=2&mode=targeted&target=rag'
+    const oldRedirect = await context.request.get(url(oldRagRoute), { maxRedirects: 0 })
+    assert.equal(oldRedirect.status(), 307)
+    assert.equal(new URL(oldRedirect.headers().location, baseUrl).pathname, '/topics/rag-knowledge-systems')
+    const invalidRedirect = await context.request.get(
       url('/knowledge/space?v=2&mode=targeted&target=missing'),
-      { waitUntil: 'domcontentloaded' }
+      { maxRedirects: 0 }
     )
-    assert.ok(response?.ok(), `Invalid arrival returned ${response?.status()}`)
-    await page.locator('[role="status"]').waitFor({ state: 'visible' })
-    await page
-      .locator('main[data-knowledge-space][data-space-mode="explore"]')
-      .waitFor({ state: 'visible' })
+    assert.equal(invalidRedirect.status(), 307)
+    assert.equal(new URL(invalidRedirect.headers().location, baseUrl).pathname, '/knowledge')
 
-    response = await page.goto(url('/knowledge/judgments?planet=rag'), {
-      waitUntil: 'domcontentloaded',
-    })
+    response = await page.goto(url('/knowledge/judgments?planet=rag'), { waitUntil: 'domcontentloaded' })
     assert.ok(response?.ok(), `Judgment Map returned ${response?.status()}`)
     await page.locator('[data-atlas-judgments]').waitFor({ state: 'visible' })
-    await capturePaintedScreenshot(
-      page,
-      path.join(outputDirectory, 'judgments.png'),
-      'Atlas Judgment Map'
-    )
+    await capturePaintedScreenshot(page, path.join(outputDirectory, 'judgments.png'), 'Atlas Judgment Map')
 
-    assert.deepEqual(
-      errors,
-      [],
-      `Current Atlas surfaces emitted errors:\n${errors.join('\n')}`
-    )
-
-    const retiredPage = await context.newPage()
     for (const retiredPath of retiredPaths) {
-      response = await retiredPage.goto(url(retiredPath), {
-        waitUntil: 'domcontentloaded',
-      })
-      assert.equal(
-        response?.status(),
-        404,
-        `${retiredPath} should be removed instead of serving a themed page`
-      )
+      response = await context.request.get(url(retiredPath))
+      assert.equal(response.status(), 404, `${retiredPath} should not serve a themed page`)
     }
-    await retiredPage.close()
-
-    response = await page.goto(url('/knowledge'), {
-      waitUntil: 'domcontentloaded',
-    })
-    assert.ok(response?.ok())
-    await page.locator('[data-atlas-orbit]').waitFor({ state: 'visible' })
-    await waitForOrbitFirstFrame(page)
-    assert.ok((await page.locator('canvas').count()) <= 1)
-    assert.deepEqual(errors, [], `Atlas emitted errors:\n${errors.join('\n')}`)
+    assert.deepEqual(errors, [], `Universe or Judgment Map emitted errors:\n${errors.join('\n')}`)
   } finally {
     await context.close()
   }
@@ -228,8 +225,8 @@ async function launchVerificationBrowser() {
 
 async function verifyLocalizedIdentity(browser) {
   for (const identity of [
-    { language: 'zh', displayName: '裴云丞', atlasTitle: '知识星图' },
-    { language: 'en', displayName: 'Evan Payne', atlasTitle: 'Knowledge Atlas' },
+    { language: 'zh', displayName: '裴云丞' },
+    { language: 'en', displayName: 'Evan Payne' },
   ]) {
     const context = await browser.newContext({
       viewport: { width: 1280, height: 900 },
@@ -266,8 +263,8 @@ async function verifyLocalizedIdentity(browser) {
       response = await page.goto(url('/knowledge'), {
         waitUntil: 'domcontentloaded',
       })
-      assert.ok(response?.ok(), `Orbit returned ${response?.status()}`)
-      assert.match(await page.title(), new RegExp(identity.atlasTitle))
+      assert.ok(response?.ok(), `Universe returned ${response?.status()}`)
+      assert.match(await page.title(), /^Universe \|/)
       assert.deepEqual(
         errors,
         [],
