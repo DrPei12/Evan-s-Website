@@ -18,7 +18,7 @@ export default function Navbar() {
   const pathname = usePathname()
   const immersiveHome = pathname === '/' && homeHeroActive
   // Universe uses a dark stage in either site theme.
-  const darkUniverse = pathname === '/knowledge'
+  const darkUniverse = pathname === '/Universe'
   const onDarkSurface = darkUniverse || immersiveHome
   const { theme, setTheme, resolvedTheme } = useTheme()
   const { language, toggleLanguage } = useLanguage()
@@ -28,7 +28,7 @@ export default function Navbar() {
     { name: t.navbar.about, href: '/about' },
     { name: t.navbar.projects, href: '/projects' },
     { name: t.navbar.blog, href: '/blog' },
-    { name: t.navbar.knowledge, href: '/knowledge' },
+    { name: t.navbar.universe, href: '/Universe' },
     { name: t.navbar.contact, href: '/contact' },
   ]
 

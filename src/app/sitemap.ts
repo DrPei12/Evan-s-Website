@@ -44,8 +44,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       files: ['src/app/projects/page.tsx', 'src/components/ProjectsPageContent.tsx'],
     },
     {
-      route: '/knowledge',
-      files: ['src/app/knowledge/page.tsx', 'src/components/universe/UniverseFrame.tsx'],
+      route: '/Universe',
+      files: ['src/app/Universe/page.tsx', 'src/components/universe/UniverseFrame.tsx'],
     },
     {
       route: '/knowledge/judgments',

@@ -90,7 +90,7 @@ export default async function ThirdPartyNotices() {
         <p>{text.threeDescription}</p>
         <p><a className={linkClass} href="/universe-player/THREE-LICENSE.txt">{text.threeCopy}</a></p>
       </section>
-      <p className="mt-10"><a className={linkClass} href={`/knowledge?lang=${language}`}>{text.returnLink}</a></p>
+      <p className="mt-10"><a className={linkClass} href={`/Universe?lang=${language}`}>{text.returnLink}</a></p>
     </article>
   )
 }

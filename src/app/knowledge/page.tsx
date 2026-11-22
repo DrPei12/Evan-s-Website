@@ -1,26 +1,11 @@
-import type { Metadata } from 'next'
 import { permanentRedirect } from 'next/navigation'
 
-import UniverseFrame from '@/components/universe/UniverseFrame'
 import { resolveLegacyKnowledgeRequest } from '@/lib/legacyKnowledgeRedirects'
 import { isSupportedLanguage } from '@/lib/languagePreference'
-import { getLanguageAlternates, getLanguagePath } from '@/lib/localizedUrls'
-import { getRequestLanguage } from '@/lib/serverLanguage'
+import { getLanguagePath } from '@/lib/localizedUrls'
+import { getUniverseRedirectPath } from '@/lib/universeRoute'
 
-export async function generateMetadata(): Promise<Metadata> {
-  const language = await getRequestLanguage()
-
-  return {
-    title: 'Universe',
-    description:
-      language === 'zh'
-        ? '在交互式三维宇宙中探索恒星系统、行星、卫星和彗星。'
-        : 'Explore star systems, planets, moons, and comets in an interactive three-dimensional universe.',
-    alternates: getLanguageAlternates('/knowledge', language),
-  }
-}
-
-export default async function KnowledgePage({
+export default async function RetiredKnowledgePage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
@@ -36,5 +21,5 @@ export default async function KnowledgePage({
     )
   }
 
-  return <UniverseFrame />
+  permanentRedirect(getUniverseRedirectPath(params))
 }

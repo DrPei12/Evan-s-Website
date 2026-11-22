@@ -46,7 +46,7 @@ export function GET() {
 
 ## Knowledge
 
-- Interactive Universe: ${siteUrl}/knowledge — explore star systems, planets, moons, and comets in a 3D scene.
+- Interactive Universe: ${siteUrl}/Universe — explore star systems, planets, moons, and comets in a 3D scene.
 - Judgment Map: ${siteUrl}/knowledge/judgments — inspect claims, epistemic status, and supporting evidence.
 
 - Third-party licenses: ${siteUrl}/third-party-notices

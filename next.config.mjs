@@ -11,7 +11,7 @@ const nextConfig = {
   async headers() {
     return [
       {
-        source: '/knowledge',
+        source: '/Universe',
         headers: [{ key: 'Link', value: '</third-party-notices>; rel="describedby"' }],
       },
       {

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 
 import { getAdminAuthStatus } from '@/lib/adminAuth'
+import { UNIVERSE_PATH } from '@/lib/universeRoute'
 import {
   getLanguageForCountryCode,
   isSupportedLanguage,
@@ -70,6 +71,16 @@ export function proxy(request: NextRequest) {
     }
 
     return NextResponse.json({ error: auth.message }, { status: auth.status })
+  }
+
+  // Normalize only case variants; a case-insensitive config redirect would loop.
+  const { pathname } = request.nextUrl
+  if (pathname !== UNIVERSE_PATH && pathname.toLowerCase() === UNIVERSE_PATH.toLowerCase()) {
+    const destination = request.nextUrl.clone()
+    destination.pathname = UNIVERSE_PATH
+    const response = NextResponse.redirect(destination, 308)
+    applyLanguagePreference(request, response)
+    return response
   }
 
   const requestHeaders = new Headers(request.headers)

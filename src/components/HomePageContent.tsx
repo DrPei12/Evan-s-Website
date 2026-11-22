@@ -70,7 +70,7 @@ export default function HomePageContent({ featuredProjects }: { featuredProjects
             <p className="section-kicker">{isZh ? '持续生长的认知' : 'An evolving body of knowledge'}</p>
             <h2 className="section-heading">Universe</h2>
             <p>{isZh ? '从银河全景出发，探索恒星系统、行星、卫星、星云和彗星。' : 'Explore star systems, planets, moons, nebulae and comets from an interactive galaxy view.'}</p>
-            <Link href="/knowledge" className="text-link" style={{ marginTop: '1.6rem' }}>{isZh ? '进入 Universe' : 'Explore Universe'}<ArrowRight size={18} /></Link>
+            <Link href="/Universe" className="text-link" style={{ marginTop: '1.6rem' }}>{isZh ? '进入 Universe' : 'Explore Universe'}<ArrowRight size={18} /></Link>
           </div>
           <div className="atlas-signals">{signals.map(([title, description]) => <div key={title}><h3>{title}</h3><p>{description}</p></div>)}</div>
         </div>

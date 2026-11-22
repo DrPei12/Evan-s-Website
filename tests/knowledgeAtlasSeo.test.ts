@@ -5,7 +5,7 @@ import test from 'node:test'
 test('sitemap and llms publish only the current Knowledge surfaces', () => {
   const sitemap = readFileSync(new URL('../src/app/sitemap.ts', import.meta.url), 'utf8')
   const llms = readFileSync(new URL('../src/app/llms.txt/route.ts', import.meta.url), 'utf8')
-  for (const path of ['/knowledge', '/knowledge/judgments']) {
+  for (const path of ['/Universe', '/knowledge/judgments']) {
     assert.ok(sitemap.includes(path))
     assert.ok(llms.includes(path))
   }

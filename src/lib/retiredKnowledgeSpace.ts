@@ -26,7 +26,7 @@ export function getRetiredKnowledgeSpaceDestination(
   const destination =
     !invalidReason && intent.mode === 'targeted'
       ? '/topics/' + topicByPlanet[intent.targetId]
-      : '/knowledge'
+      : '/Universe'
   const language = params.get('lang')
   return isSupportedLanguage(language)
     ? getLanguagePath(destination, language)

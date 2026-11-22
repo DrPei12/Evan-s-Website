@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { getRetiredKnowledgeSpaceDestination } from '../src/lib/retiredKnowledgeSpace.ts'
 import { getKnowledgeTopic } from '../src/lib/topics.ts'
-import { parseUniverseSceneHash } from '../src/lib/universeRoute.ts'
+import { getUniverseRedirectPath, parseUniverseSceneHash } from '../src/lib/universeRoute.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
@@ -28,10 +28,10 @@ test('retired space route temporarily redirects valid v2 targets to existing top
 })
 
 test('retired space route returns invalid and explore links to the knowledge page', () => {
-  assert.equal(getRetiredKnowledgeSpaceDestination({}), '/knowledge')
-  assert.equal(getRetiredKnowledgeSpaceDestination({ v: '2', mode: 'explore', lang: 'en' }), '/knowledge?lang=en')
-  assert.equal(getRetiredKnowledgeSpaceDestination({ v: '2', mode: 'targeted', target: 'missing' }), '/knowledge')
-  assert.equal(getRetiredKnowledgeSpaceDestination({ v: '1', mode: 'targeted', target: 'rag' }), '/knowledge')
+  assert.equal(getRetiredKnowledgeSpaceDestination({}), '/Universe')
+  assert.equal(getRetiredKnowledgeSpaceDestination({ v: '2', mode: 'explore', lang: 'en' }), '/Universe?lang=en')
+  assert.equal(getRetiredKnowledgeSpaceDestination({ v: '2', mode: 'targeted', target: 'missing' }), '/Universe')
+  assert.equal(getRetiredKnowledgeSpaceDestination({ v: '1', mode: 'targeted', target: 'rag' }), '/Universe')
 })
 
 test('all six retained cinematic composition files exist', () => {
@@ -52,9 +52,11 @@ test('all six retained cinematic composition files exist', () => {
 })
 
 test('knowledge scene is same-origin and only accepts bounded scene hashes', () => {
-  const route = read('../src/app/knowledge/page.tsx')
+  const route = read('../src/app/Universe/page.tsx')
+  const legacyRoute = read('../src/app/knowledge/page.tsx')
   const frame = read('../src/components/universe/UniverseFrame.tsx')
-  assert.match(route, /resolveLegacyKnowledgeRequest/)
+  assert.match(legacyRoute, /resolveLegacyKnowledgeRequest/)
+  assert.equal(getUniverseRedirectPath({ lang: "zh", selected: ["one", "two"] }), "/Universe?lang=zh&selected=one&selected=two")
   assert.match(route, /<UniverseFrame/)
   assert.match(frame, /['"]\/universe-player\/index\.html['"]/)
   assert.match(frame, /event\.source !== frame\.current\.contentWindow/)

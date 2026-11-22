@@ -104,7 +104,7 @@ export function PlanetClaimMap({
       <div className="mx-auto w-full max-w-6xl px-4 pb-16 pt-24 sm:px-6 lg:px-8">
         <header className="border-b pb-8" style={{ borderColor: PALETTE.border }}>
           <Link
-            href="/knowledge"
+            href="/Universe"
             className="mb-4 inline-flex text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9c6b3f]"
             style={{ color: PALETTE.textSecondary }}
           >

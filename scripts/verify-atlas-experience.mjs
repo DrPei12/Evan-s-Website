@@ -72,11 +72,11 @@ async function verifyCurrentSurfaces(browser) {
   try {
     let response = await page.goto(url('/?lang=zh'), { waitUntil: 'domcontentloaded' })
     assert.ok(response?.ok(), `Homepage returned ${response?.status()}`)
-    const entry = page.locator('main a[href="/knowledge"]')
+    const entry = page.locator('main a[href="/Universe"]')
     await entry.click()
-    await page.waitForURL(url('/knowledge'))
+    await page.waitForURL(url('/Universe'))
     assert.match(await page.title(), /^Universe \|/)
-    const nav = page.locator('nav a[href="/knowledge"]').first()
+    const nav = page.locator('nav a[href="/Universe"]').first()
     assert.equal((await nav.textContent())?.trim(), 'Universe')
 
     const sceneFrame = page.frameLocator('iframe[src^="/universe-player/index.html"]')
@@ -94,7 +94,7 @@ async function verifyCurrentSurfaces(browser) {
         (r) => new URL(r.url()).pathname.match(new RegExp('/' + asset + '\\.[a-f0-9]{16}\\.webp$')) && r.ok(),
         { timeout: 25_000 },
       )
-      const target = url('/knowledge?' + query + '#sol/' + encodeURIComponent(body))
+      const target = url('/Universe?' + query + '#sol/' + encodeURIComponent(body))
       const bodyResponse = await page.goto(target, { waitUntil: 'domcontentloaded' })
       assert.ok(bodyResponse?.ok(), `Body deep link returned ${bodyResponse?.status()} for ${asset}`)
       const frame = page.frameLocator('iframe[src^="/universe-player/index.html"]')
@@ -169,6 +169,54 @@ async function verifyCurrentSurfaces(browser) {
     assert.ok(still.mean < 0.05, 'Sun photosphere continued moving while paused')
     await capturePaintedScreenshot(page, path.join(outputDirectory, 'universe-sun.png'), 'Dynamic Sun')
 
+    for (const shortcut of ['/knowledge', '/universe', '/UNIVERSE']) {
+      const target = shortcut + '?lang=zh&source=bookmark#sol/%E7%81%AB%E6%98%9F'
+      const redirected = await context.request.get(url(target), { maxRedirects: 0 })
+      assert.equal(redirected.status(), 308, shortcut)
+      const location = new URL(redirected.headers().location, baseUrl)
+      assert.equal(location.pathname, '/Universe')
+      assert.equal(location.searchParams.get('lang'), 'zh')
+      assert.equal(location.searchParams.get('source'), 'bookmark')
+      const settled = await page.goto(url(target), { waitUntil: 'domcontentloaded' })
+      assert.ok(settled?.ok(), shortcut)
+      assert.equal(new URL(page.url()).pathname, '/Universe')
+      assert.equal(new URL(page.url()).hash, '#sol/%E7%81%AB%E6%98%9F')
+    }
+
+    for (const language of ['zh', 'en']) {
+      const localized = await page.goto(url('/Universe?lang=' + language), { waitUntil: 'domcontentloaded' })
+      assert.ok(localized?.ok(), language)
+      assert.match(localized.headers().link, /<\/third-party-notices>; rel="describedby"/)
+      const canonical = await page.locator('link[rel=canonical]').getAttribute('href')
+      assert.equal(new URL(canonical).pathname, '/Universe')
+      assert.equal(new URL(canonical).searchParams.get('lang'), language)
+      for (const [hreflang, localizedLanguage] of [['zh-CN', 'zh'], ['en', 'en']]) {
+        const href = await page.locator('link[hreflang="' + hreflang + '"]').getAttribute('href')
+        assert.equal(new URL(href).pathname, '/Universe')
+        assert.equal(new URL(href).searchParams.get('lang'), localizedLanguage)
+      }
+    }
+
+    const sitemap = await context.request.get(url('/sitemap.xml'))
+    assert.ok(sitemap.ok())
+    const sitemapText = await sitemap.text()
+    assert.match(sitemapText, /<loc>[^<]+\/Universe\?lang=en<\/loc>/)
+    assert.match(sitemapText, /<loc>[^<]+\/Universe\?lang=zh<\/loc>/)
+    assert.doesNotMatch(sitemapText, /<loc>[^<]+\/knowledge(?:\?[^<]*)?<\/loc>/)
+    const llms = await context.request.get(url('/llms.txt'))
+    assert.ok(llms.ok())
+    assert.match(await llms.text(), /Interactive Universe: https?:\/\/[^\s]+\/Universe\s/)
+
+    const legacyClaim = await context.request.get(
+      url('/knowledge?planet=rag&claim=claim-rag-knowledge-compilation&lang=zh'),
+      { maxRedirects: 0 },
+    )
+    assert.equal(legacyClaim.status(), 308)
+    const claimLocation = new URL(legacyClaim.headers().location, baseUrl)
+    assert.equal(claimLocation.pathname, '/knowledge/judgments')
+    assert.equal(claimLocation.searchParams.get('claim'), 'claim-rag-knowledge-compilation')
+    assert.equal(claimLocation.searchParams.get('lang'), 'zh')
+
     const oldRagRoute = '/knowledge/space?v=2&mode=targeted&target=rag'
     const oldRedirect = await context.request.get(url(oldRagRoute), { maxRedirects: 0 })
     assert.equal(oldRedirect.status(), 307)
@@ -178,7 +226,7 @@ async function verifyCurrentSurfaces(browser) {
       { maxRedirects: 0 }
     )
     assert.equal(invalidRedirect.status(), 307)
-    assert.equal(new URL(invalidRedirect.headers().location, baseUrl).pathname, '/knowledge')
+    assert.equal(new URL(invalidRedirect.headers().location, baseUrl).pathname, '/Universe')
 
     response = await page.goto(url('/knowledge/judgments?planet=rag'), { waitUntil: 'domcontentloaded' })
     assert.ok(response?.ok(), `Judgment Map returned ${response?.status()}`)
@@ -202,7 +250,7 @@ async function pollServer(child, serverOutput) {
       throw new Error(`Next server exited early (${child.exitCode})\n${serverOutput()}`)
     }
     try {
-      const response = await fetch(url('/knowledge'), { redirect: 'manual' })
+      const response = await fetch(url('/Universe'), { redirect: 'manual' })
       if (response.status < 500) return
     } catch {}
     await new Promise((resolve) => setTimeout(resolve, 250))
@@ -260,7 +308,7 @@ async function verifyLocalizedIdentity(browser) {
         new RegExp(identity.displayName)
       )
 
-      response = await page.goto(url('/knowledge'), {
+      response = await page.goto(url('/Universe'), {
         waitUntil: 'domcontentloaded',
       })
       assert.ok(response?.ok(), `Universe returned ${response?.status()}`)

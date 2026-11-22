@@ -1,3 +1,16 @@
+export const UNIVERSE_PATH = '/Universe'
+
+/** Keep legacy query parameters; the browser carries the fragment. */
+export function getUniverseRedirectPath(raw: Record<string, string | string[] | undefined>) {
+  const params = new URLSearchParams()
+  for (const [key, values] of Object.entries(raw)) {
+    if (values === undefined) continue
+    for (const value of Array.isArray(values) ? values : [values]) params.append(key, value)
+  }
+  const query = params.toString()
+  return query ? UNIVERSE_PATH + '?' + query : UNIVERSE_PATH
+}
+
 const MAX_SCENE_HASH_LENGTH = 512
 
 /** Accept scene IDs only. Actual object lookup stays in the player catalog. */
