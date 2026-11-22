@@ -1,7 +1,7 @@
 import {build} from 'esbuild';
 import {createHash} from 'node:crypto';
 import {mkdir,readFile,readdir,rm,writeFile} from 'node:fs/promises';
-const bundle=await build({entryPoints:['main.js'],bundle:true,minify:true,write:false,format:'iife',target:'es2020',legalComments:'inline',loader:{'.glsl':'text'}});
+const bundle=await build({entryPoints:['main.js'],bundle:true,minify:true,write:false,format:'iife',target:'es2020',legalComments:'inline',loader:{'.glsl':'text','.png':'dataurl'}});
 await rm('dist',{recursive:true,force:true});
 await mkdir('dist/assets',{recursive:true});
 async function split(dir,file){

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import moonCoverage from './moon-coverage.png';
 import {installDecodedImage} from './texture-upgrade.js';
 
 const IDLE_DELAY=120,TIMEOUT=14000,MAX_ACTIVE=4;
@@ -10,6 +11,7 @@ const colors={
 export function textureStore(renderer,changed){
  const urls=JSON.parse(document.querySelector('#maps').textContent);
  const previews=JSON.parse(document.querySelector('#previews').textContent);
+ previews.moonCoverage=moonCoverage;
  const loader=new T.TextureLoader();
  const records=new Map();let active=0,awake=false,timer=0;
  function get(key){
