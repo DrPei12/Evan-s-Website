@@ -41,7 +41,8 @@ const server=http.createServer(async (req,res)=>{
   assert.equal(await frame.locator('#recovery').isHidden(),true);
   assert.equal(await frame.locator('canvas').isVisible(),true);
   assert.equal(await frame.getByRole('button',{name:'返回银河全景',exact:true}).isEnabled(),true);
-  assert.equal(await frame.getByRole('link',{name:/credits|署名/i}).count(),0);
+  assert.equal(await frame.locator('#imageAttribution').isHidden(),true);
+  assert.equal(await frame.getByRole('link',{name:'素材来源'}).isVisible(),true);
   assert.equal(await frame.getByRole('button',{name:/^彗星$/}).getAttribute('aria-pressed'),'true');
   assert.equal((await page.frames()[1].url()).endsWith('#sol/interstellar-farletter'),true);
   await frame.locator('#pause').focus();
@@ -54,7 +55,12 @@ const server=http.createServer(async (req,res)=>{
   await frame.getByRole('button',{name:'TRAPPIST-1 e',exact:true}).waitFor({timeout:8000});
   assert.equal(await page.evaluate(()=>routes.length),count,'parent command does not echo');
   await page.evaluate(()=>go('#M42'));
-  await frame.locator('#label').filter({hasText:'程序示意'}).waitFor({timeout:8000});
+  await frame.locator('#label').filter({hasText:'猎户座大星云'}).waitFor({timeout:8000});
+  const credit=frame.locator('#imageAttribution').getByRole('link',{name:/Robberto/});
+  await credit.waitFor({timeout:8000});
+  const globe=await frame.locator('canvas').boundingBox();
+  const caption=await credit.boundingBox();
+  assert.ok(caption.y>=globe.y+globe.height-1,'plate credit stays visible outside the canvas');
   await page.evaluate(()=>go('#//evil.invalid/img'));
   assert.equal((await page.frames()[1].url()).endsWith('#M42'),true);
   await page.evaluate(()=>go(''));
@@ -62,8 +68,8 @@ const server=http.createServer(async (req,res)=>{
   await page.waitForTimeout(350);
   assert.equal(await frame.locator('#recovery').isHidden(),true,'failed hi-res loads do not enter fatal recovery');
   assert.equal(requests.some(u=>u.includes('field.')),true,'deliberate failed optional asset was requested');
-  assert.equal(requests.some(u=>u.includes('heic')),false,'copyrighted atlas asset not requested');
+  assert.ok(requests.some(u=>u.includes('heic0601a.')),'selected Orion observation requested');
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({firstFrame:true,checks:['same-origin iframe','default hide credits','deep-linked comet','pause','child route event','parent encoded deep link no echo','procedural nebula label','ignore invalid route','blank parent route','optional asset failure'],requests}));
+  console.log(JSON.stringify({firstFrame:true,checks:['same-origin iframe','contextual source access','deep-linked comet','pause','child route event','parent encoded deep link no echo','Orion observation and canvas-external credit','ignore invalid route','blank parent route','optional asset failure'],requests}));
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>server.close());
