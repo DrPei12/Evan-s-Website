@@ -15,7 +15,7 @@ const clamp=T.MathUtils.clamp,mix=T.MathUtils.lerp,smooth=x=>{x=clamp(x,0,1);ret
 const imageNotes=document.querySelector('#imageAttribution');
 const sourceMap=JSON.parse(document.querySelector('#imageSources').textContent);
 const plateNotes=Object.fromEntries(JSON.parse(document.querySelector('#plateSources').textContent).map(([id,title,url,credit])=>[id,[credit,url,title+' · 已转为 WebP 与空间重投影']]));
-let creditStamp='cover';
+let creditStamp='';
 function showImageNotes(keys){
  const ids=[...new Set(keys)];const stamp=ids.join('|');
  if(creditStamp===stamp)return;
@@ -26,10 +26,10 @@ function showImageNotes(keys){
   a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=text;
   if(title)row.append(document.createTextNode(title+'：'));row.append(a);imageNotes.append(row);
  }
+ imageNotes.hidden=!imageNotes.childElementCount;
 }
-showImageNotes(['cover']);
 const zero=new T.Vector3(),tmp=new T.Vector3(),eye=new T.Vector3(),nodePoint=new T.Vector3(),direction=(az,el)=>eye.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el));
-function fail(err){console.error(err);showImageNotes(['cover']);const recovery=document.querySelector('#recovery');recovery.querySelector('[data-recovery-message]').textContent=/WebGL|context lost|shader/i.test(String(err))?'无法启动三维画面，请确认浏览器支持 WebGL。':'三维场景启动失败。';recovery.hidden=false;canvas.hidden=true;document.querySelector('.dock').hidden=true;document.querySelector('.actions').hidden=true;document.querySelector('#home').disabled=true;}
+function fail(err){console.error(err);showImageNotes([]);const recovery=document.querySelector('#recovery');recovery.querySelector('[data-recovery-message]').textContent=/WebGL|context lost|shader/i.test(String(err))?'无法启动三维画面，请确认浏览器支持 WebGL。':'三维场景启动失败。';recovery.hidden=false;canvas.hidden=true;document.querySelector('.dock').hidden=true;document.querySelector('.actions').hidden=true;document.querySelector('#home').disabled=true;}
 const embedded=window.parent!==window;
 function parsedScene(hashValue){
  if(typeof hashValue!=='string'||hashValue.length>512)return null;
@@ -114,7 +114,7 @@ async function start(){
  view.p.copy(target);if(manual&&it?.link&&view.d<wide(it.link)*2.6){here=it.link;idx=-1;nearSite=here;lockOffset.copy(view.p).sub(here.pos);refresh();}else if(manual&&view.d>wide(here)*3.9){nearSite=here;rootAnchor.copy(view.p);rootDistance=view.d;here=here.region?book.get(here.region):galaxy;idx=here===galaxy?-1:env(here).items.findIndex(q=>q.link===nearSite);lockOffset.copy(view.p).sub(frameOf(here,idx));parents=[];refresh();}}
  if(here===galaxy&&manual){const pivot=sight||nearSite||sol;const blend=smooth((Math.log10(view.d/Math.max(1.0,rootDistance)))/1.34);if(sight&&view.d<rootDistance){view.p.lerpVectors(rootAnchor,pivot.pos,1-Math.min(1,view.d/rootDistance));}else view.p.lerpVectors(rootAnchor,zero,blend);if(view.d<wide(pivot)*2.4&&view.p.distanceTo(pivot.pos)<wide(pivot)*2.5){here=pivot;idx=-1;lockOffset.copy(view.p).sub(pivot.pos);manualStartD=view.d;sight=null;refresh();}}
  }
- function render(){const credits=assets.quality('galaxy').grade==='fallback'?[]:['galaxy'];const dir=direction(view.az,view.el);skyCam.position.set(0,0,0);skyCam.lookAt(tmp.copy(dir).negate());parts.panorama.position.set(0,0,0);renderer.setRenderTarget(null);renderer.clear(true,true,true);renderer.render(distant,skyCam);renderer.clearDepth();
+ function render(){const credits=[];const dir=direction(view.az,view.el);skyCam.position.set(0,0,0);skyCam.lookAt(tmp.copy(dir).negate());parts.panorama.position.set(0,0,0);renderer.setRenderTarget(null);renderer.clear(true,true,true);renderer.render(distant,skyCam);renderer.clearDepth();
  galCam.near=Math.max(1e-12,Math.min(.001,view.d*.0001));galCam.updateProjectionMatrix();galCam.position.copy(view.p).addScaledVector(dir,view.d);galCam.quaternion.copy(skyCam.quaternion);galCam.updateMatrixWorld();const visibility=smooth((Math.log10(view.d)+2.1)/2.55);mw.volume.material.uniforms.gain.value=visibility;mw.stars.material.uniforms.strength.value=.71*visibility;if(visibility>.001)renderer.render(mw.scene,galCam);marks.update(galCam,dpr);renderer.render(marks.scene,galCam);
  const candidates=new Set([here,trip?.before,nearSite,intro>=0?sol:null]);for(const entry of [...candidates])if(entry?.region)candidates.add(book.get(entry.region));const regions=[...candidates].filter(v=>v&&v!==galaxy).sort((a,b)=>b.unit-a.unit);for(const place of regions){const localD=view.d/place.unit,dist=view.p.distanceTo(place.pos)/place.unit;const e=env(place),followingComet=place===here&&e.items[idx]?.comet;if(!followingComet&&(localD>Math.max(4500,place.span*90)||dist>Math.max(3000,place.span*50)))continue;
  if(place.plate&&assets.quality(place.plate).grade!=='fallback')credits.push(place.plate);

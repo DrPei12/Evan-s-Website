@@ -80,6 +80,7 @@ async function verifyCurrentSurfaces(browser) {
     assert.equal((await nav.textContent())?.trim(), 'Universe')
 
     const sceneFrame = page.frameLocator('iframe[src^="/universe-player/index.html"]')
+    const panoramaCredit = sceneFrame.locator('#imageAttribution a[href*="svs.gsfc.nasa.gov/4851"]')
     await sceneFrame.locator('#stage[data-scene-ready="true"] canvas').waitFor({
       state: 'visible',
       timeout: 60_000,
@@ -87,6 +88,10 @@ async function verifyCurrentSurfaces(browser) {
     assert.equal(await sceneFrame.locator('#brandHome, a[href$="/credits.html"], a[href="credits.html"]').count(), 0)
     assert.equal(await page.locator('footer a[href="/topics"]').count(), 1)
     assert.equal(await page.locator('footer a[href="/archive"]').count(), 1)
+    assert.equal(await panoramaCredit.count(), 0, 'Panorama attribution belongs in the notices, not on the canvas')
+    const notices = await context.request.get(url('/third-party-notices?lang=en'))
+    assert.ok(notices.ok())
+    assert.match(await notices.text(), /Ernie Wright; Gaia DR2 data: ESA\/Gaia\/DPAC/)
     await capturePaintedScreenshot(page, path.join(outputDirectory, 'universe.png'), 'Universe')
 
     async function focusedBody(body, asset, query) {
