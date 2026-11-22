@@ -18,6 +18,7 @@ import {
 } from '@/lib/languagePreference'
 
 import { getLanguageUrl } from '@/lib/localizedUrls'
+import { UNIVERSE_PATH } from '@/lib/universeRoute'
 
 type LanguageContextValue = {
   language: Language
@@ -102,6 +103,11 @@ function getPreferredLanguage(initialLanguage: Language): Language {
   return navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en'
 }
 
+function updateUniverseCanonical(language: Language) {
+  const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+  if (canonical) canonical.href = getLanguageUrl(UNIVERSE_PATH, language)
+}
+
 export default function LanguageProvider({
   children,
   initialLanguage = 'en',
@@ -120,10 +126,32 @@ export default function LanguageProvider({
     document.documentElement.lang = nextLanguage === 'zh' ? 'zh-CN' : 'en'
   }, [initialLanguage])
 
+  useEffect(() => {
+    function restoreUniverseLanguage() {
+      if (window.location.pathname !== UNIVERSE_PATH) return
+      const nextLanguage = getPreferredLanguage(initialLanguage)
+      setLanguageState(nextLanguage)
+      applyLanguage(nextLanguage)
+      updateUniverseCanonical(nextLanguage)
+    }
+
+    window.addEventListener('popstate', restoreUniverseLanguage)
+    return () => window.removeEventListener('popstate', restoreUniverseLanguage)
+  }, [initialLanguage])
+
   const setLanguage = (nextLanguage: Language) => {
     setLanguageState(nextLanguage)
     applyLanguage(nextLanguage)
-    // Reload the selected language so server metadata and JSON-LD match the UI.
+    if (window.location.pathname === UNIVERSE_PATH) {
+      const url = new URL(window.location.href)
+      url.searchParams.set('lang', nextLanguage)
+      // Keep the current Next segment and scene at the same URL hash. Next's
+      // native history integration carries its internal state onto this entry.
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash)
+      updateUniverseCanonical(nextLanguage)
+      return
+    }
+    // Other pages reload so server metadata and JSON-LD match the UI.
     window.location.assign(getLanguageUrl(window.location.href, nextLanguage))
   }
 

@@ -1,8 +1,9 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 
 import { useLanguage } from '@/components/LanguageProvider'
+import type { Language } from '@/lib/languagePreference'
 import { parseUniverseSceneHash } from '@/lib/universeRoute'
 import styles from './universeFrame.module.css'
 
@@ -12,8 +13,10 @@ export default function UniverseFrame() {
   const { language } = useLanguage()
   const frame = useRef<HTMLIFrameElement>(null)
   const playerHash = useRef<string | null>(null)
+  const playerDocument = useRef<Document | null>(null)
+  const playerLanguage = useRef<Language | null>(null)
 
-  function synchronizePlayer() {
+  const synchronizePlayer = useCallback(() => {
     const player = frame.current?.contentWindow
     if (!player) return
     try {
@@ -26,16 +29,24 @@ export default function UniverseFrame() {
         (doc.documentElement.dataset.universeRoute !== 'ready' &&
           (doc.documentElement.dataset.universeRoute === 'loading' || doc.readyState !== 'complete'))
       ) return
-      playerHash.current ??= parseUniverseSceneHash(player.location.hash) ?? ''
+      if (doc !== playerDocument.current) {
+        playerDocument.current = doc
+        playerLanguage.current = null
+        playerHash.current = parseUniverseSceneHash(player.location.hash) ?? ''
+      }
     } catch {
       // Access to a frame navigated off-origin is intentionally blocked.
       return
+    }
+    if (playerLanguage.current !== language) {
+      playerLanguage.current = language
+      player.postMessage({ type: 'universe:language', lang: language }, window.location.origin)
     }
     const hash = parseUniverseSceneHash(window.location.hash) ?? ''
     if (hash === playerHash.current) return
     playerHash.current = hash
     player.postMessage({ type: 'universe:navigate', hash }, window.location.origin)
-  }
+  }, [language])
 
   useEffect(() => {
     function acceptPlayerRoute(event: MessageEvent) {
@@ -75,7 +86,7 @@ export default function UniverseFrame() {
       window.removeEventListener('popstate', synchronizePlayer)
       window.removeEventListener('hashchange', synchronizePlayer)
     }
-  }, [])
+  }, [synchronizePlayer])
 
   return (
     <section className={styles.surface} aria-label="Universe">

@@ -16,20 +16,43 @@ float psNoise(vec3 p) {
                 mix(psHash(c+k.xyy),psHash(c+1.),f.x),f.y),f.z);
 }
 float surfaceActivity(vec3 p,float tick,float seed,float activity){
- float t=tick*activity, longTurn=t*(.11+.13*(1.-p.y*p.y));
- float sn=sin(longTurn),cs=cos(longTurn);
- p.xz=mat2(cs,-sn,sn,cs)*p.xz;
  vec3 s=vec3(seed,seed*.53+1.7,seed*.31-2.);
- float broad=psNoise(p*7.+s+vec3(.12,-.17,.09)*t);
- float twist=psNoise(p.zxy*15.+s+vec3(-.16,.06,.19)*t);
- float flow=psNoise(p*24.+(broad*2.+twist)+s+vec3(.38,-.25,.21)*t);
- // Fade unresolved detail at long distances rather than generating shimmer.
+ // Convection is local. The texture has no global phase shift or advection.
+ float broad=psNoise(p*14.+s);
+ float cell=psNoise(p*vec3(123.,150.,131.)+s+broad*1.15);
+ float phase=psNoise(p*90.+s+vec3(8.4,2.1,5.9));
+ float granule=smoothstep(.32,.73,cell);
+ float channel=1.-smoothstep(.025,.15,abs(cell-.46));
  float pixel=max(length(dFdx(p)),length(dFdy(p)));
- float cells=psNoise(p*76.+s+vec3(-.68,.24,.55)*t+flow*.92);
- float edge=(smoothstep(.28,.61,cells)-.5)*(1.-smoothstep(.004,.018,pixel));
- float spot=1.-smoothstep(.15,.33,.56*broad+.44*twist);
- float burst=pow(max(0.,flow*1.41-.41),4.)*(.70+.30*sin(t*1.63+twist*13.));
- return clamp(.53+.39*(flow-.5)+.49*edge-.42*spot+.23*burst,0.,1.);
+ float detail=1.-smoothstep(.003,.015,pixel);
+ float evolution=.047*sin(tick*activity*(.50+phase*.37)+phase*28.4);
+ return clamp(.58+.14*(broad-.5)+detail*(.23*(granule-.50)-.058*channel+evolution),0.,1.);
+}
+vec2 solarRegion(vec3 p,vec3 center,float size,float sub){
+ vec3 offset=p-normalize(center);
+ float dist=dot(offset,offset)/size;
+ if(dist>5.5)return vec2(0.);
+ float network=psNoise(p*117.+center*31.4);
+ float penumbra=1.-smoothstep(.16,.41,dist);
+ float umbra=1.-smoothstep(.018,.064,dist*(.83+.34*network));
+ float plage=exp(-dist*.56)*smoothstep(.32,.79,network)*sub*(1.-smoothstep(4.4,5.5,dist));
+ return vec2(plage,max(.54*penumbra,umbra));
+}
+vec3 solarPhotosphere(vec3 p,float tick,float facing,float textureTone){
+ float surface=surfaceActivity(p,tick,5.71,1.);
+ // Long-lived active regions and relatively cool umbrae sit on the globe.
+ // Their bright texture is localized, rather than sweeping across the disk.
+ vec2 q=solarRegion(p,vec3(-.39,.36,.86),.019,1.0);
+ vec2 r=solarRegion(p,vec3(-.49,.30,.83),.012,.82);
+ vec2 u=solarRegion(p,vec3(.39,.02,.91),.028,.88);
+ vec2 v=solarRegion(p,vec3(.94,.24,.24),.037,.83);
+ float bright=clamp(q.x+r.x+u.x+v.x,0.,1.);
+ float dark=max(max(q.y,r.y),max(u.y,v.y));
+ float value=clamp(.54+.96*(surface-.55)+.19*(textureTone-.46)+.33*bright-.52*dark,0.,1.);
+ vec3 copper=vec3(.55,.090,.008),whiteHot=vec3(1.,.61,.23);
+ vec3 emission=mix(copper,whiteHot,smoothstep(.10,.90,value));
+ emission+=vec3(.22,.16,.046)*smoothstep(.39,.75,bright);
+ return emission*(.59+.41*pow(max(0.,facing),.51));
 }`;
 
 const unit=value=>({value});
@@ -45,20 +68,21 @@ void main(){
 }`;
 const coronaFS=`
 uniform vec3 tint;
-uniform float tick,seed,activity;
+uniform float tick,seed,activity,solar;
 varying vec2 st;
 void main(){
  float r=length(st)*2.9;
  float falloff=max(r-1.,0.);
  float a=atan(st.y,st.x);
  float t=tick*activity;
- float wind=sin(a*5.-t*.31+seed)+.27*cos(a*9.+t*.4);
- float fibers=pow(.5+.5*cos(a*17.+wind*1.2+falloff*9.-t*.45+seed),3.);
- float plumes=pow(.5+.5*sin(a*6.+wind*.8+t*.27+seed),5.);
- float rim=smoothstep(.96,1.023,r)*exp(-falloff*12.)*.18;
- float glow=smoothstep(1.,1.087,r)*exp(-falloff*2.9)*(.046+.11*fibers+.12*plumes);
- float mask=1.-smoothstep(2.05,2.88,r);
- gl_FragColor=vec4(mix(tint,vec3(1.,.67,.40),clamp(fibers*.14,0.,1.)),(rim+glow)*mask);
+ float quiet=.86+.14*sin(t*.16+sin(a*11.+seed)*2.1);
+ float wind=sin(a*5.+seed)+.27*cos(a*9.);
+ float fibers=pow(.5+.5*cos(a*24.+wind*1.2+falloff*9.+seed),3.);
+ float spokes=pow(.5+.5*cos(a*149.+2.4*sin(a*43.)+seed),4.);
+ float rim=smoothstep(.987,1.012,r)*exp(-falloff*mix(12.,44.,solar))*(.12+.17*spokes)*quiet;
+ float glow=smoothstep(1.,1.063,r)*exp(-falloff*mix(4.9,12.,solar))*(.016+.047*fibers)*quiet;
+ float mask=1.-smoothstep(1.58,2.50,r);
+ gl_FragColor=vec4(mix(tint,vec3(1.,.53,.18),clamp(fibers*.20,0.,1.)),(rim+glow)*mask);
 }`;
 
 const prominenceVS=`
@@ -68,13 +92,14 @@ varying float light;
 varying float warm;
 void main(){
  float t=tick*activity;
- float cycle=fract((t+arc.y)/arc.z);
- float pulse=smoothstep(.04,.17,cycle)*(1.-smoothstep(.29,.51,cycle));
+ float phase=t*(.14+2./arc.z)+arc.y;
+ float pulse=.73+.27*sin(phase);
  float h=max(0.,sin(3.14159265*arc.x));
- float packet=.62+.38*sin((arc.x*4.-cycle*5.)*6.28318+arc.y);
- light=pulse*(.22+.78*pow(h,.6))*packet*arc.w;
+ // Only the plasma inside a rooted arc evolves visibly; the tube stays put.
+ float packet=.78+.22*sin(arc.x*13.-phase+arc.y*.19);
+ light=pulse*(.44+.56*pow(h,.6))*packet*arc.w;
  warm=h;
- float offset=h*(.019*sin(t*.78+arc.y)+.025*pulse);
+ float offset=h*.004*sin(phase);
  gl_Position=projectionMatrix*modelViewMatrix*vec4(position*(1.+offset),1.);
 }`;
 const prominenceFS=`
@@ -87,7 +112,7 @@ void main(){gl_FragColor=vec4(mix(tint,vec3(1.,.91,.69),warm*.28),light*.79);}
 export function addStellarAtmosphere(anchor,radius,color,seed,activity,{solar=false}={}){
  const rand=rng(seed+127);
  const clock=unit(0), tint=new T.Color(color).convertLinearToSRGB();
- const uniforms={radius:unit(radius),tint:unit(tint),seed:unit((seed%967)*.041),tick:clock,activity:unit(activity)};
+ const uniforms={radius:unit(radius),tint:unit(tint),seed:unit((seed%967)*.041),tick:clock,activity:unit(activity),solar:unit(solar?1:0)};
  coronaGeometry??=new T.PlaneGeometry(2,2);
  const shell=new T.Mesh(coronaGeometry,new T.ShaderMaterial({
   uniforms,vertexShader:coronaVS,fragmentShader:coronaFS,
@@ -98,19 +123,23 @@ export function addStellarAtmosphere(anchor,radius,color,seed,activity,{solar=fa
  anchor.add(shell);
 
  const vertices=[],arcs=[],point=new T.Vector3();
- const count=solar?13:7, segments=22;
+ const count=solar?3:4, segments=solar?42:25;
+ const regions=[[.25,.24,.23,.22],[.34,.08,.080,.059],[2.06,-.39,.084,.067]];
  for(let i=0;i<count;i++){
-  const lon=i/count*tau+rand()*.53,lat=(rand()-.5)*1.44;
+  const [lon,lat,fixedSpan,fixedHeight]=solar?regions[i]:[i/count*tau+rand()*.53,(rand()-.5)*1.44,0,0];
   const center=new T.Vector3(Math.cos(lon)*Math.cos(lat),Math.sin(lat),Math.sin(lon)*Math.cos(lat));
   const east=new T.Vector3(-Math.sin(lon),0.,Math.cos(lon));
   const north=new T.Vector3().crossVectors(center,east);
-  const span=.065+rand()*.135, height=.059+rand()*.17, phase=rand()*21, cycle=8+rand()*10, skew=(rand()-.5)*.18;
-  for(let strand=0;strand<3;strand++)for(let j=0;j<segments;j++)for(let end=0;end<2;end++){
-   const u=(j+end)/segments,h=Math.sin(u*Math.PI),side=(strand-1)*.013;
-   point.copy(center).addScaledVector(east,(2*u-1)*span+skew*h).addScaledVector(north,side+h*.12*Math.sin(u*2.5+lon));
-   point.normalize().multiplyScalar(radius*(.997+h*(height+side)));
+  const along=solar?north:east, across=solar?east:north;
+  const span=fixedSpan||.073+rand()*.072, height=fixedHeight||.055+rand()*.092;
+  const phase=rand()*21, cycle=24+rand()*16, skew=(rand()-.5)*.12, strandCount=solar?(i===0?11:5):4;
+  for(let strand=0;strand<strandCount;strand++)for(let j=0;j<segments;j++)for(let end=0;end<2;end++){
+   const u=(j+end)/segments,h=Math.sin(u*Math.PI),side=(strand-(strandCount-1)*.5)*.005;
+   const curl=Math.sin(u*4.8+lon+strand*.37)*.032*h;
+   point.copy(center).addScaledVector(along,(2*u-1)*span+skew*h+curl).addScaledVector(across,side+h*.102*Math.sin(u*2.6+lon+strand*.085));
+   point.normalize().multiplyScalar(radius*(.997+Math.pow(h,.91)*(height+side+curl*.27)));
    vertices.push(point.x,point.y,point.z);
-   arcs.push(u,phase+strand*.066,cycle,(strand===1?.72:.40));
+   arcs.push(u,phase+strand*.79,cycle,(i===0?.86:.47)*(.85-.19*Math.abs(strand/strandCount-.5)));
   }
  }
  const geometry=new T.BufferGeometry();

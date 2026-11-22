@@ -11,26 +11,42 @@ import {bodies} from './system.js';
 import {moons} from './catalog.js';
 import {textureStore} from './assets.js';
 import {renderQuality, frameDue} from './render-quality.js';
+import {initLanguage,isEnglish,onLanguageChange,t} from './locale.js';
 const canvas=document.querySelector('canvas'),pause=document.querySelector('#pause'),pref=matchMedia('(prefers-reduced-motion: reduce)');
 const clamp=T.MathUtils.clamp,mix=T.MathUtils.lerp,smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x);},alog=(a,b,k)=>Math.exp(mix(Math.log(a),Math.log(b),k)),angle=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
+initLanguage();
+function paintStaticLanguage(){
+ document.title=t('页面标题');
+ document.querySelector('meta[name=description]')?.setAttribute('content',t('页面描述'));
+ for(const [selector,key] of [
+  ['canvas','交互式银河系。点选天体跟随，拖动环绕，滚轮或双指缩放，数字一至八选行星，空格暂停，Home 返回银河全景。'],
+  ['#imageAttribution','当前图像来源'],['.dock','选择天体'],['.actions','观察控制'],['#home','返回银河全景'],
+ ])document.querySelector(selector)?.setAttribute('aria-label',t(key));
+ const fallback=document.querySelector('#recovery button');
+ if(fallback)fallback.textContent=t('重新加载');
+ if(pause.getAttribute('aria-pressed')===null)pause.setAttribute('aria-label',t('暂停'));
+}
+paintStaticLanguage();onLanguageChange(paintStaticLanguage);
 const imageNotes=document.querySelector('#imageAttribution');
 const sourceMap=JSON.parse(document.querySelector('#imageSources').textContent);
-const plateNotes=Object.fromEntries(JSON.parse(document.querySelector('#plateSources').textContent).map(([id,title,url,credit])=>[id,[credit,url,title+' · 已转为 WebP 与空间重投影']]));
-let creditStamp='';
+const plateNotes=Object.fromEntries(JSON.parse(document.querySelector('#plateSources').textContent).map(([id,title,url,credit])=>[id,[credit,url,title]]));
+let creditStamp='',currentCreditKeys=[],recoveryKey='无法启动三维画面。';
 function showImageNotes(keys){
- const ids=[...new Set(keys)];const stamp=ids.join('|');
+ currentCreditKeys=keys;const ids=[...new Set(keys)];const stamp=(isEnglish()?'en|':'zh|')+ids.join('|');
  if(creditStamp===stamp)return;
  creditStamp=stamp;imageNotes.replaceChildren();
  for(const key of ids){
   const source=sourceMap[key]||plateNotes[key];if(!source)continue;
   const [text,url,title]=source, row=document.createElement('div'), a=document.createElement('a');
   a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=text;
-  if(title)row.append(document.createTextNode(title+'：'));row.append(a);imageNotes.append(row);
+  if(title)row.append(document.createTextNode(t(title)+(plateNotes[key]?' · '+t('已转为 WebP 与空间重投影'):'')+(isEnglish()?': ':'：')));row.append(a);imageNotes.append(row);
  }
  imageNotes.hidden=!imageNotes.childElementCount;
 }
+const paintRecovery=()=>{document.querySelector('[data-recovery-message]').textContent=t(recoveryKey);};
+paintRecovery();onLanguageChange(()=>{showImageNotes(currentCreditKeys);paintRecovery();});
 const zero=new T.Vector3(),tmp=new T.Vector3(),eye=new T.Vector3(),nodePoint=new T.Vector3(),direction=(az,el)=>eye.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el));
-function fail(err){console.error(err);showImageNotes([]);const recovery=document.querySelector('#recovery');recovery.querySelector('[data-recovery-message]').textContent=/WebGL|context lost|shader/i.test(String(err))?'无法启动三维画面，请确认浏览器支持 WebGL。':'三维场景启动失败。';recovery.hidden=false;canvas.hidden=true;document.querySelector('.dock').hidden=true;document.querySelector('.actions').hidden=true;document.querySelector('#home').disabled=true;}
+function fail(err){console.error(err);showImageNotes([]);const recovery=document.querySelector('#recovery');recoveryKey=/WebGL|context lost|shader/i.test(String(err))?'无法启动三维画面，请确认浏览器支持 WebGL。':'三维场景启动失败。';paintRecovery();recovery.hidden=false;canvas.hidden=true;document.querySelector('.dock').hidden=true;document.querySelector('.actions').hidden=true;document.querySelector('#home').disabled=true;}
 const embedded=window.parent!==window;
 function parsedScene(hashValue){
  if(typeof hashValue!=='string'||hashValue.length>512)return null;
@@ -82,7 +98,7 @@ async function start(){
   if(!output)return;
   const key=here===sol?surfaceKey(idx):here?.plate;
   const info=key&&assets.quality(key);
-  const message=info?.grade==='fallback'?(info.status==='failed'?'贴图暂时无法加载':'正在加载贴图'):info?.grade==='preview'&&info.status==='failed'?'高清贴图暂时不可用，正在使用预览纹理':'';
+  const message=t(info?.grade==='fallback'?(info.status==='failed'?'贴图暂时无法加载':'正在加载贴图'):info?.grade==='preview'&&info.status==='failed'?'高清贴图暂时不可用，正在使用预览纹理':'');
   if(output.textContent!==message)output.textContent=message;
   output.hidden=!message;
  }
@@ -117,7 +133,8 @@ async function start(){
   if(e.items[i].interstellar)e.comets.startEncounter(id,time);
   parents=[];animate(host,i);
  }
- ui=interfaceUI({goto:go,back,focus,comets:()=>cometDirectory,gotoComet:visitComet});const stat=()=>{pause.setAttribute('aria-label',paused?'继续':'暂停');pause.setAttribute('aria-pressed',String(paused));pause.querySelector('path').setAttribute('d',paused?'M8 5l10 7-10 7z':'M9 5v14M15 5v14');};
+ ui=interfaceUI({goto:go,back,focus,comets:()=>cometDirectory,gotoComet:visitComet});const stat=()=>{pause.setAttribute('aria-label',t(paused?'继续':'暂停'));pause.setAttribute('aria-pressed',String(paused));pause.querySelector('path').setAttribute('d',paused?'M8 5l10 7-10 7z':'M9 5v14M15 5v14');};
+ onLanguageChange(()=>{stat();assetStatus();});
  function toggle(){paused=!paused;stat();dirty=true;schedule();}pause.onclick=toggle;
  function controls(da,de,factor){const wasIntro=intro>=0;if(wasIntro){intro=-1;if(view.d<10*sol.unit){here=sol;idx=3;}else if(view.d>wide(sol)*12){here=galaxy;idx=-1;}refresh();}if(trip||wasIntro||!manual){if(trip||wasIntro){if(here!==galaxy&&(view.p.distanceTo(here.pos)>wide(here)*4||view.d>wide(here)*4)){here=galaxy;idx=-1;}}trip=null;lockOffset.copy(view.p).sub(frameOf(here,idx));manualStartD=view.d;rootAnchor.copy(view.p);rootDistance=view.d;Object.assign(wanted,{az:view.az,el:view.el,d:view.d});refresh();}
  ui.clear();manual=true;wanted.az+=da;wanted.el=clamp(wanted.el+de,-1.54,1.54);const it=env(here)?.items[idx];const min=here===galaxy?1e-7:(it?.r||.38)*here.unit*1.20;wanted.d=clamp(wanted.d*factor,min,105*Math.max(1,1/galCam.aspect));dirty=true;schedule();}
