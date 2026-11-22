@@ -3,7 +3,7 @@ from pathlib import Path
 from hashlib import sha256
 import base64,json,re
 stage=Path(__file__).resolve().parent.parent
-up=stage.parent/'.sites-checkout';dist=stage/'dist';html=(dist/'index.html').read_text()
+up=stage;dist=stage/'dist';html=(dist/'index.html').read_text()
 def inline(id):return json.loads(re.search(rf'<script[^>]*id="{id}">(.*?)</script>',html,re.S).group(1))
 assets=inline('maps');previews=inline('previews')
 originals={p.stem:p for d in ('maps','atlas') for p in (up/d).glob('*.webp')}
@@ -17,7 +17,7 @@ for key,rel in assets.items():
     assert len(base64.b64decode(previews[key].split(',')[1])) <= len(data)*1.1
 cover=re.search(r'background-image:url\("(data:image/jpeg;base64,[^"]+)"\);',html).group(1)
 assert base64.b64decode(cover.split(',')[1])==(up/'cover.jpg').read_bytes()
-assert (stage/'galaxy-cover.jpg').read_bytes()==(up/'galaxy-cover.jpg').read_bytes()
+assert sha256((stage/'cover.jpg').read_bytes()).hexdigest()=='93ed6be681293d5739147615aed59c0b510ea0be4fa06eff65bd3f3d3bdddac3'
 assert set(p.relative_to(dist).as_posix() for p in dist.rglob('*') if p.is_file())=={'index.html','THREE-LICENSE.txt',*(p.removeprefix('./') for p in assets.values())}
 plates=inline('plateSources')
 assert plates==json.loads((up/'plates.json').read_text())
@@ -27,5 +27,6 @@ known={'phobos':'mar1kuu2','deimos':'mar2kuu2','io':'jup1vuu2','europa':'jup2vuu
 assert all(sources[moon][1]==f'https://space.jpl.nasa.gov/tmaps/pix/{name}.jpg' for moon,name in known.items())
 assert '<link rel="license" href="/third-party-notices">' in html
 assert not re.search(r'credits.html|UNIVERSE_MARK|og:image|apple-touch-icon',html,re.I)
-assert 'imageAttribution' in html and 'pointer-events:none' in html and 'text-underline-offset:2px;pointer-events:auto' in html
-print(f'passed: {len(assets)} byte-identical originals, {len(previews)} derived previews, exact original cover, all 8 unchanged ESA credits, 12 pixel-matched JPL URLs, global legal link, visible contextual credits, no old brand or stand-alone credit action')
+assert html.index('</main>') < html.index('<aside id="imageAttribution"')
+assert 'id="sourcesLink" href="/third-party-notices"' in html
+print(f'passed: {len(assets)} byte-identical originals, {len(previews)} derived previews, exact original cover, all 8 unchanged ESA credits, 12 pixel-matched JPL URLs, global legal link, canvas-external plate credits and accessible sources link')

@@ -10,7 +10,7 @@ function surface(){return sphere??=new T.SphereGeometry(1,88,56);}
 export function halo(tint,size,opacity=.86){if(!glowMap){const c=document.createElement('canvas');c.width=c.height=192;const ctx=c.getContext('2d'),g=ctx.createRadialGradient(96,96,0,96,96,96);for(const [r,v]of [[0,1],[.04,.95],[.10,.66],[.19,.29],[.36,.10],[.68,.025],[1,0]])g.addColorStop(r,'rgba(255,255,255,'+v+')');ctx.fillStyle=g;ctx.fillRect(0,0,192,192);glowMap=new T.CanvasTexture(c);}const sprite=new T.Sprite(new T.SpriteMaterial({map:glowMap,color:tint,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity}));sprite.scale.setScalar(size);return sprite;}
 const planetVS=`varying vec3 loc,norm,wp;varying vec2 st;void main(){loc=position;norm=normalize(mat3(modelMatrix)*normal);st=uv;vec4 p=modelMatrix*vec4(position,1.);wp=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`;
 const noise=`float hash3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}float n(vec3 p){vec3 cell=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 a=vec2(0.,1.);return mix(mix(mix(hash3(cell),hash3(cell+a.yxx),f.x),mix(hash3(cell+a.xyx),hash3(cell+a.yyx),f.x),f.y),mix(mix(hash3(cell+a.xxy),hash3(cell+a.yxy),f.x),mix(hash3(cell+a.xyy),hash3(cell+1.),f.x),f.y),f.z);}float fb(vec3 p){float sum=0.,w=.5;for(int j=0;j<5;j++){sum+=n(p)*w;p=p.yzx*2.07+vec3(.4,1.3,3.1);w*=.52;}return sum;}`;
-const surfFS=`varying vec3 loc,norm,wp;varying vec2 st;uniform vec3 tone,lightPos;uniform sampler2D image;uniform vec2 imageTexel;uniform float kind,seed,clock,photo,stellarRate;`+noise+photosphereGLSL+`
+const surfFS=`varying vec3 loc,norm,wp;varying vec2 st;uniform vec3 tone,lightPos;uniform sampler2D image;uniform vec2 imageTexel;uniform float kind,seed,clock,photo,stellarRate,moonStyle;`+noise+photosphereGLSL+`
 // Historical satellite mosaics include invalid edge pixels. Sample inside their
 // valid bounds, then join the two longitudes over a narrow, smooth transition.
 vec3 globeMap(vec2 uv){
@@ -27,12 +27,43 @@ vec3 globeMap(vec2 uv){
 }
 void main(){vec3 p=normalize(loc),s=vec3(seed,seed*.33,seed*.72),N=normalize(norm),V=normalize(cameraPosition-wp);float limb=max(0.,dot(N,V));vec3 c;
 if(kind<.5&&stellarRate>0.){float surface=surfaceActivity(p,clock,seed,stellarRate);vec3 low=tone*tone*.55;vec3 hot=mix(tone,vec3(1.),.36)*1.21;c=mix(low,hot,pow(surface,.81))*(.57+.43*pow(limb,.44));c+=tone*smoothstep(.69,.89,surface)*.12;gl_FragColor=vec4(c,1.);return;}
+// Mapped moons skip the generic planet noise. The decoded preview and full
+// texture share this path; use body-fixed spherical detail during fallback.
+if(photo>.5){
+ float lam=dot(N,normalize(lightPos-wp));
+ bool decoded=imageTexel.x<.24;
+ vec3 albedo=globeMap(st);
+ if(moonStyle==1.){
+  float haze=n(vec3(p.x*2.7,p.y*6.,p.z*2.7)+s);
+  float veil=n(vec3(p.x*4.,p.y*18.,p.z*4.)+.8*haze+s);
+  float hood=smoothstep(.43,.81,p.y+.12*(haze-.5));
+  float band=sin(10.*p.y+2.8*haze+.55*p.x);
+  float cloud=smoothstep(.53,.78,veil)*smoothstep(.20,.67,abs(p.y));
+  float mapped=decoded?clamp((albedo.g-.39)*2.1,-.16,.16):0.;
+  float warmth=clamp(.52+.14*band+.32*(haze-.5)+mapped-.34*hood+.20*cloud,0.,1.);
+  albedo=mix(vec3(.52,.34,.21),vec3(.99,.79,.46),warmth);
+  float slant=pow(1.-limb,3.5);
+  vec3 scatter=mix(vec3(.91,.66,.38),vec3(.68,.78,.83),smoothstep(.67,.99,slant));
+  vec3 day=albedo*(.18+.91*pow(max(0.,lam),.63));
+  c=mix(day,scatter*(.16+.77*smoothstep(-.26,.68,lam)),slant*.82);
+ }else{
+  float mapped=decoded?1.:0.;
+  if(moonStyle==2.)mapped*=smoothstep(.026,.085,max(albedo.r,max(albedo.g,albedo.b)));
+  if(mapped<1.){
+   float broad=n(p*4.7+s),relief=n(p*19.+1.6*broad+s);
+   vec3 modeled=tone*(.38+.42*broad+.27*relief);
+   albedo=mix(modeled,albedo,mapped);
+  }
+  c=albedo*(.105+1.03*pow(max(0.,lam),.58));
+ }
+ gl_FragColor=vec4(c,1.);return;
+}
 float f=fb(p*3.9+s),grain=fb(p*24.+s+f*.7);
 if(kind<.5){float filament=fb(p*11.+s+f*2.+clock*.012);float gran=fb(p*84.+2.8*filament);c=tone*(.74+.47*filament+.19*gran)*(.77+.23*sqrt(limb));c+=vec3(.17,.11,.07)*pow(filament,2.);gl_FragColor=vec4(c,1.);return;}
-float lam=dot(N,normalize(lightPos-wp));if(photo>.5){c=globeMap(st);}else if(kind<2.5){float flow=fb(vec3(p.x*5.,p.y*24.,p.z*5.)+f*1.55+s);float band=.5+.5*sin(34.*p.y+f*5.7+flow*3.6);float ribbons=.5+.5*cos(p.y*132.+flow*9.);c=mix(tone*.48,vec3(.78,.79,.81)*.8+tone*.22,clamp(.48*band+.43*flow+.12*ribbons,0.,1.));}else{float fault=abs(fb(p*5.+f*.9+s)-.49);float basins=smoothstep(.36,.57,f);c=mix(tone*.34,tone*1.25,basins)*(.50+.98*grain)+vec3(.11,.085,.071)*grain;if(kind>3.5){c+=vec3(1.,.24,.018)*exp(-fault*106.)*max(0.,grain-.2)*1.6;}}
+float lam=dot(N,normalize(lightPos-wp));if(kind<2.5){float flow=fb(vec3(p.x*5.,p.y*24.,p.z*5.)+f*1.55+s);float band=.5+.5*sin(34.*p.y+f*5.7+flow*3.6);float ribbons=.5+.5*cos(p.y*132.+flow*9.);c=mix(tone*.48,vec3(.78,.79,.81)*.8+tone*.22,clamp(.48*band+.43*flow+.12*ribbons,0.,1.));}else{float fault=abs(fb(p*5.+f*.9+s)-.49);float basins=smoothstep(.36,.57,f);c=mix(tone*.34,tone*1.25,basins)*(.50+.98*grain)+vec3(.11,.085,.071)*grain;if(kind>3.5){c+=vec3(1.,.24,.018)*exp(-fault*106.)*max(0.,grain-.2)*1.6;}}
 vec3 shade=c*(.105+1.03*pow(max(0.,lam),.58));float edge=pow(1.-limb,4.)*smoothstep(-.18,.45,lam);if(photo<.5&&kind<2.5)shade+=tone*edge*.26;gl_FragColor=vec4(shade,1.);}`;
 export function orb(radius,color,kind,seed,map=null,irregular=0){let geo=surface();if(irregular){geo=new T.IcosahedronGeometry(1,5);const pos=geo.attributes.position,point=new T.Vector3();for(let i=0;i<pos.count;i++){point.fromBufferAttribute(pos,i).normalize();const {x,y,z}=point;const bump=.034*Math.sin(x*7+y*2+seed)*Math.cos(z*8+seed)+.022*Math.cos(y*15+3*x)*Math.sin(z*13);const crater=Math.exp(-((x-.63)**2+(y-.27)**2+(z-.71)**2)*13);const factor=1+bump-.15*crater;pos.setXYZ(i,x*factor*1.27,y*factor*.81,z*factor*.98);}geo.computeVertexNormals();}
- const material=new T.ShaderMaterial({uniforms:{tone:unit(new T.Color(color).convertLinearToSRGB()),kind:unit(kind),seed:unit(seed%211*.297),clock:unit(0),stellarRate:unit(0),lightPos:unit(new T.Vector3()),image:unit(map),imageTexel:unit(new T.Vector2(1/(map?.image?.width||1),1/(map?.image?.height||1))),photo:unit(map?1:0)},vertexShader:planetVS,fragmentShader:surfFS});const mesh=new T.Mesh(geo,material);mesh.scale.setScalar(radius);return mesh;}
+ const material=new T.ShaderMaterial({uniforms:{tone:unit(new T.Color(color).convertLinearToSRGB()),kind:unit(kind),seed:unit(seed%211*.297),clock:unit(0),stellarRate:unit(0),lightPos:unit(new T.Vector3()),image:unit(map),imageTexel:unit(new T.Vector2(1/(map?.image?.width||1),1/(map?.image?.height||1))),moonStyle:unit(0),photo:unit(map?1:0)},vertexShader:planetVS,fragmentShader:surfFS});const mesh=new T.Mesh(geo,material);mesh.scale.setScalar(radius);return mesh;}
 export function starColor(temp){return temp<3300?'#ff895e':temp<4600?'#ffc294':temp<6000?'#fff1c7':temp<7900?'#f5f7ff':'#a5ceff';}
 export function addStar(anchor,radius,color,seed,updates=null){
  const sphere=orb(radius,color,0,seed);

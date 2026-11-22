@@ -3,6 +3,16 @@ import type { Metadata } from 'next'
 import { getLanguageAlternates } from '@/lib/localizedUrls'
 import { getRequestLanguage } from '@/lib/serverLanguage'
 
+import sources from '../../../tools/universe-player/observation-sources.json'
+import plates from '../../../tools/universe-player/plates.json'
+
+const moonNames = {
+  phobos: '火卫一', deimos: '火卫二', io: '木卫一 · 艾奥', europa: '木卫二 · 欧罗巴',
+  ganymede: '木卫三 · 盖尼米德', callisto: '木卫四 · 卡利斯托', mimas: '土卫一 · 米玛斯',
+  enceladus: '土卫二 · 恩克拉多斯', dione: '土卫四 · 狄俄涅', rhea: '土卫五 · 瑞亚',
+  titan: '土卫六 · 泰坦', triton: '海卫一 · 特里同',
+} as const
+
 const noticesPath = '/third-party-notices'
 const textureSource = 'https://www.solarsystemscope.com/textures/'
 const textureLicense = 'https://creativecommons.org/licenses/by/4.0/'
@@ -19,7 +29,7 @@ const texts = {
     starAdaptation: 'The derived catalog selects 21,440 stars with estimated distances and rounds right ascension, declination, distance in parsecs, absolute magnitude, and color. The adapted dataset is available under the same CC BY-SA 4.0 license.',
     download: 'Download the adapted star catalog (JSON)',
     observations: 'ESA/Hubble observations and NASA/JPL maps',
-    observationsTerms: 'Individual observing teams and image credits appear with the relevant object in the player. Observatory images and planetary maps retain their own source and usage conditions.',
+    observationsTerms: 'The Sun shows accelerated, modeled plasma motion. Titan combines David Seal’s simulated Voyager colors with modeled haze and clouds inspired by Cassini. Unmapped regions on Io and Triton use illustrative terrain. Exoplanet surfaces are illustrative. Nebula plates were resized, converted to WebP and reprojected into modeled depth.',
     milkyWay: 'Milky Way visualization: NASA’s Goddard Space Flight Center Scientific Visualization Studio; Ernie Wright; Gaia DR2 data: ESA/Gaia/DPAC.',
     threeCopy: 'Local copy of the distributed MIT notice',
     threeDescription: 'The player embeds the Three.js copyright and MIT license notice.',
@@ -34,7 +44,7 @@ const texts = {
     starAdaptation: '改编星表选出 21,440 颗有估算距离的恒星，并对赤经、赤纬、以秒差距计的距离、绝对星等和颜色数据取近似值。改编数据继续按 CC BY-SA 4.0 许可提供。',
     download: '下载改编星表（JSON）',
     observations: 'ESA/Hubble 观测图像与 NASA/JPL 地图',
-    observationsTerms: '各观测团队和图像的详细署名随播放器中的对应天体显示。观测图像和行星地图保留各自来源及使用条件。',
+    observationsTerms: '太阳的等离子体运动为加速示意。泰坦以 David Seal 模拟旅行者号色彩的大气图为底图，参照卡西尼号观测绘制雾霾和云层。木卫一和海卫一底图的缺测区使用示意地貌。系外行星表面为示意。星云观测图经缩放、WebP 转码及模拟深度重投影。',
     milkyWay: '银河系可视化：NASA 戈达德太空飞行中心科学可视化工作室；Ernie Wright；Gaia DR2 数据：ESA/Gaia/DPAC。',
     threeCopy: '查看随网站分发的 MIT 许可声明',
     threeDescription: '播放器内嵌 Three.js 的版权与 MIT 许可声明。',
@@ -81,7 +91,21 @@ export default async function ThirdPartyNotices() {
         <ul className="list-disc pl-5">
           <li><a className={linkClass} href="https://esahubble.org/copyright/">ESA/Hubble Image and Video Usage</a></li>
           <li><a className={linkClass} href="https://space.jpl.nasa.gov/tmaps/">NASA/JPL Planetary Texture Maps</a></li>
+          <li><a className={linkClass} href="https://www.jpl.nasa.gov/jpl-image-use-policy/">NASA/JPL Image Use Policy</a></li>
+          <li><a className={linkClass} href="https://science.nasa.gov/resource/haze-layers-on-titan/">Cassini · Haze Layers on Titan</a></li>
           <li><a className={linkClass} href="https://svs.gsfc.nasa.gov/4851/#credits">{text.milkyWay}</a></li>
+        </ul>
+        <ul className="list-disc space-y-2 pl-5">
+          {(Object.keys(moonNames) as Array<keyof typeof moonNames>).map(key => (
+            <li key={key} id={key} className="scroll-mt-24">
+              <a className={linkClass} href={sources[key][1]}>
+                {language === 'zh' ? moonNames[key] : key[0].toUpperCase() + key.slice(1)}
+              </a>{' — '}{sources[key][0]}
+            </li>
+          ))}
+          {plates.map(([id, title, url, credit]) => (
+            <li key={id} id={id} className="scroll-mt-24"><a className={linkClass} href={url}>{title}</a>{' — '}{credit}</li>
+          ))}
         </ul>
       </section>
       <section className="mt-8 space-y-2" aria-labelledby="three-license">

@@ -27,7 +27,7 @@ export function initScene(renderer,scene,assets){
  if(index===3){const shell=new T.Mesh(sphere,mat(air,{}, {side:T.BackSide,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));shell.scale.setScalar(body.radius*1.022);tilt.add(shell);}
  return {anchor,globe,uniforms,spinFrame};});
  objects[3].uniforms.mate.value=objects[9].anchor.position;objects[9].uniforms.mate.value=objects[3].anchor.position;
- const solarClock=addStellarAtmosphere(objects[0].spinFrame,bodies[0].radius,'#ff9b49',1092,1.,{solar:true});
+ const solarClock=addStellarAtmosphere(objects[0].spinFrame,bodies[0].radius,'#fff1d5',1092,1.,{solar:true});
  objects[0].uniforms.tick=solarClock;
  const panorama=new T.Mesh(new T.SphereGeometry(750,68,40),mat(`uniform sampler2D image;varying vec2 coord;void main(){vec3 tex=texture2D(image,coord).rgb;gl_FragColor=vec4(pow(tex,vec3(1.65))*vec3(.42,.46,.58)+vec3(.006,.009,.017),1.);}`,{image:uni(tex.galaxy)},{side:T.BackSide,depthWrite:false}));panorama.rotation.z=.54;panorama.rotation.y=1.5;panorama.renderOrder=-3;scene.add(panorama);
  const random=rng(12848),stars=[],colors=[],sizes=[];
