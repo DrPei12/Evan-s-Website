@@ -7,7 +7,15 @@ const vertex=`varying vec3 wp,wn,obj;varying vec2 coord;void main(){coord=uv;obj
 const surface=`uniform sampler2D albedo,night,cloud,ringMap;uniform float kind,tick,rad;uniform vec3 center,pole,mate;varying vec3 wp,wn,obj;varying vec2 coord;`+photosphereGLSL+`
 void main(){vec3 n=normalize(wn),sun=normalize(-wp),eye=normalize(cameraPosition-wp);float lit=dot(n,sun);vec3 tex=texture2D(albedo,coord).rgb;
 if(kind<.5){float facing=max(0.,dot(n,eye)),textureTone=dot(tex,vec3(.49,.44,.07));gl_FragColor=vec4(solarPhotosphere(normalize(obj),tick,facing,textureTone),1.);return;}
-float shade=.125+.94*pow(max(0.,lit),.59);float rim=pow(1.-max(0.,dot(n,eye)),3.7);vec3 color=tex*shade;
+if(kind==7.||kind==8.){
+ vec3 p=normalize(obj);float lat=p.y;
+ float warp=.012*sin(4.*p.x+2.*p.z)+.008*cos(6.*p.z-3.*p.x);
+ float belt=sin((lat+warp)*(kind==7.?16.:23.));
+ float cloud=smoothstep(.65,.96,cos(5.*p.z+7.*p.x+2.*lat))*exp(-52.*pow(lat-(kind==7.?.47:-.35),2.));
+ tex*=1.+(kind==7.?.047:.071)*belt;
+ tex+=vec3(.055,.068,.071)*cloud;
+ }
+ float shade=.125+.94*pow(max(0.,lit),.59);float rim=pow(1.-max(0.,dot(n,eye)),3.7);vec3 color=tex*shade;
 if(kind>2.5&&kind<3.5){vec2 cu=coord+vec2(tick*.00072,0.);float clouds=texture2D(cloud,cu).r;float shadow=texture2D(cloud,cu+vec2(.002,.001)).r;float cities=1.-smoothstep(-.20,.045,lit);vec3 lights=texture2D(night,coord).rgb;float lamps=max(0.,max(lights.r,lights.g)-.09);color=tex*(.125+1.06*pow(max(.0,lit),.48))*(1.-.31*shadow);color+=vec3(1.,.65,.30)*pow(lamps,1.05)*cities*1.80*(1.-.45*clouds);color=mix(color,vec3(.96,.97,1.)*(.06+1.04*pow(max(.0,lit+.065),.51)),clamp(pow(clouds,.88)*1.06,0.,.97));float gloss=pow(max(0.,dot(n,normalize(eye+sun))),70.)*smoothstep(.015,.12,tex.b-tex.r);color+=vec3(.8,.85,1.)*gloss*(1.-clouds)*.53;float twilight=exp(-abs(lit+.009)*14.);color+=vec3(.88,.27,.065)*twilight*rim*.95+vec3(.08,.38,1.)*rim*(.18+1.35*smoothstep(-.38,.24,lit));}
 if(kind>5.5&&kind<6.5){float den=dot(sun,pole);if(abs(den)>.001){float hit=dot(center-wp,pole)/den;if(hit>0.){float r=length(wp+hit*sun-center)/rad;float st=(r-1.16)/(2.33-1.16);if(st>0.&&st<1.)color*=1.-.58*texture2D(ringMap,vec2(st,.5)).a;}}}
 if(kind==3.||kind==9.){vec3 v=mate-wp;float linear=dot(v,sun);float radius=kind==3.?.237:.87;if(linear>0.)color*=mix(.24,1.,smoothstep(radius*.79,radius*1.07,length(v-linear*sun)));}
@@ -24,12 +32,12 @@ export function initScene(renderer,scene,assets){
  const uniforms={albedo:uni(tex[body.map]),night:uni(tex.earth_nightmap),cloud:uni(tex.earth_clouds),ringMap:uni(tex.saturn_ring_alpha),kind:uni(index),tick:uni(0),rad:uni(body.radius),center:uni(center),pole:uni(pole),mate:uni(new T.Vector3())};
  const globe=new T.Mesh(sphere,mat(surface,uniforms));globe.scale.setScalar(body.radius);globe.userData.index=index;const spinFrame=index===0?new T.Group():tilt;if(index===0)tilt.add(spinFrame);spinFrame.add(globe);
  if(index===6){const geo=new T.RingGeometry(1.16*body.radius,2.33*body.radius,256,2);geo.rotateX(-Math.PI/2);const ring=new T.Mesh(geo,mat(rings,uniforms,{side:T.DoubleSide,transparent:true,depthWrite:false}));ring.userData.index=index;tilt.add(ring);}
- if(index===3){const shell=new T.Mesh(sphere,mat(air,{}, {side:T.BackSide,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));shell.scale.setScalar(body.radius*1.022);tilt.add(shell);}
+ if(index===3){const shell=new T.Mesh(sphere,mat(air,{}, {side:T.BackSide,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));shell.scale.setScalar(body.radius*1.022);tilt.add(shell);globe.userData.airShell=shell;}
  return {anchor,globe,uniforms,spinFrame};});
  objects[3].uniforms.mate.value=objects[9].anchor.position;objects[9].uniforms.mate.value=objects[3].anchor.position;
  const solarClock=addStellarAtmosphere(objects[0].spinFrame,bodies[0].radius,'#fff1d5',1092,1.,{solar:true});
  objects[0].uniforms.tick=solarClock;
- const panorama=new T.Mesh(new T.SphereGeometry(750,68,40),mat(`uniform sampler2D image;varying vec2 coord;void main(){vec3 tex=texture2D(image,coord).rgb;gl_FragColor=vec4(pow(tex,vec3(1.65))*vec3(.42,.46,.58)+vec3(.006,.009,.017),1.);}`,{image:uni(tex.galaxy)},{side:T.BackSide,depthWrite:false}));panorama.rotation.z=.54;panorama.rotation.y=1.5;panorama.renderOrder=-3;scene.add(panorama);
+ const panorama=new T.Mesh(new T.SphereGeometry(750,48,28),mat(`uniform sampler2D image;varying vec2 coord;void main(){vec3 tex=texture2D(image,coord).rgb;gl_FragColor=vec4(pow(tex,vec3(1.65))*vec3(.42,.46,.58)+vec3(.006,.009,.017),1.);}`,{image:uni(tex.galaxy)},{side:T.BackSide,depthWrite:false}));panorama.rotation.z=.54;panorama.rotation.y=1.5;panorama.renderOrder=-3;scene.add(panorama);
  const random=rng(12848),stars=[],colors=[],sizes=[];
  for(let index=0;index<9000;index++){const lat=Math.asin(random()*2-1),lon=random()*tau;stars.push(500*Math.cos(lat)*Math.cos(lon),500*Math.sin(lat),500*Math.cos(lat)*Math.sin(lon));const tint=new T.Color().setRGB(.78+.22*random(),.76+.24*random(),.81+.19*random());colors.push(tint.r,tint.g,tint.b);sizes.push(.52+2.65*random()**7);}
  const skyGeo=new T.BufferGeometry();skyGeo.setAttribute('position',new T.Float32BufferAttribute(stars,3));skyGeo.setAttribute('color',new T.Float32BufferAttribute(colors,3));skyGeo.setAttribute('diam',new T.Float32BufferAttribute(sizes,1));

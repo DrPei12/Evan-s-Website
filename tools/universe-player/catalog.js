@@ -1,8 +1,7 @@
 import {Vector3} from 'three';
 import data from './exoplanets.json';
-import {deg} from './system.js';
-export const home=new Vector3(8.2,.021,0);
-export function coords(ra,dec,pc){const a=ra*deg,b=dec*deg,x=Math.cos(b)*Math.cos(a),y=Math.cos(b)*Math.sin(a),z=Math.sin(b),k=pc/1000;return home.clone().add(new Vector3(-(-.05487556*x-.87343709*y-.48383502*z),-.86766615*x-.19807637*y+.45598378*z,.49410943*x-.44482963*y+.74698224*z).multiplyScalar(k));}
+import {coords,home} from './sky-coordinates.js';
+export {coords,home};
 export const groups={system:'恒星系统',nebula:'星云',cluster:'星团',compact:'致密天体'};
 export const book=new Map();
 function put(id,name,cat,ra,dec,pc,props={}){const item={id,name,cat,pos:coords(ra,dec,pc),pc,children:[],span:32,unit:1.3e-8,...props};book.set(id,item);return item;}

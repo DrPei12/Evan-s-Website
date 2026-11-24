@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {fitGlobes} from './globe-lod.js';
 import {initScene} from './scene.js';
 import {makeGalaxy} from './galaxy.js';
 import {makeEnvironment,solarEnv} from './environments.js';
@@ -84,7 +85,7 @@ function parentSceneHash(){
 }
 async function start(){
  if(embedded)document.documentElement.dataset.universeRoute='loading';
- const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});renderer.autoClear=false;renderer.setClearColor(0x02050a);renderer.debug.onShaderError=(gl,prog,vs,fs)=>fail([gl.getProgramInfoLog(prog),gl.getShaderInfoLog(vs),gl.getShaderInfoLog(fs)].join(' '));
+ const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance'});renderer.autoClear=false;renderer.setClearColor(0x02050a);renderer.debug.onShaderError=(gl,prog,vs,fs)=>fail([gl.getProgramInfoLog(prog),gl.getShaderInfoLog(vs),gl.getShaderInfoLog(fs)].join(' '));
  const localCam=new T.PerspectiveCamera(42,1,.006,4000),galCam=new T.PerspectiveCamera(42,1,.00001,500),skyCam=new T.PerspectiveCamera(42,1,.1,1200);
  let booted=false;
  const assets=textureStore(renderer,key=>{if(booted){if(plateNotes[key])for(const e of cache.values())if(e.info.plate===key)e.setPlate?.(assets.get(key));dirty=true;assetStatus();schedule();}});
@@ -95,10 +96,10 @@ async function start(){
  const target=initial?.info===sol?initial.target:'';
  const targetMap=bodies.find(x=>x.name===target)?.map||moons.find(x=>x[0]===target)?.[1];
  const initialPlate=initial?.info?.plate;
- const initialMaps=initialPlate?[initialPlate,'galaxy','field']:targetMap?[targetMap]:initial&&initial.info!==sol?['galaxy','field']:['earth_daymap','earth_nightmap','earth_clouds','galaxy'];
+ const initialMaps=initialPlate?[initialPlate,'galaxy','field']:targetMap?[targetMap]:initial&&initial.info!==sol?['galaxy','field']:['earth_daymap','earth_nightmap','earth_clouds'];
  await Promise.race([Promise.all(initialMaps.map(key=>assets.ready(key))),new Promise(resolve=>setTimeout(resolve,450))]);
  const local=new T.Scene(),distant=new T.Scene(),parts=initScene(renderer,local,assets);
- const mw=makeGalaxy(assets.get('field'));distant.add(parts.sky,parts.panorama);
+ let mw;distant.add(parts.sky,parts.panorama);
  const solar=solarEnv(sol,local,parts),cache=new Map([[sol.id,solar]]);
  const surfaceKey=i=>bodies[i]?.map||solar.items[i]?.surfaceMap;
  function assetStatus(){
@@ -110,7 +111,7 @@ async function start(){
   if(output.textContent!==message)output.textContent=message;
   output.hidden=!message;
  }
- const solarPriorities=(index)=>{const entry=solar.items[index];const map=surfaceKey(index);const parent=entry?.parent;const primary=map||'earth_daymap';assets.request(primary,90);if(parent>=0&&bodies[parent])assets.request(bodies[parent].map,85);if(primary==='earth_daymap'||parent===3||index<0)for(const k of ['earth_daymap','earth_clouds','earth_nightmap'])assets.request(k,85);if(primary==='saturn'||parent===6||index<0)assets.request('saturn_ring_alpha',77);assets.request('sun',76);if(index<0){assets.request('moon',70);for(const body of bodies)assets.request(body.map,15);}};
+ const solarPriorities=(index)=>{const entry=solar.items[index];const map=surfaceKey(index);const parent=entry?.parent;const primary=map||'earth_daymap';assets.request(primary,90);if(parent>=0&&bodies[parent])assets.request(bodies[parent].map,85);if(primary==='earth_daymap'||parent===3||index<0)for(const k of ['earth_daymap','earth_clouds','earth_nightmap'])assets.request(k,85);if(primary==='saturn'||parent===6||index<0)assets.request('saturn_ring_alpha',77);if(index<=0)assets.request('sun',76);if(index<0)assets.request('moon',70);};
  function env(info){if(info===galaxy)return null;if(!cache.has(info.id)){const x=makeEnvironment(info,info.cat==='nebula'?assets.get(info.plate):null);cache.set(info.id,x);}return cache.get(info.id);}
  let here=sol,idx=-1,paused=pref.matches,time=0,intro=pref.matches?-1:0,trip=null,raf=0,old=0,dirty=true,mouse=null,dpr=1,parents=[],nearSite=sol,manual=false;
  const view={p:home.clone(),d:3*sol.unit,az:.2,el:.2},wanted={d:view.d,az:view.az,el:view.el};let ui,sight=null,lockOffset=new T.Vector3(),rootAnchor=new T.Vector3(),rootDistance=1,manualStartD=0;const marks=landmarks();
@@ -118,12 +119,32 @@ async function start(){
  function wide(info){return span(info)*(info===galaxy?2.94:info.cat==='nebula'?2.10:2.86)*Math.max(1,1.24/galCam.aspect)*info.unit;}
  function frameOf(info,i){const e=env(info),it=e?.items[i];return it?it.xyz.clone().multiplyScalar(info.unit).add(info.pos):info.pos.clone();}
  function distance(info,i){const it=env(info)?.items[i];if(!it)return wide(info);let n=it.focusDistance||it.r*(info===nucleus&&i===0?11.0:info.family==='binaryBH'&&i===0?11:info===sol&&i===6?7.4:3.75);if(info.cat==='compact'&&i===0&&!info.planets?.length)n*=1.6;return n*Math.max(1,(it.comet?1:.82)/galCam.aspect)*info.unit;}
- function orientation(info,i){const it=env(info)?.items[i];if(info===galaxy)return [.44,.96];if(info===nucleus&&i===0)return [.52,.22];if(info.cat==='nebula')return [.02,.02];if(it?.comet)return [Math.atan2(-it.xyz.x,-it.xyz.z)+1.12,.52];if(it&&info===sol&&i!==0)return [Math.atan2(-it.xyz.x,-it.xyz.z)+.72,i===6?.29:.20];if(info.cat==='compact')return [.49,.21];return [.52,.54];}
+ function orientation(info,i){const it=env(info)?.items[i];if(info===galaxy)return [.44,.96];if(info===nucleus&&i===0)return [.52,.22];if(info.cat==='nebula')return [.02,.02];if(it?.comet)return [Math.atan2(-it.xyz.x,-it.xyz.z)+1.12,.52];if(it&&((info===sol&&i!==0)||it.row)){
+ const daylight=Math.atan2(-it.xyz.x,-it.xyz.z),radius=distance(info,i)/info.unit;
+ const heights=[info===sol&&i===6?.29:.20,.62,-.52,.91];
+ let best,clearance=-Infinity;
+ // The compressed demonstration orbits can put a neighbour in front of the
+ // selected body. Choose a clear sunward sightline only when acquiring a target.
+ for(const el of heights)for(const offset of [.72,-.72,1.12,-1.12,.28,-.28]){
+  const az=daylight+offset,axis=direction(az,el);
+  let margin=Infinity;
+  for(const other of env(info).items){
+   if(other===it||other.comet)continue;
+   const delta=tmp.copy(other.xyz).sub(it.xyz),depth=delta.dot(axis);
+   if(depth<=0||depth>radius+other.r)continue;
+   const separation=Math.sqrt(Math.max(0,delta.lengthSq()-depth*depth));
+   margin=Math.min(margin,separation-other.r-it.r*Math.max(0,1-depth/radius));
+  }
+  if(margin>=0)return [az,el];
+  if(margin>clearance){clearance=margin;best=[az,el];}
+ }
+ return best;
+ }if(info.cat==='compact')return [.49,.21];return [.52,.54];}
  function refresh(){
   const map=here===sol?surfaceKey(idx):null;
   sourceSection=here.plate||((idx>=bodies.length&&map)?map:(map?'textures-license':'observation-sources'));
   updateSourcesLink();
-  ui.sync(here,idx,env(here));assets.request('galaxy',12);assets.request('field',here===galaxy?95:55);if(here===sol)solarPriorities(intro>=0?3:idx);if(here.plate)assets.request(here.plate,100);assetStatus();dirty=true;}
+  ui.sync(here,idx,env(here));assets.ready('galaxy');if(here===galaxy){assets.request('galaxy',12);assets.request('field',95);}if(here===sol)solarPriorities(intro>=0?3:idx);if(here.plate)assets.request(here.plate,100);assetStatus();dirty=true;}
  function publishRoute(info,index=-1,replace=false){
   if(!embedded)return;
   const item=env(info)?.items[index],tail=item?'/'+encodeURIComponent(item.id||item.name):'';
@@ -152,7 +173,7 @@ async function start(){
  ui.clear();manual=true;wanted.az+=da;wanted.el=clamp(wanted.el+de,-1.54,1.54);const it=env(here)?.items[idx];const min=here===galaxy?1e-7:(it?.r||.38)*here.unit*1.20;wanted.d=clamp(wanted.d*factor,min,105*Math.max(1,1/galCam.aspect));dirty=true;schedule();}
  function schedule(){if(!document.hidden&&!raf&&!canvas.hidden)raf=requestAnimationFrame(frame);}
  const quality=renderQuality();let fittedW=0,fittedH=0,fittedRatio=0;
- function fit(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;const a=w/h,changed=Math.abs(galCam.aspect-a)>.01;const ratio=Math.min(devicePixelRatio||1,1.7,Math.sqrt(1550000/(w*h)))*quality.level.scale;if(w===fittedW&&h===fittedH&&ratio===fittedRatio)return;fittedW=w;fittedH=h;fittedRatio=ratio;for(const c of [localCam,galCam,skyCam]){c.aspect=a;c.updateProjectionMatrix();}dpr=ratio;renderer.setDrawingBufferSize(w,h,dpr);parts.skyMat.uniforms.dpr.value=dpr;mw.stars.material.uniforms.dpr.value=dpr;mw.volume.material.uniforms.steps.value=quality.level.steps;if(changed&&!manual&&!trip&&intro<0){view.d=wanted.d=distance(here,idx);}dirty=true;}
+ function fit(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;const a=w/h,changed=Math.abs(galCam.aspect-a)>.01;const ratio=Math.min(devicePixelRatio||1,1.45,Math.sqrt(1060000/(w*h)))*quality.level.scale;if(w===fittedW&&h===fittedH&&ratio===fittedRatio)return;fittedW=w;fittedH=h;fittedRatio=ratio;for(const c of [localCam,galCam,skyCam]){c.aspect=a;c.updateProjectionMatrix();}dpr=ratio;renderer.setDrawingBufferSize(w,h,dpr);parts.skyMat.uniforms.dpr.value=dpr;if(mw){mw.stars.material.uniforms.dpr.value=dpr;mw.volume.material.uniforms.steps.value=quality.level.steps;}if(changed&&!manual&&!trip&&intro<0){view.d=wanted.d=distance(here,idx);}dirty=true;}
  function update(dt){
  if(intro>=0){if(!paused)intro+=dt;const earth=solar.items[3].xyz;const pull=smooth((intro-2.2)/4.9),escape=smooth((intro-7.25)/7.9);const ang=Math.atan2(earth.x,earth.z)-mix(.255,.59,smooth(intro/3));view.p.copy(earth).addScaledVector(tmp.set(Math.cos(ang),0,-Math.sin(ang)),-.32).multiplyScalar((1-pull)*sol.unit).add(home).lerp(zero,smooth((escape-.53)/.47));view.az=angle(ang,.45,pull);view.el=mix(.10,.55,pull)+escape*.41;view.d=alog(alog(2.73*sol.unit*Math.max(1,.84/galCam.aspect),wide(sol),pull),wide(galaxy),escape);Object.assign(wanted,{az:view.az,el:view.el,d:view.d});if(escape>.32&&here!==galaxy){here=galaxy;refresh();}if(escape>=1){intro=-1;ui.wake();}return;}
  if(trip){const tr=trip;tr.k=tr.duration?Math.min(1,tr.k+dt/tr.duration):1;const k=smooth(tr.k),dest=frameOf(here,idx);view.d=flightPose(tr.origin,dest,tr.d0,wanted.d,tr.k,view.p);view.az=mix(tr.az0,wanted.az,k);view.el=mix(tr.el0,wanted.el,k);if(tr.k===1)trip=null;return;}
@@ -162,10 +183,16 @@ async function start(){
  if(here===galaxy&&manual){const pivot=sight||nearSite||sol;const blend=smooth((Math.log10(view.d/Math.max(1.0,rootDistance)))/1.34);if(sight&&view.d<rootDistance){view.p.lerpVectors(rootAnchor,pivot.pos,1-Math.min(1,view.d/rootDistance));}else view.p.lerpVectors(rootAnchor,zero,blend);if(view.d<wide(pivot)*2.4&&view.p.distanceTo(pivot.pos)<wide(pivot)*2.5){here=pivot;idx=-1;lockOffset.copy(view.p).sub(pivot.pos);manualStartD=view.d;sight=null;refresh();}}
  }
  function render(){const credits=[];const dir=direction(view.az,view.el);skyCam.position.set(0,0,0);skyCam.lookAt(tmp.copy(dir).negate());parts.panorama.position.set(0,0,0);renderer.setRenderTarget(null);renderer.clear(true,true,true);renderer.render(distant,skyCam);renderer.clearDepth();
- galCam.near=Math.max(1e-12,Math.min(.001,view.d*.0001));galCam.updateProjectionMatrix();galCam.position.copy(view.p).addScaledVector(dir,view.d);galCam.quaternion.copy(skyCam.quaternion);galCam.updateMatrixWorld();const visibility=smooth((Math.log10(view.d)+2.1)/2.55);mw.volume.material.uniforms.gain.value=visibility;mw.stars.material.uniforms.strength.value=.71*visibility;if(visibility>.001)renderer.render(mw.scene,galCam);marks.update(galCam,dpr);renderer.render(marks.scene,galCam);
- const candidates=new Set([here,trip?.before,nearSite,intro>=0?sol:null]);for(const entry of [...candidates])if(entry?.region)candidates.add(book.get(entry.region));const regions=[...candidates].filter(v=>v&&v!==galaxy).sort((a,b)=>b.unit-a.unit);for(const place of regions){const localD=view.d/place.unit,dist=view.p.distanceTo(place.pos)/place.unit;const e=env(place),followingComet=place===here&&e.items[idx]?.comet;if(!followingComet&&(localD>Math.max(4500,place.span*90)||dist>Math.max(3000,place.span*50)))continue;
+ galCam.near=Math.max(1e-12,Math.min(.001,view.d*.0001));galCam.updateProjectionMatrix();galCam.position.copy(view.p).addScaledVector(dir,view.d);galCam.quaternion.copy(skyCam.quaternion);galCam.updateMatrixWorld();const visibility=smooth((Math.log10(view.d)+2.1)/2.55);if(visibility>.001){
+ if(!mw){assets.request('field',80);mw=makeGalaxy(assets.get('field'));mw.stars.material.uniforms.dpr.value=dpr;mw.volume.material.uniforms.steps.value=quality.level.steps;}
+ mw.update(time);mw.volume.material.uniforms.gain.value=visibility;mw.stars.material.uniforms.strength.value=.71*visibility;renderer.render(mw.scene,galCam);
+ }marks.update(galCam,dpr);renderer.render(marks.scene,galCam);
+ const candidates=new Set([here,trip?.before,nearSite,intro>=0?sol:null]);for(const entry of [...candidates])if(entry?.region)candidates.add(book.get(entry.region));const regions=[...candidates].filter(v=>v&&v!==galaxy).sort((a,b)=>b.unit-a.unit);for(const place of regions){const localD=view.d/place.unit,dist=view.p.distanceTo(place.pos)/place.unit;const followingComet=place===here&&env(here)?.items[idx]?.comet;if(!followingComet&&(localD>Math.max(4500,place.span*90)||dist>Math.max(3000,place.span*50)))continue;
+ const e=env(place);
  if(place.plate&&assets.quality(place.plate).grade!=='fallback')credits.push(place.plate);
- localCam.position.copy(view.p).sub(place.pos).divideScalar(place.unit).addScaledVector(dir,localD);localCam.quaternion.copy(skyCam.quaternion);localCam.near=Math.max(.001,localD*.00018);localCam.far=Math.max(1500,localD+dist+800);localCam.updateProjectionMatrix();localCam.updateMatrixWorld();for(const fn of e.updates)fn(time,localCam);e.updateView?.(time,localCam,renderer);
+ localCam.position.copy(view.p).sub(place.pos).divideScalar(place.unit).addScaledVector(dir,localD);localCam.quaternion.copy(skyCam.quaternion);localCam.near=Math.max(.001,localD*.00018);localCam.far=Math.max(1500,localD+dist+800);localCam.updateProjectionMatrix();localCam.updateMatrixWorld();if(place!==here)for(const fn of e.updates)fn(time,localCam);
+ for(const fn of e.cameraUpdates)fn(localCam,time);
+ fitGlobes(e,localCam,canvas.height,assets);e.updateView?.(time,localCam,renderer);
  for(const line of e.lines){const parent=line.userData.parentIndex;line.visible=parent!=null?(idx===parent||e.items[idx]?.parent===parent)&&localD<60:localD>(place===sol?6:2);}
  for(const it of e.items){if(it.link){const separation=localCam.position.distanceTo(it.xyz);it.anchor.visible=separation*place.unit>it.link.unit*50;it.anchor.scale.setScalar(Math.min(1,Math.max(.00000001,separation*.010)));}}if(place===sol)parts.belt.material.opacity=.24*smooth((localD-5)/23);renderer.clearDepth();renderer.render(e.scene,localCam);}showImageNotes(credits);}
  function frame(stamp){
@@ -182,10 +209,10 @@ async function start(){
   const e=env(here);
   if(e)for(const fn of e.updates)fn(time,localCam);
   update(dt);
-  mw.update(time);
+
   try{render();}catch(error){fail(error);return;}
   if(canvas.hidden)return;
-  if(!stage.dataset.sceneReady){stage.dataset.sceneReady='true';assets.wake();}
+  if(!stage.dataset.sceneReady){stage.dataset.sceneReady='true';assets.wake();marks.loadNeighbors(()=>{dirty=true;schedule();});}
   dirty=false;
   const moving=trip||Math.abs(Math.log(view.d/wanted.d))+Math.abs(view.az-wanted.az)+Math.abs(view.el-wanted.el)>.00004;
   if(!paused||moving)schedule();else old=0;

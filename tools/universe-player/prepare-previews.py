@@ -18,3 +18,19 @@ for src,width in widths.items():
     with Image.open(path) as img:
         im=img.resize((min(img.width,width),round(img.height*min(img.width,width)/img.width)),Image.Resampling.LANCZOS)
         im.save(output/path.name,quality=68,method=6)
+
+# First-paint albedos can be read synchronously even if the WebP decoder fails.
+import base64
+import json
+fallbacks = {}
+for path in sorted((root/'maps').glob('*.webp')):
+    if path.stem in {'galaxy','earth_nightmap','earth_clouds','saturn_ring_alpha'}:
+        continue
+    with Image.open(path) as image:
+        pixels = image.convert('RGB').resize((48,24),Image.Resampling.LANCZOS)
+        packed = bytearray()
+        for r,g,b in pixels.getdata():
+            value = ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3)
+            packed.extend(value.to_bytes(2,'little'))
+        fallbacks[path.stem] = base64.b64encode(packed).decode('ascii')
+(root/'fallback-albedos.json').write_text(json.dumps(fallbacks,separators=(',',':'))+'\n')
