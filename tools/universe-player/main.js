@@ -108,7 +108,7 @@ async function start(){
   const key=here===sol?surfaceKey(idx):here?.plate;
   const info=key&&assets.quality(key);
   const previousMessage=t(info?.grade==='fallback'?(info.status==='failed'?'贴图暂时无法加载':'正在加载贴图'):info?.grade==='preview'&&info.status==='failed'?'高清贴图暂时不可用，正在使用预览纹理':'');
-  const message=info?.retrying?t('正在重试高清贴图'):info?.status==='failed'&&info.grade==='full'?t('精细贴图暂未加载，正在显示原图'):previousMessage;
+  const message=info?.retrying?t('正在重试高清贴图'):info?.failedKey&&(info.grade==='full'||info.grade==='close')?t('部分高清图层暂未加载'):previousMessage;
   const label=output.querySelector('span'),button=output.querySelector('button');
   if(label.textContent!==message)label.textContent=message;
   button.hidden=!info?.failedKey||info.retrying;
