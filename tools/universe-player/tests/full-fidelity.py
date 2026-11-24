@@ -7,12 +7,15 @@ up=stage;dist=stage/'dist';html=(dist/'index.html').read_text()
 def inline(id):return json.loads(re.search(rf'<script[^>]*id="{id}">(.*?)</script>',html,re.S).group(1))
 assets=inline('maps');previews=inline('previews')
 originals={p.stem:p for d in ('maps','atlas') for p in (up/d).glob('*.webp')}
-assert set(assets)==set(originals)==set(previews)
+close={p.stem:p for p in (up/'close-maps').glob('*.webp')}
+assert set(close)=={'earth_daymap_close','mars_close'}
+assert set(originals)==set(previews) and set(assets)==set(originals)|set(close)
 assert sum(len(p.read_bytes()) for p in originals.values())==8165742
 for key,rel in assets.items():
     data=(dist/rel).read_bytes();h=sha256(data).hexdigest()
-    assert data==originals[key].read_bytes(),key
+    assert data==(originals|close)[key].read_bytes(),key
     assert h[:16] in rel,rel
+    if key in close:continue
     assert previews[key].startswith('data:image/webp;base64,')
     assert len(base64.b64decode(previews[key].split(',')[1])) <= len(data)*1.1
 cover=re.search(r'background-image:url\("(data:image/jpeg;base64,[^"]+)"\);',html).group(1)

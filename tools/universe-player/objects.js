@@ -40,7 +40,11 @@ if(photo>.5){
   float band=sin(10.*p.y+2.8*haze+.55*p.x);
   float cloud=smoothstep(.53,.78,veil)*smoothstep(.20,.67,abs(p.y));
   float mapped=decoded?clamp((albedo.g-.39)*2.1,-.16,.16):0.;
-  float warmth=clamp(.52+.14*band+.32*(haze-.5)+mapped-.34*hood+.20*cloud,0.,1.);
+  float wisps=n(vec3(p.x*29.,p.y*62.,p.z*29.)+s+vec3(veil*2.,haze,veil));
+  float veilEdge=smoothstep(.20,.49,veil)*(1.-smoothstep(.57,.84,veil));
+  float angular=max(length(dFdx(p)),length(dFdy(p)));
+  float fine=(1.-smoothstep(.007,.026,angular))*veilEdge*(wisps-.5);
+  float warmth=clamp(.52+.14*band+.32*(haze-.5)+mapped-.34*hood+.20*cloud+.26*fine,0.,1.);
   albedo=mix(vec3(.52,.34,.21),vec3(.99,.79,.46),warmth);
   float slant=pow(1.-limb,3.5);
   vec3 scatter=mix(vec3(.91,.66,.38),vec3(.68,.78,.83),smoothstep(.67,.99,slant));
@@ -132,7 +136,9 @@ void main(){
   if(kind<1.5){
    float hood=smoothstep(.38,.91,abs(p.y+.12*(macro-.5)));
    float banks=smoothstep(.31,.68,provinces+.09*cos(latitude*11.+seed));
-   deck=clamp(.17+.48*banks+.18*belt+.21*hood+.21*vortex,0.,1.);
+   float wake=n(p*vec3(31.,47.,31.)+s+3.1*relief);
+   float resolved=1.-smoothstep(.008,.029,max(length(dFdx(p)),length(dFdy(p))));
+   deck=clamp(.17+.40*banks+.18*belt+.21*hood+.21*vortex+.17*(wake-.5)*resolved+.11*(relief-.5),0.,1.);
   }
   albedo=mix(tone*.35,mix(tone,vec3(1.,.97,.92),.49),deck);
  }else{

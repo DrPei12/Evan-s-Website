@@ -26,3 +26,9 @@
 太阳系球面使用同一组授权贴图生成的 48 × 24 RGB565 底图，先同步上屏，再按可见尺寸或选择状态升级 WebP。高清下载最多同时进行两项。小尺寸卫星底图上的细小地貌、冰巨星增强的云带均为示意，已测绘的卫星表面继续使用原图。可用的半径、质量与平衡温度用于选择系外行星的示意外观；每颗行星的名字决定固定的局部纹理。选择行星时会检查邻近天体遮挡，手动环绕仍可查看夜面。
 
 邻域星表沿用同一份 HYG 数据，构建时按原始精度无损压缩，浏览器在首帧之后分批生成星点。已解析的球面使用按屏幕直径选择的共享网格；非球形卫星保留原几何。重建底图使用 prepare-previews.py，播放器及内容哈希资源使用 npm run build。
+
+### 近景贴图
+
+地球白昼图和火星先显示原有 2048 × 1024 图。近景球面投影达到 560 个绘制像素且 GPU 支持 4096 像素纹理时，仅为当前目标加载 4096 × 2048 WebP；缩远至 440 像素以下或离开目标时释放近景 GPU 纹理。地球云层独立升级，泰坦继续使用 720 × 360 的 David Seal 大气底图与示意云层。渲染分辨率和素材加载独立调节。
+
+close-maps 中两幅图基于 [Solar System Scope / INOVE](https://www.solarsystemscope.com/textures/) 的 8K Earth Day Map 与 Mars，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。对应原件为 [8k_earth_daymap.jpg](https://www.solarsystemscope.com/textures/download/8k_earth_daymap.jpg) 和 [8k_mars.jpg](https://www.solarsystemscope.com/textures/download/8k_mars.jpg)。从[同名原件的固定公开副本](https://github.com/Tarasteed/SpaceObjects/tree/91ba50b4fe91f1fd7fdad49e86e08d18d6dd6636/public/textures)读取，分别以 Lanczos 缩小并转为 quality 88 的 WebP。两份 8192 × 4096 JPEG 的 SHA-256 为 88ab060b6e7d241cfc590c69f528fab2b3247b738d40124cb590999a6fe44abc 与 4cc52149924abc6ae507d63032f994e1d42a55cb82c09e002d1a567ff66c23ee。

@@ -107,11 +107,15 @@ async function start(){
   if(!output)return;
   const key=here===sol?surfaceKey(idx):here?.plate;
   const info=key&&assets.quality(key);
-  const message=t(info?.grade==='fallback'?(info.status==='failed'?'贴图暂时无法加载':'正在加载贴图'):info?.grade==='preview'&&info.status==='failed'?'高清贴图暂时不可用，正在使用预览纹理':'');
-  if(output.textContent!==message)output.textContent=message;
+  const previousMessage=t(info?.grade==='fallback'?(info.status==='failed'?'贴图暂时无法加载':'正在加载贴图'):info?.grade==='preview'&&info.status==='failed'?'高清贴图暂时不可用，正在使用预览纹理':'');
+  const message=info?.retrying?t('正在重试高清贴图'):info?.status==='failed'&&info.grade==='full'?t('精细贴图暂未加载，正在显示原图'):previousMessage;
+  const label=output.querySelector('span'),button=output.querySelector('button');
+  if(label.textContent!==message)label.textContent=message;
+  button.hidden=!info?.failedKey||info.retrying;
+  if(!button.hidden){button.textContent=t('重试');button.onclick=()=>assets.retry(key);}
   output.hidden=!message;
  }
- const solarPriorities=(index)=>{const entry=solar.items[index];const map=surfaceKey(index);const parent=entry?.parent;const primary=map||'earth_daymap';assets.request(primary,90);if(parent>=0&&bodies[parent])assets.request(bodies[parent].map,85);if(primary==='earth_daymap'||parent===3||index<0)for(const k of ['earth_daymap','earth_clouds','earth_nightmap'])assets.request(k,85);if(primary==='saturn'||parent===6||index<0)assets.request('saturn_ring_alpha',77);if(index<=0)assets.request('sun',76);if(index<0)assets.request('moon',70);};
+ const solarPriorities=(index)=>{const entry=solar.items[index];const map=surfaceKey(index);const parent=entry?.parent;const primary=map||'earth_daymap';assets.request(primary,90);if(parent>=0&&bodies[parent])assets.request(bodies[parent].map,85);if(primary==='earth_daymap'||parent===3||index<0){assets.request('earth_daymap',90);assets.request('earth_clouds',105);assets.request('earth_nightmap',72);}if(primary==='saturn'||parent===6||index<0)assets.request('saturn_ring_alpha',77);if(index<=0)assets.request('sun',76);if(index<0)assets.request('moon',70);};
  function env(info){if(info===galaxy)return null;if(!cache.has(info.id)){const x=makeEnvironment(info,info.cat==='nebula'?assets.get(info.plate):null);cache.set(info.id,x);}return cache.get(info.id);}
  let here=sol,idx=-1,paused=pref.matches,time=0,intro=pref.matches?-1:0,trip=null,raf=0,old=0,dirty=true,mouse=null,dpr=1,parents=[],nearSite=sol,manual=false;
  const view={p:home.clone(),d:3*sol.unit,az:.2,el:.2},wanted={d:view.d,az:view.az,el:view.el};let ui,sight=null,lockOffset=new T.Vector3(),rootAnchor=new T.Vector3(),rootDistance=1,manualStartD=0;const marks=landmarks();
@@ -142,6 +146,8 @@ async function start(){
  }if(info.cat==='compact')return [.49,.21];return [.52,.54];}
  function refresh(){
   const map=here===sol?surfaceKey(idx):null;
+  if(here!==sol)assets.approach(null,0);
+  assets.select(here===sol?(intro>=0?'earth_daymap':map):here.plate||null);
   sourceSection=here.plate||((idx>=bodies.length&&map)?map:(map?'textures-license':'observation-sources'));
   updateSourcesLink();
   ui.sync(here,idx,env(here));assets.ready('galaxy');if(here===galaxy){assets.request('galaxy',12);assets.request('field',95);}if(here===sol)solarPriorities(intro>=0?3:idx);if(here.plate)assets.request(here.plate,100);assetStatus();dirty=true;}
@@ -155,7 +161,9 @@ async function start(){
  }
  function animate(info,i=-1,quiet=false){
  const origin=view.p.clone(),d0=view.d,az0=view.az,el0=view.el,before=trip?(trip.k<.45?trip.before:here):here;
- lockOffset.set(0,0,0);sight=null;if(info!==galaxy)nearSite=info;const e=env(info);if(e)e.updates.forEach(fn=>fn(time,localCam));here=info;idx=i;intro=-1;manual=false;const finish=frameOf(info,i),length=origin.distanceTo(finish);const [az,el]=orientation(info,i);const d1=distance(info,i);Object.assign(wanted,{d:d1,az:angle(az0,az,1),el});trip={origin,d0,az0,el0,before,k:0,duration:pref.matches?0:clamp(1.2+.26*Math.abs(Math.log10(d1/d0))+.18*Math.log10(1+length/Math.min(d0,d1)),1.25,5.9),peak:Math.max(d0,d1,length*1.35),cross:before!==info};refresh();if(!quiet){ui.announce(i>=0?e.items[i].name:info.name);publishRoute(info,i);}schedule();}
+ lockOffset.set(0,0,0);sight=null;if(info!==galaxy)nearSite=info;const e=env(info);if(e)e.updates.forEach(fn=>fn(time,localCam));here=info;idx=i;intro=-1;manual=false;const finish=frameOf(info,i),length=origin.distanceTo(finish);const [az,el]=orientation(info,i);const d1=distance(info,i);Object.assign(wanted,{d:d1,az:angle(az0,az,1),el});trip={origin,d0,az0,el0,before,k:0,duration:pref.matches?0:clamp(1.2+.26*Math.abs(Math.log10(d1/d0))+.18*Math.log10(1+length/Math.min(d0,d1)),1.25,5.9),peak:Math.max(d0,d1,length*1.35),cross:before!==info};
+ if(pref.matches){trip=null;view.p.copy(finish);Object.assign(view,{d:d1,az:wanted.az,el});}
+ refresh();if(!quiet){ui.announce(i>=0?e.items[i].name:info.name);publishRoute(info,i);}schedule();}
  function go(info){if(info===galaxy){parents=[];nearSite=nucleus;rootAnchor.set(0,0,0);}else if(here!==info){if(here!==galaxy&&(here.cat==='cluster'||here.cat==='nebula')&&(here.inside||[]).some(v=>v[1]==='@'+info.id))parents.push(here);else parents=[];}animate(info);}
  function focus(i){const it=env(here)?.items[i];if(!it)return;if(it.link){go(it.link);return;}animate(here,i);}
  function back(){if(ui.menuOpen()){ui.clear();return;}const it=env(here)?.items[idx];if(it){animate(here,it.parent>=0?it.parent:-1);return;}const previous=parents.pop();animate(previous||galaxy);}
@@ -169,11 +177,19 @@ async function start(){
  ui=interfaceUI({goto:go,back,focus,comets:()=>cometDirectory,gotoComet:visitComet});const stat=()=>{pause.setAttribute('aria-label',t(paused?'继续':'暂停'));pause.setAttribute('aria-pressed',String(paused));pause.querySelector('path').setAttribute('d',paused?'M8 5l10 7-10 7z':'M9 5v14M15 5v14');};
  onLanguageChange(()=>{stat();assetStatus();});
  function toggle(){paused=!paused;stat();dirty=true;schedule();}pause.onclick=toggle;
- function controls(da,de,factor){const wasIntro=intro>=0;if(wasIntro){intro=-1;if(view.d<10*sol.unit){here=sol;idx=3;}else if(view.d>wide(sol)*12){here=galaxy;idx=-1;}refresh();}if(trip||wasIntro||!manual){if(trip||wasIntro){if(here!==galaxy&&(view.p.distanceTo(here.pos)>wide(here)*4||view.d>wide(here)*4)){here=galaxy;idx=-1;}}trip=null;lockOffset.copy(view.p).sub(frameOf(here,idx));manualStartD=view.d;rootAnchor.copy(view.p);rootDistance=view.d;Object.assign(wanted,{az:view.az,el:view.el,d:view.d});refresh();}
+ function controls(da,de,factor){const wasIntro=intro>=0;
+ // A wheel/pinch immediately after choosing a body acts on that body. Keeping
+ // the old flight origin as its lock offset would leave the old globe on screen.
+ if(trip&&idx>=0&&factor!==1){
+  trip=null;manual=false;view.p.copy(frameOf(here,idx));
+  Object.assign(view,{d:wanted.d,az:wanted.az,el:wanted.el});
+ }
+ if(wasIntro){intro=-1;if(view.d<10*sol.unit){here=sol;idx=3;}else if(view.d>wide(sol)*12){here=galaxy;idx=-1;}refresh();}if(trip||wasIntro||!manual){if(trip||wasIntro){if(here!==galaxy&&(view.p.distanceTo(here.pos)>wide(here)*4||view.d>wide(here)*4)){here=galaxy;idx=-1;}}trip=null;lockOffset.copy(view.p).sub(frameOf(here,idx));manualStartD=view.d;rootAnchor.copy(view.p);rootDistance=view.d;Object.assign(wanted,{az:view.az,el:view.el,d:view.d});refresh();}
  ui.clear();manual=true;wanted.az+=da;wanted.el=clamp(wanted.el+de,-1.54,1.54);const it=env(here)?.items[idx];const min=here===galaxy?1e-7:(it?.r||.38)*here.unit*1.20;wanted.d=clamp(wanted.d*factor,min,105*Math.max(1,1/galCam.aspect));dirty=true;schedule();}
  function schedule(){if(!document.hidden&&!raf&&!canvas.hidden)raf=requestAnimationFrame(frame);}
- const quality=renderQuality();let fittedW=0,fittedH=0,fittedRatio=0;
- function fit(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;const a=w/h,changed=Math.abs(galCam.aspect-a)>.01;const ratio=Math.min(devicePixelRatio||1,1.45,Math.sqrt(1060000/(w*h)))*quality.level.scale;if(w===fittedW&&h===fittedH&&ratio===fittedRatio)return;fittedW=w;fittedH=h;fittedRatio=ratio;for(const c of [localCam,galCam,skyCam]){c.aspect=a;c.updateProjectionMatrix();}dpr=ratio;renderer.setDrawingBufferSize(w,h,dpr);parts.skyMat.uniforms.dpr.value=dpr;if(mw){mw.stars.material.uniforms.dpr.value=dpr;mw.volume.material.uniforms.steps.value=quality.level.steps;}if(changed&&!manual&&!trip&&intro<0){view.d=wanted.d=distance(here,idx);}dirty=true;}
+ let inspect=false;const quality=renderQuality();let fittedW=0,fittedH=0,fittedRatio=0;
+ function fit(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;const a=w/h,changed=Math.abs(galCam.aspect-a)>.01;const adaptive=Math.min(devicePixelRatio||1,1.45,Math.sqrt(1060000/(w*h)))*quality.level.scale;
+ const ratio=inspect?Math.max(adaptive,Math.min(devicePixelRatio||1,paused?2:1.35,Math.sqrt((paused?2350000:1500000)/(w*h)))):adaptive;if(w===fittedW&&h===fittedH&&ratio===fittedRatio)return;fittedW=w;fittedH=h;fittedRatio=ratio;for(const c of [localCam,galCam,skyCam]){c.aspect=a;c.updateProjectionMatrix();}dpr=ratio;renderer.setDrawingBufferSize(w,h,dpr);parts.skyMat.uniforms.dpr.value=dpr;if(mw){mw.stars.material.uniforms.dpr.value=dpr;mw.volume.material.uniforms.steps.value=quality.level.steps;}if(changed&&!manual&&!trip&&intro<0){view.d=wanted.d=distance(here,idx);}dirty=true;}
  function update(dt){
  if(intro>=0){if(!paused)intro+=dt;const earth=solar.items[3].xyz;const pull=smooth((intro-2.2)/4.9),escape=smooth((intro-7.25)/7.9);const ang=Math.atan2(earth.x,earth.z)-mix(.255,.59,smooth(intro/3));view.p.copy(earth).addScaledVector(tmp.set(Math.cos(ang),0,-Math.sin(ang)),-.32).multiplyScalar((1-pull)*sol.unit).add(home).lerp(zero,smooth((escape-.53)/.47));view.az=angle(ang,.45,pull);view.el=mix(.10,.55,pull)+escape*.41;view.d=alog(alog(2.73*sol.unit*Math.max(1,.84/galCam.aspect),wide(sol),pull),wide(galaxy),escape);Object.assign(wanted,{az:view.az,el:view.el,d:view.d});if(escape>.32&&here!==galaxy){here=galaxy;refresh();}if(escape>=1){intro=-1;ui.wake();}return;}
  if(trip){const tr=trip;tr.k=tr.duration?Math.min(1,tr.k+dt/tr.duration):1;const k=smooth(tr.k),dest=frameOf(here,idx);view.d=flightPose(tr.origin,dest,tr.d0,wanted.d,tr.k,view.p);view.az=mix(tr.az0,wanted.az,k);view.el=mix(tr.el0,wanted.el,k);if(tr.k===1)trip=null;return;}
@@ -192,13 +208,15 @@ async function start(){
  if(place.plate&&assets.quality(place.plate).grade!=='fallback')credits.push(place.plate);
  localCam.position.copy(view.p).sub(place.pos).divideScalar(place.unit).addScaledVector(dir,localD);localCam.quaternion.copy(skyCam.quaternion);localCam.near=Math.max(.001,localD*.00018);localCam.far=Math.max(1500,localD+dist+800);localCam.updateProjectionMatrix();localCam.updateMatrixWorld();if(place!==here)for(const fn of e.updates)fn(time,localCam);
  for(const fn of e.cameraUpdates)fn(localCam,time);
- fitGlobes(e,localCam,canvas.height,assets);e.updateView?.(time,localCam,renderer);
+ fitGlobes(e,localCam,canvas.height,assets,place===sol&&here===sol&&intro<0&&!trip,surfaceKey(idx));e.updateView?.(time,localCam,renderer);
  for(const line of e.lines){const parent=line.userData.parentIndex;line.visible=parent!=null?(idx===parent||e.items[idx]?.parent===parent)&&localD<60:localD>(place===sol?6:2);}
  for(const it of e.items){if(it.link){const separation=localCam.position.distanceTo(it.xyz);it.anchor.visible=separation*place.unit>it.link.unit*50;it.anchor.scale.setScalar(Math.min(1,Math.max(.00000001,separation*.010)));}}if(place===sol)parts.belt.material.opacity=.24*smooth((localD-5)/23);renderer.clearDepth();renderer.render(e.scene,localCam);}showImageNotes(credits);}
  function frame(stamp){
   raf=0;
   if(document.hidden||canvas.hidden)return;
   const cameraSettled=Math.abs(Math.log(view.d/wanted.d))+Math.abs(view.az-wanted.az)+Math.abs(view.el-wanted.el)<=.00004;
+  const inspecting=here!==galaxy&&idx>=0&&intro<0&&!trip&&cameraSettled&&!pts.size?(paused?'paused':'tracking'):false;
+  if(inspecting!==inspect){inspect=inspecting;fit();}
   const idleScene=!dirty&&!paused&&intro<0&&!trip&&cameraSettled;
   // Preserve continuous motion while parked; interaction gets every available frame.
   if(!frameDue(stamp,old,idleScene)){schedule();return;}

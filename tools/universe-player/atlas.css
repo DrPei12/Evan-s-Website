@@ -16,3 +16,5 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh}
 #imageAttribution a{color:inherit;text-underline-offset:2px}
 #sourcesLink{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;color:inherit}
 #sourcesLink:hover{background:#ffffff12}
+
+#assetStatus button{pointer-events:auto;margin-inline-start:.5em;border:1px solid currentColor;border-radius:4px;background:transparent;padding:.15em .5em}

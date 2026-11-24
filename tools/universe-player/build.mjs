@@ -29,6 +29,7 @@ async function split(dir,file){
 }
 const assets={};
 for(const file of await readdir('maps')) assets[file.split('.')[0]]=await split('maps',file);
+for(const file of await readdir('close-maps')) assets[file.split('.')[0]]=await split('close-maps',file);
 for(const file of await readdir('atlas')) assets[file.split('.')[0]]=await split('atlas',file);
 const previews={};for(const file of await readdir('previews'))previews[file.split('.')[0]]='data:image/webp;base64,'+(await readFile('previews/'+file)).toString('base64');
 const page=await readFile('shell.html','utf8'),license=await readFile('node_modules/three/LICENSE','utf8');
