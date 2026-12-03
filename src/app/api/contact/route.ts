@@ -25,9 +25,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: 'Invalid request body.' }, { status: 400 })
   }
 
-  const result = await sendContactMessage(
-    payload as Parameters<typeof sendContactMessage>[0]
-  )
+  if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
+    return NextResponse.json({ message: 'Invalid request body.' }, { status: 400 })
+  }
+
+  const result = await sendContactMessage(payload)
 
   return NextResponse.json({ message: result.message }, { status: result.status })
 }

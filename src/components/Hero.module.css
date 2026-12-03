@@ -6,8 +6,8 @@
   height: 220dvh;
   min-height: 100dvh;
   overflow: clip;
-  color: #f3f7f5;
-  background: #030817;
+  color: #f5f7fa;
+  background: #000000;
 }
 
 .stage {
@@ -15,7 +15,7 @@
   top: 0;
   min-height: 100dvh;
   overflow: hidden;
-  background: #030817;
+  background: #000000;
 }
 
 .interface {
@@ -39,23 +39,23 @@
   width: 100%;
   max-width: 100rem;
   margin: 0 auto;
-  padding: 0 clamp(1.5rem, 3.5vw, 4.5rem);
+  padding: 0 clamp(1.5rem, 4.5vw, 5.5rem);
   pointer-events: none;
 }
 
 .namePart {
-  color: #f3f7f5;
-  font-size: clamp(2.75rem, 4.4vw, 5rem);
+  color: #f7f9fc;
+  font-size: clamp(2.65rem, 4.4vw, 5rem);
   font-weight: 500;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.045em;
   line-height: 0.95;
   opacity: 0;
-  text-shadow: 0 4px 30px rgb(0 0 0 / 0.35);
-  animation: revealName 900ms 780ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  text-shadow: 0 6px 32px rgb(0 0 0 / 0.55);
+  animation: revealName 1000ms 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .namePart:last-child {
-  animation-delay: 900ms;
+  animation-delay: 760ms;
 }
 
 .meta {
@@ -71,7 +71,7 @@
   opacity: 0;
   pointer-events: auto;
   transform: translateY(14px);
-  animation: revealMeta 900ms 4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: revealMeta 900ms 2.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .positioning {
@@ -79,9 +79,9 @@
 }
 
 .tagline {
-  color: #f3f7f5;
+  color: #f5f7fa;
   font-size: clamp(1rem, 1.35vw, 1.25rem);
-  font-weight: 600;
+  font-weight: 550;
   letter-spacing: -0.02em;
   line-height: 1.25;
 }
@@ -89,7 +89,7 @@
 .subtitle {
   max-width: 50ch;
   margin-top: 0.5rem;
-  color: rgb(224 235 229 / 0.68);
+  color: rgb(226 232 240 / 0.64);
   font-size: 0.84rem;
   line-height: 1.55;
 }
@@ -108,10 +108,10 @@
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
-  padding: 0.7rem 1rem;
+  padding: 0.7rem 1.1rem;
   border-radius: 999px;
   font-size: 0.86rem;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1;
   white-space: nowrap;
   transition:
@@ -122,24 +122,24 @@
 }
 
 .primaryAction {
-  color: #07100c;
-  background: #dff8e9;
+  color: #05070a;
+  background: #f5f7fa;
 }
 
 .primaryAction:hover {
-  background: #bdeccc;
+  background: #dbe8f8;
 }
 
 .secondaryAction {
-  border: 1px solid rgb(243 247 245 / 0.26);
-  color: #edf5f1;
-  background: rgb(10 18 15 / 0.34);
+  border: 1px solid rgb(255 255 255 / 0.22);
+  color: #f0f4f8;
+  background: rgb(255 255 255 / 0.05);
   backdrop-filter: blur(12px);
 }
 
 .secondaryAction:hover {
-  border-color: rgb(167 216 189 / 0.52);
-  background: rgb(25 48 38 / 0.56);
+  border-color: rgb(255 255 255 / 0.45);
+  background: rgb(255 255 255 / 0.12);
 }
 
 .primaryAction:active,
@@ -151,7 +151,7 @@
 .primaryAction:focus-visible,
 .secondaryAction:focus-visible,
 .socialLink:focus-visible {
-  outline: 2px solid #a7d8bd;
+  outline: 2px solid rgb(255 255 255 / 0.75);
   outline-offset: 3px;
 }
 
@@ -160,25 +160,27 @@
   width: 2.75rem;
   height: 2.75rem;
   place-items: center;
-  border: 1px solid rgb(243 247 245 / 0.18);
+  border: 1px solid rgb(255 255 255 / 0.16);
   border-radius: 999px;
-  color: rgb(235 245 240 / 0.76);
-  background: rgb(10 18 15 / 0.26);
+  color: rgb(240 244 248 / 0.72);
+  background: rgb(255 255 255 / 0.04);
   transition:
     border-color 180ms ease,
+    background-color 180ms ease,
     color 180ms ease,
     transform 180ms ease;
 }
 
 .socialLink:hover {
-  border-color: rgb(167 216 189 / 0.5);
-  color: #f3f7f5;
+  border-color: rgb(255 255 255 / 0.42);
+  color: #ffffff;
+  background: rgb(255 255 255 / 0.1);
 }
 
 @keyframes revealName {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(16px);
   }
 
   to {
@@ -211,7 +213,7 @@
 
   .title {
     align-items: flex-start;
-    padding-top: 28dvh;
+    padding-top: 24dvh;
   }
 
   .namePart {

@@ -32,7 +32,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       files: ['src/app/blog/page.tsx', 'src/components/BlogPageContent.tsx'],
     },
     { route: '/blog/tags', files: ['src/app/blog/tags/page.tsx'] },
-    { route: '/archive', files: ['src/app/archive/page.tsx'] },
     { route: '/topics', files: ['src/app/topics/page.tsx'] },
     {
       route: '/author/evan-payne',

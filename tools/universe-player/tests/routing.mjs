@@ -1,6 +1,8 @@
-/* Verify the actual parser from source in isolation; browser scenarios are in player.cjs. */
-const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const source=fs.readFileSync(path.join(__dirname,'../main.js'),'utf8');
+/* Verify the actual parser from source in isolation; browser scenarios are in player.mjs. */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const source=fs.readFileSync(new URL('../main.js',import.meta.url),'utf8');
 const galaxy={id:'galaxy'}, sol={id:'sol'}, trap={id:'TRAPPIST-1'}, named={id:'银河系'};
 const book=new Map([['galaxy',galaxy],['sol',sol],['TRAPPIST-1',trap],[named.id,named]]);
 const routeCode=source.slice(source.indexOf('function parsedScene('),source.indexOf('async function start(')).trim();

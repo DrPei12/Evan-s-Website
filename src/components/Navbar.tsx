@@ -1,13 +1,94 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useId } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, Sun, Moon, Monitor, Globe } from 'lucide-react'
+import { Menu, X, Sun, Moon, Monitor } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { useLanguage } from '@/components/LanguageProvider'
 import { messages } from '@/lib/i18n'
+
+/**
+ * Bespoke isometric crystal EP monogram inscribed in a polyhedral lattice.
+ * Vector-refined from the user's concept art for crisp legibility at 28px & dual-theme contrast.
+ */
+function EpCrystalMark() {
+  const uid = useId().replace(/:/g, '')
+  return (
+    <svg
+      viewBox="0 0 36 36"
+      fill="none"
+      aria-hidden="true"
+      className="site-wordmark-ep"
+    >
+      <defs>
+        <linearGradient id={`${uid}-e`} x1="5" y1="6" x2="18" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="var(--ep-hi)" />
+          <stop offset="52%" stopColor="var(--ep-mid)" />
+          <stop offset="100%" stopColor="var(--ep-lo)" />
+        </linearGradient>
+        <linearGradient id={`${uid}-p`} x1="17" y1="11" x2="31" y2="29" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="var(--ep-hi)" />
+          <stop offset="46%" stopColor="var(--ep-mid)" />
+          <stop offset="100%" stopColor="var(--ep-lo)" />
+        </linearGradient>
+        <linearGradient id={`${uid}-sheen`} x1="18" y1="11" x2="30" y2="17" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="var(--ep-hi)" stopOpacity="0.95" />
+          <stop offset="100%" stopColor="var(--ep-accent)" stopOpacity="0.55" />
+        </linearGradient>
+      </defs>
+
+      {/* Outer precision polyhedral crystal lattice */}
+      <polygon
+        points="18,2.2 30.6,9.5 30.6,24.5 18,33.6 5.4,24.5 5.4,9.5"
+        stroke="var(--ep-wire)"
+        strokeWidth="0.85"
+        strokeLinejoin="round"
+      />
+      {/* Subtle internal crystal tension ribs */}
+      <path
+        d="M18 2.2 L17.6 6.2 M30.6 9.5 L26.5 12.2 M30.6 24.5 L21.2 26.8 M5.4 24.5 L15.6 29.0"
+        stroke="var(--ep-wire)"
+        strokeWidth="0.65"
+        strokeLinecap="round"
+        opacity="0.72"
+      />
+
+      {/* Isometric E (left crystal plane: upper & middle arms rise right, base arm descends along hex edge) */}
+      <path
+        d="M6.6 10.2 L17.4 5.8 L17.4 9.5 L10.2 12.5 V16.2 L16.9 13.4 L16.9 17.0 L10.2 19.8 V23.1 L16.3 25.8 L16.3 29.3 L6.6 24.8 Z"
+        fill={`url(#${uid}-e)`}
+        stroke="var(--ep-edge)"
+        strokeWidth="0.65"
+        strokeLinejoin="round"
+      />
+
+      {/* Sculpted P (right folded crystal ribbon + tapered vertical spine down to bottom apex) */}
+      <path
+        d="M18.4 11.8 H25.0 C28.6 11.8 30.4 13.8 30.2 16.9 C30.0 19.8 28.0 21.8 24.4 23.0 L21.4 24.0 V29.5 L18.4 32.8 V21.2 L23.6 19.5 C25.7 18.8 26.8 17.7 26.8 16.3 C26.8 14.9 25.8 14.2 24.1 14.2 H18.4 Z"
+        fill={`url(#${uid}-p)`}
+        stroke="var(--ep-edge)"
+        strokeWidth="0.65"
+        strokeLinejoin="round"
+      />
+      {/* Specular crest highlight along P's folded upper curve */}
+      <path
+        d="M18.8 12.2 H24.9 C27.8 12.2 29.5 13.5 29.7 15.6"
+        stroke={`url(#${uid}-sheen)`}
+        strokeWidth="1.05"
+        strokeLinecap="round"
+      />
+
+      {/* Key starlight vertex nodes */}
+      <circle cx="18" cy="2.2" r="1.25" fill="var(--ep-node)" />
+      <circle cx="6.6" cy="10.2" r="1.0" fill="var(--ep-node)" opacity="0.88" />
+      <circle cx="30.2" cy="15.8" r="1.05" fill="var(--ep-node)" opacity="0.92" />
+      <circle cx="6.6" cy="24.8" r="1.0" fill="var(--ep-node)" opacity="0.85" />
+      <circle cx="18.4" cy="33.2" r="1.25" fill="var(--ep-node)" />
+    </svg>
+  )
+}
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
@@ -17,12 +98,12 @@ export default function Navbar() {
   const scrollSentinelRef = useRef<HTMLSpanElement>(null)
   const pathname = usePathname()
   const immersiveHome = pathname === '/' && homeHeroActive
-  // Universe uses a dark stage in either site theme.
   const darkUniverse = pathname === '/Universe'
   const onDarkSurface = darkUniverse || immersiveHome
   const { theme, setTheme, resolvedTheme } = useTheme()
   const { language, toggleLanguage } = useLanguage()
   const t = messages[language]
+
   const navItems = [
     { name: t.navbar.home, href: '/' },
     { name: t.navbar.about, href: '/about' },
@@ -67,37 +148,30 @@ export default function Navbar() {
   }, [pathname])
 
   const cycleTheme = () => {
-    const themes = ['light', 'dark', 'system']
-    const currentIndex = themes.indexOf(theme || 'system')
+    const themes = ['dark', 'light', 'system']
+    const currentIndex = themes.indexOf(theme || 'dark')
     const nextIndex = (currentIndex + 1) % themes.length
     setTheme(themes[nextIndex])
   }
 
   const getThemeIcon = () => {
     if (!mounted) {
-      return <Sun size={20} className="theme-icon" />
+      return <Moon size={16} strokeWidth={1.75} className="theme-icon" />
     }
 
     return theme === 'system' ? (
-      <Monitor size={20} className="theme-icon" />
+      <Monitor size={16} strokeWidth={1.75} className="theme-icon" />
     ) : resolvedTheme === 'dark' ? (
-      <Moon size={20} className="theme-icon" />
+      <Moon size={16} strokeWidth={1.75} className="theme-icon" />
     ) : (
-      <Sun size={20} className="theme-icon" />
+      <Sun size={16} strokeWidth={1.75} className="theme-icon" />
     )
   }
 
-  const languageButtonClass =
-    language === 'zh'
-      ? onDarkSurface
-        ? 'bg-teal-200/10 text-teal-50 hover:bg-teal-200/15'
-        : 'bg-accent-50 text-accent-500 dark:bg-accent-900/20 dark:text-accent-400'
-      : onDarkSurface
-        ? 'text-teal-50 hover:bg-white/10'
-        : 'hover:bg-gray-100 dark:hover:bg-gray-800'
-  const chromeButtonClass = onDarkSurface
-    ? 'text-teal-50 hover:bg-white/10'
-    : 'hover:bg-gray-100 dark:hover:bg-gray-800'
+  const isItemActive = (href: string) =>
+    href === '/'
+      ? pathname === '/'
+      : pathname === href || pathname.startsWith(`${href}/`)
 
   return (
     <>
@@ -110,133 +184,122 @@ export default function Navbar() {
         aria-label={language === 'zh' ? '主导航' : 'Main navigation'}
         data-immersive={onDarkSurface}
         data-scrolled={scrolled}
-        className={`${pathname === '/' ? 'site-nav' : ''} fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          onDarkSurface ? 'text-teal-50' : ''
-        } ${
-          scrolled
-            ? onDarkSurface
-              ? 'bg-[#06171b]/90 backdrop-blur-md shadow-md shadow-black/20'
-              : 'bg-white/80 dark:bg-gray-900/80 backdrop-blur-md shadow-md'
-            : darkUniverse
-              ? 'bg-[#06171b]/25 backdrop-blur-sm'
-              : 'bg-transparent'
-        }`}
+        className="site-nav fixed top-0 left-0 right-0 z-50 transition-all duration-300"
       >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          <Link href="/" className={`${pathname === '/' ? 'site-wordmark' : ''} text-xl font-bold`} suppressHydrationWarning>
-            {pathname === '/' ? <><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="9" /><ellipse cx="16" cy="16" rx="15" ry="5" transform="rotate(-35 16 16)" /><circle cx="16" cy="16" r="2" fill="currentColor" /></svg><span>Evan Payne<span className="text-accent-500">.</span></span></> : <>Evan<span className="text-accent-500">.</span></>}
+        <div className="site-nav-inner">
+          <Link href="/" className="site-wordmark" suppressHydrationWarning>
+            <EpCrystalMark />
+            <span className="site-wordmark-text">Evan Payne</span>
           </Link>
 
-          <div className="hidden md:flex items-center space-x-8">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={pathname === item.href || (item.href !== '/' && pathname.startsWith(`${item.href}/`)) ? 'page' : undefined}
-                className={`relative inline-flex items-center gap-1.5 text-sm font-medium transition-colors duration-200 ${
-                  pathname === item.href
-                    ? 'text-accent-500'
-                    : onDarkSurface
-                      ? 'text-teal-50/75 hover:text-teal-50'
-                      : 'text-gray-600 dark:text-gray-300 hover:text-accent-500 dark:hover:text-accent-400'
-                }`}
-              >
-                {item.name}
-                {pathname === item.href && (
-                  <motion.div
-                    layoutId="navbar-indicator"
-                    className="absolute -bottom-1 left-0 right-0 h-0.5 bg-accent-500"
-                    initial={false}
-                    transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-                  />
-                )}
-              </Link>
-            ))}
+          <div className="hidden md:flex items-center gap-7">
+            <div className="flex items-center gap-7">
+              {navItems.map((item) => {
+                const active = isItemActive(item.href)
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={`site-nav-link ${active ? 'is-active' : ''}`}
+                  >
+                    {item.name}
+                    {active && (
+                      <motion.span
+                        layoutId="navbar-indicator"
+                        className="site-nav-indicator"
+                        initial={false}
+                        transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                      />
+                    )}
+                  </Link>
+                )
+              })}
+            </div>
 
-            <button
-              onClick={cycleTheme}
-              className={`p-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 transition-colors ${chromeButtonClass}`}
-              aria-label={t.navbar.theme}
-              title={t.navbar.theme}
-            >
-              {getThemeIcon()}
-            </button>
-            <button
-              onClick={toggleLanguage}
-              className={`p-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 transition-colors ${languageButtonClass}`}
-              aria-label={t.navbar.language}
-              aria-pressed={language === 'zh'}
-              title={t.navbar.language}
-            >
-              <Globe size={20} />
-            </button>
+            <div className="site-nav-controls">
+              <button
+                type="button"
+                onClick={cycleTheme}
+                className="site-chrome-btn"
+                aria-label={t.navbar.theme}
+                title={t.navbar.theme}
+              >
+                {getThemeIcon()}
+              </button>
+              <button
+                type="button"
+                onClick={toggleLanguage}
+                className="site-lang-btn"
+                aria-label={t.navbar.language}
+                aria-pressed={language === 'zh'}
+                title={t.navbar.language}
+              >
+                {language === 'zh' ? 'EN' : '中文'}
+              </button>
+            </div>
           </div>
 
-          <div className="md:hidden flex items-center space-x-4">
+          <div className="md:hidden flex items-center gap-2">
             <button
+              type="button"
               onClick={cycleTheme}
-              className={`p-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 transition-colors ${chromeButtonClass}`}
+              className="site-chrome-btn"
               aria-label={t.navbar.theme}
               title={t.navbar.theme}
             >
               {getThemeIcon()}
             </button>
             <button
+              type="button"
               onClick={toggleLanguage}
-              className={`p-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 transition-colors ${languageButtonClass}`}
+              className="site-lang-btn"
               aria-label={t.navbar.language}
               aria-pressed={language === 'zh'}
               title={t.navbar.language}
             >
-              <Globe size={20} />
+              {language === 'zh' ? 'EN' : '中文'}
             </button>
             <button
+              type="button"
               onClick={() => setIsOpen(!isOpen)}
-              className={`p-2 rounded-lg transition-colors ${chromeButtonClass}`}
+              className="site-chrome-btn"
               aria-label="Toggle menu"
               aria-expanded={isOpen}
               aria-controls="mobile-navigation"
             >
-              {isOpen ? <X size={24} /> : <Menu size={24} />}
+              {isOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
         </div>
-      </div>
 
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            id="mobile-navigation"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className={`md:hidden border-t ${
-              onDarkSurface
-                ? 'bg-[#06171b] border-teal-100/10'
-                : 'bg-white dark:bg-gray-900 border-gray-100 dark:border-gray-800'
-            }`}
-          >
-            <div className="px-4 py-4 space-y-2">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                    pathname === item.href
-                      ? 'bg-accent-50 dark:bg-accent-900/20 text-accent-500'
-                      : onDarkSurface
-                        ? 'text-teal-50/80 hover:bg-white/10 hover:text-teal-50'
-                        : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
-                  }`}
-                >
-                  {item.name}
-                </Link>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              id="mobile-navigation"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="site-mobile-nav md:hidden"
+            >
+              <div className="site-mobile-nav-inner">
+                {navItems.map((item) => {
+                  const active = isItemActive(item.href)
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={active ? 'page' : undefined}
+                      className={`site-mobile-link ${active ? 'is-active' : ''}`}
+                    >
+                      {item.name}
+                    </Link>
+                  )
+                })}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </nav>
     </>
   )

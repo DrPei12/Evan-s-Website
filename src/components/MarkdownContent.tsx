@@ -16,6 +16,7 @@ interface GitHubContext {
 interface MarkdownContentProps {
   markdown: string;
   githubContext?: GitHubContext;
+  className?: string;
 }
 
 type MarkdownTreeNode = {
@@ -121,7 +122,7 @@ function toMarkdownTreeNode(node: unknown): MarkdownTreeNode | null {
   return node as MarkdownTreeNode;
 }
 
-export default function MarkdownContent({ markdown, githubContext }: MarkdownContentProps) {
+export default function MarkdownContent({ markdown, githubContext, className }: MarkdownContentProps) {
   const getMermaidChartFromPreNode = (node: unknown) => {
     const preNode = toMarkdownTreeNode(node);
     const codeNode = toMarkdownTreeNode(preNode?.children?.[0]);
@@ -148,7 +149,7 @@ export default function MarkdownContent({ markdown, githubContext }: MarkdownCon
   };
 
   return (
-    <div className="markdown-content text-gray-700 dark:text-gray-300">
+    <div className={['markdown-content text-gray-700 dark:text-gray-300', className].filter(Boolean).join(' ')}>
       <ReactMarkdown
         rehypePlugins={[rehypeRaw, [rehypeSanitize, sanitizeSchema]]}
         remarkPlugins={[remarkGfm]}
@@ -205,15 +206,15 @@ export default function MarkdownContent({ markdown, githubContext }: MarkdownCon
 
             if (isWideArchitectureDiagram) {
               return (
-                <div className="my-10 overflow-hidden rounded-2xl border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900">
-                  <div className="overflow-x-auto">
+                <span className="my-10 block overflow-hidden rounded-2xl border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900">
+                  <span className="block overflow-x-auto">
                     <img
                       src={githubContext ? resolveGitHubUrl(resolvedSrc, githubContext, true) : resolvedSrc}
                       alt={alt}
                       className="block h-auto min-w-[48rem] rounded-xl sm:min-w-0 sm:w-full"
                     />
-                  </div>
-                </div>
+                  </span>
+                </span>
               );
             }
 

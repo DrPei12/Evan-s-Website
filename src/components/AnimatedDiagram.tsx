@@ -22,7 +22,7 @@ interface AnimatedDiagramProps {
  * reduced-motion state always shows the whole diagram — never a blank.
  */
 export default function AnimatedDiagram({ src, alt }: AnimatedDiagramProps) {
-  const hostRef = useRef<HTMLDivElement>(null);
+  const hostRef = useRef<HTMLSpanElement>(null);
   const shadowRef = useRef<ShadowRoot | null>(null);
   const wrapRef = useRef<HTMLElement | null>(null);
 
@@ -93,11 +93,11 @@ export default function AnimatedDiagram({ src, alt }: AnimatedDiagramProps) {
   }, []);
 
   return (
-    <div className="my-8 w-full overflow-hidden rounded-2xl border border-gray-200 bg-white p-2 shadow-sm dark:border-gray-700 dark:bg-gray-900">
-      <div ref={hostRef} role="img" aria-label={alt}>
+    <span className="my-8 block w-full overflow-hidden rounded-2xl border border-gray-200 bg-white p-2 shadow-sm dark:border-gray-700 dark:bg-gray-900">
+      <span ref={hostRef} className="block" role="img" aria-label={alt}>
         {/* SSR / no-JS / pre-hydration fallback — hidden once the shadow root mounts. */}
         <img src={src} alt={alt} className="block h-auto w-full" />
-      </div>
-    </div>
+      </span>
+    </span>
   );
 }

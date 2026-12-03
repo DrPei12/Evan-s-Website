@@ -2,13 +2,14 @@
 
 import { motion } from 'framer-motion'
 import {
-  Code,
+  ArrowUpRight,
   Brain,
-  Zap,
-  Users,
+  Code,
   Github,
   Linkedin,
   Mail,
+  Users,
+  Zap,
 } from 'lucide-react'
 import { messages } from '@/lib/i18n'
 import { useLanguage } from '@/components/LanguageProvider'
@@ -17,6 +18,7 @@ import { profileLinks } from '@/lib/profile'
 
 export default function AboutPage() {
   const { language } = useLanguage()
+  const isZh = language === 'zh'
   const t = messages[language].about
   const skills = t.skills
   const values = [
@@ -26,166 +28,168 @@ export default function AboutPage() {
     { icon: Zap, ...t.values[3] },
   ]
 
+  const introText = isZh
+    ? '我是裴云丞（Evan Payne），AI 工程师与独立开发者。平时写得最多的是 AI Agent 工作流、RAG 系统和顺手的开发者工具——比起追热点概念，更习惯把复杂流程拆清楚，做成能天天稳定跑起来的软件。'
+    : "I'm Evan Payne, an AI engineer and builder working on agent workflows, RAG systems, and developer tools—focused less on hype and more on turning messy workflows into software that holds up in daily use."
+
+  const socialLinks = [
+    { name: 'GitHub', icon: Github, href: profileLinks.github },
+    { name: 'X', icon: XIcon, href: profileLinks.x },
+    { name: 'LinkedIn', icon: Linkedin, href: profileLinks.linkedin },
+    { name: 'Email', icon: Mail, href: profileLinks.email },
+  ]
+
   return (
-    <div className="pt-20">
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            className="text-center max-w-3xl mx-auto"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <h1 className="text-4xl sm:text-5xl font-bold mb-6">{t.title}</h1>
-            <p className="text-xl text-gray-600 dark:text-gray-300">
-              {t.intro}
+    <div className="inner-page">
+      <section className="page-header section-shell">
+        <motion.div
+          className="page-header-grid"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.42 }}
+        >
+          <div>
+            <p className="section-kicker">
+              <span className="kicker-index">01</span>
+              {isZh ? '个人简介' : 'Profile'}
             </p>
-          </motion.div>
-        </div>
-      </section>
-
-      <section className="py-20 bg-gray-50 dark:bg-gray-900/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.h2
-            className="text-3xl font-bold text-center mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            {t.skillsTitle}
-          </motion.h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {Object.entries(skills).map(([category, skillList], index) => (
-              <motion.div
-                key={category}
-                className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-              >
-                <h3 className="text-lg font-bold mb-4">{category}</h3>
-                <ul className="space-y-2">
-                  {skillList.map((skill) => (
-                    <li
-                      key={skill}
-                      className="flex items-start gap-2 text-gray-600 dark:text-gray-300"
-                    >
-                      <span className="mt-2 w-2 h-2 shrink-0 bg-accent-500 rounded-full" />
-                      {skill}
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-            ))}
+            <h1 className="page-title">{t.title}</h1>
+            <p className="section-lead about-intro-lead">{introText}</p>
           </div>
-        </div>
-      </section>
 
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.h2
-            className="text-3xl font-bold text-center mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            {t.valuesTitle}
-          </motion.h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {values.map((value, index) => (
-              <motion.div
-                key={value.title}
-                className="text-center"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-              >
-                <div className="w-16 h-16 mx-auto mb-4 bg-accent-100 dark:bg-accent-900/30 rounded-full flex items-center justify-center">
-                  <value.icon size={32} className="text-accent-500" />
-                </div>
-                <h3 className="text-lg font-bold mb-2">{value.title}</h3>
-                <p className="text-gray-600 dark:text-gray-300 text-sm">
-                  {value.description}
-                </p>
-              </motion.div>
-            ))}
+          <div className="availability-badge">
+            <span className="availability-dot" aria-hidden="true" />
+            <span>{isZh ? '上海 · 开放合作与交流' : 'Shanghai · Open to Collaborate'}</span>
           </div>
-        </div>
+        </motion.div>
       </section>
 
-      <section className="py-20 bg-gray-50 dark:bg-gray-900/50">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.h2
-            className="text-3xl font-bold text-center mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            {t.journeyTitle}
-          </motion.h2>
-
-          <div className="space-y-8">
-            {t.journey.map((item, index) => (
-              <motion.div
-                key={`${item.year}-${item.title}`}
-                className="flex gap-6"
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-              >
-                <div className="flex-shrink-0 w-24 text-accent-500 font-bold">
-                  {item.year}
-                </div>
-                <div className="flex-grow border-l-2 border-accent-500 pl-6 pb-8 last:border-0">
-                  <h3 className="text-lg font-bold mb-2">{item.title}</h3>
-                  <p className="text-gray-600 dark:text-gray-300">
-                    {item.description}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="py-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold mb-6">{t.connectTitle}</h2>
-          <p className="text-gray-600 dark:text-gray-300 mb-8">
-            {t.connectDescription}
+      <section className="section-shell about-section">
+        <div className="about-section-head">
+          <p className="section-kicker">
+            <span className="kicker-index">02</span>
+            {isZh ? '能力栈' : 'Capabilities'}
           </p>
+          <h2 className="about-section-title">{t.skillsTitle}</h2>
+        </div>
 
-          <div className="flex flex-wrap justify-center gap-6">
-            {[
-              {
-                name: 'GitHub',
-                icon: Github,
-                href: profileLinks.github,
-              },
-              { name: 'X', icon: XIcon, href: profileLinks.x },
-              {
-                name: 'LinkedIn',
-                icon: Linkedin,
-                href: profileLinks.linkedin,
-              },
-              { name: 'Email', icon: Mail, href: profileLinks.email },
-            ].map((social) => (
-              <a
-                key={social.name}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-6 py-3 bg-white dark:bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition-shadow"
-              >
-                <social.icon size={20} />
-                <span>{social.name}</span>
-              </a>
-            ))}
+        <div className="about-skills-grid">
+          {Object.entries(skills).map(([category, skillList], index) => (
+            <motion.div
+              key={category}
+              className="about-skill-card"
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.35, delay: index * 0.06 }}
+            >
+              <div className="about-skill-top">
+                <span className="topic-card-idx">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <h3>{category}</h3>
+              </div>
+              <ul className="about-skill-list">
+                {skillList.map((skill) => (
+                  <li key={skill}>{skill}</li>
+                ))}
+              </ul>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      <section className="section-shell about-section">
+        <div className="about-section-head">
+          <p className="section-kicker">
+            <span className="kicker-index">03</span>
+            {isZh ? '工程原则' : 'Principles'}
+          </p>
+          <h2 className="about-section-title">{t.valuesTitle}</h2>
+        </div>
+
+        <div className="about-values-grid">
+          {values.map((value, index) => (
+            <motion.div
+              key={value.title}
+              className="about-value-card"
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.35, delay: index * 0.05 }}
+            >
+              <div className="about-value-icon">
+                <value.icon size={18} strokeWidth={1.75} />
+              </div>
+              <h3>{value.title}</h3>
+              <p>{value.description}</p>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      <section className="section-shell about-section">
+        <div className="about-section-head">
+          <p className="section-kicker">
+            <span className="kicker-index">04</span>
+            {isZh ? '时间线' : 'Timeline'}
+          </p>
+          <h2 className="about-section-title">{t.journeyTitle}</h2>
+        </div>
+
+        <div className="about-journey-list">
+          {t.journey.map((item, index) => (
+            <motion.div
+              key={`${item.year}-${item.title}`}
+              className="about-journey-row"
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.32, delay: index * 0.05 }}
+            >
+              <div className="about-journey-year">{item.year}</div>
+              <div className="about-journey-body">
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      <section className="closing-note">
+        <div className="section-shell">
+          <div className="closing-note-card">
+            <div className="closing-note-inner">
+              <div>
+                <p className="section-kicker">
+                  <span className="kicker-index">05</span>
+                  {isZh ? '保持联系' : 'Connect'}
+                </p>
+                <h2>{t.connectTitle}</h2>
+                <p>
+                  {isZh
+                    ? '无论是有具体的 AI / 工具项目想合作，还是单纯想聊聊技术方向，都欢迎在下面这些地方找到我。'
+                    : t.connectDescription}
+                </p>
+              </div>
+
+              <div className="about-social-pills">
+                {socialLinks.map((social) => (
+                  <a
+                    key={social.name}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="secondary-pill-link"
+                  >
+                    <social.icon size={15} />
+                    <span>{social.name}</span>
+                    <ArrowUpRight size={14} />
+                  </a>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>

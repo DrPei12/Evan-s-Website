@@ -37,7 +37,6 @@ export function GET() {
 - About: ${siteUrl}/about
 - Author: ${authorUrl}
 - Blog: ${siteUrl}/blog
-- Archive: ${siteUrl}/archive
 - Topics: ${siteUrl}/topics
 - Projects: ${siteUrl}/projects
 - RSS zh-CN full text: ${siteUrl}/rss.xml?lang=zh

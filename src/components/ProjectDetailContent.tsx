@@ -1,10 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowLeft, Calendar, ExternalLink, Github } from 'lucide-react'
+import Image from 'next/image'
+import { ArrowLeft, ArrowUpRight, Calendar, Github } from 'lucide-react'
 
 import MarkdownContent from '@/components/MarkdownContent'
 import ProjectReadme from '@/components/ProjectReadme'
+import ProjectShowcase, { projectBrandAssets, SHOWCASE_SLUGS } from '@/components/ProjectShowcase'
 import { useLanguage } from '@/components/LanguageProvider'
 import {
   getLocalizedProjectCategory,
@@ -16,16 +18,18 @@ import type { Project } from '@/lib/projects'
 
 const copy = {
   en: {
-    back: 'Back to Projects',
-    featured: 'Featured case study',
+    back: 'All Projects',
+    featured: 'Featured',
     liveDemo: 'Live Demo',
     caseStudy: 'Case Study',
+    sourceCode: 'View on GitHub',
   },
   zh: {
-    back: '返回项目',
+    back: '返回项目列表',
     featured: '精选案例',
     liveDemo: '在线演示',
-    caseStudy: '案例复盘',
+    caseStudy: '项目复盘',
+    sourceCode: '查看源码',
   },
 } satisfies Record<Language, Record<string, string>>
 
@@ -55,6 +59,7 @@ function stripLeadingTitle(markdown: string, title: string) {
 
 export default function ProjectDetailContent({ project }: { project: Project }) {
   const { language } = useLanguage()
+  const isZh = language === 'zh'
   const text = copy[language]
   const title = getLocalizedProjectTitle(project, language)
   const description = getLocalizedProjectDescription(project, language)
@@ -62,94 +67,100 @@ export default function ProjectDetailContent({ project }: { project: Project }) 
   const content =
     language === 'zh' && project.contentZh ? project.contentZh : project.content
   const markdown = stripLeadingTitle(content, title)
+  const hasShowcase = SHOWCASE_SLUGS.has(project.slug)
 
   return (
-    <article className="min-h-screen bg-gray-50 pt-20 dark:bg-gray-900">
-      <section className="border-b border-gray-200 bg-white/90 py-16 dark:border-gray-800 dark:bg-gray-800/90">
-        <div className="mx-auto max-w-5xl px-4">
-          <Link
-            href="/projects"
-            className="mb-8 inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-          >
-            <ArrowLeft size={20} />
-            {text.back}
+    <article className="inner-page case-page">
+      <header className="case-hero">
+        <div className="case-shell">
+          <Link href="/projects" className="back-link">
+            <ArrowLeft size={16} />
+            <span>{text.back}</span>
           </Link>
 
-          <div className="mb-6 flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
-            <span className="inline-flex items-center gap-2">
-              <Calendar size={16} />
+          <div className="case-meta-row">
+            <span className="work-category">{category}</span>
+            <span className="meta-dot" aria-hidden="true">·</span>
+            <span className="case-date">
+              <Calendar size={13} />
               {project.date}
             </span>
-            <span className="rounded-full bg-accent-50 px-3 py-1 text-accent-600 dark:bg-accent-900/20 dark:text-accent-400">
-              {category}
-            </span>
             {project.featured && (
-              <span className="rounded-full bg-gray-100 px-3 py-1 font-medium text-gray-700 dark:bg-gray-700 dark:text-gray-200">
-                {text.featured}
-              </span>
+              <span className="featured-chip">{text.featured}</span>
             )}
           </div>
 
-          <h1 className="mb-4 text-4xl font-bold tracking-tight text-gray-950 dark:text-white sm:text-5xl">
-            {title}
-          </h1>
-
-          {description && (
-            <p className="mb-8 max-w-3xl text-lg leading-8 text-gray-600 dark:text-gray-300">
-              {description}
-            </p>
-          )}
-
-          <div className="mb-8 flex flex-wrap gap-3">
-            {project.githubUrl && (
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-gray-950 px-4 py-3 font-medium text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-950 dark:hover:bg-gray-100"
-              >
-                <Github size={18} />
-                GitHub
-              </a>
+          <div className="case-title-row">
+            {projectBrandAssets[project.slug] && (
+              <Image
+                className={`project-brand-logo ${
+                  projectBrandAssets[project.slug].wide
+                    ? 'project-brand-logo--wide'
+                    : ''
+                }`}
+                src={projectBrandAssets[project.slug].src}
+                alt={`${project.title} logo`}
+                width={projectBrandAssets[project.slug].wide ? 120 : 52}
+                height={52}
+              />
             )}
-            {project.demoUrl && (
-              <a
-                href={project.demoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-accent-500 px-4 py-3 font-medium text-white transition-colors hover:bg-accent-600"
-              >
-                <ExternalLink size={18} />
-                {text.liveDemo}
-              </a>
-            )}
+            <h1 className="case-title">{title}</h1>
           </div>
 
-          {project.tags.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {project.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-full border border-gray-200 bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+          {description && <p className="case-lead">{description}</p>}
+
+          <div className="case-action-row">
+            <div className="case-buttons">
+              {project.githubUrl && (
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="primary-link"
                 >
-                  {tag}
-                </span>
-              ))}
+                  <Github size={16} />
+                  {text.sourceCode}
+                </a>
+              )}
+              {project.demoUrl && (
+                <a
+                  href={project.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="secondary-pill-link"
+                >
+                  {text.liveDemo}
+                  <ArrowUpRight size={15} />
+                </a>
+              )}
             </div>
-          )}
-        </div>
-      </section>
 
-      <section className="py-14">
-        <div className="mx-auto max-w-5xl px-4">
-          <div className="mb-6">
-            <p className="text-sm font-semibold uppercase tracking-wide text-accent-600 dark:text-accent-400">
+            {project.tags.length > 0 && (
+              <div className="case-tags">
+                {project.tags.map((tag) => (
+                  <span key={tag}>{tag}</span>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {hasShowcase && (
+        <section className="case-shell case-showcase-wrap">
+          <ProjectShowcase slug={project.slug} title={title} isZh={isZh} />
+        </section>
+      )}
+
+      <section className="case-shell case-body-section">
+        <div className="case-panel">
+          <div className="case-panel-head">
+            <p className="section-kicker">
+              <span className="kicker-index">01</span>
               {text.caseStudy}
             </p>
           </div>
-          <div className="rounded-[28px] border border-gray-200 bg-white p-8 shadow-sm dark:border-gray-800 dark:bg-gray-900/80 sm:p-10">
-            <MarkdownContent markdown={markdown} />
-          </div>
+          <MarkdownContent markdown={markdown} />
         </div>
       </section>
 
