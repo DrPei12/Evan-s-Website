@@ -36,14 +36,8 @@ interface PageProps {
 }
 
 function toAbsoluteUrl(url?: string) {
-  if (!url) {
-    return undefined
-  }
-
-  if (url.startsWith('http://') || url.startsWith('https://')) {
-    return url
-  }
-
+  if (!url) return undefined
+  if (url.startsWith('http://') || url.startsWith('https://')) return url
   return `${siteUrl}${url.startsWith('/') ? url : `/${url}`}`
 }
 
@@ -56,10 +50,7 @@ export async function generateMetadata({
   if (!post) {
     return {
       title: 'Post Not Found',
-      robots: {
-        index: false,
-        follow: false,
-      },
+      robots: { index: false, follow: false },
     }
   }
 
@@ -110,6 +101,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   const language = await getRequestLanguage()
   const localizedCoverImage = getLocalizedBlogCoverImage(post, language)
   const relatedPosts = getRelatedBlogPosts(post)
+
   const blogPostingJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -138,151 +130,110 @@ export default async function BlogPostPage({ params }: PageProps) {
       name: authorName,
       url: authorUrl,
     },
-    isPartOf: {
-      '@id': `${siteUrl}#website`,
-    },
+    isPartOf: { '@id': `${siteUrl}#website` },
     articleSection: getLocalizedBlogCategory(
       getBlogCategoryKey(post.category),
       language
     ),
     keywords: post.tags.join(', '),
-    about: post.tags.map((tag) => ({
-      '@type': 'Thing',
-      name: tag,
-    })),
+    about: post.tags.map((tag) => ({ '@type': 'Thing', name: tag })),
     inLanguage: language === 'zh' ? 'zh-CN' : 'en-US',
   }
+
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Home',
-        item: getLanguageUrl('/', language),
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Blog',
-        item: getLanguageUrl('/blog', language),
-      },
-      {
-        '@type': 'ListItem',
-        position: 3,
-        name: getLocalizedBlogTitle(post, language),
-        item: getLanguageUrl(`/blog/${post.slug}`, language),
-      },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: getLanguageUrl('/', language) },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: getLanguageUrl('/blog', language) },
+      { '@type': 'ListItem', position: 3, name: getLocalizedBlogTitle(post, language), item: getLanguageUrl(`/blog/${post.slug}`, language) },
     ],
   }
+
   const structuredData = [blogPostingJsonLd, breadcrumbJsonLd]
 
   return (
-    <article className="pt-20 min-h-screen bg-gray-50 dark:bg-gray-900">
+    <article className="inner-page case-page">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
         }}
       />
-      <section className="py-12 bg-white dark:bg-gray-800">
-        <div className="max-w-4xl mx-auto px-4">
-          <Link
-            href="/blog"
-            className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white mb-8"
-          >
-            <ArrowLeft size={20} />
-            <LocalizedText en="Back to Blog" zh="返回博客" />
+
+      <header className="case-hero">
+        <div className="case-shell">
+          <Link href="/blog" className="back-link">
+            <ArrowLeft size={16} />
+            <LocalizedText en="All Articles" zh="返回博客" />
           </Link>
 
-          <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mb-6">
-            <span className="flex items-center gap-1">
-              <Calendar size={16} />
+          <div className="case-meta-row">
+            <BlogCategoryLabel category={post.category} className="work-category" />
+            <span className="meta-dot" aria-hidden="true">·</span>
+            <span className="case-date">
+              <Calendar size={13} />
               <BlogDateText date={post.date} />
             </span>
-            <span>&bull;</span>
-            <span className="flex items-center gap-1">
-              <Clock size={16} />
+            <span className="meta-dot" aria-hidden="true">·</span>
+            <span className="case-date">
+              <Clock size={13} />
               <BlogReadingTimeText minutes={post.readingTimeMinutes} />
             </span>
-            <span>&bull;</span>
-            <BlogCategoryLabel
-              category={post.category}
-              className="px-3 py-1 bg-accent-50 dark:bg-accent-900/20 text-accent-600 dark:text-accent-400 rounded-full"
-            />
           </div>
 
-          <LocalizedBlogTitle
-            as="h1"
-            post={post}
-            className="text-3xl sm:text-4xl font-bold mb-6 article-title"
-          />
+          <LocalizedBlogTitle as="h1" post={post} className="case-title article-heading" />
 
-          <LocalizedBlogExcerpt
-            post={post}
-            className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed mb-6 italic"
-          />
+          <LocalizedBlogExcerpt post={post} className="case-lead" />
 
-          {post.tags.length > 0 && (
-            <div className="flex flex-wrap gap-2 mb-8">
-              {post.tags.map((tag) => (
-                <BlogTagLabel
-                  key={tag}
-                  tag={tag}
-                  className="px-3 py-1 text-xs font-medium bg-gray-100 dark:bg-gray-700 rounded-full"
-                />
-              ))}
-            </div>
-          )}
-          <a
-            href={`/blog/${post.slug}.md?lang=${language}`}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-accent-600 underline decoration-accent-200 underline-offset-4 hover:text-accent-700 dark:text-accent-400"
-          >
-            <FileText size={16} />
-            <LocalizedText en="View Markdown" zh="查看 Markdown 版本" />
-          </a>
+          <div className="case-action-row">
+            {post.tags.length > 0 && (
+              <div className="case-tags">
+                {post.tags.map((tag) => (
+                  <BlogTagLabel key={tag} tag={tag} />
+                ))}
+              </div>
+            )}
+
+            <a
+              href={`/blog/${post.slug}.md?lang=${language}`}
+              className="secondary-pill-link"
+            >
+              <FileText size={14} />
+              <LocalizedText en="Raw Markdown" zh="查看 Markdown" />
+            </a>
+          </div>
         </div>
-      </section>
+      </header>
 
       {localizedCoverImage && (
-        <div className="max-w-5xl mx-auto px-4">
+        <div className="case-shell article-cover-wrap">
           <img
             src={localizedCoverImage}
             alt={getLocalizedBlogTitle(post, language)}
-            className="blog-cover-image"
+            className="article-cover-img"
           />
         </div>
       )}
 
       {post.slug === 'ai-sop-skills-after-fable5' && (
-        <div className="mx-auto max-w-5xl px-4">
+        <div className="case-shell case-showcase-wrap">
           <FableSopInteractive />
         </div>
       )}
 
-      <section className="py-14">
-        <div className="mx-auto max-w-5xl px-4">
-          <div className="mb-6">
-            <p className="text-sm font-semibold uppercase tracking-wide text-accent-600 dark:text-accent-400">
-              <LocalizedText en="Article" zh="文章正文" />
+      <section className="case-shell case-body-section">
+        <div className="case-panel">
+          <div className="case-panel-head">
+            <p className="section-kicker">
+              <span className="kicker-index">01</span>
+              <LocalizedText en="Article" zh="正文" />
             </p>
           </div>
-          <div className="rounded-[28px] border border-gray-200 bg-white p-8 shadow-sm dark:border-gray-800 dark:bg-gray-900/80 sm:p-10">
-            <LocalizedBlogMarkdown
-              content={post.content}
-              contentEn={post.contentEn}
-            />
+          <LocalizedBlogMarkdown content={post.content} contentEn={post.contentEn} />
+          <div className="article-published-foot">
+            <BlogPublishedOn date={post.date} />
           </div>
-        </div>
-      </section>
-
-      <section className="py-12 border-t border-gray-200 dark:border-gray-800">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <BlogPublishedOn
-            date={post.date}
-            className="text-gray-500 dark:text-gray-400 italic"
-          />
         </div>
       </section>
 
@@ -292,7 +243,5 @@ export default async function BlogPostPage({ params }: PageProps) {
 }
 
 export async function generateStaticParams() {
-  return getBlogSlugs().map((slug) => ({
-    slug,
-  }))
+  return getBlogSlugs().map((slug) => ({ slug }))
 }

@@ -8,137 +8,107 @@ import styles from './EvanPayneStarfield.module.css'
 
 type Language = 'en' | 'zh'
 
-type PointCloudData = {
-  colors: Float32Array
-  orbits: Float32Array
-  phases: Float32Array
-  sizes: Float32Array
-  starts: Float32Array
-  targets: Float32Array
+const DESKTOP_SWARM = 3600
+const TABLET_SWARM = 2400
+const MOBILE_SWARM = 1500
+const PACKET_COUNT = 24
+const PACKET_SEGS = 7
+const MAX_RIPPLES = 20
+const DODECA_RADIUS = 2.65
+const FORMATION_LOCK_TIME = 5.35
+
+// 6 Sculptural 3D Braided Orbital Currents (tilted, interweaving 3D ribbons)
+const CURRENTS = [
+  { baseY: -1.95, phase: 0.3, rad: 2.55, tiltX: 0.34, tiltZ: -0.22, waveA: 0.24 },
+  { baseY: -1.08, phase: 1.2, rad: 3.45, tiltX: -0.26, tiltZ: 0.3, waveA: 0.3 },
+  { baseY: -0.22, phase: 2.1, rad: 3.98, tiltX: 0.22, tiltZ: 0.28, waveA: 0.26 },
+  { baseY: 0.22, phase: 3.4, rad: 3.85, tiltX: -0.28, tiltZ: -0.24, waveA: 0.26 },
+  { baseY: 1.08, phase: 4.5, rad: 3.42, tiltX: 0.3, tiltZ: -0.28, waveA: 0.3 },
+  { baseY: 1.95, phase: 5.4, rad: 2.52, tiltX: -0.32, tiltZ: 0.24, waveA: 0.24 },
+]
+
+const PHI = (1 + Math.sqrt(5)) / 2
+const INV_PHI = 1 / PHI
+
+type DodecaFace = {
+  center: THREE.Vector3
+  normal: THREE.Vector3
+  verts: THREE.Vector3[]
 }
 
-const DESKTOP_PARTICLES = 9000
-const TABLET_PARTICLES = 6000
-const MOBILE_PARTICLES = 3600
+type DodecaGeometryData = {
+  adj: number[][]
+  edges: Array<[number, number]>
+  faces: DodecaFace[]
+  vertices: THREE.Vector3[]
+}
 
-const vertexShader = /* glsl */ `
-  uniform float uPixelRatio;
-  uniform float uProgress;
-  uniform float uScroll;
-  uniform float uTime;
-
-  attribute vec3 aDisplacement;
-  attribute float aOrbit;
-  attribute float aPhase;
-  attribute float aSize;
-  attribute vec3 aTarget;
-
-  varying float vAlpha;
-  varying vec3 vColor;
-  varying float vSpark;
-
-  float easeInOut(float value) {
-    return value * value * (3.0 - 2.0 * value);
+function buildDodecahedron(radius: number): DodecaGeometryData {
+  const raw: Array<[number, number, number]> = []
+  for (const x of [-1, 1]) {
+    for (const y of [-1, 1]) {
+      for (const z of [-1, 1]) {
+        raw.push([x, y, z])
+      }
+    }
+  }
+  for (const a of [-1, 1]) {
+    for (const b of [-1, 1]) {
+      raw.push([0, a * INV_PHI, b * PHI])
+      raw.push([a * INV_PHI, b * PHI, 0])
+      raw.push([a * PHI, 0, b * INV_PHI])
+    }
   }
 
-  void main() {
-    float progress = easeInOut(uProgress);
-    float settled = smoothstep(0.72, 1.0, progress);
-    float remaining = 1.0 - progress;
-    vec3 scattered = position;
-    float turn = remaining * (0.45 + aPhase * 0.08) + uTime * 0.025;
-    float cosine = cos(turn);
-    float sine = sin(turn);
+  const vertices = raw.map(([x, y, z]) => new THREE.Vector3(x, y, z).normalize().multiplyScalar(radius))
+  const expectedEdgeLen = (2 / (PHI * Math.sqrt(3))) * radius
+  const edges: Array<[number, number]> = []
+  const adj: number[][] = Array.from({ length: vertices.length }, () => [])
 
-    scattered.xy = mat2(cosine, -sine, sine, cosine) * scattered.xy;
-    scattered.z += sin(uTime * 0.42 + aPhase) * remaining * 0.42;
-
-    float orbitAngle = atan(aTarget.y / 2.65, aTarget.x / 4.85) + uTime * 0.12;
-    float orbitScale = length(vec2(aTarget.x / 4.85, aTarget.y / 2.65));
-    vec3 orbitTarget = vec3(
-      cos(orbitAngle) * 4.85 * orbitScale,
-      sin(orbitAngle) * 2.65 * orbitScale,
-      sin(orbitAngle * 2.0) * 0.72
-    );
-    vec3 animatedTarget = mix(aTarget, orbitTarget, aOrbit * settled);
-    float flowPhase = uTime * 0.82 + aPhase + animatedTarget.x * 0.34 - animatedTarget.y * 0.22;
-    vec3 flowOffset = vec3(
-      sin(flowPhase),
-      cos(flowPhase * 1.13),
-      sin(flowPhase * 0.79)
-    ) * mix(0.075, 0.025, aOrbit);
-    animatedTarget += flowOffset * settled;
-
-    vec3 finalPosition = mix(scattered, animatedTarget, progress);
-    float scroll = easeInOut(uScroll);
-    float dragAmount = min(1.0, length(aDisplacement) * 1.35);
-    finalPosition += aDisplacement * settled * (1.0 - scroll);
-
-    float burst = sin(scroll * 3.14159265) * 0.46;
-    vec3 burstDirection = normalize(
-      finalPosition + vec3(sin(aPhase), cos(aPhase * 1.3), 0.24)
-    );
-    vec3 burstPosition = finalPosition +
-      burstDirection * burst * (0.72 + sin(aPhase * 2.3) * 0.24);
-    float scrollAngle = scroll * 0.42;
-    float scrollCosine = cos(scrollAngle);
-    float scrollSine = sin(scrollAngle);
-    vec3 dispersedPosition = position * mix(0.72, 1.16, scroll);
-    dispersedPosition.xy =
-      mat2(scrollCosine, -scrollSine, scrollSine, scrollCosine) * dispersedPosition.xy;
-    dispersedPosition.z += sin(aPhase + scroll * 2.2) * 0.28;
-    finalPosition = mix(
-      burstPosition,
-      dispersedPosition,
-      smoothstep(0.12, 0.96, scroll)
-    );
-
-    vec4 viewPosition = modelViewMatrix * vec4(finalPosition, 1.0);
-    float twinkle = 0.78 + 0.28 * sin(uTime * 1.45 + aPhase * 2.1);
-    float streamWave = 0.5 + 0.5 * sin(
-      uTime * 1.65 - aTarget.x * 1.4 + aTarget.y * 0.8 + aPhase * 0.16
-    );
-    float streamHighlight = pow(streamWave, 8.0) * settled * (1.0 - scroll);
-    // A steady luminous body keeps EP readable between the travelling highlights.
-    float bodyLight = 1.0 + settled * (1.0 - aOrbit) * (1.0 - scroll) * 0.28;
-    float perspective = 10.0 / max(5.0, -viewPosition.z);
-
-    gl_PointSize = max(
-      1.0,
-      aSize * uPixelRatio * twinkle * perspective *
-        (bodyLight + streamHighlight * 0.8 + dragAmount * 1.15)
-    );
-    gl_Position = projectionMatrix * viewPosition;
-    vAlpha = 1.0 - smoothstep(0.82, 1.0, scroll) * 0.42;
-    vColor = color * (bodyLight + streamHighlight * 0.28 + dragAmount * 0.58);
-    vSpark = streamHighlight + dragAmount;
+  for (let i = 0; i < vertices.length; i += 1) {
+    for (let j = i + 1; j < vertices.length; j += 1) {
+      if (Math.abs(vertices[i].distanceTo(vertices[j]) - expectedEdgeLen) < radius * 0.06) {
+        edges.push([i, j])
+        adj[i].push(j)
+        adj[j].push(i)
+      }
+    }
   }
-`
 
-const fragmentShader = /* glsl */ `
-  varying float vAlpha;
-  varying vec3 vColor;
-  varying float vSpark;
-
-  void main() {
-    float distanceToCenter = length(gl_PointCoord - vec2(0.5));
-    if (distanceToCenter > 0.5) discard;
-
-    float halo = 1.0 - smoothstep(0.08, 0.5, distanceToCenter);
-    float core = 1.0 - smoothstep(0.0, 0.19, distanceToCenter);
-    vec3 color = mix(
-      vColor,
-      vec3(0.98, 1.0, 0.99),
-      min(0.9, core * 0.72 + vSpark * 0.16)
-    );
-
-    gl_FragColor = vec4(color, (halo * 0.72 + core * 0.45) * vAlpha);
+  const rawNormals: Array<[number, number, number]> = []
+  for (const a of [-1, 1]) {
+    for (const b of [-1, 1]) {
+      rawNormals.push([0, a, b * PHI])
+      rawNormals.push([a, b * PHI, 0])
+      rawNormals.push([b * PHI, 0, a])
+    }
   }
-`
+
+  const faces: DodecaFace[] = rawNormals.map(([nx, ny, nz]) => {
+    const normal = new THREE.Vector3(nx, ny, nz).normalize()
+    const ranked = vertices
+      .map((v) => ({ dot: v.dot(normal), v }))
+      .sort((a, b) => b.dot - a.dot)
+      .slice(0, 5)
+    const center = new THREE.Vector3()
+    ranked.forEach((r) => center.add(r.v))
+    center.multiplyScalar(0.2)
+    const ref = Math.abs(normal.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0)
+    const u = new THREE.Vector3().crossVectors(ref, normal).normalize()
+    const w = new THREE.Vector3().crossVectors(normal, u)
+    ranked.sort((a, b) => {
+      const da = a.v.clone().sub(center)
+      const db = b.v.clone().sub(center)
+      return Math.atan2(da.dot(w), da.dot(u)) - Math.atan2(db.dot(w), db.dot(u))
+    })
+    return { center, normal, verts: ranked.map((r) => r.v) }
+  })
+
+  return { adj, edges, faces, vertices }
+}
 
 function createSeededRandom(seed: number) {
   let value = seed >>> 0
-
   return () => {
     value += 0x6d2b79f5
     let result = value
@@ -148,119 +118,433 @@ function createSeededRandom(seed: number) {
   }
 }
 
-function buildMonogramSamples() {
-  const canvas = document.createElement('canvas')
-  canvas.width = 900
-  canvas.height = 460
-
-  const context = canvas.getContext('2d', { willReadFrequently: true })
-  if (!context) return []
-
-  context.clearRect(0, 0, canvas.width, canvas.height)
-  context.fillStyle = '#ffffff'
-  context.font = '800 320px Arial, Helvetica, sans-serif'
-  context.textAlign = 'center'
-  context.textBaseline = 'middle'
-  context.fillText('E', 330, 235)
-  context.fillText('P', 585, 235)
-
-  const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data
-  const samples: Array<[number, number]> = []
-
-  for (let y = 0; y < canvas.height; y += 3) {
-    for (let x = 0; x < canvas.width; x += 3) {
-      if (pixels[(y * canvas.width + x) * 4 + 3] > 96) {
-        samples.push([x, y])
-      }
-    }
+function createGaussian(random: () => number) {
+  return () => {
+    const u1 = Math.max(1e-6, random())
+    const u2 = random()
+    return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2)
   }
-
-  return samples
 }
 
-function buildPointCloud(count: number): PointCloudData {
-  const random = createSeededRandom(27031994)
-  const monogramSamples = buildMonogramSamples()
-  const starts = new Float32Array(count * 3)
-  const targets = new Float32Array(count * 3)
-  const colors = new Float32Array(count * 3)
-  const orbits = new Float32Array(count)
-  const sizes = new Float32Array(count)
-  const phases = new Float32Array(count)
-  // Warm, high-luminance foreground separates the particles from the blue/purple photo.
-  const starWhite = new THREE.Color('#fff9e9')
-  const champagne = new THREE.Color('#ffe2a0')
-  const amber = new THREE.Color('#ffc184')
-  const iceBlue = new THREE.Color('#c6edff')
-  const rose = new THREE.Color('#ffd0df')
+function smoothstep(edge0: number, edge1: number, x: number) {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)))
+  return t * t * (3 - 2 * t)
+}
 
-  for (let index = 0; index < count; index += 1) {
-    const offset = index * 3
-    const arm = index % 5
-    const radius = 1.15 + Math.pow(random(), 0.62) * 8.5
-    const angle = (arm / 5) * Math.PI * 2 + radius * 0.56 + (random() - 0.5) * 0.8
-    const startX = Math.cos(angle) * radius + (random() - 0.5) * 1.6
-    const startY = Math.sin(angle) * radius * 0.55 + (random() - 0.5) * 1.2
-    const startZ = (random() - 0.5) * 5.6 + Math.sin(angle * 1.7) * 0.45
+function smootherstep(t: number) {
+  const x = Math.max(0, Math.min(1, t))
+  return x * x * x * (x * (x * 6 - 15) + 10)
+}
 
-    starts[offset] = startX
-    starts[offset + 1] = startY
-    starts[offset + 2] = startZ
+function pickNearestCurrent(ty: number) {
+  let best = 2
+  let bestD = 1e9
+  for (let c = 0; c < CURRENTS.length; c += 1) {
+    const d = Math.abs(ty - CURRENTS[c].baseY)
+    if (d < bestD) {
+      bestD = d
+      best = c
+    }
+  }
+  return best
+}
 
-    const phase = random() * Math.PI * 2
-    const targetType = random()
+const quadVertexShader = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`
 
-    if (targetType < 0.74 && monogramSamples.length > 0) {
-      const [sampleX, sampleY] =
-        monogramSamples[Math.floor(random() * monogramSamples.length)]
-      targets[offset] = (sampleX - 450) / 78 + (random() - 0.5) * 0.06
-      targets[offset + 1] = (230 - sampleY) / 78 + (random() - 0.5) * 0.06
-      targets[offset + 2] = (random() - 0.5) * 0.75
-    } else if (targetType < 0.97) {
-      const orbitRadius = 0.82 + random() * 0.36
-      targets[offset] = Math.cos(phase) * 4.85 * orbitRadius
-      targets[offset + 1] = Math.sin(phase) * 2.65 * orbitRadius
-      targets[offset + 2] = Math.sin(phase * 2.0) * 0.72 + (random() - 0.5) * 0.24
-      orbits[index] = 1
+const backdropFragmentShader = /* glsl */ `
+  precision highp float;
+  uniform vec2 uResolution;
+  uniform float uTime;
+  uniform float uPulse;
+  uniform float uForm;
+  uniform float uScroll;
+  varying vec2 vUv;
+  void main() {
+    vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
+    vec2 p = (vUv - 0.5) * aspect;
+    float r = length(p);
+    float coreHalo = exp(-r * r * 5.8) * (0.018 + uForm * 0.022 + uPulse * 0.032);
+    float rimSweep = exp(-pow(r - 0.28, 2.0) * 32.0) * 0.012 * uForm * (0.7 + 0.3 * sin(atan(p.y, p.x) * 2.0 - uTime * 0.35));
+    vec3 col = vec3(0.42, 0.58, 0.84) * coreHalo + vec3(0.75, 0.86, 1.0) * rimSweep;
+    col *= 1.0 - smoothstep(0.55, 1.0, uScroll) * 0.85;
+    gl_FragColor = vec4(col, 1.0);
+  }
+`
+
+const glassVertexShader = /* glsl */ `
+  uniform float uScroll;
+  varying vec3 vViewPos;
+  varying vec3 vViewNormal;
+  varying vec3 vLocalPos;
+  void main() {
+    vec3 pos = position * mix(1.0, 1.35, uScroll * uScroll);
+    vec4 vp = modelViewMatrix * vec4(pos, 1.0);
+    vViewPos = vp.xyz;
+    vViewNormal = normalize(normalMatrix * normal);
+    vLocalPos = position;
+    gl_Position = projectionMatrix * vp;
+  }
+`
+
+const glassFragmentShader = /* glsl */ `
+  uniform float uOpacity;
+  uniform float uTime;
+  uniform float uRevealY;
+  varying vec3 vViewPos;
+  varying vec3 vViewNormal;
+  varying vec3 vLocalPos;
+  void main() {
+    vec3 V = normalize(-vViewPos);
+    vec3 N = normalize(vViewNormal);
+    float ndv = abs(dot(N, V));
+
+    float fresR = pow(1.0 - ndv, 3.6);
+    float fresG = pow(1.0 - ndv, 3.1);
+    float fresB = pow(1.0 - ndv, 2.55);
+
+    vec3 keyDir = normalize(vec3(-0.55, 0.72, 0.58));
+    vec3 rimDir = normalize(vec3(0.68, -0.45, 0.42));
+    float specKey = pow(max(0.0, dot(reflect(-keyDir, N), V)), 42.0) * 0.36;
+    float specRim = pow(max(0.0, dot(reflect(-rimDir, N), V)), 22.0) * 0.14;
+
+    float sheen = 0.5 + 0.5 * sin(dot(vLocalPos, vec3(1.1, 1.4, 0.9)) - uTime * 0.75);
+    float caustic = pow(sheen, 5.0) * (0.045 + fresG * 0.08);
+
+    vec3 dispCol = vec3(
+      fresR * 0.96 + specRim * 1.15,
+      fresG * 0.92 + caustic * 0.9,
+      fresB * 1.08 + caustic * 1.1
+    );
+    float frostNoise = sin(vLocalPos.x * 4.6 + vLocalPos.z * 4.1) * 0.30 + cos(vLocalPos.y * 5.4 - vLocalPos.x * 2.9) * 0.18;
+    float revealMask = smoothstep(uRevealY - 0.58, uRevealY + 0.42, vViewPos.y + frostNoise);
+    float frostFront = exp(-pow((vViewPos.y + frostNoise - uRevealY) * 2.6, 2.0)) * smoothstep(-3.4, -2.2, uRevealY) * 0.24;
+    vec3 finalCol = dispCol * 0.78 + vec3(0.95, 0.98, 1.0) * (specKey + frostFront) + vec3(0.86, 0.93, 1.0) * specRim;
+    float alpha = clamp(0.014 + fresG * 0.14 + specKey * 0.85 + specRim * 0.45 + caustic + frostFront * 0.65, 0.0, 0.52) * uOpacity * revealMask;
+    if (alpha < 0.002) discard;
+    gl_FragColor = vec4(finalCol, alpha);
+  }
+`
+
+const ribbonVertexShader = /* glsl */ `
+  uniform vec2 uResolution;
+  uniform float uScroll;
+  attribute vec3 aNext;
+  attribute float aSide;
+  attribute float aAlong;
+  attribute float aWidth;
+  attribute vec3 aCol;
+  attribute float aAlpha;
+  varying vec2 vUv;
+  varying vec3 vCol;
+  varying float vAlpha;
+  varying float vDepth;
+  varying float vWorldY;
+  varying vec3 vLocalP;
+  void main() {
+    float es = uScroll * uScroll * (3.0 - 2.0 * uScroll);
+    vec3 p0 = position * mix(1.0, 1.45, es);
+    vec3 p1 = aNext * mix(1.0, 1.45, es);
+    vec4 vp0 = modelViewMatrix * vec4(p0, 1.0);
+    vec4 vp1 = modelViewMatrix * vec4(p1, 1.0);
+    vec4 cp0 = projectionMatrix * vp0;
+    vec4 cp1 = projectionMatrix * vp1;
+
+    vec2 ndc0 = cp0.xy / max(cp0.w, 0.001);
+    vec2 ndc1 = cp1.xy / max(cp1.w, 0.001);
+    vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
+    vec2 dir = (ndc1 - ndc0) * aspect;
+    float len = length(dir);
+    dir = len > 0.0001 ? dir / len : vec2(1.0, 0.0);
+    vec2 perp = vec2(-dir.y, dir.x) / aspect;
+
+    float persp = 11.4 / max(4.0, -vp0.z);
+    float pxWidth = aWidth * persp;
+    vec2 offset = perp * (aSide * pxWidth * 2.0 / max(uResolution.y, 1.0));
+
+    gl_Position = cp0 + vec4(offset * cp0.w, 0.0, 0.0);
+    vUv = vec2(aAlong, aSide * 0.5 + 0.5);
+    vCol = aCol;
+    vAlpha = aAlpha * (1.0 - smoothstep(0.45, 0.95, es));
+    vDepth = clamp((-vp0.z - 8.4) / 5.8, 0.0, 1.0);
+    vWorldY = vp0.y;
+    vLocalP = p0;
+  }
+`
+
+const ribbonFragmentShader = /* glsl */ `
+  uniform float uTime;
+  uniform float uGlobalOpacity;
+  uniform float uMode;
+  uniform float uRevealY;
+  varying vec2 vUv;
+  varying vec3 vCol;
+  varying float vAlpha;
+  varying float vDepth;
+  varying float vWorldY;
+  varying vec3 vLocalP;
+  void main() {
+    float d = abs(vUv.y - 0.5) * 2.0;
+    if (d > 1.0) discard;
+    float core = exp(-d * d * 54.0);
+    float sheath = exp(-d * d * 5.8) * 0.28;
+    float profile = core * 1.15 + sheath;
+
+    if (uMode > 0.5) {
+      float alongFade = pow(clamp(vUv.x, 0.0, 1.0), 2.5);
+      vec3 col = mix(vCol, vec3(1.0), clamp(core * 0.88 * vUv.x, 0.0, 1.0));
+      gl_FragColor = vec4(col * 1.35, profile * alongFade * vAlpha * uGlobalOpacity);
     } else {
-      targets[offset] = startX * 0.92
-      targets[offset + 1] = startY * 0.92
-      targets[offset + 2] = startZ
+      float shimmer = 0.84 + 0.16 * sin(vUv.x * 12.56 - uTime * 1.45);
+      float edgeNoise = sin(vLocalP.x * 4.5 + vLocalP.z * 4.1) * 0.28 + cos(vLocalP.y * 5.0) * 0.16;
+      float revealMask = smoothstep(uRevealY - 0.50, uRevealY + 0.45, vWorldY + edgeNoise);
+      float frostEdgeGlint = exp(-pow((vWorldY + edgeNoise - uRevealY) * 2.5, 2.0)) * smoothstep(-3.4, -2.2, uRevealY) * 0.45;
+      float depthFocus = mix(1.05, 0.22, vDepth);
+      vec3 col = mix(vCol, vec3(1.0), clamp(core * 0.65 + frostEdgeGlint, 0.0, 1.0));
+      float outA = profile * (shimmer + frostEdgeGlint * 0.6) * depthFocus * vAlpha * uGlobalOpacity * revealMask;
+      if (outA < 0.002) discard;
+      gl_FragColor = vec4(col * 1.10, outA);
+    }
+  }
+`
+
+const sparkVertexShader = /* glsl */ `
+  uniform vec2 uResolution;
+  uniform float uTime;
+  uniform float uScroll;
+  uniform float uIntroFade;
+
+  attribute vec3 aVel;
+  attribute vec2 aCorner;
+  attribute vec3 aCol;
+  attribute float aSize;
+  attribute float aAlpha;
+  attribute float aKind;
+  attribute float aPhase;
+  attribute float aEnergy;
+
+  varying vec2 vUv;
+  varying vec3 vCol;
+  varying float vAlpha;
+  varying float vKind;
+  varying float vEnergy;
+  varying float vTwinkle;
+  varying float vStretch;
+  varying float vBokeh;
+  varying float vSpin;
+  varying float vPxSize;
+
+  void main() {
+    float s = clamp(uScroll, 0.0, 1.0);
+    float es = s * s * (3.0 - 2.0 * s);
+
+    vec3 pos = position;
+    if (es > 0.001) {
+      float ang = es * (0.9 + sin(aPhase) * 0.25);
+      float c = cos(ang);
+      float sn = sin(ang);
+      pos.xy = mat2(c, -sn, sn, c) * pos.xy;
+      pos *= mix(1.0, 1.62, es);
+      pos.z += es * (1.8 + cos(aPhase * 1.7) * 0.8);
     }
 
-    const colorRoll = random()
-    const monogramPoint = targetType < 0.74 && monogramSamples.length > 0
-    const color =
-      colorRoll < (monogramPoint ? 0.6 : 0.4)
-        ? starWhite
-        : colorRoll < (monogramPoint ? 0.88 : 0.68)
-          ? champagne
-          : colorRoll < (monogramPoint ? 0.94 : 0.82)
-            ? amber
-            : colorRoll < 0.97
-              ? iceBlue
-              : rose
-    colors[offset] = color.r
-    colors[offset + 1] = color.g
-    colors[offset + 2] = color.b
+    vec4 vp = modelViewMatrix * vec4(pos, 1.0);
+    vec4 cp = projectionMatrix * vp;
+    float viewDist = -vp.z;
+    float persp = 11.4 / max(3.6, viewDist);
 
-    const orbitPoint = orbits[index] > 0
-    const brightStar = random() > (orbitPoint ? 0.955 : 0.975)
-    sizes[index] = brightStar
-      ? 10 + random() * 9
-      : orbitPoint
-        ? 2.2 + Math.pow(random(), 2.2) * 7.2
-        : 1.7 + Math.pow(random(), 3) * 5.2
-    phases[index] = phase
+    float coc = clamp(abs(viewDist - 10.2) / 4.2, 0.0, 1.0);
+    float isHero = step(0.5, aKind);
+    float bokeh = coc * coc * (1.0 - isHero * 0.65);
+
+    vec4 vpVel = modelViewMatrix * vec4(pos + aVel * 0.04, 1.0);
+    vec4 cpVel = projectionMatrix * vpVel;
+    vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
+    vec2 screenDelta = (cpVel.xy / max(cpVel.w, 0.001) - cp.xy / max(cp.w, 0.001)) * aspect;
+    float speedScreen = length(screenDelta);
+    vec2 dir = speedScreen > 0.0004 ? screenDelta / speedScreen : vec2(1.0, 0.0);
+    vec2 perp = vec2(-dir.y, dir.x);
+
+    float tw = 0.5 + 0.5 * sin(uTime * 2.2 + aPhase * 4.7);
+    float twinkle = mix(0.82, 1.18, tw);
+
+    float stretchFactor = (1.0 - isHero) * (1.0 - bokeh * 0.85) * clamp(speedScreen * 1.8, 0.0, 0.26);
+    float basePx = aSize * persp * (1.0 + bokeh * 1.45 + aEnergy * 0.32 + isHero * tw * 0.14);
+
+    vec2 localQuad;
+    if (stretchFactor > 0.12 && isHero < 0.5) {
+      float halfLen = basePx * (1.0 + stretchFactor * 0.42);
+      float halfThick = basePx * max(0.80, 1.0 - stretchFactor * 0.05);
+      localQuad = (dir * (aCorner.x * halfLen) + perp * (aCorner.y * halfThick)) / aspect;
+    } else {
+      localQuad = (aCorner * basePx) / aspect;
+    }
+
+    vec2 ndcOffset = localQuad * (2.0 / max(uResolution.y, 1.0));
+    gl_Position = cp + vec4(ndcOffset * cp.w, 0.0, 0.0);
+
+    vUv = aCorner * 0.5 + 0.5;
+    vCol = aCol * (1.0 + aEnergy * 0.34);
+    float dofAtten = 1.0 / (1.0 + bokeh * 1.85);
+    vAlpha = aAlpha * dofAtten * uIntroFade * (1.0 - smoothstep(0.52, 1.0, es) * 0.88);
+    vKind = aKind;
+    vEnergy = aEnergy;
+    vTwinkle = twinkle;
+    vStretch = clamp(stretchFactor / 0.95, 0.0, 1.0);
+    vBokeh = bokeh;
+    float spinDir = mod(floor(aPhase * 13.7), 2.0) * 2.0 - 1.0;
+    vSpin = uTime * (0.42 + fract(aPhase * 3.17) * 0.78) * spinDir + aPhase * 2.3;
+    vPxSize = basePx;
   }
+`
 
-  return { colors, orbits, phases, sizes, starts, targets }
-}
+const sparkFragmentShader = /* glsl */ `
+  varying vec2 vUv;
+  varying vec3 vCol;
+  varying float vAlpha;
+  varying float vKind;
+  varying float vEnergy;
+  varying float vTwinkle;
+  varying float vStretch;
+  varying float vBokeh;
+  varying float vSpin;
+  varying float vPxSize;
 
-function getParticleCount() {
-  if (window.innerWidth < 640) return MOBILE_PARTICLES
-  if (window.innerWidth < 1024) return TABLET_PARTICLES
-  return DESKTOP_PARTICLES
+  void main() {
+    vec2 p = vUv - vec2(0.5);
+    float dist = length(p);
+    if (dist > 0.5) discard;
+
+    if (vKind > 0.5) {
+      float core = exp(-dist * dist * 165.0);
+      float corona = exp(-dist * dist * 26.0) * (0.24 + vEnergy * 0.18);
+      float spFall = 4.6 - min(1.4, vEnergy * 1.0);
+      float spikeH = exp(-abs(p.y) * 68.0) * exp(-abs(p.x) * (spFall * 0.58));
+      float spikeV = exp(-abs(p.x) * 68.0) * exp(-abs(p.y) * (spFall * 1.22));
+      float spikes = (spikeH * 1.15 + spikeV * 0.72) * (0.68 + vEnergy * 0.30) * smoothstep(0.5, 0.05, dist);
+      vec2 diag = vec2(p.x + p.y, p.x - p.y) * 0.7071;
+      float diagSpikes = (
+        exp(-abs(diag.y) * 76.0) * exp(-abs(diag.x) * 16.0) +
+        exp(-abs(diag.x) * 76.0) * exp(-abs(diag.y) * 16.0)
+      ) * 0.12;
+      float intensity = (core * 1.25 + corona + spikes + diagSpikes) * vTwinkle;
+      vec3 sc = mix(vCol, vec3(1.0), clamp(core * 0.88 + spikes * 0.45, 0.0, 1.0));
+      gl_FragColor = vec4(sc * (1.05 + vEnergy * 0.35), clamp(intensity, 0.0, 0.96) * vAlpha);
+      return;
+    }
+
+    float xFall = mix(72.0, 32.0, vStretch);
+    float yFall = mix(72.0, 78.0, vStretch);
+    float sharpCore = exp(-(p.x * p.x * xFall + p.y * p.y * yFall));
+    float sharpHalo = exp(-dist * dist * 18.0) * 0.28 * smoothstep(0.5, 0.14, dist);
+    float bokehDisc = smoothstep(0.48, 0.22, dist) * (0.68 + 0.32 * smoothstep(0.18, 0.38, dist));
+
+    float profile = mix(sharpCore * 1.05 + sharpHalo, bokehDisc * 0.72, vBokeh);
+    float alpha = profile * vTwinkle * vAlpha;
+    vec3 sc = mix(vCol, vec3(1.0), clamp(sharpCore * (1.0 - vBokeh) * 0.82 + vEnergy * 0.22, 0.0, 0.96));
+    gl_FragColor = vec4(sc * (1.05 + vStretch * 0.14), alpha);
+  }
+`
+
+const rippleVertexShader = /* glsl */ `
+  attribute vec3 aCol;
+  attribute float aAge;
+  varying vec2 vUv;
+  varying vec3 vCol;
+  varying float vAge;
+  void main() {
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    vUv = uv;
+    vCol = aCol;
+    vAge = aAge;
+  }
+`
+
+const rippleFragmentShader = /* glsl */ `
+  varying vec2 vUv;
+  varying vec3 vCol;
+  varying float vAge;
+  void main() {
+    vec2 p = vUv - vec2(0.5);
+    float r = length(p) * 2.0;
+    if (r > 1.0) discard;
+    float outerR = 0.14 + vAge * 0.82;
+    float innerR = max(0.05, outerR - 0.15);
+    float ring1 = exp(-pow((r - outerR) * 20.0, 2.0));
+    float ring2 = exp(-pow((r - innerR) * 24.0, 2.0)) * 0.32;
+    float fade = pow(1.0 - vAge, 2.1);
+    float intensity = (ring1 + ring2) * fade * smoothstep(1.0, 0.82, r);
+    vec3 col = mix(vCol, vec3(1.0), ring1 * 0.4);
+    gl_FragColor = vec4(col * 1.15, intensity * 0.52);
+  }
+`
+
+const brightFragmentShader = /* glsl */ `
+  uniform sampler2D uTex;
+  varying vec2 vUv;
+  void main() {
+    vec3 c = texture2D(uTex, vUv).rgb;
+    float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    float soft = smoothstep(0.38, 0.92, lum);
+    gl_FragColor = vec4(c * soft, 1.0);
+  }
+`
+
+const blurFragmentShader = /* glsl */ `
+  uniform sampler2D uTex;
+  uniform vec2 uDir;
+  varying vec2 vUv;
+  void main() {
+    vec3 sum = texture2D(uTex, vUv).rgb * 0.227027;
+    sum += texture2D(uTex, vUv + uDir * 1.384615).rgb * 0.316216;
+    sum += texture2D(uTex, vUv - uDir * 1.384615).rgb * 0.316216;
+    sum += texture2D(uTex, vUv + uDir * 3.230769).rgb * 0.070270;
+    sum += texture2D(uTex, vUv - uDir * 3.230769).rgb * 0.070270;
+    gl_FragColor = vec4(sum, 1.0);
+  }
+`
+
+const compositeFragmentShader = /* glsl */ `
+  uniform sampler2D uScene;
+  uniform sampler2D uBloomTight;
+  uniform sampler2D uBloomWide;
+  uniform float uTime;
+  varying vec2 vUv;
+
+  vec3 acesFilm(vec3 x) {
+    return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+  }
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+
+  void main() {
+    vec2 cOff = (vUv - 0.5) * 0.0016;
+    vec3 scene;
+    scene.r = texture2D(uScene, vUv + cOff).r;
+    scene.g = texture2D(uScene, vUv).g;
+    scene.b = texture2D(uScene, vUv - cOff).b;
+
+    vec3 bTight = texture2D(uBloomTight, vUv).rgb;
+    vec3 bWide = texture2D(uBloomWide, vUv).rgb;
+
+    vec3 hdr = scene + bTight * 0.38 + bWide * 0.42;
+    vec3 mapped = acesFilm(hdr * 1.06);
+
+    vec2 q = vUv - 0.5;
+    mapped *= 1.0 - dot(q, q) * 0.22;
+    float grain = (hash(vUv * 1280.0 + fract(uTime)) - 0.5) * 0.011;
+    gl_FragColor = vec4(clamp(mapped + grain, 0.0, 1.0), 1.0);
+  }
+`
+
+function getSwarmCount() {
+  if (window.innerWidth < 640) return MOBILE_SWARM
+  if (window.innerWidth < 1024) return TABLET_SWARM
+  return DESKTOP_SWARM
 }
 
 export default function EvanPayneStarfield({ language }: { language: Language }) {
@@ -282,8 +566,8 @@ export default function EvanPayneStarfield({ language }: { language: Language })
 
     try {
       renderer = new THREE.WebGLRenderer({
-        alpha: true,
-        antialias: true,
+        alpha: false,
+        antialias: false,
         canvas,
         powerPreference: 'high-performance',
       })
@@ -292,56 +576,595 @@ export default function EvanPayneStarfield({ language }: { language: Language })
       return
     }
 
+    renderer.outputColorSpace = THREE.SRGBColorSpace
+    renderer.autoClear = false
+
     const scene = new THREE.Scene()
-    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80)
-    camera.position.set(0, 0, 11)
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 90)
+    camera.position.set(0, 0, 11.4)
 
-    const group = new THREE.Group()
-    group.rotation.set(-0.06, 0.11, -0.035)
-    scene.add(group)
+    const orthoCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
+    const fullQuadGeo = new THREE.PlaneGeometry(2, 2)
 
-    const pointCloud = buildPointCloud(getParticleCount())
-    const displacements = new Float32Array(pointCloud.starts.length)
-    const particleVelocities = new Float32Array((pointCloud.starts.length / 3) * 2)
-    const displacementAttribute = new THREE.BufferAttribute(displacements, 3)
-    displacementAttribute.setUsage(THREE.DynamicDrawUsage)
-    const geometry = new THREE.BufferGeometry()
-    geometry.setAttribute('position', new THREE.BufferAttribute(pointCloud.starts, 3))
-    geometry.setAttribute('aDisplacement', displacementAttribute)
-    geometry.setAttribute('aTarget', new THREE.BufferAttribute(pointCloud.targets, 3))
-    geometry.setAttribute('color', new THREE.BufferAttribute(pointCloud.colors, 3))
-    geometry.setAttribute('aOrbit', new THREE.BufferAttribute(pointCloud.orbits, 1))
-    geometry.setAttribute('aSize', new THREE.BufferAttribute(pointCloud.sizes, 1))
-    geometry.setAttribute('aPhase', new THREE.BufferAttribute(pointCloud.phases, 1))
-
-    const material = new THREE.ShaderMaterial({
-      blending: THREE.AdditiveBlending,
-      depthTest: true,
+    const backdropScene = new THREE.Scene()
+    const backdropMat = new THREE.ShaderMaterial({
+      depthTest: false,
       depthWrite: false,
-      fragmentShader,
-      transparent: true,
+      fragmentShader: backdropFragmentShader,
       uniforms: {
-        uPixelRatio: { value: 1 },
-        uProgress: { value: reducedMotion ? 1 : 0 },
+        uForm: { value: reducedMotion ? 1 : 0 },
+        uPulse: { value: 0 },
+        uResolution: { value: new THREE.Vector2(1, 1) },
         uScroll: { value: 0 },
         uTime: { value: 0 },
       },
-      vertexColors: true,
-      vertexShader,
+      vertexShader: quadVertexShader,
+    })
+    backdropScene.add(new THREE.Mesh(fullQuadGeo, backdropMat))
+
+    const brightScene = new THREE.Scene()
+    const brightMat = new THREE.ShaderMaterial({
+      depthTest: false,
+      depthWrite: false,
+      fragmentShader: brightFragmentShader,
+      uniforms: { uTex: { value: null } },
+      vertexShader: quadVertexShader,
+    })
+    brightScene.add(new THREE.Mesh(fullQuadGeo, brightMat))
+
+    const blurScene = new THREE.Scene()
+    const blurMat = new THREE.ShaderMaterial({
+      depthTest: false,
+      depthWrite: false,
+      fragmentShader: blurFragmentShader,
+      uniforms: { uDir: { value: new THREE.Vector2(0, 0) }, uTex: { value: null } },
+      vertexShader: quadVertexShader,
+    })
+    blurScene.add(new THREE.Mesh(fullQuadGeo, blurMat))
+
+    const compositeScene = new THREE.Scene()
+    const compositeMat = new THREE.ShaderMaterial({
+      depthTest: false,
+      depthWrite: false,
+      fragmentShader: compositeFragmentShader,
+      uniforms: {
+        uBloomTight: { value: null },
+        uBloomWide: { value: null },
+        uScene: { value: null },
+        uTime: { value: 0 },
+      },
+      vertexShader: quadVertexShader,
+    })
+    compositeScene.add(new THREE.Mesh(fullQuadGeo, compositeMat))
+
+    const rtOpts: THREE.RenderTargetOptions = {
+      depthBuffer: false,
+      magFilter: THREE.LinearFilter,
+      minFilter: THREE.LinearFilter,
+      stencilBuffer: false,
+    }
+    const sceneRT = new THREE.WebGLRenderTarget(2, 2, rtOpts)
+    const bloomA = new THREE.WebGLRenderTarget(2, 2, rtOpts)
+    const bloomB = new THREE.WebGLRenderTarget(2, 2, rtOpts)
+    const wideA = new THREE.WebGLRenderTarget(2, 2, rtOpts)
+    const wideB = new THREE.WebGLRenderTarget(2, 2, rtOpts)
+
+    const group = new THREE.Group()
+    group.rotation.set(0.24, 0.42, 0.05)
+    scene.add(group)
+
+    const dodeca = buildDodecahedron(DODECA_RADIUS)
+    const random = createSeededRandom(20261128)
+    const gaussian = createGaussian(random)
+
+    // 1) Chromatic Dispersion Crystal Dodecahedron Shell
+    const glassPositions: number[] = []
+    const glassNormals: number[] = []
+    for (const face of dodeca.faces) {
+      const v0 = face.verts[0]
+      for (let k = 1; k < 4; k += 1) {
+        const v1 = face.verts[k]
+        const v2 = face.verts[k + 1]
+        glassPositions.push(v0.x, v0.y, v0.z, v1.x, v1.y, v1.z, v2.x, v2.y, v2.z)
+        glassNormals.push(
+          face.normal.x, face.normal.y, face.normal.z,
+          face.normal.x, face.normal.y, face.normal.z,
+          face.normal.x, face.normal.y, face.normal.z
+        )
+      }
+    }
+    const glassGeo = new THREE.BufferGeometry()
+    glassGeo.setAttribute('position', new THREE.Float32BufferAttribute(glassPositions, 3))
+    glassGeo.setAttribute('normal', new THREE.Float32BufferAttribute(glassNormals, 3))
+    const glassMat = new THREE.ShaderMaterial({
+      blending: THREE.NormalBlending,
+      depthTest: false,
+      depthWrite: false,
+      fragmentShader: glassFragmentShader,
+      side: THREE.DoubleSide,
+      transparent: true,
+      uniforms: {
+        uOpacity: { value: reducedMotion ? 1 : 0 },
+        uRevealY: { value: reducedMotion ? -4.0 : 3.4 },
+        uScroll: { value: 0 },
+        uTime: { value: 0 },
+      },
+      vertexShader: glassVertexShader,
+    })
+    group.add(new THREE.Mesh(glassGeo, glassMat))
+
+    // 2) 30 Laser-Etched Optical Fiber Edges
+    const edgeCount = dodeca.edges.length
+    const ePos = new Float32Array(edgeCount * 4 * 3)
+    const eNext = new Float32Array(edgeCount * 4 * 3)
+    const eSide = new Float32Array(edgeCount * 4)
+    const eAlong = new Float32Array(edgeCount * 4)
+    const eWidth = new Float32Array(edgeCount * 4)
+    const eCol = new Float32Array(edgeCount * 4 * 3)
+    const eAlpha = new Float32Array(edgeCount * 4)
+    const eIdx = new Uint16Array(edgeCount * 6)
+
+    dodeca.edges.forEach(([a, b], idx) => {
+      const va = dodeca.vertices[a]
+      const vb = dodeca.vertices[b]
+      const base = idx * 4
+      const pts = [
+        { along: 0, p: va, side: -1 },
+        { along: 0, p: va, side: 1 },
+        { along: 1, p: vb, side: -1 },
+        { along: 1, p: vb, side: 1 },
+      ]
+      pts.forEach((pt, k) => {
+        const vi = base + k
+        ePos[vi * 3] = pt.p.x
+        ePos[vi * 3 + 1] = pt.p.y
+        ePos[vi * 3 + 2] = pt.p.z
+        eNext[vi * 3] = pt.along === 0 ? vb.x : vb.x + (vb.x - va.x)
+        eNext[vi * 3 + 1] = pt.along === 0 ? vb.y : vb.y + (vb.y - va.y)
+        eNext[vi * 3 + 2] = pt.along === 0 ? vb.z : vb.z + (vb.z - va.z)
+        eSide[vi] = pt.side
+        eAlong[vi] = pt.along
+        eWidth[vi] = 2.35
+        eCol[vi * 3] = 0.8
+        eCol[vi * 3 + 1] = 0.89
+        eCol[vi * 3 + 2] = 1.0
+        eAlpha[vi] = 0.46
+      })
+      const io = idx * 6
+      eIdx[io] = base
+      eIdx[io + 1] = base + 1
+      eIdx[io + 2] = base + 2
+      eIdx[io + 3] = base + 1
+      eIdx[io + 4] = base + 3
+      eIdx[io + 5] = base + 2
+    })
+    const edgeRibbonGeo = new THREE.BufferGeometry()
+    edgeRibbonGeo.setAttribute('position', new THREE.BufferAttribute(ePos, 3))
+    edgeRibbonGeo.setAttribute('aNext', new THREE.BufferAttribute(eNext, 3))
+    edgeRibbonGeo.setAttribute('aSide', new THREE.BufferAttribute(eSide, 1))
+    edgeRibbonGeo.setAttribute('aAlong', new THREE.BufferAttribute(eAlong, 1))
+    edgeRibbonGeo.setAttribute('aWidth', new THREE.BufferAttribute(eWidth, 1))
+    edgeRibbonGeo.setAttribute('aCol', new THREE.BufferAttribute(eCol, 3))
+    edgeRibbonGeo.setAttribute('aAlpha', new THREE.BufferAttribute(eAlpha, 1))
+    edgeRibbonGeo.setIndex(new THREE.BufferAttribute(eIdx, 1))
+    const edgeRibbonMat = new THREE.ShaderMaterial({
+      blending: THREE.AdditiveBlending,
+      depthTest: false,
+      depthWrite: false,
+      fragmentShader: ribbonFragmentShader,
+      side: THREE.DoubleSide,
+      transparent: true,
+      uniforms: {
+        uGlobalOpacity: { value: reducedMotion ? 0.46 : 0 },
+        uMode: { value: 0 },
+        uRevealY: { value: reducedMotion ? -4.0 : 3.4 },
+        uResolution: { value: new THREE.Vector2(1, 1) },
+        uScroll: { value: 0 },
+        uTime: { value: 0 },
+      },
+      vertexShader: ribbonVertexShader,
+    })
+    group.add(new THREE.Mesh(edgeRibbonGeo, edgeRibbonMat))
+
+    // 3) High-Density 3D Braided Starlight Swarm
+    const pureWhite = new THREE.Color('#fffcfa')
+    const coolWhite = new THREE.Color('#e3f0ff')
+    const iceBlue = new THREE.Color('#94ccff')
+    const sapphire = new THREE.Color('#6badfa')
+    const champagne = new THREE.Color('#ffe0b8')
+
+    const swarmCount = getSwarmCount()
+    const vertexHubCount = 20
+    const heroEdgeCount = Math.floor(swarmCount * 0.036)
+
+    const targetPos = new Float32Array(swarmCount * 3)
+    const pTargetAngle = new Float32Array(swarmCount)
+    const pTargetRad = new Float32Array(swarmCount)
+    const pTargetY = new Float32Array(swarmCount)
+    const pStartRad = new Float32Array(swarmCount)
+    const pStartY = new Float32Array(swarmCount)
+    const pCurrIdx = new Uint8Array(swarmCount)
+    const pCurrOffR = new Float32Array(swarmCount)
+    const pCurrOffY = new Float32Array(swarmCount)
+    const pTotalSweep = new Float32Array(swarmCount)
+    const pLandTime = new Float32Array(swarmCount)
+
+    const simPos = new Float32Array(swarmCount * 3)
+    const simVel = new Float32Array(swarmCount * 3)
+    const simEdge = new Int16Array(swarmCount)
+    const simVert = new Int16Array(swarmCount)
+    const simDisrupt = new Float32Array(swarmCount)
+    const simKind = new Float32Array(swarmCount)
+    const simPhase = new Float32Array(swarmCount)
+
+    const qCenter = new Float32Array(swarmCount * 4 * 3)
+    const qVel = new Float32Array(swarmCount * 4 * 3)
+    const qCorner = new Float32Array(swarmCount * 4 * 2)
+    const qCol = new Float32Array(swarmCount * 4 * 3)
+    const qSize = new Float32Array(swarmCount * 4)
+    const qAlpha = new Float32Array(swarmCount * 4)
+    const qKind = new Float32Array(swarmCount * 4)
+    const qPhase = new Float32Array(swarmCount * 4)
+    const qEnergy = new Float32Array(swarmCount * 4)
+    const qIdx = new Uint16Array(swarmCount * 6)
+    const corners: Array<[number, number]> = [[-1, -1], [1, -1], [1, 1], [-1, 1]]
+
+    const assignBraidedCurrent = (
+      i: number,
+      tx: number,
+      ty: number,
+      tz: number,
+      tierDelay: number,
+      isMicroDust: boolean
+    ) => {
+      const o = i * 3
+      targetPos[o] = tx
+      targetPos[o + 1] = ty
+      targetPos[o + 2] = tz
+      pTargetAngle[i] = Math.atan2(tz, tx)
+      pTargetRad[i] = Math.hypot(tx, tz)
+      pTargetY[i] = ty
+
+      pStartRad[i] = 0.6 + Math.sqrt(random()) * 7.8
+      pStartY[i] = (random() - 0.5) * 8.8
+
+      const cIdx = pickNearestCurrent(ty)
+      pCurrIdx[i] = cIdx
+      const spread = isMicroDust ? 0.13 : 0.055
+      pCurrOffR[i] = gaussian() * spread
+      pCurrOffY[i] = gaussian() * (spread * 0.85)
+
+      pTotalSweep[i] = -(Math.PI * 2.65 + (cIdx % 3) * 0.18)
+      pLandTime[i] = 4.02 + Math.abs(cIdx - 2.5) * 0.09 + tierDelay
+    }
+
+    for (let i = 0; i < swarmCount; i += 1) {
+      simPhase[i] = random() * Math.PI * 2
+      simEdge[i] = -1
+      simVert[i] = -1
+
+      let tx = 0
+      let ty = 0
+      let tz = 0
+      let kind = 0
+      let sz = 2.0
+      let alpha = 0.8
+      let col = coolWhite
+      let tierDelay = 0.14
+      let isMicroDust = false
+
+      if (i < vertexHubCount) {
+        const v = dodeca.vertices[i]
+        tx = v.x
+        ty = v.y
+        tz = v.z
+        simVert[i] = i
+        kind = 1
+        sz = 19.0 + random() * 4.0
+        alpha = 0.84
+        col = i % 4 === 0 ? champagne : i % 2 === 0 ? pureWhite : iceBlue
+        tierDelay = 0.0
+      } else if (i < vertexHubCount + heroEdgeCount) {
+        kind = 1
+        const ei = i % 30
+        const [ea, eb] = dodeca.edges[ei]
+        const t = 0.18 + random() * 0.64
+        simEdge[i] = ei
+        const va = dodeca.vertices[ea]
+        const vb = dodeca.vertices[eb]
+        tx = va.x + (vb.x - va.x) * t + gaussian() * 0.028
+        ty = va.y + (vb.y - va.y) * t + gaussian() * 0.028
+        tz = va.z + (vb.z - va.z) * t + gaussian() * 0.028
+        sz = 8.5 + random() * 5.2
+        alpha = 0.62 + random() * 0.22
+        const r = random()
+        col = r < 0.48 ? pureWhite : r < 0.78 ? iceBlue : r < 0.9 ? sapphire : champagne
+        tierDelay = 0.06 + Math.abs(t - 0.5) * 0.12
+      } else {
+        kind = 0
+        if (random() < 0.11) {
+          const vi = Math.floor(random() * 20)
+          const v = dodeca.vertices[vi]
+          simVert[i] = vi
+          const sp = 0.05 + Math.pow(random(), 2) * 0.14
+          tx = v.x + gaussian() * sp
+          ty = v.y + gaussian() * sp
+          tz = v.z + gaussian() * sp
+          sz = 1.4 + Math.pow(random(), 2.4) * 3.0
+          alpha = 0.42 + random() * 0.38
+          tierDelay = 0.1 + random() * 0.12
+        } else {
+          const ei = i % 30
+          const [ea, eb] = dodeca.edges[ei]
+          const t = random()
+          simEdge[i] = ei
+          const va = dodeca.vertices[ea]
+          const vb = dodeca.vertices[eb]
+          isMicroDust = random() < 0.58
+          const sp = isMicroDust ? 0.11 : 0.032
+          tx = va.x + (vb.x - va.x) * t + gaussian() * sp
+          ty = va.y + (vb.y - va.y) * t + gaussian() * sp
+          tz = va.z + (vb.z - va.z) * t + gaussian() * sp
+          sz = isMicroDust ? 1.05 + Math.pow(random(), 2.0) * 1.45 : 1.7 + Math.pow(random(), 2.6) * 3.2
+          alpha = isMicroDust ? 0.22 + random() * 0.34 : 0.52 + random() * 0.42
+          tierDelay = (isMicroDust ? 0.2 : 0.07) + Math.abs(t - 0.5) * 0.14
+        }
+        const cr = random()
+        col =
+          cr < 0.42
+            ? pureWhite
+            : cr < 0.7
+              ? coolWhite
+              : cr < 0.87
+                ? iceBlue
+                : cr < 0.94
+                  ? sapphire
+                  : champagne
+      }
+
+      assignBraidedCurrent(i, tx, ty, tz, tierDelay, isMicroDust)
+      simKind[i] = kind
+
+      const base = i * 4
+      for (let k = 0; k < 4; k += 1) {
+        const vi = base + k
+        qCorner[vi * 2] = corners[k][0]
+        qCorner[vi * 2 + 1] = corners[k][1]
+        qCol[vi * 3] = col.r
+        qCol[vi * 3 + 1] = col.g
+        qCol[vi * 3 + 2] = col.b
+        qSize[vi] = sz
+        qAlpha[vi] = alpha
+        qKind[vi] = kind
+        qPhase[vi] = simPhase[i]
+      }
+      const io = i * 6
+      qIdx[io] = base
+      qIdx[io + 1] = base + 1
+      qIdx[io + 2] = base + 2
+      qIdx[io + 3] = base
+      qIdx[io + 4] = base + 2
+      qIdx[io + 5] = base + 3
+    }
+
+    const evalBraidedCurrent = (i: number, tSec: number, outArr: Float32Array, outOff: number) => {
+      const dur = pLandTime[i]
+      const p = Math.max(0, Math.min(1, tSec / dur))
+      const sweepProg = smootherstep(Math.pow(p, 1.56))
+      const angle = pTargetAngle[i] - pTotalSweep[i] * (1 - sweepProg)
+
+      const toCurrent = smootherstep(p / 0.46)
+      const toTarget = smootherstep((p - 0.58) / 0.42)
+
+      const cur = CURRENTS[pCurrIdx[i]]
+      const cR = cur.rad + pCurrOffR[i] + Math.cos(angle * 2.0 + cur.phase) * 0.16
+      const cx = Math.cos(angle) * cR
+      const cz = Math.sin(angle) * cR
+      const cy =
+        cur.baseY + cx * cur.tiltX + cz * cur.tiltZ + Math.sin(angle * 2.0 + cur.phase) * cur.waveA + pCurrOffY[i]
+
+      const sx = Math.cos(angle) * pStartRad[i]
+      const sz = Math.sin(angle) * pStartRad[i]
+      const sy = pStartY[i]
+
+      const mx = sx + (cx - sx) * toCurrent
+      const my = sy + (cy - sy) * toCurrent
+      const mz = sz + (cz - sz) * toCurrent
+
+      const tx = Math.cos(angle) * pTargetRad[i]
+      const tz = Math.sin(angle) * pTargetRad[i]
+      const ty = pTargetY[i]
+
+      outArr[outOff] = mx + (tx - mx) * toTarget
+      outArr[outOff + 1] = my + (ty - my) * toTarget
+      outArr[outOff + 2] = mz + (tz - mz) * toTarget
+    }
+
+    const qCenterAttr = new THREE.BufferAttribute(qCenter, 3)
+    qCenterAttr.setUsage(THREE.DynamicDrawUsage)
+    const qVelAttr = new THREE.BufferAttribute(qVel, 3)
+    qVelAttr.setUsage(THREE.DynamicDrawUsage)
+    const qEnergyAttr = new THREE.BufferAttribute(qEnergy, 1)
+    qEnergyAttr.setUsage(THREE.DynamicDrawUsage)
+
+    const sparkGeo = new THREE.BufferGeometry()
+    sparkGeo.setAttribute('position', qCenterAttr)
+    sparkGeo.setAttribute('aVel', qVelAttr)
+    sparkGeo.setAttribute('aCorner', new THREE.BufferAttribute(qCorner, 2))
+    sparkGeo.setAttribute('aCol', new THREE.BufferAttribute(qCol, 3))
+    sparkGeo.setAttribute('aSize', new THREE.BufferAttribute(qSize, 1))
+    sparkGeo.setAttribute('aAlpha', new THREE.BufferAttribute(qAlpha, 1))
+    sparkGeo.setAttribute('aKind', new THREE.BufferAttribute(qKind, 1))
+    sparkGeo.setAttribute('aPhase', new THREE.BufferAttribute(qPhase, 1))
+    sparkGeo.setAttribute('aEnergy', qEnergyAttr)
+    sparkGeo.setIndex(new THREE.BufferAttribute(qIdx, 1))
+
+    const sparkMat = new THREE.ShaderMaterial({
+      blending: THREE.AdditiveBlending,
+      depthTest: false,
+      depthWrite: false,
+      fragmentShader: sparkFragmentShader,
+      side: THREE.DoubleSide,
+      transparent: true,
+      uniforms: {
+        uIntroFade: { value: reducedMotion ? 1 : 0 },
+        uResolution: { value: new THREE.Vector2(1, 1) },
+        uScroll: { value: 0 },
+        uTime: { value: 0 },
+      },
+      vertexShader: sparkVertexShader,
+    })
+    const sparkMesh = new THREE.Mesh(sparkGeo, sparkMat)
+    sparkMesh.frustumCulled = false
+    group.add(sparkMesh)
+
+    // 4) Tapered Comet-Tail Signal Packets
+    type Packet = { color: THREE.Color; from: number; prev: number; speed: number; t: number; to: number }
+    const packets: Packet[] = Array.from({ length: PACKET_COUNT }, (_, idx) => {
+      const from = Math.floor(random() * 20)
+      const nb = dodeca.adj[from]
+      return {
+        color: idx % 3 === 0 ? champagne : iceBlue,
+        from,
+        prev: -1,
+        speed: 0.68 + random() * 0.65,
+        t: random(),
+        to: nb[Math.floor(random() * nb.length)],
+      }
+    })
+    const pVertPerPkt = (PACKET_SEGS + 1) * 2
+    const pTotalVerts = PACKET_COUNT * pVertPerPkt
+    const pPos = new Float32Array(pTotalVerts * 3)
+    const pNext = new Float32Array(pTotalVerts * 3)
+    const pSide = new Float32Array(pTotalVerts)
+    const pAlong = new Float32Array(pTotalVerts)
+    const pWidth = new Float32Array(pTotalVerts)
+    const pCol = new Float32Array(pTotalVerts * 3)
+    const pAlpha = new Float32Array(pTotalVerts)
+    const pIdx = new Uint16Array(PACKET_COUNT * PACKET_SEGS * 6)
+
+    for (let p = 0; p < PACKET_COUNT; p += 1) {
+      const col = packets[p].color
+      const vBase = p * pVertPerPkt
+      for (let s = 0; s <= PACKET_SEGS; s += 1) {
+        const frac = s / PACKET_SEGS
+        for (let sideIdx = 0; sideIdx < 2; sideIdx += 1) {
+          const vi = vBase + s * 2 + sideIdx
+          pSide[vi] = sideIdx === 0 ? -1 : 1
+          pAlong[vi] = frac
+          pWidth[vi] = 0.85 + frac * 3.1
+          pCol[vi * 3] = col.r
+          pCol[vi * 3 + 1] = col.g
+          pCol[vi * 3 + 2] = col.b
+          pAlpha[vi] = 0.88
+        }
+      }
+      for (let s = 0; s < PACKET_SEGS; s += 1) {
+        const io = (p * PACKET_SEGS + s) * 6
+        const b = vBase + s * 2
+        pIdx[io] = b
+        pIdx[io + 1] = b + 1
+        pIdx[io + 2] = b + 2
+        pIdx[io + 3] = b + 1
+        pIdx[io + 4] = b + 3
+        pIdx[io + 5] = b + 2
+      }
+    }
+    const pPosAttr = new THREE.BufferAttribute(pPos, 3)
+    pPosAttr.setUsage(THREE.DynamicDrawUsage)
+    const pNextAttr = new THREE.BufferAttribute(pNext, 3)
+    pNextAttr.setUsage(THREE.DynamicDrawUsage)
+    const packetRibbonGeo = new THREE.BufferGeometry()
+    packetRibbonGeo.setAttribute('position', pPosAttr)
+    packetRibbonGeo.setAttribute('aNext', pNextAttr)
+    packetRibbonGeo.setAttribute('aSide', new THREE.BufferAttribute(pSide, 1))
+    packetRibbonGeo.setAttribute('aAlong', new THREE.BufferAttribute(pAlong, 1))
+    packetRibbonGeo.setAttribute('aWidth', new THREE.BufferAttribute(pWidth, 1))
+    packetRibbonGeo.setAttribute('aCol', new THREE.BufferAttribute(pCol, 3))
+    packetRibbonGeo.setAttribute('aAlpha', new THREE.BufferAttribute(pAlpha, 1))
+    packetRibbonGeo.setIndex(new THREE.BufferAttribute(pIdx, 1))
+    const packetRibbonMat = edgeRibbonMat.clone()
+    packetRibbonMat.uniforms = {
+      uGlobalOpacity: { value: 0 },
+      uMode: { value: 1 },
+      uResolution: { value: new THREE.Vector2(1, 1) },
+      uScroll: { value: 0 },
+      uTime: { value: 0 },
+    }
+    const packetRibbonMesh = new THREE.Mesh(packetRibbonGeo, packetRibbonMat)
+    packetRibbonMesh.frustumCulled = false
+    group.add(packetRibbonMesh)
+
+    // 5) Analytical SDF Dual-Ring Optical Ripples
+    type Ripple = { age: number; color: THREE.Color; maxAge: number; vIdx: number }
+    const ripples: Ripple[] = []
+    const vertexEnergy = new Float32Array(20)
+    const rPos = new Float32Array(MAX_RIPPLES * 4 * 3)
+    const rUv = new Float32Array(MAX_RIPPLES * 4 * 2)
+    const rCol = new Float32Array(MAX_RIPPLES * 4 * 3)
+    const rAge = new Float32Array(MAX_RIPPLES * 4)
+    const rIdx = new Uint16Array(MAX_RIPPLES * 6)
+    const quadUvs: Array<[number, number]> = [[0, 0], [1, 0], [1, 1], [0, 1]]
+    for (let i = 0; i < MAX_RIPPLES; i += 1) {
+      const b = i * 4
+      for (let k = 0; k < 4; k += 1) {
+        rUv[(b + k) * 2] = quadUvs[k][0]
+        rUv[(b + k) * 2 + 1] = quadUvs[k][1]
+      }
+      const io = i * 6
+      rIdx[io] = b
+      rIdx[io + 1] = b + 1
+      rIdx[io + 2] = b + 2
+      rIdx[io + 3] = b
+      rIdx[io + 4] = b + 2
+      rIdx[io + 5] = b + 3
+    }
+    const rPosAttr = new THREE.BufferAttribute(rPos, 3)
+    rPosAttr.setUsage(THREE.DynamicDrawUsage)
+    const rColAttr = new THREE.BufferAttribute(rCol, 3)
+    rColAttr.setUsage(THREE.DynamicDrawUsage)
+    const rAgeAttr = new THREE.BufferAttribute(rAge, 1)
+    rAgeAttr.setUsage(THREE.DynamicDrawUsage)
+    const rippleGeo = new THREE.BufferGeometry()
+    rippleGeo.setAttribute('position', rPosAttr)
+    rippleGeo.setAttribute('uv', new THREE.BufferAttribute(rUv, 2))
+    rippleGeo.setAttribute('aCol', rColAttr)
+    rippleGeo.setAttribute('aAge', rAgeAttr)
+    rippleGeo.setIndex(new THREE.BufferAttribute(rIdx, 1))
+    rippleGeo.setDrawRange(0, 0)
+    const rippleMat = new THREE.ShaderMaterial({
+      blending: THREE.AdditiveBlending,
+      depthTest: false,
+      depthWrite: false,
+      fragmentShader: rippleFragmentShader,
+      side: THREE.DoubleSide,
+      transparent: true,
+      vertexShader: rippleVertexShader,
+    })
+    const rippleMesh = new THREE.Mesh(rippleGeo, rippleMat)
+    rippleMesh.frustumCulled = false
+    group.add(rippleMesh)
+
+    const vertexBases = dodeca.vertices.map((v) => {
+      const n = v.clone().normalize()
+      const ref = Math.abs(n.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0)
+      const u = new THREE.Vector3().crossVectors(ref, n).normalize()
+      const w = new THREE.Vector3().crossVectors(n, u)
+      return { u, w }
     })
 
-    const points = new THREE.Points(geometry, material)
-    points.frustumCulled = false
-    group.add(points)
+    const spawnRipple = (vIdx: number, color: THREE.Color) => {
+      if (ripples.length >= MAX_RIPPLES) ripples.shift()
+      ripples.push({ age: 0, color, maxAge: 0.95, vIdx })
+    }
 
-    renderer.outputColorSpace = THREE.SRGBColorSpace
-    renderer.setClearColor(0x060a0c, 0)
-
+    const invGroupQuat = new THREE.Quaternion()
     const currentRotation = { x: 0, y: 0 }
     const targetRotation = { x: 0, y: 0 }
     const pointerCurrent = new THREE.Vector2()
     const pointerTarget = new THREE.Vector2()
-    const pointerVelocity = new THREE.Vector2()
+    const pointerLocal = new THREE.Vector3()
+    const tmpPrev = new Float32Array(3)
     let animationFrame = 0
     let animationStart = performance.now()
     let previousTime = animationStart
@@ -357,139 +1180,361 @@ export default function EvanPayneStarfield({ language }: { language: Language })
     let dragging = false
     let lastPointerX = 0
     let lastPointerY = 0
+    let idleSpinY = 0
+    let interactiveUnlocked = reducedMotion
+    let physicsSeeded = reducedMotion
+    let fieldPulse = 0
+
+    if (reducedMotion) {
+      for (let i = 0; i < swarmCount; i += 1) {
+        const o = i * 3
+        simPos[o] = targetPos[o]
+        simPos[o + 1] = targetPos[o + 1]
+        simPos[o + 2] = targetPos[o + 2]
+      }
+    }
+
+    surface.dataset.interactive = reducedMotion ? 'true' : 'false'
 
     const renderFrame = (time: number) => {
-      const deltaSeconds = Math.min((time - previousTime) / 1000, 0.05)
-      const elapsed = time - animationStart
+      const dt = Math.min((time - previousTime) / 1000, 0.045)
+      const elapsed = (time - animationStart) / 1000
       previousTime = time
 
-      if (!reducedMotion) {
-        const rawProgress = Math.min(1, Math.max(0, (elapsed - 650) / 3650))
-        material.uniforms.uProgress.value = rawProgress
-        material.uniforms.uTime.value = elapsed / 1000
+      const introFade = reducedMotion ? 1 : smootherstep(elapsed / 0.65)
+      const formEnv = reducedMotion ? 1 : smootherstep((elapsed - 2.9) / 1.8)
+      const interactionGate = reducedMotion
+        ? 1
+        : smoothstep(FORMATION_LOCK_TIME, FORMATION_LOCK_TIME + 0.55, elapsed)
+      const nowInteractive = interactionGate > 0.05
+      if (nowInteractive !== interactiveUnlocked) {
+        interactiveUnlocked = nowInteractive
+        surface.dataset.interactive = nowInteractive ? 'true' : 'false'
+      }
+      fieldPulse = Math.max(0, fieldPulse - dt * 0.85)
 
-        if (hero) {
-          const scrollDistance = Math.max(hero.offsetHeight - window.innerHeight, 1)
-          const nextScrollProgress = THREE.MathUtils.clamp(
-            -hero.getBoundingClientRect().top / scrollDistance,
-            0,
-            1
-          )
-          const scrollDamping = 1 - Math.exp(-5 * deltaSeconds)
-          scrollProgress += (nextScrollProgress - scrollProgress) * scrollDamping
-          material.uniforms.uScroll.value = scrollProgress
-          hero.style.setProperty('--hero-scroll', scrollProgress.toFixed(4))
-          hero.style.setProperty(
-            '--hero-interface-opacity',
-            THREE.MathUtils.clamp(1 - scrollProgress * 1.25, 0, 1).toFixed(4)
-          )
-          hero.style.setProperty('--hero-interface-y', `${(-scrollProgress * 54).toFixed(2)}px`)
-        }
+      if (!reducedMotion && hero) {
+        const scrollDistance = Math.max(hero.offsetHeight - window.innerHeight, 1)
+        const nextScroll = THREE.MathUtils.clamp(-hero.getBoundingClientRect().top / scrollDistance, 0, 1)
+        scrollProgress += (nextScroll - scrollProgress) * (1 - Math.exp(-5.5 * dt))
+        hero.style.setProperty('--hero-scroll', scrollProgress.toFixed(4))
+        hero.style.setProperty(
+          '--hero-interface-opacity',
+          THREE.MathUtils.clamp(1 - scrollProgress * 1.35, 0, 1).toFixed(4)
+        )
+        hero.style.setProperty('--hero-interface-y', `${(-scrollProgress * 48).toFixed(2)}px`)
       }
 
-      const damping = 1 - Math.exp(-5.2 * deltaSeconds)
-      const pointerDamping = 1 - Math.exp(-9 * deltaSeconds)
+      backdropMat.uniforms.uTime.value = elapsed
+      backdropMat.uniforms.uPulse.value = fieldPulse
+      backdropMat.uniforms.uForm.value = formEnv
+      backdropMat.uniforms.uScroll.value = scrollProgress
+      glassMat.uniforms.uScroll.value = scrollProgress
+      glassMat.uniforms.uTime.value = elapsed
+      edgeRibbonMat.uniforms.uTime.value = elapsed
+      edgeRibbonMat.uniforms.uScroll.value = scrollProgress
+      packetRibbonMat.uniforms.uTime.value = elapsed
+      packetRibbonMat.uniforms.uScroll.value = scrollProgress
+      sparkMat.uniforms.uTime.value = elapsed
+      sparkMat.uniforms.uScroll.value = scrollProgress
+      sparkMat.uniforms.uIntroFade.value = introFade
+      compositeMat.uniforms.uTime.value = elapsed
+
+      const damping = 1 - Math.exp(-4.8 * dt)
+      const pointerDamp = 1 - Math.exp(-8.5 * dt)
       currentRotation.x += (targetRotation.x - currentRotation.x) * damping
       currentRotation.y += (targetRotation.y - currentRotation.y) * damping
-      const previousPointerX = pointerCurrent.x
-      const previousPointerY = pointerCurrent.y
-      pointerCurrent.lerp(pointerTarget, pointerDamping)
-      pointerInfluence += (pointerInfluenceTarget - pointerInfluence) * pointerDamping
-      pointerPress += (pointerPressTarget - pointerPress) * pointerDamping
+      pointerCurrent.lerp(pointerTarget, pointerDamp)
+      pointerInfluence += (pointerInfluenceTarget * interactionGate - pointerInfluence) * pointerDamp
+      pointerPress += (pointerPressTarget * interactionGate - pointerPress) * pointerDamp
 
-      if (deltaSeconds > 0) {
-        const velocityDamping = 1 - Math.exp(-12 * deltaSeconds)
-        const instantVelocityX = (pointerCurrent.x - previousPointerX) / deltaSeconds
-        const instantVelocityY = (pointerCurrent.y - previousPointerY) / deltaSeconds
-        pointerVelocity.x += (instantVelocityX - pointerVelocity.x) * velocityDamping
-        pointerVelocity.y += (instantVelocityY - pointerVelocity.y) * velocityDamping
+      if (!reducedMotion && !dragging) idleSpinY += dt * 0.14
+      const pointerTiltX = (pointerCurrent.y / Math.max(viewHeight, 1)) * pointerInfluence * 0.08 * interactionGate
+      const pointerTiltY = (pointerCurrent.x / Math.max(viewWidth, 1)) * pointerInfluence * 0.1 * interactionGate
+      group.rotation.x = 0.24 + currentRotation.x - pointerTiltX + (reducedMotion ? 0 : Math.sin(elapsed * 0.22) * 0.04)
+      group.rotation.y = 0.42 + idleSpinY + currentRotation.y + pointerTiltY
+      group.rotation.z = 0.05 + (reducedMotion ? 0 : Math.cos(elapsed * 0.17) * 0.03)
+      group.updateMatrixWorld()
 
-        const pointerSpeed = pointerVelocity.length()
-        if (pointerSpeed > 12) pointerVelocity.multiplyScalar(12 / pointerSpeed)
-        if (pointerInfluenceTarget === 0) {
-          pointerVelocity.multiplyScalar(Math.exp(-5 * deltaSeconds))
-        }
+      pointerLocal.set(pointerCurrent.x, pointerCurrent.y, 0.85)
+      invGroupQuat.copy(group.quaternion).invert()
+      pointerLocal.applyQuaternion(invGroupQuat)
 
-        const interactionStrength = reducedMotion
-          ? 0
-          : pointerInfluence * Math.max(0, 1 - scrollProgress)
-        const interactionRadius = 1.48 + pointerPress * 0.2
-        const interactionRadiusSquared = interactionRadius * interactionRadius
-        const pressMultiplier = 1 + pointerPress * 1.2
-        const spring = 7
-        const velocityRetention = Math.exp(-2.8 * deltaSeconds)
-        const elapsedSeconds = elapsed / 1000
+      const scrollKeep = Math.max(0, 1 - scrollProgress * 1.25)
 
-        for (let index = 0; index < pointCloud.orbits.length; index += 1) {
-          const positionOffset = index * 3
-          const velocityOffset = index * 2
-          let baseX = pointCloud.targets[positionOffset]
-          let baseY = pointCloud.targets[positionOffset + 1]
-
-          if (pointCloud.orbits[index] > 0) {
-            const orbitScale = Math.hypot(baseX / 4.85, baseY / 2.65)
-            const orbitAngle = pointCloud.phases[index] + elapsedSeconds * 0.12
-            baseX = Math.cos(orbitAngle) * 4.85 * orbitScale
-            baseY = Math.sin(orbitAngle) * 2.65 * orbitScale
-          }
-
-          let displacementX = displacements[positionOffset]
-          let displacementY = displacements[positionOffset + 1]
-          let velocityX = particleVelocities[velocityOffset]
-          let velocityY = particleVelocities[velocityOffset + 1]
-          const pointerDeltaX = baseX + displacementX - pointerCurrent.x
-          const pointerDeltaY = baseY + displacementY - pointerCurrent.y
-          const pointerDistanceSquared =
-            pointerDeltaX * pointerDeltaX + pointerDeltaY * pointerDeltaY
-
-          if (interactionStrength > 0.002 && pointerDistanceSquared < interactionRadiusSquared) {
-            const pointerDistance = Math.max(Math.sqrt(pointerDistanceSquared), 0.001)
-            const proximity = 1 - pointerDistance / interactionRadius
-            const influence = proximity * proximity * interactionStrength
-            const radialX = pointerDeltaX / pointerDistance
-            const radialY = pointerDeltaY / pointerDistance
-            const dragForce = influence * pressMultiplier * deltaSeconds
-            velocityX += (pointerVelocity.x * 1.15 + radialX * 0.12) * dragForce
-            velocityY += (pointerVelocity.y * 1.15 + radialY * 0.12) * dragForce
-            velocityX += -pointerVelocity.y * influence * 0.24 * deltaSeconds
-            velocityY += pointerVelocity.x * influence * 0.24 * deltaSeconds
-          }
-
-          velocityX += -displacementX * spring * deltaSeconds
-          velocityY += -displacementY * spring * deltaSeconds
-          velocityX *= velocityRetention
-          velocityY *= velocityRetention
-          displacementX += velocityX * deltaSeconds
-          displacementY += velocityY * deltaSeconds
-
-          const displacementLength = Math.hypot(displacementX, displacementY)
-          if (displacementLength > 2.4) {
-            const clampScale = 2.4 / displacementLength
-            displacementX *= clampScale
-            displacementY *= clampScale
-          }
-
-          displacements[positionOffset] = displacementX
-          displacements[positionOffset + 1] = displacementY
-          displacements[positionOffset + 2] = Math.min(
-            0.48,
-            Math.hypot(displacementX, displacementY) * 0.24
-          )
-          particleVelocities[velocityOffset] = velocityX
-          particleVelocities[velocityOffset + 1] = velocityY
-        }
-
-        displacementAttribute.needsUpdate = true
+      for (let v = 0; v < 20; v += 1) {
+        vertexEnergy[v] = Math.max(0, vertexEnergy[v] - dt * 1.35)
       }
 
-      const idleRotation = reducedMotion ? 0 : Math.sin(time * 0.00013) * 0.035
-      const pointerTiltX = (pointerCurrent.y / Math.max(viewHeight, 1)) * pointerInfluence * 0.055
-      const pointerTiltY = (pointerCurrent.x / Math.max(viewWidth, 1)) * pointerInfluence * 0.08
-      group.rotation.x = -0.06 + currentRotation.x - pointerTiltX
-      group.rotation.y = 0.11 + currentRotation.y + idleRotation + pointerTiltY
-      group.rotation.z = -0.035 + (reducedMotion ? 0 : Math.sin(time * 0.00009) * 0.02)
+      const formed = reducedMotion || elapsed >= FORMATION_LOCK_TIME
+      if (formed && !physicsSeeded) {
+        physicsSeeded = true
+        for (let i = 0; i < swarmCount; i += 1) {
+          const o = i * 3
+          simPos[o] = targetPos[o]
+          simPos[o + 1] = targetPos[o + 1]
+          simPos[o + 2] = targetPos[o + 2]
+          simVel[o] = 0
+          simVel[o + 1] = 0
+          simVel[o + 2] = 0
+        }
+      }
 
+      const perturbActive =
+        !reducedMotion && formed && interactionGate > 0.05 && pointerInfluence > 0.02 && !dragging && scrollKeep > 0.1
+      const pRad = 1.45 + pointerPress * 0.35
+      const pRadSq = pRad * pRad
+      let perturbedAny = false
+
+      for (let i = 0; i < swarmCount; i += 1) {
+        const o = i * 3
+        let px = 0
+        let py = 0
+        let pz = 0
+        let vx = 0
+        let vy = 0
+        let vz = 0
+
+        if (!formed) {
+          evalBraidedCurrent(i, elapsed, simPos, o)
+          evalBraidedCurrent(i, Math.max(0, elapsed - 0.016), tmpPrev, 0)
+          px = simPos[o]
+          py = simPos[o + 1]
+          pz = simPos[o + 2]
+          vx = (px - tmpPrev[0]) / 0.016
+          vy = (py - tmpPrev[1]) / 0.016
+          vz = (pz - tmpPrev[2]) / 0.016
+          simVel[o] = vx
+          simVel[o + 1] = vy
+          simVel[o + 2] = vz
+        } else {
+          px = simPos[o]
+          py = simPos[o + 1]
+          pz = simPos[o + 2]
+          vx = simVel[o]
+          vy = simVel[o + 1]
+          vz = simVel[o + 2]
+
+          if (!reducedMotion && dt > 0) {
+            let tx = targetPos[o]
+            let ty = targetPos[o + 1]
+            let tz = targetPos[o + 2]
+            const ei = simEdge[i]
+            if (ei >= 0 && simKind[i] === 0) {
+              const [ea, eb] = dodeca.edges[ei]
+              const va = dodeca.vertices[ea]
+              const vb = dodeca.vertices[eb]
+              const slide = Math.sin(elapsed * 0.6 + simPhase[i]) * 0.032
+              tx += (vb.x - va.x) * slide
+              ty += (vb.y - va.y) * slide
+              tz += (vb.z - va.z) * slide
+            }
+
+            let ax = (tx - px) * 11.5
+            let ay = (ty - py) * 11.5
+            let az = (tz - pz) * 11.5
+
+            if (perturbActive && i >= vertexHubCount) {
+              const dx = px - pointerLocal.x
+              const dy = py - pointerLocal.y
+              const dz = pz - pointerLocal.z
+              const dSq = dx * dx + dy * dy + dz * dz
+              if (dSq < pRadSq) {
+                const d = Math.max(0.08, Math.sqrt(dSq))
+                const prox = 1 - d / pRad
+                const f = prox * prox * (22 + pointerPress * 14) * pointerInfluence * interactionGate
+                ax += (dx / d) * f - (dy / d) * f * 0.42
+                ay += (dy / d) * f + (dx / d) * f * 0.42
+                az += (dz / d) * f * 0.6
+                simDisrupt[i] = Math.min(1, simDisrupt[i] + dt * 5.0)
+                perturbedAny = true
+              }
+            }
+
+            const velDamp = Math.exp(-6.2 * dt)
+            vx = (vx + ax * dt) * velDamp
+            vy = (vy + ay * dt) * velDamp
+            vz = (vz + az * dt) * velDamp
+            px += vx * dt
+            py += vy * dt
+            pz += vz * dt
+            simPos[o] = px
+            simPos[o + 1] = py
+            simPos[o + 2] = pz
+            simVel[o] = vx
+            simVel[o + 1] = vy
+            simVel[o + 2] = vz
+            simDisrupt[i] = Math.max(0, simDisrupt[i] - dt * 0.72)
+          }
+        }
+
+        const vi = simVert[i]
+        const en = Math.min(0.75, (vi >= 0 ? vertexEnergy[vi] * 0.55 : 0) + simDisrupt[i] * 0.65)
+        const qBase = i * 12
+        const eBase = i * 4
+        for (let k = 0; k < 4; k += 1) {
+          const qo = qBase + k * 3
+          qCenter[qo] = px
+          qCenter[qo + 1] = py
+          qCenter[qo + 2] = pz
+          qVel[qo] = vx
+          qVel[qo + 1] = vy
+          qVel[qo + 2] = vz
+          qEnergy[eBase + k] = en
+        }
+      }
+      if (perturbedAny) fieldPulse = Math.min(0.95, fieldPulse + dt * 1.4)
+
+      qCenterAttr.needsUpdate = true
+      qVelAttr.needsUpdate = true
+      qEnergyAttr.needsUpdate = true
+
+      const revealProg = reducedMotion ? 1 : smootherstep((elapsed - 0.55) / 4.55)
+      const revealY = 3.4 - revealProg * 7.0
+      edgeRibbonMat.uniforms.uRevealY.value = revealY
+      glassMat.uniforms.uRevealY.value = revealY
+      edgeRibbonMat.uniforms.uGlobalOpacity.value =
+        (reducedMotion ? 1 : smoothstep(0.45, 1.35, elapsed)) * 0.46 * scrollKeep
+      glassMat.uniforms.uOpacity.value =
+        (reducedMotion ? 1 : smoothstep(0.65, 1.85, elapsed)) * scrollKeep
+
+      const routingStrength = (reducedMotion ? 1 : smootherstep((elapsed - 4.1) / 1.25)) * scrollKeep
+      packetRibbonMat.uniforms.uGlobalOpacity.value = routingStrength
+      packetRibbonMesh.visible = routingStrength > 0.02
+
+      if (!reducedMotion && routingStrength > 0.02) {
+        for (let p = 0; p < PACKET_COUNT; p += 1) {
+          const pkt = packets[p]
+          pkt.t += pkt.speed * dt
+          if (pkt.t >= 1) {
+            vertexEnergy[pkt.to] = Math.min(0.85, vertexEnergy[pkt.to] + 0.62)
+            spawnRipple(pkt.to, pkt.color)
+            const cands = dodeca.adj[pkt.to].filter((n) => n !== pkt.prev)
+            const next = cands[Math.floor(Math.random() * cands.length)] ?? dodeca.adj[pkt.to][0]
+            pkt.prev = pkt.from
+            pkt.from = pkt.to
+            pkt.to = next
+            pkt.t = 0
+          }
+          const va = dodeca.vertices[pkt.from]
+          const vb = dodeca.vertices[pkt.to]
+          const dx = vb.x - va.x
+          const dy = vb.y - va.y
+          const dz = vb.z - va.z
+          const vBase = p * pVertPerPkt
+          const tailLen = 0.36
+          for (let s = 0; s <= PACKET_SEGS; s += 1) {
+            const frac = s / PACKET_SEGS
+            const u = Math.max(0, pkt.t - (1 - frac) * tailLen)
+            const px = va.x + dx * u
+            const py = va.y + dy * u
+            const pz = va.z + dz * u
+            const nx = px + dx * 0.1
+            const ny = py + dy * 0.1
+            const nz = pz + dz * 0.1
+            for (let sideIdx = 0; sideIdx < 2; sideIdx += 1) {
+              const vi = (vBase + s * 2 + sideIdx) * 3
+              pPos[vi] = px
+              pPos[vi + 1] = py
+              pPos[vi + 2] = pz
+              pNext[vi] = nx
+              pNext[vi + 1] = ny
+              pNext[vi + 2] = nz
+            }
+          }
+        }
+        pPosAttr.needsUpdate = true
+        pNextAttr.needsUpdate = true
+      }
+
+      let activeRipples = 0
+      for (let r = ripples.length - 1; r >= 0; r -= 1) {
+        const rip = ripples[r]
+        rip.age += dt
+        if (rip.age >= rip.maxAge) {
+          ripples.splice(r, 1)
+          continue
+        }
+        const v = dodeca.vertices[rip.vIdx]
+        const { u, w } = vertexBases[rip.vIdx]
+        const half = 0.5
+        const b = activeRipples * 4
+        const corners3D = [
+          [v.x - u.x * half - w.x * half, v.y - u.y * half - w.y * half, v.z - u.z * half - w.z * half],
+          [v.x + u.x * half - w.x * half, v.y + u.y * half - w.y * half, v.z + u.z * half - w.z * half],
+          [v.x + u.x * half + w.x * half, v.y + u.y * half + w.y * half, v.z + u.z * half + w.z * half],
+          [v.x - u.x * half + w.x * half, v.y - u.y * half + w.y * half, v.z - u.z * half + w.z * half],
+        ]
+        const ageNorm = rip.age / rip.maxAge
+        for (let k = 0; k < 4; k += 1) {
+          const vi = b + k
+          rPos[vi * 3] = corners3D[k][0]
+          rPos[vi * 3 + 1] = corners3D[k][1]
+          rPos[vi * 3 + 2] = corners3D[k][2]
+          rCol[vi * 3] = rip.color.r
+          rCol[vi * 3 + 1] = rip.color.g
+          rCol[vi * 3 + 2] = rip.color.b
+          rAge[vi] = ageNorm
+        }
+        activeRipples += 1
+      }
+      rippleGeo.setDrawRange(0, activeRipples * 6)
+      if (activeRipples > 0) {
+        rPosAttr.needsUpdate = true
+        rColAttr.needsUpdate = true
+        rAgeAttr.needsUpdate = true
+      }
+
+      // PASS A: HDR Scene
+      renderer.setRenderTarget(sceneRT)
+      renderer.clear()
+      renderer.render(backdropScene, orthoCamera)
       renderer.render(scene, camera)
+
+      // PASS B1: Tight Specular Bloom
+      renderer.setRenderTarget(bloomA)
+      brightMat.uniforms.uTex.value = sceneRT.texture
+      renderer.render(brightScene, orthoCamera)
+
+      for (let iter = 0; iter < 2; iter += 1) {
+        const spread = 1.0 + iter * 1.1
+        renderer.setRenderTarget(bloomB)
+        blurMat.uniforms.uTex.value = bloomA.texture
+        blurMat.uniforms.uDir.value.set(spread / bloomA.width, 0)
+        renderer.render(blurScene, orthoCamera)
+
+        renderer.setRenderTarget(bloomA)
+        blurMat.uniforms.uTex.value = bloomB.texture
+        blurMat.uniforms.uDir.value.set(0, spread / bloomA.height)
+        renderer.render(blurScene, orthoCamera)
+      }
+
+      // PASS B2: Wide Atmospheric Veiling Glare + Subtle Anamorphic Horizontal Stretch
+      renderer.setRenderTarget(wideA)
+      blurMat.uniforms.uTex.value = bloomA.texture
+      blurMat.uniforms.uDir.value.set(2.2 / wideA.width, 0)
+      renderer.render(blurScene, orthoCamera)
+
+      for (let iter = 0; iter < 2; iter += 1) {
+        const spread = 1.4 + iter * 1.35
+        renderer.setRenderTarget(wideB)
+        blurMat.uniforms.uTex.value = wideA.texture
+        blurMat.uniforms.uDir.value.set((spread * 1.55) / wideA.width, 0)
+        renderer.render(blurScene, orthoCamera)
+
+        renderer.setRenderTarget(wideA)
+        blurMat.uniforms.uTex.value = wideB.texture
+        blurMat.uniforms.uDir.value.set(0, spread / wideA.height)
+        renderer.render(blurScene, orthoCamera)
+      }
+
+      // PASS C: Dual-Radius Bloom + Chromatic Micro-Dispersion + ACES Filmic Composite
+      renderer.setRenderTarget(null)
+      compositeMat.uniforms.uScene.value = sceneRT.texture
+      compositeMat.uniforms.uBloomTight.value = bloomA.texture
+      compositeMat.uniforms.uBloomWide.value = wideA.texture
+      renderer.render(compositeScene, orthoCamera)
+
       if (!readyRef.current) {
         readyRef.current = true
         setReady(true)
@@ -500,17 +1545,28 @@ export default function EvanPayneStarfield({ language }: { language: Language })
       const width = Math.max(canvas.clientWidth, 1)
       const height = Math.max(canvas.clientHeight, 1)
       const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
+      const drawW = Math.round(width * pixelRatio)
+      const drawH = Math.round(height * pixelRatio)
 
       camera.aspect = width / height
       camera.updateProjectionMatrix()
       renderer.setPixelRatio(pixelRatio)
       renderer.setSize(width, height, false)
-      material.uniforms.uPixelRatio.value = pixelRatio
 
-      viewHeight = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.position.z
+      sceneRT.setSize(drawW, drawH)
+      bloomA.setSize(Math.max(2, Math.floor(drawW * 0.5)), Math.max(2, Math.floor(drawH * 0.5)))
+      bloomB.setSize(Math.max(2, Math.floor(drawW * 0.5)), Math.max(2, Math.floor(drawH * 0.5)))
+      wideA.setSize(Math.max(2, Math.floor(drawW * 0.22)), Math.max(2, Math.floor(drawH * 0.22)))
+      wideB.setSize(Math.max(2, Math.floor(drawW * 0.22)), Math.max(2, Math.floor(drawH * 0.22)))
+
+      backdropMat.uniforms.uResolution.value.set(drawW, drawH)
+      edgeRibbonMat.uniforms.uResolution.value.set(drawW, drawH)
+      packetRibbonMat.uniforms.uResolution.value.set(drawW, drawH)
+      sparkMat.uniforms.uResolution.value.set(drawW, drawH)
+
+      viewHeight = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * 11.4
       viewWidth = viewHeight * camera.aspect
-      // Fit the complete glyph into narrow views so its lit edges remain distinguishable.
-      sceneScale = width < 640 ? Math.min(0.68, viewWidth / 7) : width < 1024 ? 0.84 : 1
+      sceneScale = width < 640 ? Math.min(0.72, viewWidth / 7.4) : width < 1024 ? 0.88 : 1.0
       group.scale.setScalar(sceneScale)
 
       if (reducedMotion) renderFrame(performance.now())
@@ -538,13 +1594,20 @@ export default function EvanPayneStarfield({ language }: { language: Language })
     const replay = () => {
       animationStart = performance.now()
       previousTime = animationStart
-      material.uniforms.uProgress.value = reducedMotion ? 1 : 0
       targetRotation.x = 0
       targetRotation.y = 0
-      displacements.fill(0)
-      particleVelocities.fill(0)
-      pointerVelocity.set(0, 0)
-      displacementAttribute.needsUpdate = true
+      dragging = false
+      pointerInfluenceTarget = 0
+      pointerPressTarget = 0
+      interactiveUnlocked = reducedMotion
+      physicsSeeded = reducedMotion
+      fieldPulse = 0
+      surface.dataset.interactive = reducedMotion ? 'true' : 'false'
+      delete surface.dataset.dragging
+      vertexEnergy.fill(0)
+      simDisrupt.fill(0)
+      ripples.length = 0
+      rippleGeo.setDrawRange(0, 0)
       if (reducedMotion) renderFrame(animationStart)
       else startLoop()
     }
@@ -552,6 +1615,7 @@ export default function EvanPayneStarfield({ language }: { language: Language })
     replayRef.current = replay
 
     const updatePointerTarget = (event: PointerEvent) => {
+      if (!interactiveUnlocked) return
       const bounds = canvas.getBoundingClientRect()
       const normalizedX = ((event.clientX - bounds.left) / Math.max(bounds.width, 1)) * 2 - 1
       const normalizedY = -(((event.clientY - bounds.top) / Math.max(bounds.height, 1)) * 2 - 1)
@@ -563,6 +1627,7 @@ export default function EvanPayneStarfield({ language }: { language: Language })
     }
 
     const onPointerDown = (event: PointerEvent) => {
+      if (!interactiveUnlocked) return
       updatePointerTarget(event)
       dragging = true
       pointerPressTarget = 1
@@ -573,22 +1638,15 @@ export default function EvanPayneStarfield({ language }: { language: Language })
     }
 
     const onPointerMove = (event: PointerEvent) => {
+      if (!interactiveUnlocked) return
       updatePointerTarget(event)
       if (!dragging) return
       const deltaX = event.clientX - lastPointerX
       const deltaY = event.clientY - lastPointerY
       lastPointerX = event.clientX
       lastPointerY = event.clientY
-      targetRotation.y = THREE.MathUtils.clamp(
-        targetRotation.y + deltaX * 0.0018,
-        -0.48,
-        0.48
-      )
-      targetRotation.x = THREE.MathUtils.clamp(
-        targetRotation.x + deltaY * 0.0015,
-        -0.42,
-        0.42
-      )
+      targetRotation.y += deltaX * 0.0055
+      targetRotation.x = THREE.MathUtils.clamp(targetRotation.x + deltaY * 0.0045, -1.1, 1.1)
       if (reducedMotion) renderFrame(performance.now())
     }
 
@@ -596,8 +1654,6 @@ export default function EvanPayneStarfield({ language }: { language: Language })
       if (!dragging) return
       dragging = false
       pointerPressTarget = 0
-      targetRotation.x = 0
-      targetRotation.y = 0
       const bounds = canvas.getBoundingClientRect()
       if (
         event.clientX < bounds.left ||
@@ -618,16 +1674,15 @@ export default function EvanPayneStarfield({ language }: { language: Language })
     }
 
     const onKeyDown = (event: KeyboardEvent) => {
-      const step = 0.13
+      if (!interactiveUnlocked) return
+      const step = 0.16
       if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return
       event.preventDefault()
-
       if (event.key === 'ArrowLeft') targetRotation.y -= step
       if (event.key === 'ArrowRight') targetRotation.y += step
       if (event.key === 'ArrowUp') targetRotation.x -= step
       if (event.key === 'ArrowDown') targetRotation.x += step
-      targetRotation.x = THREE.MathUtils.clamp(targetRotation.x, -0.42, 0.42)
-      targetRotation.y = THREE.MathUtils.clamp(targetRotation.y, -0.48, 0.48)
+      targetRotation.x = THREE.MathUtils.clamp(targetRotation.x, -1.1, 1.1)
       if (reducedMotion) renderFrame(performance.now())
     }
 
@@ -671,8 +1726,26 @@ export default function EvanPayneStarfield({ language }: { language: Language })
       surface.removeEventListener('pointerleave', onPointerLeave)
       surface.removeEventListener('keydown', onKeyDown)
       document.removeEventListener('visibilitychange', onVisibilityChange)
-      geometry.dispose()
-      material.dispose()
+      sceneRT.dispose()
+      bloomA.dispose()
+      bloomB.dispose()
+      wideA.dispose()
+      wideB.dispose()
+      fullQuadGeo.dispose()
+      backdropMat.dispose()
+      brightMat.dispose()
+      blurMat.dispose()
+      compositeMat.dispose()
+      glassGeo.dispose()
+      glassMat.dispose()
+      edgeRibbonGeo.dispose()
+      edgeRibbonMat.dispose()
+      packetRibbonGeo.dispose()
+      packetRibbonMat.dispose()
+      sparkGeo.dispose()
+      sparkMat.dispose()
+      rippleGeo.dispose()
+      rippleMat.dispose()
       renderer.dispose()
       hero?.style.removeProperty('--hero-scroll')
       hero?.style.removeProperty('--hero-interface-opacity')
@@ -683,9 +1756,9 @@ export default function EvanPayneStarfield({ language }: { language: Language })
 
   const interactionLabel =
     language === 'zh'
-      ? '移动鼠标影响粒子，拖动或使用方向键旋转 Evan Payne 粒子字标'
-      : 'Move the pointer to influence particles, or drag and use arrow keys to rotate the Evan Payne monogram'
-  const replayLabel = language === 'zh' ? '重播粒子聚合动画' : 'Replay particle convergence animation'
+      ? '待正十二面体成型后，移动鼠标扰动星光智能体集群并观察自愈，或拖动与使用方向键旋转'
+      : 'Once the dodecahedron forms, move the pointer to perturb the starlight swarm and watch it self-heal, or drag and use arrow keys to orbit'
+  const replayLabel = language === 'zh' ? '重播正十二面体成型动画' : 'Replay dodecahedron formation animation'
 
   return (
     <div

@@ -17,9 +17,9 @@ export const messages = {
     hero: {
       greeting: "Hello, I'm",
       tagline:
-        'AI agent builder turning messy workflows into useful software.',
+        'Turning messy workflows into reliable AI tools and software.',
       subtitle:
-        'I work on developer tools, RAG systems, and automation products where the hard part is making AI reliable enough for real users.',
+        'I build AI agents, developer tools, and RAG systems—focused less on demos and more on software that holds up in daily use.',
       focusAreas: ['Agent workflows', 'RAG products', 'Developer tools'],
       viewProjects: 'View Projects',
       contactMe: 'Contact Me',
@@ -27,17 +27,17 @@ export const messages = {
     },
     home: {
       featuredEyebrow: 'Selected work',
-      featuredTitle: 'Projects with a real job to do',
+      featuredTitle: 'Selected projects',
       featuredDescription:
-        'A few shipped systems that show how I think: start with the workflow, make the AI useful, and keep the interface simple enough to survive daily use.',
+        'A few shipped projects from real workflows—straightforward interfaces, practical AI where it actually helps, built for daily use.',
       featuredCta: 'See all projects',
       caseStudyCta: 'Read the case study',
-      techTitle: 'Technologies I Work With',
+      techTitle: 'What I build with',
       techDescription:
-        'The stack changes by problem, but the center of gravity is AI product engineering: typed web apps, API backends, local-first tools, and model-powered workflows.',
-      ctaTitle: "Let's Work Together",
+        'The stack follows the problem, mostly centered on TypeScript web apps, Python backends, local-first desktop software, and LLM workflow engineering.',
+      ctaTitle: 'Start a conversation',
       ctaDescription:
-        "Have a project in mind? I'd love to hear about it and explore how we can collaborate.",
+        'Have a project worth building or want to talk shop about AI agents and developer tools? Feel free to reach out.',
       ctaButton: 'Get In Touch',
     },
     about: {
@@ -190,27 +190,27 @@ export const messages = {
     },
     hero: {
       greeting: '你好，我是',
-      tagline: '一名 AI Agent builder，擅长将繁复的工作流，沉淀为可落地的产品。',
+      tagline: '把繁琐的流程做成顺手的 AI 工具和软件。',
       subtitle:
-        '我关注前沿AI研究、开发者工具和RAG 系统，重点不是炫技，而是让 AI 足够可靠，真正托举真实的用户与场景。',
+        '平时主要做 AI Agent、开发者工具和 RAG 相关产品。相比堆概念，我更在意东西能不能在真实场景里稳定跑起来。',
       focusAreas: ['Agent 工作流', 'RAG 产品', '开发者工具'],
       viewProjects: '查看项目',
       contactMe: '联系我',
       photoAlt: 'Evan 的照片',
     },
     home: {
-      featuredEyebrow: '精选作品',
-      featuredTitle: '项目案例',
+      featuredEyebrow: '项目',
+      featuredTitle: '做过的几个东西',
       featuredDescription:
-        '这些项目展示了我的构建方式：从工作流出发，让 AI 变得有用，并把界面做得足够简单，能被长期使用。',
+        '挑了几个已经跑在真实场景里的项目：先理顺流程，再把 AI 放进该放的位置，界面尽量克制，拿起来就能用。',
       featuredCta: '查看全部项目',
       caseStudyCta: '查看案例',
-      techTitle: '我常用的技术',
+      techTitle: '日常在用的工具',
       techDescription:
-        '技术栈会随问题变化，但核心方向是 AI 产品工程：类型安全的 Web 应用、API 后端、本地优先工具和模型驱动工作流。',
-      ctaTitle: '一起合作吧',
+        '技术选型跟着问题走，平时写得最多的是 TypeScript 全栈、Python 后端、本地优先桌面端，以及围绕大模型的工作流工程。',
+      ctaTitle: '聊聊你的想法',
       ctaDescription:
-        '如果你有想推进的项目，欢迎联系我，我们可以一起看看如何合作。',
+        '如果有合适的项目想一起做，或者想交流 AI Agent 和工具开发，随时发消息给我。',
       ctaButton: '联系我',
     },
     about: {
@@ -328,7 +328,7 @@ export const messages = {
       locationValue: '中国上海',
     },
     footer: {
-      role: 'AI 工程师与开发者',
+      role: 'AI 工程师 & 独立开发者',
       rights: '保留所有权利。',
     },
   },

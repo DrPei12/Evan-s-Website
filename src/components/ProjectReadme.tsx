@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { ExternalLink, Loader2 } from 'lucide-react'
+import { ArrowUpRight, Loader2 } from 'lucide-react'
 
 import MarkdownContent from '@/components/MarkdownContent'
 import { useLanguage } from '@/components/LanguageProvider'
@@ -36,7 +36,7 @@ const copy = {
   },
   zh: {
     eyebrow: 'GitHub README',
-    title: '仓库 README',
+    title: '仓库说明文档',
     loading: '正在加载仓库 README...',
     unavailable: '暂时无法加载这个仓库的 README。',
     source: '查看源文件',
@@ -72,7 +72,7 @@ export default function ProjectReadme({
           }
         )
         const payload = (await response.json().catch(() => null)) as
-          | Partial<ReadmeResponse> & { error?: string }
+          | (Partial<ReadmeResponse> & { error?: string })
           | null
 
         if (!response.ok || !payload?.markdown || !payload.githubContext) {
@@ -119,52 +119,49 @@ export default function ProjectReadme({
   }
 
   return (
-    <section className="py-2 pb-16">
-      <div className="mx-auto max-w-5xl px-4">
-        <div className="rounded-[28px] border border-gray-200 bg-white p-8 shadow-sm dark:border-gray-800 dark:bg-gray-900/80 sm:p-10">
-          <div className="mb-8 flex flex-col gap-4 border-b border-gray-200 pb-6 dark:border-gray-800 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-accent-600 dark:text-accent-400">
-                {text.eyebrow}
-              </p>
-              <h2 className="text-2xl font-bold text-gray-950 dark:text-white">
-                {text.title}
-              </h2>
-            </div>
-
-            {sourceUrl && (
-              <a
-                href={sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex w-fit items-center gap-2 rounded-xl border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-accent-300 hover:text-accent-700 dark:border-gray-700 dark:text-gray-200 dark:hover:border-accent-600 dark:hover:text-accent-300"
-              >
-                <ExternalLink size={16} />
-                {text.source}
-              </a>
-            )}
+    <section className="case-shell case-readme-section">
+      <div className="case-panel">
+        <div className="case-readme-head">
+          <div>
+            <p className="section-kicker">
+              <span className="kicker-index">02</span>
+              {text.eyebrow}
+            </p>
+            <h2 className="case-readme-title">{text.title}</h2>
           </div>
 
-          {state.status === 'loading' && (
-            <div className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-gray-50 px-5 py-4 text-gray-600 dark:border-gray-800 dark:bg-gray-800/70 dark:text-gray-300">
-              <Loader2 size={18} className="animate-spin" />
-              {text.loading}
-            </div>
-          )}
-
-          {state.status === 'error' && (
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-100">
-              {state.message}
-            </div>
-          )}
-
-          {state.status === 'loaded' && (
-            <MarkdownContent
-              markdown={state.data.markdown}
-              githubContext={state.data.githubContext}
-            />
+          {sourceUrl && (
+            <a
+              href={sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="secondary-pill-link"
+            >
+              {text.source}
+              <ArrowUpRight size={15} />
+            </a>
           )}
         </div>
+
+        {state.status === 'loading' && (
+          <div className="case-status-box">
+            <Loader2 size={16} className="animate-spin" />
+            <span>{text.loading}</span>
+          </div>
+        )}
+
+        {state.status === 'error' && (
+          <div className="case-status-box case-status-box--warn">
+            {state.message}
+          </div>
+        )}
+
+        {state.status === 'loaded' && (
+          <MarkdownContent
+            markdown={state.data.markdown}
+            githubContext={state.data.githubContext}
+          />
+        )}
       </div>
     </section>
   )

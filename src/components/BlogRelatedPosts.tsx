@@ -18,45 +18,47 @@ export default function BlogRelatedPosts({
   posts: BlogPostSummary[]
 }) {
   const { language } = useLanguage()
+  const isZh = language === 'zh'
 
   if (posts.length === 0) {
     return null
   }
 
   return (
-    <section className="py-14 border-t border-gray-200 dark:border-gray-800">
-      <div className="mx-auto max-w-5xl px-4">
-        <h2 className="mb-6 text-2xl font-bold text-gray-900 dark:text-white">
-          {language === 'zh' ? '相关文章' : 'Related Articles'}
-        </h2>
-        <div className="grid gap-5 md:grid-cols-3">
-          {posts.map((post) => (
+    <section className="case-shell related-posts-section">
+      <div className="related-posts-head">
+        <p className="section-kicker">
+          <span className="kicker-index">02</span>
+          {isZh ? '延伸阅读' : 'Further Reading'}
+        </p>
+        <h2>{isZh ? '相关文章' : 'Related Articles'}</h2>
+      </div>
+
+      <div className="related-posts-grid">
+        {posts.map((post) => {
+          const title = getLocalizedBlogTitle(post, language)
+          const cover = getLocalizedBlogCoverImage(post, language)
+          return (
             <Link
               key={post.slug}
               href={`/blog/${post.slug}`}
-              className="group flex h-full flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-gray-800 dark:bg-gray-900"
+              className="related-post-card"
             >
-              <div className="mb-4 overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800">
-                <img
-                  src={getLocalizedBlogCoverImage(post, language)}
-                  alt={getLocalizedBlogTitle(post, language)}
-                  className="aspect-[16/9] h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                />
-              </div>
-              <h3 className="mb-3 line-clamp-3 text-lg font-bold text-gray-900 transition-colors group-hover:text-accent-600 dark:text-white">
-                {getLocalizedBlogTitle(post, language)}
-              </h3>
-              <p className="mb-4 line-clamp-3 text-sm leading-6 text-gray-600 dark:text-gray-300">
-                {getLocalizedBlogExcerpt(post, language)}
-              </p>
-              <span className="mt-auto inline-flex items-center gap-2 text-sm font-semibold text-accent-600 dark:text-accent-400">
-                <Clock size={14} />
+              {cover && (
+                <div className="related-post-cover">
+                  <img src={cover} alt={title} />
+                </div>
+              )}
+              <h3>{title}</h3>
+              <p>{getLocalizedBlogExcerpt(post, language)}</p>
+              <span className="related-post-meta">
+                <Clock size={13} />
                 {getLocalizedReadingTime(post.readingTimeMinutes, language)}
-                <ArrowRight size={14} />
+                <ArrowRight size={13} />
               </span>
             </Link>
-          ))}
-        </div>
+          )
+        })}
       </div>
     </section>
   )

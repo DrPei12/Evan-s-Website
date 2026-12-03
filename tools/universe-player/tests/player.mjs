@@ -1,11 +1,12 @@
 /* Isolated QA for the staged player; no public site requests. Requires Playwright and Chromium. */
-const assert=require('node:assert/strict');
-const fs=require('node:fs/promises');
-const path=require('node:path');
-const http=require('node:http');
-const {chromium}=require('playwright');
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import http from 'node:http';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
 
-const root=path.join(__dirname,'../dist');
+const root=fileURLToPath(new URL('../dist',import.meta.url));
 const html='<!doctype html><iframe name="tester" id="player" style="height:98vh;width:98vw" src="/universe-player/#sol/interstellar-farletter"></iframe><script>window.routes=[];addEventListener("message",e=>{if(e.source===player.contentWindow&&e.origin===location.origin)routes.push(e.data)});window.go=(hash)=>player.contentWindow.postMessage({type:"universe:navigate",hash},location.origin);</script>';
 const server=http.createServer(async (req,res)=>{
  const location=new URL(req.url,'http://localhost').pathname;
