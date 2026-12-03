@@ -1,5 +1,13 @@
 import type { BlogPostSummary } from '@/lib/blog'
 import type { Language } from '@/lib/languagePreference'
+import { getDateLocale } from './i18n.ts'
+
+export function formatBlogDate(date: string, language: Language, month: 'short' | 'long' = 'long') {
+  // Frontmatter publication dates are calendar dates, not the reader's local midnight.
+  return new Date(date).toLocaleDateString(getDateLocale(language), {
+    year: 'numeric', month, day: 'numeric', timeZone: 'UTC',
+  })
+}
 
 export function getLocalizedBlogTitle(
   post: Pick<BlogPostSummary, 'title' | 'titleEn'>,

@@ -7,6 +7,7 @@ import { ArrowRight, Calendar, Clock, FileText, Rss, Search } from 'lucide-react
 import { useLanguage } from '@/components/LanguageProvider'
 import type { BlogPostSummary } from '@/lib/blog'
 import {
+  formatBlogDate,
   getLocalizedBlogCoverImage,
   getLocalizedBlogExcerpt,
   getLocalizedBlogTitle,
@@ -19,7 +20,7 @@ import {
   getLocalizedBlogCategory,
   getLocalizedBlogTag,
 } from '@/lib/blogCategories'
-import { getDateLocale, messages } from '@/lib/i18n'
+import { messages } from '@/lib/i18n'
 import { siteUrl } from '@/lib/site'
 
 export default function BlogPageContent({
@@ -316,10 +317,7 @@ export default function BlogPageContent({
                       <span className="meta-dot">·</span>
                       <span className="case-date">
                         <Calendar size={13} />
-                        {new Date(post.date).toLocaleDateString(
-                          getDateLocale(language),
-                          { year: 'numeric', month: 'short', day: 'numeric' }
-                        )}
+                        {formatBlogDate(post.date, language, 'short')}
                       </span>
                       <span className="meta-dot">·</span>
                       <span className="case-date">
