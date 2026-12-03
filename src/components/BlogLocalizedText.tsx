@@ -3,11 +3,11 @@
 import { useLanguage } from '@/components/LanguageProvider'
 import type { BlogPostSummary } from '@/lib/blog'
 import {
+  formatBlogDate,
   getLocalizedBlogExcerpt,
   getLocalizedBlogTitle,
   getLocalizedReadingTime,
 } from '@/lib/blogLocalization'
-import { getDateLocale } from '@/lib/i18n'
 
 type TextElement = 'h1' | 'h2' | 'p' | 'span'
 
@@ -76,11 +76,7 @@ export function BlogDateText({
 
   return (
     <span className={className}>
-      {new Date(date).toLocaleDateString(getDateLocale(language), {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      })}
+      {formatBlogDate(date, language)}
     </span>
   )
 }
@@ -109,14 +105,7 @@ export function BlogPublishedOn({
   className?: string
 }) {
   const { language } = useLanguage()
-  const formattedDate = new Date(date).toLocaleDateString(
-    getDateLocale(language),
-    {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    }
-  )
+  const formattedDate = formatBlogDate(date, language)
 
   return (
     <p className={className}>

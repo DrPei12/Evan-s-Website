@@ -1,6 +1,6 @@
 import type { Language } from '@/lib/languagePreference'
 
-export { LANGUAGE_STORAGE_KEY, type Language } from '@/lib/languagePreference'
+export { LANGUAGE_STORAGE_KEY, type Language } from './languagePreference.ts'
 
 export const messages = {
   en: {
