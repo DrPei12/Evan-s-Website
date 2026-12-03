@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useTheme } from 'next-themes';
 
 interface MermaidDiagramProps {
@@ -34,7 +34,7 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
   const { resolvedTheme } = useTheme();
   const [svg, setSvg] = useState('');
   const [error, setError] = useState('');
-  const diagramId = useMemo(() => `mermaid-${Math.random().toString(36).slice(2, 10)}`, []);
+  const diagramId = `mermaid-${useId().replace(/[^a-zA-Z0-9_-]/g, '-')}`;
 
   useEffect(() => {
     let isActive = true;

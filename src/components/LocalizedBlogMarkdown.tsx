@@ -14,6 +14,8 @@ export default function LocalizedBlogMarkdown({
 
   return (
     <MarkdownContent
+      key={language}
+      className="blog-content"
       markdown={language === 'en' && contentEn ? contentEn : content}
     />
   )

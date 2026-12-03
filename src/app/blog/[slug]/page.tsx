@@ -12,6 +12,7 @@ import {
   LocalizedBlogTitle,
   LocalizedText,
 } from '@/components/BlogLocalizedText'
+import ArticleReadingExperience from '@/components/ArticleReadingExperience'
 import BlogCategoryLabel, { BlogTagLabel } from '@/components/BlogCategoryLabel'
 import BlogRelatedPosts from '@/components/BlogRelatedPosts'
 import FableSopInteractive from '@/components/blog/FableSopInteractive'
@@ -153,7 +154,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   const structuredData = [blogPostingJsonLd, breadcrumbJsonLd]
 
   return (
-    <article className="inner-page case-page">
+    <article className="inner-page case-page article-reading-page">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -161,8 +162,8 @@ export default async function BlogPostPage({ params }: PageProps) {
         }}
       />
 
-      <header className="case-hero">
-        <div className="case-shell">
+      <header className="case-hero article-hero">
+        <div className="article-shell">
           <Link href="/blog" className="back-link">
             <ArrowLeft size={16} />
             <LocalizedText en="All Articles" zh="返回博客" />
@@ -184,7 +185,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
           <LocalizedBlogTitle as="h1" post={post} className="case-title article-heading" />
 
-          <LocalizedBlogExcerpt post={post} className="case-lead" />
+          <LocalizedBlogExcerpt post={post} className="case-lead article-lead" />
 
           <div className="case-action-row">
             {post.tags.length > 0 && (
@@ -207,24 +208,26 @@ export default async function BlogPostPage({ params }: PageProps) {
       </header>
 
       {localizedCoverImage && (
-        <div className="case-shell article-cover-wrap">
-          <img
-            src={localizedCoverImage}
-            alt={getLocalizedBlogTitle(post, language)}
-            className="article-cover-img"
-          />
+        <div className="article-shell article-cover-wrap">
+          <div className="article-cover-frame">
+            <img
+              src={localizedCoverImage}
+              alt={getLocalizedBlogTitle(post, language)}
+              className="article-cover-img"
+            />
+          </div>
         </div>
       )}
 
       {post.slug === 'ai-sop-skills-after-fable5' && (
-        <div className="case-shell case-showcase-wrap">
+        <div className="article-shell case-showcase-wrap">
           <FableSopInteractive />
         </div>
       )}
 
-      <section className="case-shell case-body-section">
-        <div className="case-panel">
-          <div className="case-panel-head">
+      <section className="article-shell case-body-section">
+        <ArticleReadingExperience readingTimeMinutes={post.readingTimeMinutes}>
+          <div className="case-panel-head article-panel-head">
             <p className="section-kicker">
               <span className="kicker-index">01</span>
               <LocalizedText en="Article" zh="正文" />
@@ -233,8 +236,12 @@ export default async function BlogPostPage({ params }: PageProps) {
           <LocalizedBlogMarkdown content={post.content} contentEn={post.contentEn} />
           <div className="article-published-foot">
             <BlogPublishedOn date={post.date} />
+            <Link href="/blog" className="text-link">
+              <ArrowLeft size={14} />
+              <LocalizedText en="Back to all articles" zh="返回全部文章" />
+            </Link>
           </div>
-        </div>
+        </ArticleReadingExperience>
       </section>
 
       <BlogRelatedPosts posts={relatedPosts} />
