@@ -427,27 +427,59 @@ const sparkFragmentShader = /* glsl */ `
       float spikeH = exp(-abs(p.y) * 68.0) * exp(-abs(p.x) * (spFall * 0.58));
       float spikeV = exp(-abs(p.x) * 68.0) * exp(-abs(p.y) * (spFall * 1.22));
       float spikes = (spikeH * 1.15 + spikeV * 0.72) * (0.68 + vEnergy * 0.30) * smoothstep(0.5, 0.05, dist);
-      vec2 diag = vec2(p.x + p.y, p.x - p.y) * 0.7071;
+      // Subtle 6-fold ice-crystal diffraction rays (±60° snowflake micro-glint)
+      vec2 hex1 = vec2(p.x * 0.5 + p.y * 0.866, -p.x * 0.866 + p.y * 0.5);
+      vec2 hex2 = vec2(p.x * 0.5 - p.y * 0.866,  p.x * 0.866 + p.y * 0.5);
       float diagSpikes = (
-        exp(-abs(diag.y) * 76.0) * exp(-abs(diag.x) * 16.0) +
-        exp(-abs(diag.x) * 76.0) * exp(-abs(diag.y) * 16.0)
-      ) * 0.12;
+        exp(-abs(hex1.y) * 74.0) * exp(-abs(hex1.x) * 11.5) +
+        exp(-abs(hex2.y) * 74.0) * exp(-abs(hex2.x) * 11.5)
+      ) * 0.34;
       float intensity = (core * 1.25 + corona + spikes + diagSpikes) * vTwinkle;
       vec3 sc = mix(vCol, vec3(1.0), clamp(core * 0.88 + spikes * 0.45, 0.0, 1.0));
       gl_FragColor = vec4(sc * (1.05 + vEnergy * 0.35), clamp(intensity, 0.0, 0.96) * vAlpha);
       return;
     }
 
-    float xFall = mix(72.0, 32.0, vStretch);
-    float yFall = mix(72.0, 78.0, vStretch);
-    float sharpCore = exp(-(p.x * p.x * xFall + p.y * p.y * yFall));
-    float sharpHalo = exp(-dist * dist * 18.0) * 0.28 * smoothstep(0.5, 0.14, dist);
-    float bokehDisc = smoothstep(0.48, 0.22, dist) * (0.68 + 0.32 * smoothstep(0.18, 0.38, dist));
+    // Rotate into tumbling crystal snowflake coordinates
+    float cs = cos(vSpin), sn = sin(vSpin);
+    vec2 rp = vec2(p.x * cs - p.y * sn, p.x * sn + p.y * cs);
 
-    float profile = mix(sharpCore * 1.05 + sharpHalo, bokehDisc * 0.72, vBokeh);
+    // 6-fold hexagonal crystal symmetry fold (60 deg sector)
+    float ang = atan(rp.y, rp.x);
+    float seg = 1.04719755;
+    float a = mod(ang + seg * 0.5, seg) - seg * 0.5;
+    vec2 q = vec2(cos(a), abs(sin(a))) * dist;
+
+    // Primary 6 crystal arms + secondary 60-degree dendritic branches + hexagonal ice plate core
+    float arm = smoothstep(0.036, 0.008, q.y) * smoothstep(0.47, 0.04, q.x) * smoothstep(-0.01, 0.02, q.x);
+
+    vec2 b1 = q - vec2(0.19, 0.0);
+    float t1 = clamp(dot(b1, vec2(0.5, 0.8660254)), 0.0, 0.145);
+    float d1 = length(b1 - vec2(0.5, 0.8660254) * t1);
+    float branch1 = smoothstep(0.028, 0.006, d1) * smoothstep(0.145, 0.015, t1);
+
+    vec2 b2 = q - vec2(0.32, 0.0);
+    float t2 = clamp(dot(b2, vec2(0.5, 0.8660254)), 0.0, 0.095);
+    float d2 = length(b2 - vec2(0.5, 0.8660254) * t2);
+    float branch2 = smoothstep(0.025, 0.006, d2) * smoothstep(0.095, 0.012, t2);
+
+    float hexPlate = smoothstep(0.125, 0.068, max(q.x, q.x * 0.5 + q.y * 0.8660254));
+    float coreGlow = exp(-dist * dist * 58.0);
+    float crystalFlake = clamp(arm * 0.95 + (branch1 + branch2) * 0.82 + hexPlate * 0.55 + coreGlow * 0.50, 0.0, 1.0);
+
+    // Tiny micro-frost grains stay razor-sharp sparkles; larger flakes render unmistakable 6-arm ice crystals
+    float sharpCore = exp(-dist * dist * 68.0);
+    float sharpHalo = exp(-dist * dist * 16.0) * 0.24 * smoothstep(0.5, 0.14, dist);
+    float crystalBlend = smoothstep(2.8, 5.4, vPxSize);
+
+    // Out-of-focus foreground cinema bokeh retains faint hexagonal ice-crystal silhouette
+    float bokehFlake = smoothstep(0.48, 0.14, dist) * (0.50 + 0.50 * crystalFlake);
+
+    float inFocus = mix(sharpCore * 1.05 + sharpHalo, crystalFlake * 1.15, crystalBlend);
+    float profile = mix(inFocus, bokehFlake * 0.86, vBokeh * 0.72);
     float alpha = profile * vTwinkle * vAlpha;
-    vec3 sc = mix(vCol, vec3(1.0), clamp(sharpCore * (1.0 - vBokeh) * 0.82 + vEnergy * 0.22, 0.0, 0.96));
-    gl_FragColor = vec4(sc * (1.05 + vStretch * 0.14), alpha);
+    vec3 sc = mix(vCol, vec3(1.0), clamp(crystalFlake * 0.65 + coreGlow * 0.55 + vEnergy * 0.25, 0.0, 0.98));
+    gl_FragColor = vec4(sc * 1.12, alpha);
   }
 `
 
