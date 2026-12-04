@@ -17,16 +17,6 @@ const MAX_RIPPLES = 20
 const DODECA_RADIUS = 2.65
 const FORMATION_LOCK_TIME = 5.35
 
-// 6 Sculptural 3D Braided Orbital Currents (tilted, interweaving 3D ribbons)
-const CURRENTS = [
-  { baseY: -1.95, phase: 0.3, rad: 2.55, tiltX: 0.34, tiltZ: -0.22, waveA: 0.24 },
-  { baseY: -1.08, phase: 1.2, rad: 3.45, tiltX: -0.26, tiltZ: 0.3, waveA: 0.3 },
-  { baseY: -0.22, phase: 2.1, rad: 3.98, tiltX: 0.22, tiltZ: 0.28, waveA: 0.26 },
-  { baseY: 0.22, phase: 3.4, rad: 3.85, tiltX: -0.28, tiltZ: -0.24, waveA: 0.26 },
-  { baseY: 1.08, phase: 4.5, rad: 3.42, tiltX: 0.3, tiltZ: -0.28, waveA: 0.3 },
-  { baseY: 1.95, phase: 5.4, rad: 2.52, tiltX: -0.32, tiltZ: 0.24, waveA: 0.24 },
-]
-
 const PHI = (1 + Math.sqrt(5)) / 2
 const INV_PHI = 1 / PHI
 
@@ -134,19 +124,6 @@ function smoothstep(edge0: number, edge1: number, x: number) {
 function smootherstep(t: number) {
   const x = Math.max(0, Math.min(1, t))
   return x * x * x * (x * (x * 6 - 15) + 10)
-}
-
-function pickNearestCurrent(ty: number) {
-  let best = 2
-  let bestD = 1e9
-  for (let c = 0; c < CURRENTS.length; c += 1) {
-    const d = Math.abs(ty - CURRENTS[c].baseY)
-    if (d < bestD) {
-      bestD = d
-      best = c
-    }
-  }
-  return best
 }
 
 const quadVertexShader = /* glsl */ `
@@ -798,28 +775,29 @@ export default function EvanPayneStarfield({ language }: { language: Language })
     })
     group.add(new THREE.Mesh(edgeRibbonGeo, edgeRibbonMat))
 
-    // 3) High-Density 3D Braided Starlight Swarm
+    // 3) Snowfall-Reveal 3D Particle System (Ambient Snow + Impact Flakes + Surface Frost Nucleation)
     const pureWhite = new THREE.Color('#fffcfa')
     const coolWhite = new THREE.Color('#e3f0ff')
     const iceBlue = new THREE.Color('#94ccff')
-    const sapphire = new THREE.Color('#6badfa')
     const champagne = new THREE.Color('#ffe0b8')
 
     const swarmCount = getSwarmCount()
+    const structureCount = Math.floor(swarmCount * 0.72)
     const vertexHubCount = 20
-    const heroEdgeCount = Math.floor(swarmCount * 0.036)
+    const heroEdgeCount = Math.floor(structureCount * 0.048)
+    const faceFrostCount = Math.floor(structureCount * 0.22)
 
     const targetPos = new Float32Array(swarmCount * 3)
-    const pTargetAngle = new Float32Array(swarmCount)
-    const pTargetRad = new Float32Array(swarmCount)
-    const pTargetY = new Float32Array(swarmCount)
-    const pStartRad = new Float32Array(swarmCount)
-    const pStartY = new Float32Array(swarmCount)
-    const pCurrIdx = new Uint8Array(swarmCount)
-    const pCurrOffR = new Float32Array(swarmCount)
-    const pCurrOffY = new Float32Array(swarmCount)
-    const pTotalSweep = new Float32Array(swarmCount)
+    const targetNorm = new Float32Array(swarmCount * 3)
+    // 0 = surface frost nucleation (appears organically on contact), 1 = endless uniform ambient snow, 2 = falling impact snowflake
+    const pRole = new Uint8Array(swarmCount)
     const pLandTime = new Float32Array(swarmCount)
+    const pFallSpeed = new Float32Array(swarmCount)
+    const pSwayAmpX = new Float32Array(swarmCount)
+    const pSwayAmpZ = new Float32Array(swarmCount)
+    const pSwayFreq = new Float32Array(swarmCount)
+    const pWindDriftX = new Float32Array(swarmCount)
+    const pAmbStart = new Float32Array(swarmCount * 3)
 
     const simPos = new Float32Array(swarmCount * 3)
     const simVel = new Float32Array(swarmCount * 3)
@@ -828,6 +806,8 @@ export default function EvanPayneStarfield({ language }: { language: Language })
     const simDisrupt = new Float32Array(swarmCount)
     const simKind = new Float32Array(swarmCount)
     const simPhase = new Float32Array(swarmCount)
+    const pBaseSize = new Float32Array(swarmCount)
+    const pBaseAlpha = new Float32Array(swarmCount)
 
     const qCenter = new Float32Array(swarmCount * 4 * 3)
     const qVel = new Float32Array(swarmCount * 4 * 3)
@@ -841,34 +821,18 @@ export default function EvanPayneStarfield({ language }: { language: Language })
     const qIdx = new Uint16Array(swarmCount * 6)
     const corners: Array<[number, number]> = [[-1, -1], [1, -1], [1, 1], [-1, 1]]
 
-    const assignBraidedCurrent = (
-      i: number,
-      tx: number,
-      ty: number,
-      tz: number,
-      tierDelay: number,
-      isMicroDust: boolean
-    ) => {
-      const o = i * 3
-      targetPos[o] = tx
-      targetPos[o + 1] = ty
-      targetPos[o + 2] = tz
-      pTargetAngle[i] = Math.atan2(tz, tx)
-      pTargetRad[i] = Math.hypot(tx, tz)
-      pTargetY[i] = ty
-
-      pStartRad[i] = 0.6 + Math.sqrt(random()) * 7.8
-      pStartY[i] = (random() - 0.5) * 8.8
-
-      const cIdx = pickNearestCurrent(ty)
-      pCurrIdx[i] = cIdx
-      const spread = isMicroDust ? 0.13 : 0.055
-      pCurrOffR[i] = gaussian() * spread
-      pCurrOffY[i] = gaussian() * (spread * 0.85)
-
-      pTotalSweep[i] = -(Math.PI * 2.65 + (cIdx % 3) * 0.18)
-      pLandTime[i] = 4.02 + Math.abs(cIdx - 2.5) * 0.09 + tierDelay
+    const initRotWindProj = (x: number, y: number, z: number) => {
+      const cx = Math.cos(0.24)
+      const sx = Math.sin(0.24)
+      const cy = Math.cos(0.75)
+      const sy = Math.sin(0.75)
+      const x1 = x * cy + z * sy
+      const z1 = -x * sy + z * cy
+      const y2 = y * cx - z1 * sx
+      return y2 - x1 * 0.22
     }
+
+    const GLOBAL_WIND_X = 0.34
 
     for (let i = 0; i < swarmCount; i += 1) {
       simPhase[i] = random() * Math.PI * 2
@@ -882,80 +846,133 @@ export default function EvanPayneStarfield({ language }: { language: Language })
       let sz = 2.0
       let alpha = 0.8
       let col = coolWhite
-      let tierDelay = 0.14
-      let isMicroDust = false
+      let role = 0
 
-      if (i < vertexHubCount) {
-        const v = dodeca.vertices[i]
-        tx = v.x
-        ty = v.y
-        tz = v.z
-        simVert[i] = i
-        kind = 1
-        sz = 19.0 + random() * 4.0
-        alpha = 0.84
-        col = i % 4 === 0 ? champagne : i % 2 === 0 ? pureWhite : iceBlue
-        tierDelay = 0.0
-      } else if (i < vertexHubCount + heroEdgeCount) {
-        kind = 1
-        const ei = i % 30
-        const [ea, eb] = dodeca.edges[ei]
-        const t = 0.18 + random() * 0.64
-        simEdge[i] = ei
-        const va = dodeca.vertices[ea]
-        const vb = dodeca.vertices[eb]
-        tx = va.x + (vb.x - va.x) * t + gaussian() * 0.028
-        ty = va.y + (vb.y - va.y) * t + gaussian() * 0.028
-        tz = va.z + (vb.z - va.z) * t + gaussian() * 0.028
-        sz = 8.5 + random() * 5.2
-        alpha = 0.62 + random() * 0.22
-        const r = random()
-        col = r < 0.48 ? pureWhite : r < 0.78 ? iceBlue : r < 0.9 ? sapphire : champagne
-        tierDelay = 0.06 + Math.abs(t - 0.5) * 0.12
-      } else {
+      if (i >= structureCount) {
+        // ROLE 1: Uniform full-viewport deep-night snowfall
+        role = 1
         kind = 0
-        if (random() < 0.11) {
-          const vi = Math.floor(random() * 20)
-          const v = dodeca.vertices[vi]
-          simVert[i] = vi
-          const sp = 0.05 + Math.pow(random(), 2) * 0.14
-          tx = v.x + gaussian() * sp
-          ty = v.y + gaussian() * sp
-          tz = v.z + gaussian() * sp
-          sz = 1.4 + Math.pow(random(), 2.4) * 3.0
-          alpha = 0.42 + random() * 0.38
-          tierDelay = 0.1 + random() * 0.12
-        } else {
+        const depthLayer = random()
+        const wx = (random() - 0.5) * 20.0
+        const wy = (random() - 0.5) * 13.5
+        const wz = depthLayer < 0.24 ? 2.2 + random() * 2.5 : -5.2 + random() * 7.6
+        pAmbStart[i * 3] = wx
+        pAmbStart[i * 3 + 1] = wy
+        pAmbStart[i * 3 + 2] = wz
+        sz = depthLayer < 0.24 ? 7.6 + random() * 6.2 : depthLayer < 0.68 ? 4.4 + random() * 4.2 : 2.1 + random() * 2.0
+        alpha = depthLayer < 0.24 ? 0.48 + random() * 0.28 : 0.42 + random() * 0.38
+        pFallSpeed[i] = 0.65 + random() * 0.68 + (depthLayer < 0.24 ? 0.3 : 0)
+        pSwayAmpX[i] = 0.28 + random() * 0.48
+        pSwayAmpZ[i] = 0.18 + random() * 0.34
+        pSwayFreq[i] = 0.45 + random() * 0.62
+        pWindDriftX[i] = GLOBAL_WIND_X + (random() - 0.5) * 0.14
+        const cr = random()
+        col = cr < 0.56 ? pureWhite : cr < 0.86 ? coolWhite : iceBlue
+      } else {
+        if (i < vertexHubCount) {
+          const v = dodeca.vertices[i]
+          tx = v.x
+          ty = v.y
+          tz = v.z
+          simVert[i] = i
+          kind = 1
+          sz = 18.0 + random() * 4.0
+          alpha = 0.86
+          col = i % 5 === 0 ? champagne : i % 2 === 0 ? pureWhite : iceBlue
+          role = 0
+        } else if (i < vertexHubCount + heroEdgeCount) {
+          kind = 1
           const ei = i % 30
           const [ea, eb] = dodeca.edges[ei]
-          const t = random()
+          const t = 0.14 + random() * 0.72
           simEdge[i] = ei
           const va = dodeca.vertices[ea]
           const vb = dodeca.vertices[eb]
-          isMicroDust = random() < 0.58
-          const sp = isMicroDust ? 0.11 : 0.032
-          tx = va.x + (vb.x - va.x) * t + gaussian() * sp
-          ty = va.y + (vb.y - va.y) * t + gaussian() * sp
-          tz = va.z + (vb.z - va.z) * t + gaussian() * sp
-          sz = isMicroDust ? 1.05 + Math.pow(random(), 2.0) * 1.45 : 1.7 + Math.pow(random(), 2.6) * 3.2
-          alpha = isMicroDust ? 0.22 + random() * 0.34 : 0.52 + random() * 0.42
-          tierDelay = (isMicroDust ? 0.2 : 0.07) + Math.abs(t - 0.5) * 0.14
+          tx = va.x + (vb.x - va.x) * t + gaussian() * 0.025
+          ty = va.y + (vb.y - va.y) * t + gaussian() * 0.025
+          tz = va.z + (vb.z - va.z) * t + gaussian() * 0.025
+          sz = 8.0 + random() * 4.8
+          alpha = 0.62 + random() * 0.24
+          const r = random()
+          col = r < 0.52 ? pureWhite : r < 0.84 ? iceBlue : r < 0.94 ? coolWhite : champagne
+          role = 0
+        } else if (i < vertexHubCount + heroEdgeCount + faceFrostCount) {
+          kind = 0
+          const face = dodeca.faces[i % 12]
+          const triIdx = Math.floor(random() * 5)
+          const vA = face.verts[triIdx]
+          const vB = face.verts[(triIdx + 1) % 5]
+          const r1 = 0.22 + Math.sqrt(random()) * 0.78
+          const r2 = random()
+          const w0 = 1 - r1
+          const w1 = r1 * (1 - r2)
+          const w2 = r1 * r2
+          const lift = 0.014 + random() * 0.04
+          tx = face.center.x * w0 + vA.x * w1 + vB.x * w2 + face.normal.x * lift
+          ty = face.center.y * w0 + vA.y * w1 + vB.y * w2 + face.normal.y * lift
+          tz = face.center.z * w0 + vA.z * w1 + vB.z * w2 + face.normal.z * lift
+          sz = 1.2 + Math.pow(random(), 2.1) * 2.1
+          alpha = 0.25 + random() * 0.36
+          const cr = random()
+          col = cr < 0.56 ? pureWhite : cr < 0.86 ? coolWhite : iceBlue
+          role = random() < 0.22 ? 2 : 0
+        } else {
+          kind = 0
+          if (random() < 0.12) {
+            const vi = Math.floor(random() * 20)
+            const v = dodeca.vertices[vi]
+            simVert[i] = vi
+            const sp = 0.045 + Math.pow(random(), 2) * 0.13
+            tx = v.x + gaussian() * sp
+            ty = v.y + gaussian() * sp
+            tz = v.z + gaussian() * sp
+            sz = 1.45 + Math.pow(random(), 2.3) * 2.8
+            alpha = 0.46 + random() * 0.38
+            role = random() < 0.16 ? 2 : 0
+          } else {
+            const ei = i % 30
+            const [ea, eb] = dodeca.edges[ei]
+            const t = random()
+            simEdge[i] = ei
+            const va = dodeca.vertices[ea]
+            const vb = dodeca.vertices[eb]
+            const isMicroDust = random() < 0.52
+            const sp = isMicroDust ? 0.09 : 0.026
+            tx = va.x + (vb.x - va.x) * t + gaussian() * sp
+            ty = va.y + (vb.y - va.y) * t + gaussian() * sp
+            tz = va.z + (vb.z - va.z) * t + gaussian() * sp
+            sz = isMicroDust ? 1.1 + Math.pow(random(), 2.0) * 1.55 : 1.7 + Math.pow(random(), 2.5) * 3.0
+            alpha = isMicroDust ? 0.26 + random() * 0.34 : 0.54 + random() * 0.42
+            role = !isMicroDust && random() < 0.24 ? 2 : 0
+          }
+          const cr = random()
+          col = cr < 0.52 ? pureWhite : cr < 0.8 ? coolWhite : cr < 0.93 ? iceBlue : champagne
         }
-        const cr = random()
-        col =
-          cr < 0.42
-            ? pureWhite
-            : cr < 0.7
-              ? coolWhite
-              : cr < 0.87
-                ? iceBlue
-                : cr < 0.94
-                  ? sapphire
-                  : champagne
+
+        const o = i * 3
+        targetPos[o] = tx
+        targetPos[o + 1] = ty
+        targetPos[o + 2] = tz
+        const nLen = Math.hypot(tx, ty, tz) || 1
+        targetNorm[o] = tx / nLen
+        targetNorm[o + 1] = ty / nLen
+        targetNorm[o + 2] = tz / nLen
+
+        const wProj = initRotWindProj(tx, ty, tz)
+        const topDown = Math.max(0, Math.min(1, (DODECA_RADIUS * 1.15 - wProj) / (2.3 * DODECA_RADIUS)))
+        const jitter = (random() - 0.5) * 0.85
+        pLandTime[i] = Math.max(0.55, Math.min(4.95, 0.72 + topDown * 3.65 + jitter))
+        pFallSpeed[i] = 0.78 + random() * 0.62
+        pSwayAmpX[i] = 0.22 + random() * 0.36
+        pSwayAmpZ[i] = 0.16 + random() * 0.28
+        pSwayFreq[i] = 0.52 + random() * 0.62
+        pWindDriftX[i] = GLOBAL_WIND_X + (random() - 0.5) * 0.1
       }
 
-      assignBraidedCurrent(i, tx, ty, tz, tierDelay, isMicroDust)
+      pRole[i] = role
       simKind[i] = kind
+      pBaseSize[i] = sz
+      pBaseAlpha[i] = alpha
 
       const base = i * 4
       for (let k = 0; k < 4; k += 1) {
@@ -966,7 +983,7 @@ export default function EvanPayneStarfield({ language }: { language: Language })
         qCol[vi * 3 + 1] = col.g
         qCol[vi * 3 + 2] = col.b
         qSize[vi] = sz
-        qAlpha[vi] = alpha
+        qAlpha[vi] = role === 0 && !reducedMotion ? 0.0 : alpha
         qKind[vi] = kind
         qPhase[vi] = simPhase[i]
       }
@@ -979,43 +996,81 @@ export default function EvanPayneStarfield({ language }: { language: Language })
       qIdx[io + 5] = base + 3
     }
 
-    const evalBraidedCurrent = (i: number, tSec: number, outArr: Float32Array, outOff: number) => {
-      const dur = pLandTime[i]
-      const p = Math.max(0, Math.min(1, tSec / dur))
-      const sweepProg = smootherstep(Math.pow(p, 1.56))
-      const angle = pTargetAngle[i] - pTotalSweep[i] * (1 - sweepProg)
+    const evalSnowfallParticle = (
+      i: number,
+      tSec: number,
+      rMat: Float32Array,
+      outArr: Float32Array,
+      outOff: number
+    ) => {
+      const o = i * 3
+      const ph = simPhase[i]
+      const role = pRole[i]
 
-      const toCurrent = smootherstep(p / 0.46)
-      const toTarget = smootherstep((p - 0.58) / 0.42)
+      if (role === 1) {
+        const spanX = 20.0
+        const spanY = 13.5
+        const rawY = pAmbStart[o + 1] - tSec * pFallSpeed[i]
+        const rawX = pAmbStart[o] + tSec * pWindDriftX[i]
+        const wy = ((((rawY + spanY * 0.5) % spanY) + spanY) % spanY) - spanY * 0.5
+        const wx =
+          ((((rawX + spanX * 0.5) % spanX) + spanX) % spanX) -
+          spanX * 0.5 +
+          Math.sin(tSec * pSwayFreq[i] + ph) * pSwayAmpX[i]
+        const wz = pAmbStart[o + 2] + Math.cos(tSec * pSwayFreq[i] * 0.82 + ph) * pSwayAmpZ[i]
+        outArr[outOff] = rMat[0] * wx + rMat[3] * wy + rMat[6] * wz
+        outArr[outOff + 1] = rMat[1] * wx + rMat[4] * wy + rMat[7] * wz
+        outArr[outOff + 2] = rMat[2] * wx + rMat[5] * wy + rMat[8] * wz
+        return 0
+      }
 
-      const cur = CURRENTS[pCurrIdx[i]]
-      const cR = cur.rad + pCurrOffR[i] + Math.cos(angle * 2.0 + cur.phase) * 0.16
-      const cx = Math.cos(angle) * cR
-      const cz = Math.sin(angle) * cR
-      const cy =
-        cur.baseY + cx * cur.tiltX + cz * cur.tiltZ + Math.sin(angle * 2.0 + cur.phase) * cur.waveA + pCurrOffY[i]
+      const tLand = pLandTime[i]
+      const tx = targetPos[o]
+      const ty = targetPos[o + 1]
+      const tz = targetPos[o + 2]
 
-      const sx = Math.cos(angle) * pStartRad[i]
-      const sz = Math.sin(angle) * pStartRad[i]
-      const sy = pStartY[i]
+      if (role === 0) {
+        outArr[outOff] = tx
+        outArr[outOff + 1] = ty
+        outArr[outOff + 2] = tz
+        if (tSec < tLand - 0.15) return 0
+        const since = tSec - tLand
+        return Math.exp(-Math.pow(since / 0.36, 2)) * 0.72
+      }
 
-      const mx = sx + (cx - sx) * toCurrent
-      const my = sy + (cy - sy) * toCurrent
-      const mz = sz + (cz - sz) * toCurrent
+      if (tSec < tLand) {
+        const rem = tLand - tSec
+        const swayEnv = smoothstep(0, 1.1, rem)
+        const wxT = rMat[0] * tx + rMat[1] * ty + rMat[2] * tz
+        const wyT = rMat[3] * tx + rMat[4] * ty + rMat[5] * tz
+        const wzT = rMat[6] * tx + rMat[7] * ty + rMat[8] * tz
 
-      const tx = Math.cos(angle) * pTargetRad[i]
-      const tz = Math.sin(angle) * pTargetRad[i]
-      const ty = pTargetY[i]
+        const wx = wxT - pWindDriftX[i] * rem + Math.sin(tSec * pSwayFreq[i] + ph) * pSwayAmpX[i] * swayEnv
+        const wy = wyT + rem * pFallSpeed[i]
+        const wz = wzT + Math.cos(tSec * pSwayFreq[i] * 0.85 + ph * 1.3) * pSwayAmpZ[i] * swayEnv
 
-      outArr[outOff] = mx + (tx - mx) * toTarget
-      outArr[outOff + 1] = my + (ty - my) * toTarget
-      outArr[outOff + 2] = mz + (tz - mz) * toTarget
+        outArr[outOff] = rMat[0] * wx + rMat[3] * wy + rMat[6] * wz
+        outArr[outOff + 1] = rMat[1] * wx + rMat[4] * wy + rMat[7] * wz
+        outArr[outOff + 2] = rMat[2] * wx + rMat[5] * wy + rMat[8] * wz
+        return 0
+      }
+
+      const since = tSec - tLand
+      const settle = Math.exp(-since * 9.0) * Math.sin(since * 16.0) * 0.025
+      outArr[outOff] = tx + targetNorm[o] * settle
+      outArr[outOff + 1] = ty + targetNorm[o + 1] * settle
+      outArr[outOff + 2] = tz + targetNorm[o + 2] * settle
+      return Math.exp(-Math.pow(since / 0.32, 2)) * 0.92
     }
 
     const qCenterAttr = new THREE.BufferAttribute(qCenter, 3)
     qCenterAttr.setUsage(THREE.DynamicDrawUsage)
     const qVelAttr = new THREE.BufferAttribute(qVel, 3)
     qVelAttr.setUsage(THREE.DynamicDrawUsage)
+    const qSizeAttr = new THREE.BufferAttribute(qSize, 1)
+    qSizeAttr.setUsage(THREE.DynamicDrawUsage)
+    const qAlphaAttr = new THREE.BufferAttribute(qAlpha, 1)
+    qAlphaAttr.setUsage(THREE.DynamicDrawUsage)
     const qEnergyAttr = new THREE.BufferAttribute(qEnergy, 1)
     qEnergyAttr.setUsage(THREE.DynamicDrawUsage)
 
@@ -1024,12 +1079,15 @@ export default function EvanPayneStarfield({ language }: { language: Language })
     sparkGeo.setAttribute('aVel', qVelAttr)
     sparkGeo.setAttribute('aCorner', new THREE.BufferAttribute(qCorner, 2))
     sparkGeo.setAttribute('aCol', new THREE.BufferAttribute(qCol, 3))
-    sparkGeo.setAttribute('aSize', new THREE.BufferAttribute(qSize, 1))
-    sparkGeo.setAttribute('aAlpha', new THREE.BufferAttribute(qAlpha, 1))
+    sparkGeo.setAttribute('aSize', qSizeAttr)
+    sparkGeo.setAttribute('aAlpha', qAlphaAttr)
     sparkGeo.setAttribute('aKind', new THREE.BufferAttribute(qKind, 1))
     sparkGeo.setAttribute('aPhase', new THREE.BufferAttribute(qPhase, 1))
     sparkGeo.setAttribute('aEnergy', qEnergyAttr)
     sparkGeo.setIndex(new THREE.BufferAttribute(qIdx, 1))
+
+    const tmpRotMat4 = new THREE.Matrix4()
+    const rMat = new Float32Array(9)
 
     const sparkMat = new THREE.ShaderMaterial({
       blending: THREE.AdditiveBlending,
@@ -1298,10 +1356,16 @@ export default function EvanPayneStarfield({ language }: { language: Language })
         vertexEnergy[v] = Math.max(0, vertexEnergy[v] - dt * 1.35)
       }
 
+      tmpRotMat4.makeRotationFromQuaternion(group.quaternion)
+      const me = tmpRotMat4.elements
+      rMat[0] = me[0]; rMat[1] = me[4]; rMat[2] = me[8]
+      rMat[3] = me[1]; rMat[4] = me[5]; rMat[5] = me[9]
+      rMat[6] = me[2]; rMat[7] = me[6]; rMat[8] = me[10]
+
       const formed = reducedMotion || elapsed >= FORMATION_LOCK_TIME
       if (formed && !physicsSeeded) {
         physicsSeeded = true
-        for (let i = 0; i < swarmCount; i += 1) {
+        for (let i = 0; i < structureCount; i += 1) {
           const o = i * 3
           simPos[o] = targetPos[o]
           simPos[o + 1] = targetPos[o + 1]
@@ -1326,10 +1390,12 @@ export default function EvanPayneStarfield({ language }: { language: Language })
         let vx = 0
         let vy = 0
         let vz = 0
+        let landFlash = 0
 
-        if (!formed) {
-          evalBraidedCurrent(i, elapsed, simPos, o)
-          evalBraidedCurrent(i, Math.max(0, elapsed - 0.016), tmpPrev, 0)
+        if (pRole[i] === 1 || !formed) {
+          const evalT = reducedMotion ? 8.0 : elapsed
+          landFlash = evalSnowfallParticle(i, evalT, rMat, simPos, o)
+          evalSnowfallParticle(i, Math.max(0, evalT - 0.016), rMat, tmpPrev, 0)
           px = simPos[o]
           py = simPos[o + 1]
           pz = simPos[o + 2]
@@ -1356,7 +1422,7 @@ export default function EvanPayneStarfield({ language }: { language: Language })
               const [ea, eb] = dodeca.edges[ei]
               const va = dodeca.vertices[ea]
               const vb = dodeca.vertices[eb]
-              const slide = Math.sin(elapsed * 0.6 + simPhase[i]) * 0.032
+              const slide = Math.sin(elapsed * 0.5 + simPhase[i]) * 0.024
               tx += (vb.x - va.x) * slide
               ty += (vb.y - va.y) * slide
               tz += (vb.z - va.z) * slide
@@ -1401,9 +1467,23 @@ export default function EvanPayneStarfield({ language }: { language: Language })
         }
 
         const vi = simVert[i]
-        const en = Math.min(0.75, (vi >= 0 ? vertexEnergy[vi] * 0.55 : 0) + simDisrupt[i] * 0.65)
+        const en = Math.min(0.92, (vi >= 0 ? vertexEnergy[vi] * 0.55 : 0) + simDisrupt[i] * 0.65 + landFlash)
         const qBase = i * 12
         const eBase = i * 4
+        let curSz = pBaseSize[i]
+        let curAlpha = pBaseAlpha[i]
+        const role = pRole[i]
+        if (!reducedMotion) {
+          if (role === 0) {
+            const frostIn = smootherstep((elapsed - (pLandTime[i] - 0.22)) / 0.68)
+            curAlpha = pBaseAlpha[i] * frostIn
+            curSz = pBaseSize[i] * (0.65 + frostIn * 0.35)
+          } else if (role === 2 && simKind[i] < 0.5) {
+            const fallBoost = 1.0 - smoothstep(pLandTime[i] - 0.35, pLandTime[i] + 0.25, elapsed)
+            curSz = pBaseSize[i] * (1.05 + fallBoost * 2.1)
+            curAlpha = pBaseAlpha[i] * (1.0 + fallBoost * 0.25)
+          }
+        }
         for (let k = 0; k < 4; k += 1) {
           const qo = qBase + k * 3
           qCenter[qo] = px
@@ -1413,12 +1493,16 @@ export default function EvanPayneStarfield({ language }: { language: Language })
           qVel[qo + 1] = vy
           qVel[qo + 2] = vz
           qEnergy[eBase + k] = en
+          qSize[eBase + k] = curSz
+          qAlpha[eBase + k] = curAlpha
         }
       }
       if (perturbedAny) fieldPulse = Math.min(0.95, fieldPulse + dt * 1.4)
 
       qCenterAttr.needsUpdate = true
       qVelAttr.needsUpdate = true
+      qSizeAttr.needsUpdate = true
+      qAlphaAttr.needsUpdate = true
       qEnergyAttr.needsUpdate = true
 
       const revealProg = reducedMotion ? 1 : smootherstep((elapsed - 0.55) / 4.55)
