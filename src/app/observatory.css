@@ -1246,7 +1246,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .site-shell :is(*, *::before, *::after) {
+  /* The homepage Hero always plays its authored animation. */
+  .site-shell :not([data-evan-hero], [data-evan-hero] *),
+  .site-shell :not([data-evan-hero], [data-evan-hero] *)::before,
+  .site-shell :not([data-evan-hero], [data-evan-hero] *)::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

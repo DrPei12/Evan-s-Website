@@ -570,7 +570,6 @@ export default function EvanPayneStarfield({ language }: { language: Language })
     if (!canvas || !surface) return
 
     const hero = canvas.closest<HTMLElement>('[data-evan-hero]')
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let renderer: THREE.WebGLRenderer
 
     try {
@@ -601,7 +600,7 @@ export default function EvanPayneStarfield({ language }: { language: Language })
       depthWrite: false,
       fragmentShader: backdropFragmentShader,
       uniforms: {
-        uForm: { value: reducedMotion ? 1 : 0 },
+        uForm: { value: 0 },
         uPulse: { value: 0 },
         uResolution: { value: new THREE.Vector2(1, 1) },
         uScroll: { value: 0 },
@@ -693,8 +692,8 @@ export default function EvanPayneStarfield({ language }: { language: Language })
       side: THREE.DoubleSide,
       transparent: true,
       uniforms: {
-        uOpacity: { value: reducedMotion ? 1 : 0 },
-        uRevealY: { value: reducedMotion ? -4.0 : 3.4 },
+        uOpacity: { value: 0 },
+        uRevealY: { value: 3.4 },
         uScroll: { value: 0 },
         uTime: { value: 0 },
       },
@@ -764,9 +763,9 @@ export default function EvanPayneStarfield({ language }: { language: Language })
       side: THREE.DoubleSide,
       transparent: true,
       uniforms: {
-        uGlobalOpacity: { value: reducedMotion ? 0.46 : 0 },
+        uGlobalOpacity: { value: 0 },
         uMode: { value: 0 },
-        uRevealY: { value: reducedMotion ? -4.0 : 3.4 },
+        uRevealY: { value: 3.4 },
         uResolution: { value: new THREE.Vector2(1, 1) },
         uScroll: { value: 0 },
         uTime: { value: 0 },
@@ -983,7 +982,7 @@ export default function EvanPayneStarfield({ language }: { language: Language })
         qCol[vi * 3 + 1] = col.g
         qCol[vi * 3 + 2] = col.b
         qSize[vi] = sz
-        qAlpha[vi] = role === 0 && !reducedMotion ? 0.0 : alpha
+        qAlpha[vi] = role === 0 ? 0.0 : alpha
         qKind[vi] = kind
         qPhase[vi] = simPhase[i]
       }
@@ -1097,7 +1096,7 @@ export default function EvanPayneStarfield({ language }: { language: Language })
       side: THREE.DoubleSide,
       transparent: true,
       uniforms: {
-        uIntroFade: { value: reducedMotion ? 1 : 0 },
+        uIntroFade: { value: 0 },
         uResolution: { value: new THREE.Vector2(1, 1) },
         uScroll: { value: 0 },
         uTime: { value: 0 },
@@ -1271,31 +1270,20 @@ export default function EvanPayneStarfield({ language }: { language: Language })
     let lastPointerX = 0
     let lastPointerY = 0
     let idleSpinY = 0
-    let interactiveUnlocked = reducedMotion
-    let physicsSeeded = reducedMotion
+    let interactiveUnlocked = false
+    let physicsSeeded = false
     let fieldPulse = 0
 
-    if (reducedMotion) {
-      for (let i = 0; i < swarmCount; i += 1) {
-        const o = i * 3
-        simPos[o] = targetPos[o]
-        simPos[o + 1] = targetPos[o + 1]
-        simPos[o + 2] = targetPos[o + 2]
-      }
-    }
-
-    surface.dataset.interactive = reducedMotion ? 'true' : 'false'
+    surface.dataset.interactive = 'false'
 
     const renderFrame = (time: number) => {
       const dt = Math.min((time - previousTime) / 1000, 0.045)
       const elapsed = (time - animationStart) / 1000
       previousTime = time
 
-      const introFade = reducedMotion ? 1 : smootherstep(elapsed / 0.65)
-      const formEnv = reducedMotion ? 1 : smootherstep((elapsed - 2.9) / 1.8)
-      const interactionGate = reducedMotion
-        ? 1
-        : smoothstep(FORMATION_LOCK_TIME, FORMATION_LOCK_TIME + 0.55, elapsed)
+      const introFade = smootherstep(elapsed / 0.65)
+      const formEnv = smootherstep((elapsed - 2.9) / 1.8)
+      const interactionGate = smoothstep(FORMATION_LOCK_TIME, FORMATION_LOCK_TIME + 0.55, elapsed)
       const nowInteractive = interactionGate > 0.05
       if (nowInteractive !== interactiveUnlocked) {
         interactiveUnlocked = nowInteractive
@@ -1303,7 +1291,7 @@ export default function EvanPayneStarfield({ language }: { language: Language })
       }
       fieldPulse = Math.max(0, fieldPulse - dt * 0.85)
 
-      if (!reducedMotion && hero) {
+      if (hero) {
         const scrollDistance = Math.max(hero.offsetHeight - window.innerHeight, 1)
         const nextScroll = THREE.MathUtils.clamp(-hero.getBoundingClientRect().top / scrollDistance, 0, 1)
         scrollProgress += (nextScroll - scrollProgress) * (1 - Math.exp(-5.5 * dt))
@@ -1338,12 +1326,12 @@ export default function EvanPayneStarfield({ language }: { language: Language })
       pointerInfluence += (pointerInfluenceTarget * interactionGate - pointerInfluence) * pointerDamp
       pointerPress += (pointerPressTarget * interactionGate - pointerPress) * pointerDamp
 
-      if (!reducedMotion && !dragging) idleSpinY += dt * 0.14
+      if (!dragging) idleSpinY += dt * 0.14
       const pointerTiltX = (pointerCurrent.y / Math.max(viewHeight, 1)) * pointerInfluence * 0.08 * interactionGate
       const pointerTiltY = (pointerCurrent.x / Math.max(viewWidth, 1)) * pointerInfluence * 0.1 * interactionGate
-      group.rotation.x = 0.24 + currentRotation.x - pointerTiltX + (reducedMotion ? 0 : Math.sin(elapsed * 0.22) * 0.04)
+      group.rotation.x = 0.24 + currentRotation.x - pointerTiltX + Math.sin(elapsed * 0.22) * 0.04
       group.rotation.y = 0.42 + idleSpinY + currentRotation.y + pointerTiltY
-      group.rotation.z = 0.05 + (reducedMotion ? 0 : Math.cos(elapsed * 0.17) * 0.03)
+      group.rotation.z = 0.05 + Math.cos(elapsed * 0.17) * 0.03
       group.updateMatrixWorld()
 
       pointerLocal.set(pointerCurrent.x, pointerCurrent.y, 0.85)
@@ -1362,7 +1350,7 @@ export default function EvanPayneStarfield({ language }: { language: Language })
       rMat[3] = me[1]; rMat[4] = me[5]; rMat[5] = me[9]
       rMat[6] = me[2]; rMat[7] = me[6]; rMat[8] = me[10]
 
-      const formed = reducedMotion || elapsed >= FORMATION_LOCK_TIME
+      const formed = elapsed >= FORMATION_LOCK_TIME
       if (formed && !physicsSeeded) {
         physicsSeeded = true
         for (let i = 0; i < structureCount; i += 1) {
@@ -1377,7 +1365,7 @@ export default function EvanPayneStarfield({ language }: { language: Language })
       }
 
       const perturbActive =
-        !reducedMotion && formed && interactionGate > 0.05 && pointerInfluence > 0.02 && !dragging && scrollKeep > 0.1
+        formed && interactionGate > 0.05 && pointerInfluence > 0.02 && !dragging && scrollKeep > 0.1
       const pRad = 1.45 + pointerPress * 0.35
       const pRadSq = pRad * pRad
       let perturbedAny = false
@@ -1393,9 +1381,8 @@ export default function EvanPayneStarfield({ language }: { language: Language })
         let landFlash = 0
 
         if (pRole[i] === 1 || !formed) {
-          const evalT = reducedMotion ? 8.0 : elapsed
-          landFlash = evalSnowfallParticle(i, evalT, rMat, simPos, o)
-          evalSnowfallParticle(i, Math.max(0, evalT - 0.016), rMat, tmpPrev, 0)
+          landFlash = evalSnowfallParticle(i, elapsed, rMat, simPos, o)
+          evalSnowfallParticle(i, Math.max(0, elapsed - 0.016), rMat, tmpPrev, 0)
           px = simPos[o]
           py = simPos[o + 1]
           pz = simPos[o + 2]
@@ -1413,7 +1400,7 @@ export default function EvanPayneStarfield({ language }: { language: Language })
           vy = simVel[o + 1]
           vz = simVel[o + 2]
 
-          if (!reducedMotion && dt > 0) {
+          if (dt > 0) {
             let tx = targetPos[o]
             let ty = targetPos[o + 1]
             let tz = targetPos[o + 2]
@@ -1473,16 +1460,14 @@ export default function EvanPayneStarfield({ language }: { language: Language })
         let curSz = pBaseSize[i]
         let curAlpha = pBaseAlpha[i]
         const role = pRole[i]
-        if (!reducedMotion) {
-          if (role === 0) {
-            const frostIn = smootherstep((elapsed - (pLandTime[i] - 0.22)) / 0.68)
-            curAlpha = pBaseAlpha[i] * frostIn
-            curSz = pBaseSize[i] * (0.65 + frostIn * 0.35)
-          } else if (role === 2 && simKind[i] < 0.5) {
-            const fallBoost = 1.0 - smoothstep(pLandTime[i] - 0.35, pLandTime[i] + 0.25, elapsed)
-            curSz = pBaseSize[i] * (1.05 + fallBoost * 2.1)
-            curAlpha = pBaseAlpha[i] * (1.0 + fallBoost * 0.25)
-          }
+        if (role === 0) {
+          const frostIn = smootherstep((elapsed - (pLandTime[i] - 0.22)) / 0.68)
+          curAlpha = pBaseAlpha[i] * frostIn
+          curSz = pBaseSize[i] * (0.65 + frostIn * 0.35)
+        } else if (role === 2 && simKind[i] < 0.5) {
+          const fallBoost = 1.0 - smoothstep(pLandTime[i] - 0.35, pLandTime[i] + 0.25, elapsed)
+          curSz = pBaseSize[i] * (1.05 + fallBoost * 2.1)
+          curAlpha = pBaseAlpha[i] * (1.0 + fallBoost * 0.25)
         }
         for (let k = 0; k < 4; k += 1) {
           const qo = qBase + k * 3
@@ -1505,20 +1490,20 @@ export default function EvanPayneStarfield({ language }: { language: Language })
       qAlphaAttr.needsUpdate = true
       qEnergyAttr.needsUpdate = true
 
-      const revealProg = reducedMotion ? 1 : smootherstep((elapsed - 0.55) / 4.55)
+      const revealProg = smootherstep((elapsed - 0.55) / 4.55)
       const revealY = 3.4 - revealProg * 7.0
       edgeRibbonMat.uniforms.uRevealY.value = revealY
       glassMat.uniforms.uRevealY.value = revealY
       edgeRibbonMat.uniforms.uGlobalOpacity.value =
-        (reducedMotion ? 1 : smoothstep(0.45, 1.35, elapsed)) * 0.46 * scrollKeep
+        smoothstep(0.45, 1.35, elapsed) * 0.46 * scrollKeep
       glassMat.uniforms.uOpacity.value =
-        (reducedMotion ? 1 : smoothstep(0.65, 1.85, elapsed)) * scrollKeep
+        smoothstep(0.65, 1.85, elapsed) * scrollKeep
 
-      const routingStrength = (reducedMotion ? 1 : smootherstep((elapsed - 4.1) / 1.25)) * scrollKeep
+      const routingStrength = smootherstep((elapsed - 4.1) / 1.25) * scrollKeep
       packetRibbonMat.uniforms.uGlobalOpacity.value = routingStrength
       packetRibbonMesh.visible = routingStrength > 0.02
 
-      if (!reducedMotion && routingStrength > 0.02) {
+      if (routingStrength > 0.02) {
         for (let p = 0; p < PACKET_COUNT; p += 1) {
           const pkt = packets[p]
           pkt.t += pkt.speed * dt
@@ -1684,19 +1669,17 @@ export default function EvanPayneStarfield({ language }: { language: Language })
       viewWidth = viewHeight * camera.aspect
       sceneScale = width < 640 ? Math.min(0.72, viewWidth / 7.4) : width < 1024 ? 0.88 : 1.0
       group.scale.setScalar(sceneScale)
-
-      if (reducedMotion) renderFrame(performance.now())
     }
 
     const tick = (time: number) => {
       animationFrame = 0
-      if (!visible || document.hidden || reducedMotion) return
+      if (!visible || document.hidden) return
       renderFrame(time)
       animationFrame = window.requestAnimationFrame(tick)
     }
 
     const startLoop = () => {
-      if (animationFrame || !visible || document.hidden || reducedMotion) return
+      if (animationFrame || !visible || document.hidden) return
       previousTime = performance.now()
       animationFrame = window.requestAnimationFrame(tick)
     }
@@ -1715,17 +1698,16 @@ export default function EvanPayneStarfield({ language }: { language: Language })
       dragging = false
       pointerInfluenceTarget = 0
       pointerPressTarget = 0
-      interactiveUnlocked = reducedMotion
-      physicsSeeded = reducedMotion
+      interactiveUnlocked = false
+      physicsSeeded = false
       fieldPulse = 0
-      surface.dataset.interactive = reducedMotion ? 'true' : 'false'
+      surface.dataset.interactive = 'false'
       delete surface.dataset.dragging
       vertexEnergy.fill(0)
       simDisrupt.fill(0)
       ripples.length = 0
       rippleGeo.setDrawRange(0, 0)
-      if (reducedMotion) renderFrame(animationStart)
-      else startLoop()
+      startLoop()
     }
 
     replayRef.current = replay
@@ -1763,7 +1745,6 @@ export default function EvanPayneStarfield({ language }: { language: Language })
       lastPointerY = event.clientY
       targetRotation.y += deltaX * 0.0055
       targetRotation.x = THREE.MathUtils.clamp(targetRotation.x + deltaY * 0.0045, -1.1, 1.1)
-      if (reducedMotion) renderFrame(performance.now())
     }
 
     const endPointerDrag = (event: PointerEvent) => {
@@ -1799,7 +1780,6 @@ export default function EvanPayneStarfield({ language }: { language: Language })
       if (event.key === 'ArrowUp') targetRotation.x -= step
       if (event.key === 'ArrowDown') targetRotation.x += step
       targetRotation.x = THREE.MathUtils.clamp(targetRotation.x, -1.1, 1.1)
-      if (reducedMotion) renderFrame(performance.now())
     }
 
     const onVisibilityChange = () => {
