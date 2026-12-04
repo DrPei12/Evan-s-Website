@@ -4,6 +4,7 @@ export const projectBrandAssets: Record<string, { src: string; wide?: boolean }>
   clothingrecycler: { src: '/images/projects/clothingrecycler-icon.webp' },
   errorpare: { src: '/images/projects/errorpare-logo.webp', wide: true },
   aitexttool: { src: '/images/projects/aitexttool-icon.webp' },
+  teamswarm: { src: '/images/projects/teamswarm-icon.webp' },
 }
 
 export const SHOWCASE_SLUGS = new Set([
@@ -12,10 +13,19 @@ export const SHOWCASE_SLUGS = new Set([
   'aitexttool',
   'model-catlog-builder',
   'secondbrain',
+  'teamswarm',
 ])
 
 /** Project-specific visuals. Concept illustrations are explicitly distinguished from screenshots. */
 export default function ProjectShowcase({ slug, title, isZh }: { slug: string; title: string; isZh: boolean }) {
+  if (slug === 'teamswarm') {
+    return (
+      <div className="teamswarm-brand-visual" aria-hidden="true">
+        <Image src={projectBrandAssets.teamswarm.src} alt="" width={256} height={256} sizes="(max-width: 900px) 30vw, 210px" />
+      </div>
+    )
+  }
+
   if (slug === 'clothingrecycler') {
     return (
       <div className="project-visual clothing-visual">

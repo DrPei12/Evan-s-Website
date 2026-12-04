@@ -602,6 +602,37 @@
 }
 
 /* ---------- Project Showcase Frames ---------- */
+.teamswarm-brand-visual {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 1.25rem;
+  border: 1px solid #5b4438;
+  border-radius: 11px;
+  background: radial-gradient(ellipse at 66% 72%, #624333, transparent 64%),
+    linear-gradient(146deg, #131211 10%, #312520 93%);
+}
+
+.teamswarm-brand-visual img {
+  display: block;
+  width: 32%;
+  height: auto;
+  max-width: 210px;
+}
+
+.project-archive-card--lead.project-archive-card--gallery-lead {
+  align-items: center;
+}
+
+.project-archive-card--gallery-lead .teamswarm-brand-visual {
+  margin-bottom: 0;
+}
+
+.project-archive-card--gallery-lead .work-actions {
+  margin-top: 0.85rem;
+}
+
+/* Standard showcase frame (individual projects can use their own proportions). */
 .project-visual {
   position: relative;
   isolation: isolate;

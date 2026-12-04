@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowUpRight, Calendar, Github } from 'lucide-react'
 
 import MarkdownContent from '@/components/MarkdownContent'
 import ProjectReadme from '@/components/ProjectReadme'
+import ProjectFilm from '@/components/ProjectFilm'
 import ProjectShowcase, { projectBrandAssets, SHOWCASE_SLUGS } from '@/components/ProjectShowcase'
 import { useLanguage } from '@/components/LanguageProvider'
 import {
@@ -67,6 +68,7 @@ export default function ProjectDetailContent({ project }: { project: Project }) 
   const content =
     language === 'zh' && project.contentZh ? project.contentZh : project.content
   const markdown = stripLeadingTitle(content, title)
+  const film = isZh ? project.filmZh : project.film
   const hasShowcase = SHOWCASE_SLUGS.has(project.slug)
 
   return (
@@ -146,7 +148,11 @@ export default function ProjectDetailContent({ project }: { project: Project }) 
         </div>
       </header>
 
-      {hasShowcase && (
+      {film ? (
+        <section className="case-shell case-showcase-wrap">
+          <ProjectFilm key={film.src} film={film} language={language} />
+        </section>
+      ) : hasShowcase && (
         <section className="case-shell case-showcase-wrap">
           <ProjectShowcase slug={project.slug} title={title} isZh={isZh} />
         </section>
@@ -164,7 +170,9 @@ export default function ProjectDetailContent({ project }: { project: Project }) 
         </div>
       </section>
 
-      <ProjectReadme slug={project.slug} githubUrl={project.githubUrl} />
+      {project.showReadme !== false && (
+        <ProjectReadme slug={project.slug} githubUrl={project.githubUrl} />
+      )}
     </article>
   )
 }
