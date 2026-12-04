@@ -110,13 +110,3 @@
 .scene[data-fallback='true'] .replay {
   display: none;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .canvas {
-    transition: none;
-  }
-
-  .replay {
-    display: none;
-  }
-}

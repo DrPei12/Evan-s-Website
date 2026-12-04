@@ -244,25 +244,3 @@
     display: none;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .hero {
-    height: 100dvh;
-  }
-
-  .stage {
-    position: relative;
-  }
-
-  .interface {
-    opacity: 1;
-    transform: none;
-  }
-
-  .namePart,
-  .meta {
-    opacity: 1;
-    transform: none;
-    animation: none;
-  }
-}
