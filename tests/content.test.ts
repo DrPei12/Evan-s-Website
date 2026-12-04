@@ -9,6 +9,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import ReactMarkdown from 'react-markdown'
 
 import { isKnownBlogCategory } from '../src/lib/blogCategories.ts'
+import { getFeaturedProjects, getProject, getProjectGallery } from '../src/lib/projects.ts'
 import { getTopicPosts, KNOWLEDGE_TOPICS } from '../src/lib/topics.ts'
 
 const rootDir = process.cwd()
@@ -191,6 +192,29 @@ test('project English and Chinese content files stay paired', () => {
   const translationFiles = readMarkdownFiles(projectTranslationsDir)
 
   assert.deepEqual(translationFiles, projectFiles)
+})
+
+test('TeamSwarm leads the Projects gallery without replacing a homepage selection', () => {
+  assert.equal(getProjectGallery()[0]?.slug, 'teamswarm')
+  assert.deepEqual(getFeaturedProjects().map(({ slug }) => slug), [
+    'clothingrecycler', 'errorpare', 'aitexttool',
+  ])
+})
+
+test('TeamSwarm detail has distinct, available film assets in both site languages', () => {
+  const project = getProject('teamswarm')
+  assert.ok(project?.film && project.filmZh)
+  assert.notEqual(project.film.src, project.filmZh.src)
+  assert.notEqual(project.film.poster, project.filmZh.poster)
+  assert.equal(project.demoUrl, undefined)
+
+  for (const film of [project.film, project.filmZh]) {
+    assert.match(film.src, /^\/videos\/.+\.mp4$/)
+    assert.match(film.poster, /^\/images\/projects\/.+\.webp$/)
+    assertLocalImageExists(film.poster, 'teamswarm.md')
+    assert.ok(fs.statSync(path.join(rootDir, 'public', film.src.slice(1))).size > 0)
+    assert.equal(new URL(film.originalUrl).origin, 'https://github.com')
+  }
 })
 
 test('markdown rendering snapshot keeps headings, emphasis, and lists stable', () => {

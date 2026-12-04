@@ -126,7 +126,8 @@ export default function ProjectsPageContent({
               const title = getLocalizedProjectTitle(project, language)
               const hasShowcase = SHOWCASE_SLUGS.has(project.slug)
               const isLeadCard =
-                selectedCategory === ALL_FILTER && index === 0 && project.featured
+                selectedCategory === ALL_FILTER && index === 0 && (project.galleryLead || project.featured)
+              const isGalleryLead = isLeadCard && project.galleryLead
 
               return (
                 <motion.article
@@ -137,7 +138,7 @@ export default function ProjectsPageContent({
                   transition={{ duration: 0.36, delay: Math.min(index * 0.05, 0.25) }}
                   className={`work-tile project-archive-card${
                     isLeadCard ? ' project-archive-card--lead' : ''
-                  }`}
+                  }${isGalleryLead ? ' project-archive-card--gallery-lead' : ''}`}
                 >
                   {hasShowcase && (
                     <Link
@@ -160,6 +161,7 @@ export default function ProjectsPageContent({
                         )}
                       </div>
 
+                    {!isGalleryLead && (project.githubUrl || project.demoUrl) && (
                       <div className="work-meta-links">
                         {project.githubUrl && (
                           <a
@@ -184,10 +186,11 @@ export default function ProjectsPageContent({
                           </a>
                         )}
                       </div>
+                    )}
                     </div>
 
                     <div className="project-identity">
-                      {projectBrandAssets[project.slug] && (
+                      {!isGalleryLead && projectBrandAssets[project.slug] && (
                         <Image
                           className={`project-brand-logo ${
                             projectBrandAssets[project.slug].wide
@@ -210,7 +213,7 @@ export default function ProjectsPageContent({
                         t.fallbackDescription}
                     </p>
 
-                    {project.tags.length > 0 && (
+                    {!isGalleryLead && project.tags.length > 0 && (
                       <div className="work-tags">
                         {project.tags.slice(0, 4).map((tag) => (
                           <span key={tag}>{tag}</span>
@@ -220,10 +223,10 @@ export default function ProjectsPageContent({
 
                     <div className="work-actions">
                       <Link href={project.url} className="text-link">
-                        {caseStudyLabel}
+                        {isGalleryLead ? (isZh ? '查看项目' : 'Explore project') : caseStudyLabel}
                         <ArrowRight size={15} />
                       </Link>
-                      <span className="project-date-stamp">{project.date}</span>
+                      {!isGalleryLead && <span className="project-date-stamp">{project.date}</span>}
                     </div>
                   </div>
                 </motion.article>

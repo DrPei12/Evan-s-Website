@@ -9,7 +9,16 @@ const projectTranslationsDirectory = path.join(
   'projects-cn'
 );
 
+export type ProjectFilm = {
+  src: string;
+  poster: string;
+  originalUrl: string;
+};
+
 type ProjectFrontmatter = {
+  galleryLead?: boolean;
+  showReadme?: boolean;
+  film?: ProjectFilm;
   title?: string;
   date?: string;
   tags?: string[] | string;
@@ -20,16 +29,9 @@ type ProjectFrontmatter = {
   featured?: boolean | string;
 };
 
-type ProjectTranslationFrontmatter = {
-  title?: string;
-  category?: string;
-  description?: string;
-};
+type ProjectTranslationFrontmatter = Pick<ProjectFrontmatter, 'title' | 'category' | 'description' | 'film'>;
 
-type ProjectTranslation = {
-  title?: string;
-  category?: string;
-  description?: string;
+type ProjectTranslation = ProjectTranslationFrontmatter & {
   content?: string;
 };
 
@@ -46,12 +48,16 @@ export type ProjectSummary = {
   githubUrl?: string;
   demoUrl?: string;
   featured: boolean;
+  galleryLead?: boolean;
   url: string;
 };
 
 export type Project = ProjectSummary & {
   content: string;
   contentZh?: string;
+  showReadme?: boolean;
+  film?: ProjectFilm;
+  filmZh?: ProjectFilm;
 };
 
 function normalizeTags(tags: ProjectFrontmatter['tags']): string[] {
@@ -95,6 +101,7 @@ function buildProjectSummaryFromParsed(
     githubUrl: frontmatter.githubUrl,
     demoUrl: frontmatter.demoUrl,
     featured: normalizeFeatured(frontmatter.featured),
+    galleryLead: frontmatter.galleryLead === true,
     url: `/projects/${slug}`,
   };
 }
@@ -128,6 +135,7 @@ function readProjectTranslationFile(slug: string): ProjectTranslation | null {
     title: frontmatter.title,
     category: frontmatter.category,
     description: frontmatter.description,
+    film: frontmatter.film,
     content: parsed.content.trim(),
   };
 }
@@ -173,6 +181,13 @@ export function getProjectSummaries(): ProjectSummary[] {
     );
 }
 
+// Only the Projects gallery promotes a project ahead of the normal date order.
+export function getProjectGallery(): ProjectSummary[] {
+  return getProjectSummaries().sort(
+    (left, right) => Number(Boolean(right.galleryLead)) - Number(Boolean(left.galleryLead))
+  );
+}
+
 export function getFeaturedProjects(limit = 3): ProjectSummary[] {
   const projects = getProjectSummaries();
   const featured = projects.filter((project) => project.featured);
@@ -193,5 +208,8 @@ export function getProject(slug: string): Project | null {
     ...buildProjectSummaryFromParsed(slug, project.frontmatter, translation),
     content: project.content,
     contentZh: translation?.content,
+    showReadme: project.frontmatter.showReadme,
+    film: project.frontmatter.film,
+    filmZh: translation?.film,
   };
 }

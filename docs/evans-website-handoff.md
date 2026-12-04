@@ -209,8 +209,11 @@ content/blog/loop-engineering-agent-feedback-loops.md
 - `category`
 - `description`
 - `githubUrl`
-- `demoUrl`
-- `featured`
+- `demoUrl`：可操作的在线演示入口，不用于视频下载。
+- `featured`：首页精选。
+- `galleryLead`：仅在 `/projects` 的「全部」中优先展示并使用主推版式；不占首页精选名额。
+- `film`：项目详情的宣传片，分别在中英文内容里设置 `src`（站内视频）、`poster`（站内海报）、`originalUrl`（公开原片）。播放器在访客点击后才加载视频。
+- `showReadme: false`：案例已提供官方参考链接时，可省略详情页动态 README。
 
 项目规范：
 
